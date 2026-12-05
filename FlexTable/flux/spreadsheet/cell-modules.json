@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:cell-template",
+  "worldState": "../../.resoloop/state/spreadsheet.json",
+  "deployState": "../../.resoloop/flux-state/spreadsheet-cell.json",
+  "modules": [
+    {
+      "name": "CellInput",
+      "module": "CellInput",
+      "source": "CellInput.pg",
+      "bindings": {
+        "Editor": {
+          "mode": "source",
+          "target": "$component:cell-template-input-face-editor"
+        },
+        "Logic": {
+          "mode": "source",
+          "target": "$slot:logic"
+        }
+      }
+    }
+  ]
+}

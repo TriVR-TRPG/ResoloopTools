@@ -1,0 +1,277 @@
+// A single settings surface keeps the press captured as the pointer leaves a heading.
+module TablePointer
+in Control: FrooxEngine.UIX.Button element
+in Item: Slot element
+in Logic: Slot element
+in Columns: Slot element
+in Rows: Slot element
+in Mode: int
+in Extent: float2
+in Held: bool
+in Preview: float4 mutable
+in PreviewText: string mutable
+out InsertVisible: bool
+out ResizeVisible: bool
+out WashVisible: bool
+out CaptionVisible: bool
+out CaptionTextVisible: bool
+out InsertMin: float2
+out InsertMax: float2
+out ResizeMin: float2
+out ResizeMax: float2
+out WashMin: float2
+out WashMax: float2
+out CaptionMin: float2
+out CaptionMax: float2
+out CaptionText: string
+out CaptionBackground: colorX
+out CaptionForeground: colorX
+where {
+    ButtonControl: FrooxEngine.IButton = Control->as<FrooxEngine.IButton>;
+    FirstX = 86.0;
+    TopY = 88.0;
+    FirstY = 130.0;
+    Bounds = Unpack_Float2(V=Extent);
+    Right = Bounds.X;
+    Bottom = Bounds.Y;
+    store Dragging: bool;
+    store Resizing: bool;
+    store DragAxis: int;
+    store DragSlot: Slot;
+    store OriginIndex: int;
+    store StartPointer: float;
+    store StartSize: float;
+    store DropIndex: int;
+    store TrailStart: float;
+    store ArmedSlot: Slot;
+    store ArmedAt: double;
+
+    local PointerX: float;
+    local PointerY: float;
+    local Axis: int;
+    local At: float;
+    local List: Slot;
+    local Edge: float;
+    local Index: int;
+    local Start: float;
+    local Size: float;
+    local Gap: int;
+    local GapEdge: float;
+    local Operation: int;
+    local Subject: Slot;
+    local Request: int4;
+    local CueKind: float;
+    local CueEdge: float;
+    local CueStart: float;
+    local CaptionValue: string;
+
+    Cue = Unpack_Float4(V=Preview);
+    InsertVisible = Mode == 2 and (Cue.X == 1.0 or Cue.X == 2.0);
+    ResizeVisible = Mode == 2 and (Cue.X == 3.0 or Cue.X == 4.0);
+    WashVisible = ResizeVisible;
+    CaptionVisible = InsertVisible or ResizeVisible;
+    CaptionTextVisible = CaptionVisible;
+    IsColumn = Cue.X == 1.0 or Cue.X == 3.0;
+    GuideX = Cue.Y;
+    GuideY = -Cue.Y;
+    DataLeft = FirstX-44.0;
+    TableRight = Right+70.0;
+    TableBottom = Bottom+42.0;
+    InsertMin = if IsColumn then pack(GuideX-3.0,-TableBottom)
+        else pack(DataLeft,GuideY-3.0);
+    InsertMax = if IsColumn then pack(GuideX+3.0,-TopY)
+        else pack(TableRight,GuideY+3.0);
+    ResizeMin = if IsColumn then pack(GuideX-1.5,-TableBottom)
+        else pack(DataLeft,GuideY-1.5);
+    ResizeMax = if IsColumn then pack(GuideX+1.5,-TopY)
+        else pack(TableRight,GuideY+1.5);
+    WashMin = if IsColumn then pack(Cue.Z,-TableBottom) else pack(DataLeft,GuideY);
+    WashMax = if IsColumn then pack(GuideX,-TopY) else pack(TableRight,-Cue.Z);
+    BadgeWidth = 124.0;
+    BadgeX = if IsColumn then ValueMin<float>(TableRight-BadgeWidth,
+        ValueMax<float>(DataLeft+4.0,if InsertVisible then GuideX-BadgeWidth*0.5 else GuideX-BadgeWidth-4.0))
+        else FirstX+6.0;
+    BadgeY = if IsColumn then (if InsertVisible then -TopY-6.0 else -FirstY-4.0)
+        else ValueMin<float>(-TopY-6.0,GuideY+(if InsertVisible then 13.0 else 30.0));
+    CaptionMin = pack(BadgeX,BadgeY-26.0);
+    CaptionMax = pack(BadgeX+BadgeWidth,BadgeY);
+    CaptionText = PreviewText;
+    CaptionBackground = Cast_float4_To_colorX(if InsertVisible then pack(0.36725,0.89001,0.71057,1.0)
+        else pack(0.28465,0.58702,1.0,1.0));
+    CaptionForeground = Cast_float4_To_colorX(if InsertVisible then pack(0.0049,0.02452,0.01961,1.0)
+        else pack(0.0049,0.01961,0.03968,1.0));
+
+    // Return the containing item and the closest space between siblings.
+    Scan = impulse {
+        List <- if Axis == 1 then Columns else Rows;
+        At <- if Axis == 1 then PointerX else PointerY;
+        Edge <- if Axis == 1 then FirstX else FirstY;
+        Index <- -1;
+        Gap <- 0;
+        GapEdge <- Edge;
+        switch For(Count=ChildrenCount(List))
+        | LoopIteration ItemIndex |> impulse {
+            Candidate = GetChild(List,ItemIndex.Iteration);
+            Length = ReadDynamicValueVariable<float>(Candidate,"Table/Size").Value;
+            If(Condition=At >= Edge and At < Edge+Length,OnTrue=impulse {
+                Index <- ItemIndex.Iteration;
+                Start <- Edge;
+                Size <- Length;
+            });
+            If(Condition=At >= Edge+Length*0.5,OnTrue=impulse {
+                Gap <- ItemIndex.Iteration+1;
+                GapEdge <- Edge+Length;
+            });
+            Edge <- Edge+Length;
+        };
+    };
+    ToolsAxis = if PointerY >= TopY-36.0 and PointerY < TopY-6.0 then 1
+        else if PointerX >= FirstX-77.0 and PointerX <= FirstX-47.0 then 2 else 0;
+    HeaderAxis = if PointerY >= TopY and PointerY < FirstY and PointerX >= FirstX and PointerX < Right then 1
+        else if PointerX >= FirstX-44.0 and PointerX < FirstX and PointerY >= FirstY and PointerY < Bottom then 2
+        else 0;
+    DeleteAxis = if PointerY >= Bottom+47.0 and PointerY <= Bottom+77.0 then 1
+        else if PointerX >= Right+78.0 and PointerX <= Right+108.0 then 2 else 0;
+    SumAxis = if PointerY >= Bottom and PointerY < Bottom+42.0 and PointerX >= FirstX and PointerX < Right then 1
+        else if PointerX >= Right and PointerX < Right+72.0 and PointerY >= FirstY and PointerY < Bottom then 2
+        else 0;
+    OnResizeGrip = if Axis == 1 then At >= Start+Size-25.0 else At >= Start+Size-15.0;
+    DeleteDelta = At-Start-Size*0.5;
+    InDeleteBox = Index >= 0 and DeleteDelta >= -15.0 and DeleteDelta <= 15.0;
+    Hide = If(Condition=Cue.X != 0.0,OnTrue=impulse { Preview <- pack(0.0,0.0,0.0,0.0); });
+    WriteCaption = If(Condition=PreviewText != CaptionValue,OnTrue=impulse { PreviewText <- CaptionValue; });
+    SetCue = If(Condition=Cue.X != CueKind or Cue.Y != CueEdge or Cue.Z != CueStart,OnTrue=impulse {
+        Preview <- pack(CueKind+0.0,CueEdge+0.0,CueStart+0.0,0.0);
+    });
+    SetResizeGuide = impulse {
+        DragAxis <- Axis;
+        TrailStart <- Start;
+        CaptionValue <- ConcatenateString(GetTag(GetChild(List,Index)),if Axis == 1 then "列の幅" else "行目の高さ");
+        WriteCaption;
+        CueKind <- if Axis == 1 then 3.0 else 4.0;
+        CueEdge <- Start+Size;
+        CueStart <- Start;
+        SetCue;
+    };
+    Send = DynamicImpulseTriggerWithValue<int4>("Table/Structure",Logic,true,Request);
+    ResizeLayout = DynamicImpulseTrigger("Table/ResizeLayout",Logic,true);
+
+    switch ButtonEvents(Button=ButtonControl->asDrivenGlobal)
+    | Pressed Event |> impulse {
+        Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
+        PointerX <- Point.X;
+        PointerY <- -Point.Y;
+        Hide;
+        Dragging <- false;
+        Resizing <- false;
+        Operation <- if ToolsAxis > 0 then 1 else if DeleteAxis > 0 then 2 else if SumAxis > 0 then 4 else 0;
+        Axis <- if ToolsAxis > 0 then ToolsAxis else if DeleteAxis > 0 then DeleteAxis
+            else if SumAxis > 0 then SumAxis else HeaderAxis;
+        If(Condition=Mode == 2 and Axis > 0,OnTrue=impulse {
+            Scan;
+            Subject <- GetChild(List,Index);
+            If(Condition=Operation != 2 or InDeleteBox == false,
+                OnTrue=impulse { ArmedSlot <- GetChild(List,-1); });
+            If(Condition=Operation == 1 and At-GapEdge >= -15.0 and At-GapEdge <= 15.0,OnTrue=impulse {
+                Request <- pack(1,Axis+0,Gap+0,0);
+                Send;
+            });
+            If(Condition=Operation == 2 and InDeleteBox and ChildrenCount(List) > 1,OnTrue=impulse {
+                Now = WorldTimeDouble();
+                If(Condition=Subject == ArmedSlot and Now-ArmedAt <= Cast_float_To_double(0.5),OnTrue=impulse {
+                    ArmedSlot <- GetChild(List,-1);
+                    Request <- pack(2,Axis+0,Index+0,0);
+                    Send;
+                },OnFalse=impulse { ArmedSlot <- Subject; ArmedAt <- Now; });
+            });
+            If(Condition=Operation == 4 and Index >= 0,OnTrue=impulse {
+                Request <- pack(4,Axis+0,Index+0,0);
+                Send;
+            });
+            If(Condition=Operation == 0 and Index >= 0,OnTrue=impulse {
+                DragAxis <- Axis;
+                DragSlot <- Subject;
+                OriginIndex <- Index;
+                DropIndex <- Index;
+                StartPointer <- At;
+                StartSize <- Size;
+                If(Condition=OnResizeGrip,OnTrue=impulse {
+                    Resizing <- true;
+                    SetResizeGuide;
+                },OnFalse=impulse { Dragging <- true; });
+            });
+        });
+    }
+    | Pressing Event |> impulse {
+        If(Condition=Mode == 2 and (Dragging or Resizing),OnTrue=impulse {
+            Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
+            PointerX <- Point.X;
+            PointerY <- -Point.Y;
+            Axis <- DragAxis;
+            CurrentList = if Axis == 1 then Columns else Rows;
+            If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
+                If(Condition=Resizing,OnTrue=impulse {
+                    At <- if Axis == 1 then PointerX else PointerY;
+                    Minimum = if Axis == 1 then 90.0 else 42.0;
+                    Rounded = 2.0*Cast_int_To_float(FloorToInt_Float((StartSize+At-StartPointer)/2.0+0.5));
+                    Proposed = ValueMax<float>(Minimum,Rounded);
+                    Old = ReadDynamicValueVariable<float>(DragSlot,"Table/Size").Value;
+                    If(Condition=Proposed != Old,OnTrue=impulse {
+                        WriteDynamicValueVariable<float>(DragSlot,"Table/Size",Proposed);
+                        CueKind <- if Axis == 1 then 3.0 else 4.0;
+                        CueEdge <- TrailStart+Proposed;
+                        CueStart <- TrailStart;
+                        SetCue;
+                        ResizeLayout;
+                    });
+                },OnFalse=impulse {
+                    Scan;
+                    DropIndex <- Gap;
+                    If(Condition=Gap != OriginIndex and Gap != OriginIndex+1,OnTrue=impulse {
+                        CaptionValue <- ConcatenateString(GetTag(DragSlot),if Axis == 1 then "列をここへ" else "行目をここへ");
+                        WriteCaption;
+                        CueKind <- if Axis == 1 then 1.0 else 2.0;
+                        CueEdge <- GapEdge;
+                        CueStart <- 0.0;
+                        SetCue;
+                    },OnFalse=Hide);
+                });
+            },OnFalse=impulse { Dragging <- false; Resizing <- false; Hide; });
+        });
+    }
+    | Released |> impulse {
+        If(Condition=Mode == 2 and Dragging and DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
+            CurrentList = if DragAxis == 1 then Columns else Rows;
+            If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
+                Request <- pack(3,DragAxis+0,OriginIndex+0,DropIndex+0);
+                Send;
+            });
+        });
+        Dragging <- false;
+        Resizing <- false;
+        Hide;
+    }
+    | HoverStay Event |> impulse {
+        If(Condition=Mode == 2 and Held == false and Dragging == false and Resizing == false,OnTrue=impulse {
+            Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
+            PointerX <- Point.X;
+            PointerY <- -Point.Y;
+            Axis <- HeaderAxis;
+            If(Condition=Axis > 0,OnTrue=impulse {
+                Scan;
+                If(Condition=Index >= 0 and OnResizeGrip,OnTrue=SetResizeGuide,OnFalse=Hide);
+            },OnFalse=Hide);
+        });
+    }
+    | HoverLeave |> impulse {
+        ArmedSlot <- GetChild(Columns,-1);
+        If(Condition=Held == false and Dragging == false and Resizing == false,OnTrue=Hide);
+    };
+    FireOnValueChange<int>(OnlyForUser=LocalUser(),Value=Mode,OnChanged=impulse {
+        Dragging <- false;
+        Resizing <- false;
+        ArmedSlot <- GetChild(Columns,-1);
+        If(Condition=IsLocalUser(HostUser()),OnTrue=Hide);
+    });
+    OnStart(OnlyHost=true,Trigger=Hide);
+}

@@ -1,0 +1,131 @@
+#Requires -Version 7.0
+param(
+    [ValidateRange(1, 65535)]
+    [int]$Port,
+
+    [Parameter(Mandatory)]
+    [string]$ResonitePath,
+
+    [ValidateNotNullOrEmpty()]
+    [string]$Name = '素材リスト',
+
+    [string]$Python = 'py',
+
+    [switch]$Apply,
+
+    [switch]$BuildOnly
+)
+
+$ErrorActionPreference = 'Stop'
+$previousPath = $env:PATH
+$previousUrl = $env:RESONITE_LINK_URL
+$previousManagedData = $env:RESONITE_MANAGED_DATA_PATH
+$previousFlux = $env:RESOLOOP_FLUX_EXECUTABLE
+$previousRollForward = $env:DOTNET_ROLL_FORWARD
+
+if ($BuildOnly -and $Apply) { throw 'Choose either -BuildOnly or -Apply.' }
+if (!$BuildOnly -and !$Port) { throw 'Specify -Port for ResoniteLink.' }
+
+function Invoke-ResoLoop([string[]]$Command) {
+    $lines = & $resoloop @Command --json
+    $answer = $lines | Where-Object { $_ -like '{"ok":*' } | Select-Object -Last 1
+    if (!$answer) { throw "No JSON result from resoloop $($Command[0])." }
+    $result = $answer | ConvertFrom-Json
+    if (!$result.ok) {
+        $details = $result.error.context.stderr
+        if ($details) { throw "$($result.error.code) $($result.error.message)`n$details" }
+        throw "$($result.error.code) $($result.error.message)"
+    }
+    $result.data
+}
+
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    $env:PATH = (Join-Path $PSScriptRoot '.tools/bin') + [IO.Path]::PathSeparator + $previousPath
+    # Flux-SDK targets .NET 10. Use the newer runtime when loading current Resonite assemblies.
+    $env:DOTNET_ROLL_FORWARD = 'LatestMajor'
+    if (!$BuildOnly) { $env:RESONITE_LINK_URL = "ws://localhost:$Port/" }
+    $env:RESONITE_MANAGED_DATA_PATH = (Resolve-Path -LiteralPath $ResonitePath).Path
+    $env:RESOLOOP_FLUX_EXECUTABLE = (Get-Command flux-sdk -CommandType Application | Select-Object -First 1).Source
+    $resoloop = (Get-Command resoloop -CommandType Application | Select-Object -First 1).Source
+
+    $pythonArgs = @()
+    if ($Python -eq 'py') { $pythonArgs += '-3' }
+    & $Python @pythonArgs 'flux/spreadsheet/build_content.py'
+    if ($LASTEXITCODE -ne 0) { throw 'UI generation failed.' }
+
+    $modules = @('flux/spreadsheet/cell-modules.json', 'flux/spreadsheet/modules.json')
+    $validatedUi = Invoke-ResoLoop @('validate', 'content/spreadsheet.json', '--brief')
+    if (!$validatedUi.valid) { throw 'The generated UI definition is invalid.' }
+    $validatedModules = foreach ($module in $modules) {
+        $validated = Invoke-ResoLoop @('flux', 'validate-manifest', $module)
+        if (!$validated.valid) { throw "The module manifest $module is invalid." }
+        $validated
+    }
+    if ($BuildOnly) {
+        $build = New-Item -ItemType Directory -Path 'build' -Force
+        foreach ($module in $validatedModules) {
+            foreach ($entry in $module.modules) {
+                $output = Join-Path $build.FullName ($entry.name + '.brson')
+                $null = Invoke-ResoLoop @('flux', 'build', $entry.source, '--project', $module.projectDirectory, '--out', $output)
+                Write-Output "Built $($entry.name) -> build/$($entry.name).brson"
+            }
+        }
+        return
+    }
+
+    # Stage a private manifest so the developer's name does not enter the source definition.
+    $document = Get-Content 'content/spreadsheet.json' -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    $document.slot.name = $Name
+    $canvas = $document.children | Where-Object { $_.slot.key -eq 'canvas' }
+    $title = $canvas.children | Where-Object { $_.slot.key -eq 'title' }
+    $titleLabel = $title.children[0].children[0].components | Where-Object key -eq 'title-label-text'
+    if (!$titleLabel) { throw 'Missing title label in the generated definition.' }
+    $titleLabel.initialFields.Content = $Name
+    $manifest = 'content/.spreadsheet-deploy.json'
+    $document | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
+
+    $state = '.resoloop/state/spreadsheet.json'
+
+    $doctor = Invoke-ResoLoop @('doctor')
+    $doctor.checks | Select-Object name, status, message | Format-Table -Wrap
+    if (!$doctor.ready) { throw 'ResoniteLink is not ready.' }
+
+    $strict = Invoke-ResoLoop @('validate', $manifest, '--strict', '--brief')
+    if (!$strict.valid) { throw 'The deployment definition did not pass connected validation.' }
+
+    if (Test-Path -LiteralPath $state) {
+        $saved = Get-Content -LiteralPath $state -Raw | ConvertFrom-Json
+        if ($saved.slots.item) {
+            $existing = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0')
+            if ($existing.name -cne $Name) { throw 'The item in the checkpoint has a different name.' }
+        }
+    }
+    $plan = Invoke-ResoLoop @('diff', $manifest, '--state', $state, '--brief')
+    $plan.operations | Select-Object action, kind, path | Format-Table -Wrap
+    $plan | Select-Object creates, updates, renames, deletes | Format-Table
+    if (!$plan.valid) { throw 'The deployment plan is invalid.' }
+    if (!$Apply) { return }
+
+    $null = Invoke-ResoLoop @('apply', $manifest, '--state', $state, '--brief')
+    $repeat = Invoke-ResoLoop @('apply', $manifest, '--state', $state, '--brief')
+    if ($repeat.slotsCreated -or $repeat.slotsUpdated -or $repeat.componentsAdded -or $repeat.componentsUpdated) {
+        throw 'The content did not stabilize after apply.'
+    }
+
+    # The cell template must have its input events before the table creates the first cells.
+    foreach ($module in $modules) {
+        $deployed = Invoke-ResoLoop @('flux', 'deploy-manifest', $module, '--state', $state)
+        $deployed.modules | Select-Object name, action | Format-Table
+    }
+    $item = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0')
+    & './flux/spreadsheet/Connect-TitleToItemName.ps1' -Item $item.id -Url $env:RESONITE_LINK_URL -ResoLoopExecutable $resoloop
+} finally {
+    $env:PATH = $previousPath
+    $env:RESONITE_LINK_URL = $previousUrl
+    $env:RESONITE_MANAGED_DATA_PATH = $previousManagedData
+    $env:RESOLOOP_FLUX_EXECUTABLE = $previousFlux
+    $env:DOTNET_ROLL_FORWARD = $previousRollForward
+    Pop-Location
+}
+

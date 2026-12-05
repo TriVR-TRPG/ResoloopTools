@@ -1,0 +1,9 @@
+// This small native-event adapter is cloned with its cell.
+module CellInput
+in Editor: FrooxEngine.TextEditor element
+in Logic: Slot element
+where {
+    TextEditorEvents(Editor=Editor->asDrivenGlobal,
+        EditingChanged=DynamicImpulseTrigger("Table/Totals",Logic,true),
+        EditingFinished=DynamicImpulseTrigger("Table/Totals",Logic,true));
+}

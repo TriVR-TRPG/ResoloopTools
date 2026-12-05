@@ -1,0 +1,544 @@
+"""Build the declarative UIX and the binding manifest for the spreadsheet item."""
+import json
+import struct
+import zlib
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[2]
+MODULES = Path(__file__).parent
+STATE = "../../.resoloop/state/spreadsheet.json"
+INK = [0.91, 0.96, 0.96, 1]
+MUTED = [0.66, 0.77, 0.78, 1]
+PANEL = [0.09, 0.12, 0.14, 1]
+SURFACE = [0.127, 0.162, 0.178, 1]
+CELL = [0.072, 0.115, 0.14, 1]
+CELL_HOVER = [0.097, 0.142, 0.17, 1]
+CELL_PRESS = [0.11, 0.17, 0.20, 1]
+EDIT_CELL_HOVER = [0.27, 0.84, 0.61, 0.26]
+EDIT_CELL_PRESS = [0.33, 0.92, 0.67, 0.38]
+EDIT_OUTLINE = [0.31, 0.80, 0.57, 1]
+HEADER = [0.151, 0.194, 0.217, 1]
+TEAL = [0.6, 0.94, 0.83, 1]
+GREEN = [0.09, 0.25, 0.23, 1]
+BLUE = [0.56, 0.78, 1, 1]
+BLUE_BG = [0.11, 0.24, 0.39, 1]
+RED = [1, 0.62, 0.65, 1]
+RED_BG = [0.26, 0.10, 0.13, 1]
+
+def comp(key, type_name, fields=None, initial=None):
+    result = {"key": key, "type": "[FrooxEngine]FrooxEngine." + type_name}
+    if fields is not None:
+        result["fields"] = fields
+    if initial is not None:
+        result["initialFields"] = initial
+    return result
+
+def node(key, name, components=(), children=(), **slot):
+    components = list(components)
+    if any("VariableName" in part.get("fields", {}) for part in components):
+        components.insert(0, comp(key + "-space", "DynamicVariableSpace",
+                                  {"SpaceName": "Table", "OnlyDirectBinding": True}))
+    return {"slot": {"key": key, "name": name, **slot}, "components": components, "children": list(children)}
+
+def rect_fields(left, bottom, right, top, anch_min=(0, 1), anch_max=(0, 1)):
+    return {"AnchorMin": list(anch_min), "AnchorMax": list(anch_max),
+            "OffsetMin": [left, bottom], "OffsetMax": [right, top]}
+
+def rect(key, fields, dynamic=False):
+    fields = fields.copy()
+    initial = {name: fields.pop(name) for name in ("OffsetMin", "OffsetMax")} if dynamic else None
+    return comp(key + "-rect", "UIX.RectTransform", fields, initial)
+
+def dynamic_field(key, type_name, field, target):
+    result = comp(key + "-binding-" + field.lower(), "DynamicField<" + type_name + ">",
+                  {"VariableName": "Table/" + field, "TargetField": "$member:" + target,
+                   "OverrideOnLink": False})
+    result["identityFields"] = ["VariableName"]
+    return result
+
+def variable(key, field, type_name, initial):
+    return comp(key + "-" + field.lower(), "DynamicValueVariable<" + type_name + ">",
+                {"VariableName": "Table/" + field}, {"Value": initial})
+
+def anchored(key, name, shape, components=(), children=(), dynamic=False):
+    bindings = list(components)
+    if dynamic:
+        bindings += [dynamic_field(key, "float2", field, key + "-rect." + field)
+                     for field in ("OffsetMin", "OffsetMax")]
+    return node(key, name, [rect(key, shape, dynamic), *bindings], children)
+
+FILL = rect_fields(0, 0, 0, 0, (0, 0), (1, 1))
+DYNAMIC = rect_fields(0, -10, 10, 0)
+
+def image(key, color, hit=False, material=None, initial_enabled=None, driven=False, sprite=None):
+    fields = {"InteractionTarget": hit}
+    initial = {}
+    (initial if driven else fields)["Tint"] = color
+    if material:
+        fields["Material"] = "$component:" + material
+    if sprite:
+        fields["Sprite"] = "$component:" + sprite
+        fields["PreserveAspect"] = False
+        if sprite != "insert-disc":
+            fields["NineSliceSizing"] = "FixedSize"
+    if initial_enabled is not None:
+        initial["Enabled"] = initial_enabled
+    return comp(key + "-image", "UIX.Image", fields, initial or None)
+
+def button(key, image_key, color, keeps_focus=False):
+    colors = {"ColorDrive": "$member:" + image_key + "-image.Tint", "TintColorMode": "Explicit",
+              "NormalColor": color, "HighlightColor": [0.16, 0.30, 0.31, 1],
+              "PressColor": [0.16, 0.39, 0.35, 1], "DisabledColor": color}
+    return comp(key + "-button", "UIX.Button",
+                {"ColorDrivers": [colors], "ClearFocusOnPress": not keeps_focus})
+
+def label(key, value, color=INK, size=20, shape=FILL, align="Center", mutable=False, name="Text"):
+    fields = {"Size": size, "Color": color, "HorizontalAlign": align,
+              "VerticalAlign": "Middle", "InteractionTarget": False, "ParseRichText": False}
+    initial = {"Content": value} if mutable else None
+    if not mutable:
+        fields["Content"] = value
+    return anchored(key, name, shape, [comp(key + "-text", "UIX.Text", fields, initial)])
+
+def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dynamic=False,
+         mutable=False, sprite=None, material=None, enabled=None,
+         driven_bg=False, driven_fg=False):
+    components = [image(key, bg, control, material=material, initial_enabled=enabled,
+                        driven=control or driven_bg, sprite=sprite)]
+    if control:
+        action = button(key, key, bg)
+        if driven_bg:
+            action["fields"]["ColorDrivers"] = [{"ColorDrive": None}]
+        components.append(action)
+    text = label(key + "-label", value, fg, size, mutable=mutable)
+    if driven_fg:
+        appearance = text["components"][-1]
+        appearance.setdefault("initialFields", {})["Color"] = appearance["fields"].pop("Color")
+    return anchored(key, name, shape, components, [text], dynamic)
+
+def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, edit_gate=False,
+               multiline=False, value_proxy=False):
+    text_key = key + "-label-text"
+    target = "$component:" + text_key
+    input_key = key + "-input-face"
+    face = anchored(input_key, "Input", FILL, [
+        image(key, CELL, True, driven=True),
+        button(input_key, key, CELL, keeps_focus=True),
+        comp(input_key + "-editor", "TextEditor", {"Text": target}),
+        comp(input_key + "-input", "UIX.TextField", {
+            "Editor": "$component:" + input_key + "-editor", "__text": target,
+        }),
+    ], [
+        label(key + "-label", value, size=size, shape=rect_fields(7, 2, -7, -2, (0, 0), (1, 1)),
+              align=align, mutable=True)
+    ])
+    if multiline:
+        face["components"].append(comp(input_key + "-mask", "UIX.Mask", {"ShowMaskGraphic": True}))
+        face["children"][0]["components"][-1]["fields"]["VerticalAlign"] = "Top"
+    if value_proxy:
+        face["components"].append(comp(input_key + "-proxy", "ValueFieldProxySource<string>",
+                                       {"Field": "$member:" + text_key + ".Content"}, {"Enabled": False}))
+        hover_key = input_key + "-edit-hover"
+        clear = [0, 0, 0, 0]
+        face["children"].insert(0, anchored(hover_key, "Edit hover", FILL, [
+            image(hover_key, clear, initial_enabled=False, driven=True),
+        ]))
+        control = next(part for part in face["components"] if part["key"] == input_key + "-button")
+        control["fields"]["SendSlotEvents"] = True
+        colors = control["fields"]["ColorDrivers"]
+        colors[0].update(HighlightColor=CELL_HOVER, PressColor=CELL_PRESS)
+        colors.append({
+            "ColorDrive": "$member:" + hover_key + "-image.Tint", "TintColorMode": "Explicit",
+            "NormalColor": clear, "HighlightColor": EDIT_CELL_HOVER,
+            "PressColor": EDIT_CELL_PRESS, "DisabledColor": clear,
+        })
+    result = anchored(key, name, shape, children=[face], dynamic=dynamic)
+    if edit_gate:
+        for part in face["components"]:
+            if part["key"] == input_key + "-input":
+                part["initialFields"] = {"Enabled": False}
+            elif not value_proxy and part["key"] == key + "-image":
+                part["fields"].pop("InteractionTarget")
+                part["initialFields"]["InteractionTarget"] = False
+            elif not value_proxy and part["key"] == input_key + "-button":
+                part["initialFields"] = {"Enabled": False}
+        result["components"].append(dynamic_field(key, "bool", "FieldEnabled", input_key + "-input.Enabled"))
+        if not value_proxy:
+            result["components"] += [
+                dynamic_field(key, "bool", "ButtonEnabled", input_key + "-button.Enabled"),
+                dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
+            ]
+    result["components"].append(dynamic_field(key, "string", "Text", text_key + ".Content"))
+    if value_proxy:
+        result["components"].append(dynamic_field(key, "bool", "ProxyEnabled", input_key + "-proxy.Enabled"))
+        result["components"].append(dynamic_field(key, "bool", "EditHoverEnabled", hover_key + "-image.Enabled"))
+    return result
+
+def attach_text_binding(parent, target_key, field):
+    parent["components"].append(dynamic_field(parent["slot"]["key"], "string", field,
+                                               target_key + "-label-text.Content"))
+
+def ensure_space(parent):
+    prefix = parent["slot"]["key"]
+    if not any(part["key"] == prefix + "-space" for part in parent["components"]):
+        parent["components"].insert(0, comp(prefix + "-space", "DynamicVariableSpace",
+                                             {"SpaceName": "Table", "OnlyDirectBinding": True}))
+
+def axis_template(axis):
+    col = axis == "column"
+    key = axis + "-template"
+    header_shape = (rect_fields(1, -41, -1, -1, (0, 1), (1, 1)) if col
+                    else rect_fields(-43, 1, -1, -1, (0, 0), (0, 1)))
+    grip_shape = (rect_fields(-25, -41, -1, -1, (1, 1), (1, 1)) if col
+                  else rect_fields(-43, 1, -1, 15, (0, 0), (0, 0)))
+    # Column helpers align to the top/bottom of the class's full column rectangle.
+    add_shape = rect_fields(-15, 6, 15, 36) if col else rect_fields(-77, -15, -47, 15)
+    delete_shape = (rect_fields(-15, -35, 15, -5, (.5, 0), (.5, 0)) if col
+                    else rect_fields(78, -15, 108, 15, (1, .5), (1, .5)))
+    sum_shape = (rect_fields(1, 1, -1, 41, (0, 0), (1, 0)) if col
+                 else rect_fields(1, 1, 70, -1, (1, 0), (1, 1)))
+    add_shape = add_shape if col else {**add_shape, "AnchorMin": [0, 1], "AnchorMax": [0, 1]}
+    header = tile(key + "-header", "Header", header_shape, "", size=20 if col else 18, mutable=True)
+    total = tile(key + "-total", "Total", sum_shape, "", GREEN, TEAL, mutable=True)
+    setup = anchored(key + "-setup", "Setup tools", FILL, children=[
+        tile(key + "-resize", "Resize handle", grip_shape, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13),
+        tile(key + "-insert", "Insert before", add_shape, "+", [1, 1, 1, 1], TEAL, 22, sprite="insert-disc"),
+        tile(key + "-delete", "Delete", delete_shape, "×", RED_BG, RED, 22, sprite="control-round"),
+    ])
+    children = [header, total, setup]
+    if not col:
+        children.insert(0, anchored(key + "-cells", "Cells", FILL))
+    result = anchored(key, "Column" if col else "Row", DYNAMIC, [
+        variable(key, "Size", "float", 130 if col else 48),
+        variable(key, "Sum", "bool", False),
+    ], children, dynamic=True)
+    attach_text_binding(result, key + "-header", "Header")
+    attach_text_binding(result, key + "-total", "Total")
+    return result
+
+def material(key, side):
+    return node(key + "-slot", side + " material", [
+        comp(key, "UI_UnlitMaterial", {"Sidedness": side, "ZWrite": "On", "AlphaClip": True,
+                                      "AlphaCutoff": 0.01, "ZTest": "LessOrEqual",
+                                      "OffsetFactor": 1, "OffsetUnits": 100})
+    ])
+
+def marker(key, label_text, color, shape=DYNAMIC):
+    return tile(key, "Resize guide" if key == "resize-guide" else "Insertion guide",
+                shape, label_text, color, PANEL, 16, dynamic=True, mutable=True,
+                material="guide-material", enabled=False)
+
+def sprite(key, name, texture_key, fixed_size=None):
+    fields = {"Texture": "$component:" + texture_key}
+    if fixed_size is not None:
+        fields.update({"FixedSize": fixed_size, "Borders": [0.25] * 4})
+    return node(key + "-slot", name, [comp(key, "SpriteProvider", fields)])
+
+def write_insert_disc(path):
+    # Transparent, antialiased UI glyph. The plus stays editable UIX text.
+    size = 64
+    rows = bytearray()
+    for y in range(size):
+        rows.append(0)
+        for x in range(size):
+            radius = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5
+            fill = (157, 237, 218) if radius >= 28.8 else (23, 62, 54)
+            alpha = round(255 * min(1, max(0, 31.5 - radius)))
+            rows.extend((*fill, alpha))
+    write_rgba_png(path, size, rows)
+
+def write_edit_frame(path):
+    # Use a transparent center so the frame can sit above the table without masking any cells.
+    size = 128
+    radius = 23.0
+    stroke = 2.5
+    rows = bytearray()
+    for y in range(size):
+        rows.append(0)
+        for x in range(size):
+            edge_x = abs(x + 0.5 - size / 2) - (size / 2 - radius)
+            edge_y = abs(y + 0.5 - size / 2) - (size / 2 - radius)
+            distance = (max(edge_x, 0) ** 2 + max(edge_y, 0) ** 2) ** 0.5
+            distance += min(max(edge_x, edge_y), 0) - radius
+            coverage = min(1, max(0, 0.5 - distance), max(0, 0.5 + distance + stroke))
+            rows.extend((255, 255, 255, round(255 * coverage)))
+    write_rgba_png(path, size, rows)
+
+def write_rgba_png(path, size, rows):
+    def chunk(kind, payload):
+        checksum = zlib.crc32(kind + payload)
+        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", checksum)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" +
+                     chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
+                     chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+INITIAL_PANEL_SIZE = [394, 190]
+
+CANVAS = anchored("canvas", "Canvas", FILL, [
+    comp("canvas-component", "UIX.Canvas",
+         {"AcceptRemoteTouch": True, "AcceptPhysicalTouch": True, "IgnoreTouchesFromBehind": True},
+         {"Size": INITIAL_PANEL_SIZE}),
+    comp("panel-size", "ValueField<float2>", initial={"Value": INITIAL_PANEL_SIZE}),
+    comp("canvas-size-drive", "ValueCopy<float2>", {
+        "Source": "$member:panel-size.Value",
+        "Target": "$member:canvas-component.Size",
+        "WriteBack": False,
+    }),
+], [
+    anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
+        anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")]),
+        anchored("settings-surface", "Settings surface", rect_fields(8, 8, -8, -51, (0, 0), (1, 1)), [
+            image("settings-surface", SURFACE, initial_enabled=False),
+        ]),
+    ]),
+    input_tile("title", "Title", rect_fields(12, -48, -194, -10, (0, 1), (1, 1)), "素材リスト", 23, "Left",
+               edit_gate=True),
+    tile("edit", "Edit", rect_fields(-180, -48, -100, -10, (1, 1), (1, 1)), "閲覧中", control=True,
+         mutable=True, sprite="control-round", driven_bg=True),
+    tile("setup", "Settings", rect_fields(-92, -48, -12, -10, (1, 1), (1, 1)), "設定", control=True,
+         mutable=True, sprite="control-round", driven_bg=True),
+    anchored("columns", "Columns", FILL),
+    anchored("rows", "Rows", FILL),
+    tile("col-caption", "Row totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
+    tile("row-caption", "Column totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
+    tile("last-column", "Add column at end", DYNAMIC, "+", [1, 1, 1, 1], TEAL, 22,
+         dynamic=True, sprite="insert-disc"),
+    tile("last-row", "Add row at end", DYNAMIC, "+", [1, 1, 1, 1], TEAL, 22,
+         dynamic=True, sprite="insert-disc"),
+    anchored("grid-pointer", "Settings drag surface", DYNAMIC,
+             [image("grid-pointer", [0, 0, 0, 0], True),
+              comp("grid-pointer-button", "UIX.Button", {
+                  "ColorDrivers": [{"ColorDrive": None}],
+                  "PassThroughHorizontalMovement": False,
+                  "PassThroughVerticalMovement": False,
+              })], dynamic=True),
+    anchored("edit-frame", "Edit mode border", FILL, [
+        image("edit-frame", EDIT_OUTLINE, material="guide-material", sprite="edit-frame-sprite",
+              initial_enabled=False),
+    ]),
+    marker("insert-guide", "", TEAL),
+    marker("resize-guide", "", BLUE),
+    anchored("resize-wash", "Resizing row or column", DYNAMIC,
+             [image("resize-wash", [0.38, 0.64, 0.94, 0.14], material="guide-material",
+                    initial_enabled=False)], dynamic=True),
+    tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
+         sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
+    anchored("footer", "Settings footer", DYNAMIC, children=[
+        label("footer-help", "削除は × をダブルクリック", MUTED, 16,
+              rect_fields(12, 0, -162, 0, (0, 0), (1, 1)), "Left"),
+        tile("csv-open", "Toggle CSV", rect_fields(-150, 3, -12, -3, (1, 0), (1, 1)),
+             "CSV取り込み", control=True, sprite="control-round"),
+    ], dynamic=True),
+    anchored("csv", "CSV import", DYNAMIC, [image("csv", HEADER)], [
+        input_tile("csv-value", "CSV text", rect_fields(12, 90, -12, -44, (0, 0), (1, 1)),
+                   "", 18, "Left", multiline=True),
+        label("csv-preview", "", INK, 16, rect_fields(12, 47, -12, 85, (0, 0), (1, 0)), "Left", True, "Preview"),
+        tile("csv-header", "Ignore CSV header row", rect_fields(12, -38, 260, -5), "☑ 1行目を除外",
+             control=True, mutable=True),
+        tile("csv-apply", "Apply CSV", rect_fields(-180, 4, -12, 42, (1, 0), (1, 0)),
+             "プレビュー", GREEN, TEAL, control=True, mutable=True),
+        label("csv-status", "", MUTED, 16, rect_fields(12, 4, -188, 42, (0, 0), (1, 0)), "Left", True),
+    ], dynamic=True),
+], dynamic=False)
+CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
+CANVAS["slot"]["position"] = [197, -95, 0]
+CANVAS["slot"]["managedFields"] = []
+CELL_TEMPLATE = input_tile("cell-template", "Cell", DYNAMIC, "", dynamic=True, edit_gate=True, value_proxy=True)
+for field in ("OffsetMin", "OffsetMax"):
+    suffix = field.lower()
+    state_key = "cell-template-" + suffix + "-value"
+    binding_key = "cell-template-binding-" + suffix
+    binding = next(part for part in CELL_TEMPLATE["components"] if part["key"] == binding_key)
+    binding["fields"]["TargetField"] = "$member:" + state_key + ".Value"
+    CELL_TEMPLATE["components"] += [
+        comp(state_key, "ValueField<float2>", initial={"Value": DYNAMIC[field]}),
+        comp("cell-template-" + suffix + "-drive", "ValueCopy<float2>", {
+            "Source": "$member:" + state_key + ".Value",
+            "Target": "$member:cell-template-rect." + field,
+            "WriteBack": False,
+        }),
+    ]
+CELL_TEMPLATE["children"].append(node("cell-binding-setup", "Configure cell value", [
+    dynamic_field("cell-binding-setup", "string", "CellBindingName", "cell-template-binding-text.VariableName"),
+    dynamic_field("cell-binding-setup", "string", "CellMinName", "cell-template-binding-offsetmin.VariableName"),
+    dynamic_field("cell-binding-setup", "string", "CellMaxName", "cell-template-binding-offsetmax.VariableName"),
+]))
+TEMPLATES = node("templates", "Templates", children=[
+    axis_template("column"), axis_template("row"), CELL_TEMPLATE,
+])
+for entry in (CANVAS["children"][1], CANVAS["children"][-1]["children"][0], CELL_TEMPLATE):
+    ensure_space(entry)
+
+def dump(path, document):
+    path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+def binding(selector, drive=False):
+    return {"mode": "drive" if drive else "source", "target": selector}
+
+def add_module(modules, name, inputs, outputs=(), *, parent=None, depends=()):
+    result = {
+        "name": name, "module": name, "source": name + ".pg",
+        "bindings": {**{key: binding(value) for key, value in inputs.items()},
+                     **{key: binding(value, True) for key, value in dict(outputs).items()}},
+    }
+    if depends:
+        result["dependsOn"] = list(depends)
+    if parent:
+        result["parent"] = "$slot:" + parent
+    modules.append(result)
+
+def main():
+    write_insert_disc(PROJECT / "content" / "spreadsheet-assets" / "insert-disc.png")
+    write_edit_frame(PROJECT / "content" / "spreadsheet-assets" / "edit-frame.png")
+    document = {"schemaVersion": "1", "ownership": {"key": "hamadori-spreadsheet"}, "assets": {
+        "round-mask": {"kind": "texture", "source": "spreadsheet-assets/ui-round-fill.png"},
+        "add-disc": {"kind": "texture", "source": "spreadsheet-assets/insert-disc.png"},
+        "edit-frame": {"kind": "texture", "source": "spreadsheet-assets/edit-frame.png"},
+    },
+                **node("item", "Spreadsheet", [comp("object-root", "ObjectRoot"), comp("grab", "Grabbable")],
+                       [node("materials", "Materials", children=[
+                            material("front-material", "Front"), material("rear-material", "Back"),
+                            node("guide-material-slot", "Guide material", [
+                                comp("guide-material", "UI_UnlitMaterial", {
+                                    "Sidedness": "Front", "ZWrite": "Off", "ZTest": "LessOrEqual",
+                                    "OffsetFactor": -1, "OffsetUnits": -16,
+                                }),
+                            ]),
+                            node("round-texture-slot", "Round mask texture", [
+                                comp("round-texture", "StaticTexture2D", {"URL": "$asset:round-mask"}),
+                            ]),
+                            node("insert-texture-slot", "Insert disc texture", [
+                                comp("insert-texture", "StaticTexture2D", {"URL": "$asset:add-disc"}),
+                            ]),
+                            node("edit-frame-texture-slot", "Edit frame texture", [
+                                comp("edit-frame-texture", "StaticTexture2D", {"URL": "$asset:edit-frame"}),
+                            ]),
+                            sprite("panel-round", "Panel rounding", "round-texture", 48),
+                            sprite("control-round", "Control rounding", "round-texture", 24),
+                            sprite("insert-disc", "Insert disc", "insert-texture"),
+                            sprite("edit-frame-sprite", "Edit frame sprite", "edit-frame-texture", 48),
+                        ]),
+                        node("logic", "Logic"), node("state", "State", [
+                            comp("mode", "ValueField<int>", initial={"Value": 0}),
+                            comp("extent", "ValueField<float2>", initial={"Value": [168, 48]}),
+                        ], [
+                          node("csv-state", "CSV state", [
+                            comp("csv-open-state", "ValueField<bool>", initial={"Value": False}),
+                          ], [
+                              node("csv-skip-state", "Skip first record", [
+                                  comp("csv-skip", "ValueField<bool>", initial={"Value": True}),
+                              ]),
+                              node("csv-preview-state", "Preview", [
+                                  comp("csv-preview-ready", "ValueField<bool>", initial={"Value": False}),
+                              ], [
+                                  node("csv-preview-source-state", "Source snapshot", [
+                                      comp("csv-preview-source", "ValueField<string>", initial={"Value": ""}),
+                                  ]),
+                                  node("csv-preview-status-state", "Status", [
+                                      comp("csv-preview-status", "ValueField<string>", initial={"Value": ""}),
+                                  ]),
+                                  node("csv-preview-sample-state", "Sample", [
+                                      comp("csv-preview-sample", "ValueField<string>", initial={"Value": ""}),
+                                  ]),
+                              ]),
+                          ]),
+                          node("next-column-state", "Next column ID", [
+                              comp("next-column", "ValueField<int>", initial={"Value": 0}),
+                          ]),
+                          node("next-row-state", "Next row ID", [
+                              comp("next-row", "ValueField<int>", initial={"Value": 1}),
+                          ]),
+                          node("preview-state", "Pointer preview", [
+                              comp("preview", "ValueField<float4>", initial={"Value": [0, 0, 0, 0]}),
+                              comp("preview-text", "ValueField<string>", initial={"Value": ""}),
+                          ]),
+                          node("csv-stage", "CSV staging", children=[
+                              node("stage-columns", "Columns"), node("stage-rows", "Rows"),
+                          ]),
+                        ]), CANVAS, TEMPLATES],
+                       parent="Root", position=[0.0, 1.82, -1.56], scale=[0.00175] * 3,
+                       managedFields=[])}
+    dump(PROJECT / "content" / "spreadsheet.json", document)
+    modules = []
+    add_module(modules, "TableLayout", {
+        "Canvas": "$slot:canvas", "Columns": "$slot:columns", "Rows": "$slot:rows",
+        "Title": "$slot:title", "Footer": "$slot:footer", "CsvPanel": "$slot:csv",
+        "Grid": "$slot:grid-pointer", "LastColumn": "$slot:last-column", "LastRow": "$slot:last-row",
+        "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
+        "PanelSize": "$member:panel-size.Value", "Extent": "$member:extent.Value",
+        "Mode": "$member:mode.Value", "CsvOpen": "$member:csv-open-state.Value",
+    })
+    add_module(modules, "TableTotals", {
+        "Columns": "$slot:columns", "Rows": "$slot:rows", "Mode": "$member:mode.Value",
+    })
+    add_module(modules, "TableCsv", {
+        "Logic": "$slot:logic", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
+        "Mode": "$member:mode.Value", "CsvOpen": "$member:csv-open-state.Value",
+        "SkipHeader": "$member:csv-skip.Value", "Source": "$member:csv-value-label-text.Content",
+        "PreviewSource": "$member:csv-preview-source.Value", "PreviewReady": "$member:csv-preview-ready.Value",
+        "PreviewStatus": "$member:csv-preview-status.Value", "PreviewSample": "$member:csv-preview-sample.Value",
+        "HeaderButton": "$component:csv-header-button", "ApplyButton": "$component:csv-apply-button",
+    }, {
+        "HeaderLabel": "$member:csv-header-label-text.Content", "ApplyLabel": "$member:csv-apply-label-text.Content",
+        "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
+    })
+    add_module(modules, "TablePointer", {
+        "Control": "$component:grid-pointer-button", "Item": "$slot:item", "Logic": "$slot:logic",
+        "Columns": "$slot:columns", "Rows": "$slot:rows", "Mode": "$member:mode.Value",
+        "Extent": "$member:extent.Value", "Held": "$member:grid-pointer-button.IsPressed",
+        "Preview": "$member:preview.Value",
+        "PreviewText": "$member:preview-text.Value",
+    }, {
+        "InsertVisible": "$member:insert-guide-image.Enabled",
+        "ResizeVisible": "$member:resize-guide-image.Enabled",
+        "WashVisible": "$member:resize-wash-image.Enabled",
+        "CaptionVisible": "$member:drag-caption-image.Enabled",
+        "CaptionTextVisible": "$member:drag-caption-label-text.Enabled",
+        "InsertMin": "$member:insert-guide-rect.OffsetMin", "InsertMax": "$member:insert-guide-rect.OffsetMax",
+        "ResizeMin": "$member:resize-guide-rect.OffsetMin", "ResizeMax": "$member:resize-guide-rect.OffsetMax",
+        "WashMin": "$member:resize-wash-rect.OffsetMin", "WashMax": "$member:resize-wash-rect.OffsetMax",
+        "CaptionMin": "$member:drag-caption-rect.OffsetMin", "CaptionMax": "$member:drag-caption-rect.OffsetMax",
+        "CaptionText": "$member:drag-caption-label-text.Content",
+        "CaptionBackground": "$member:drag-caption-image.Tint",
+        "CaptionForeground": "$member:drag-caption-label-text.Color",
+    })
+    cell_modules = []
+    add_module(cell_modules, "CellInput", {
+        "Editor": "$component:cell-template-input-face-editor", "Logic": "$slot:logic",
+    })
+    dump(MODULES / "cell-modules.json", {
+        "schemaVersion": "1", "projectDirectory": ".", "parent": "$slot:cell-template",
+        "worldState": STATE, "deployState": "../../.resoloop/flux-state/spreadsheet-cell.json",
+        "modules": cell_modules,
+    })
+    main_bindings = {
+        "Logic": "$slot:logic",
+        "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",
+        "ColumnTemplate": "$slot:column-template", "RowTemplate": "$slot:row-template",
+        "CellTemplate": "$slot:cell-template",
+        "Stage": "$slot:csv-stage", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
+        "Mode": "$member:mode.Value",
+        "CsvOpen": "$member:csv-open-state.Value",
+        "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
+        "EditButton": "$component:edit-button", "SettingsButton": "$component:setup-button",
+        "CsvButton": "$component:csv-open-button",
+        "EditHover": "$member:edit-button.IsHovering", "EditPressed": "$member:edit-button.IsPressed",
+        "SettingsHover": "$member:setup-button.IsHovering", "SettingsPressed": "$member:setup-button.IsPressed",
+    }
+    add_module(modules, "Table", main_bindings, {
+        "EditText": "$member:edit-label-text.Content", "SettingsText": "$member:setup-label-text.Content",
+        "EditTint": "$member:edit-image.Tint",
+        "SettingsTint": "$member:setup-image.Tint",
+        "ShowSettingsSurface": "$member:settings-surface-image.Enabled",
+        "ShowEditFrame": "$member:edit-frame-image.Enabled",
+    }, depends=["TableLayout", "TableTotals", "TablePointer", "TableCsv"])
+    dump(MODULES / "modules.json", {
+        "schemaVersion": "1", "projectDirectory": ".", "parent": "$slot:logic",
+        "worldState": STATE, "deployState": "../../.resoloop/flux-state/spreadsheet.json",
+        "modules": modules,
+    })
+
+if __name__ == "__main__":
+    main()
