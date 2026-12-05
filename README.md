@@ -1,0 +1,2 @@
+# ResoloopTools
+主にResoloopで作られたResoniteアイテムのソース管理
