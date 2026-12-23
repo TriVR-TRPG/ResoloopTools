@@ -1,0 +1,2217 @@
+{
+  "schemaVersion": "1",
+  "ownership": {
+    "key": "trpg_initiative_tracker"
+  },
+  "slot": {
+    "key": "ini_root",
+    "name": "TRPGInitiativeTracker",
+    "parent": "Root",
+    "position": [
+      0.72,
+      1.35,
+      4.6
+    ],
+    "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "runtimeRelocatable": true
+  },
+  "components": [
+    {
+      "key": "ini_obj_root",
+      "type": "[FrooxEngine]FrooxEngine.ObjectRoot"
+    },
+    {
+      "key": "ini_grabbable",
+      "type": "[FrooxEngine]FrooxEngine.Grabbable",
+      "fields": {
+        "Scalable": true
+      }
+    },
+    {
+      "key": "ini_space",
+      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+      "fields": {
+        "SpaceName": "Panel",
+        "OnlyDirectBinding": true
+      },
+      "identityFields": [
+        "SpaceName"
+      ]
+    }
+  ],
+  "children": [
+    {
+      "slot": {
+        "key": "ini_assets",
+        "name": "Assets"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "ini_asset_circle_tex",
+            "name": "CircleTex"
+          },
+          "components": [
+            {
+              "key": "ini_circle_tex",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///cb7ba11c8a391d6c8b4b5c5122684888a6a719179996e88c954a49b6b031a845.png",
+                "PreferredProfile": "sRGB",
+                "MipMaps": false
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_asset_sprite_lg",
+            "name": "RoundedSpriteLg"
+          },
+          "components": [
+            {
+              "key": "ini_sprite_lg",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:ini_circle_tex",
+                "Borders": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "FixedSize": 24.0
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_asset_sprite_sm",
+            "name": "RoundedSpriteSm"
+          },
+          "components": [
+            {
+              "key": "ini_sprite_sm",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:ini_circle_tex",
+                "Borders": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "FixedSize": 10.0
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_asset_mat_front",
+            "name": "FrontBgMaterial"
+          },
+          "components": [
+            {
+              "key": "ini_mat_front",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Sidedness": "Front",
+                "ZWrite": "On",
+                "ZTest": "LessOrEqual",
+                "OffsetFactor": 1.0,
+                "OffsetUnits": 100.0,
+                "AlphaClip": true,
+                "AlphaCutoff": 0.01
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_asset_mat_rear",
+            "name": "RearBgMaterial"
+          },
+          "components": [
+            {
+              "key": "ini_mat_rear",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Sidedness": "Back",
+                "ZWrite": "On",
+                "ZTest": "LessOrEqual",
+                "OffsetFactor": 1.0,
+                "OffsetUnits": 100.0,
+                "AlphaClip": true,
+                "AlphaCutoff": 0.01
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "ini_state",
+        "name": "State"
+      },
+      "components": [
+        {
+          "key": "ini_vf_rev",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 0
+          }
+        },
+        {
+          "key": "ini_drv_rev",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<int>",
+          "fields": {
+            "VariableName": "World/TRPG.Chr.Revision",
+            "Target": "$member:ini_vf_rev.Value",
+            "DefaultValue": 0
+          },
+          "identityFields": [
+            "VariableName"
+          ]
+        },
+        {
+          "key": "ini_vf_list_rev",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 0
+          }
+        },
+        {
+          "key": "ini_drv_list_rev",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<int>",
+          "fields": {
+            "VariableName": "World/TRPG.Chr.ListRevision",
+            "Target": "$member:ini_vf_list_rev.Value",
+            "DefaultValue": 0
+          },
+          "identityFields": [
+            "VariableName"
+          ]
+        },
+        {
+          "key": "ini_vf_pl_rev",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 0
+          }
+        },
+        {
+          "key": "ini_drv_pl_rev",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<int>",
+          "fields": {
+            "VariableName": "World/TRPG.LocalRolesRev",
+            "Target": "$member:ini_vf_pl_rev.Value",
+            "DefaultValue": 0
+          },
+          "identityFields": [
+            "VariableName"
+          ]
+        },
+        {
+          "key": "ini_vf_view_rev",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 1
+          }
+        },
+        {
+          "key": "ini_vf_rebuild_req",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 0
+          }
+        },
+        {
+          "key": "ini_vf_reset_req",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 0
+          }
+        },
+        {
+          "key": "ini_vf_next_req",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 0
+          }
+        },
+        {
+          "key": "ini_vf_round",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 1
+          }
+        },
+        {
+          "key": "ini_vf_turn",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": 0
+          }
+        },
+        {
+          "key": "ini_dv_active",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+          "fields": {
+            "VariableName": "Panel/ActiveChrId",
+            "Value": "",
+            "OverrideOnLink": false
+          },
+          "identityFields": [
+            "VariableName"
+          ]
+        },
+        {
+          "key": "ini_round_fmt",
+          "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+          "fields": {
+            "Format": "Round {0}",
+            "Sources": [
+              "$member:ini_vf_round.Value"
+            ],
+            "Text": "$member:ini_round_lbl_txt.Content"
+          },
+          "identityFields": [
+            "Format"
+          ]
+        },
+        {
+          "key": "ini_vf_false",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "fields": {
+            "Value": false
+          }
+        },
+        {
+          "key": "ini_cp_tpl_inactive",
+          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+          "fields": {
+            "Source": "$member:ini_vf_false.Value",
+            "Target": "$slot-member:ini_templates.IsActive",
+            "WriteBack": false
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "ini_canvas",
+        "name": "Canvas"
+      },
+      "components": [
+        {
+          "key": "ini_canvas_comp",
+          "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
+          "fields": {
+            "Size": [
+              0.46,
+              0.62
+            ],
+            "UnitScale": 1000.0,
+            "PixelScale": 1.0,
+            "AcceptRemoteTouch": true,
+            "IgnoreTouchesFromBehind": true
+          }
+        },
+        {
+          "key": "ini_canvas_vlay",
+          "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
+          "fields": {
+            "PaddingTop": 12,
+            "PaddingBottom": 12,
+            "PaddingLeft": 12,
+            "PaddingRight": 12,
+            "Spacing": 8,
+            "ForceExpandWidth": true,
+            "ForceExpandHeight": false
+          }
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "ini_bg_front",
+            "name": "BackdropFront"
+          },
+          "components": [
+            {
+              "key": "ini_bg_front_rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+            },
+            {
+              "key": "ini_bg_front_ign",
+              "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
+            },
+            {
+              "key": "ini_bg_front_img",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+              "fields": {
+                "Sprite": "$component:ini_sprite_lg",
+                "Material": "$component:ini_mat_front",
+                "NineSliceSizing": "FixedSize",
+                "Tint": [
+                  0.07,
+                  0.08,
+                  0.11,
+                  1.0
+                ],
+                "InteractionTarget": true
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "ini_bg_rear",
+                "name": "BackdropRear"
+              },
+              "components": [
+                {
+                  "key": "ini_bg_rear_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_bg_rear_ign",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
+                },
+                {
+                  "key": "ini_bg_rear_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_lg",
+                    "Material": "$component:ini_mat_rear",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ],
+                    "InteractionTarget": false
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_top",
+            "name": "Header"
+          },
+          "components": [
+            {
+              "key": "ini_top_rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+            },
+            {
+              "key": "ini_top_le",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinHeight": 38,
+                "PreferredHeight": 38
+              }
+            },
+            {
+              "key": "ini_top_hlay",
+              "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+              "fields": {
+                "Spacing": 6,
+                "ForceExpandWidth": false,
+                "ForceExpandHeight": true
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "ini_title",
+                "name": "Title"
+              },
+              "components": [
+                {
+                  "key": "ini_title_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_title_txt",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 20.0,
+                    "Color": [
+                      0.97,
+                      0.97,
+                      0.44,
+                      1.0
+                    ],
+                    "HorizontalAlign": "Left",
+                    "VerticalAlign": "Middle",
+                    "ParseRichText": true,
+                    "InteractionTarget": false,
+                    "HorizontalAutoSize": true,
+                    "VerticalAutoSize": true,
+                    "AutoSizeMin": 6.0,
+                    "AutoSizeMax": 20.0,
+                    "Content": "イニシアチブ表"
+                  }
+                },
+                {
+                  "key": "ini_title_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "FlexibleWidth": 1.0
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_round_lbl",
+                "name": "RoundLabel"
+              },
+              "components": [
+                {
+                  "key": "ini_round_lbl_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_round_lbl_txt",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 18.0,
+                    "Color": [
+                      0.38,
+                      0.82,
+                      0.98,
+                      1.0
+                    ],
+                    "HorizontalAlign": "Right",
+                    "VerticalAlign": "Middle",
+                    "ParseRichText": true,
+                    "InteractionTarget": false,
+                    "HorizontalAutoSize": true,
+                    "VerticalAutoSize": true,
+                    "AutoSizeMin": 6.0,
+                    "AutoSizeMax": 18.0,
+                    "Content": "Round 1"
+                  }
+                },
+                {
+                  "key": "ini_round_lbl_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 96,
+                    "PreferredWidth": 96
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_cfg",
+            "name": "StatSelector"
+          },
+          "components": [
+            {
+              "key": "ini_cfg_rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+            },
+            {
+              "key": "ini_cfg_le",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinHeight": 32,
+                "PreferredHeight": 32
+              }
+            },
+            {
+              "key": "ini_cfg_hlay",
+              "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+              "fields": {
+                "Spacing": 6,
+                "ForceExpandWidth": false,
+                "ForceExpandHeight": true
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "ini_stat_lbl",
+                "name": "StatLabel"
+              },
+              "components": [
+                {
+                  "key": "ini_stat_lbl_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_stat_lbl_txt",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 13.0,
+                    "Color": [
+                      0.58,
+                      0.62,
+                      0.68,
+                      1.0
+                    ],
+                    "HorizontalAlign": "Left",
+                    "VerticalAlign": "Middle",
+                    "ParseRichText": true,
+                    "InteractionTarget": false,
+                    "HorizontalAutoSize": true,
+                    "VerticalAutoSize": true,
+                    "AutoSizeMin": 6.0,
+                    "AutoSizeMax": 13.0,
+                    "Content": "参照ステータス:"
+                  }
+                },
+                {
+                  "key": "ini_stat_lbl_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 102,
+                    "PreferredWidth": 102
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_stat_in",
+                "name": "StatInput"
+              },
+              "components": [
+                {
+                  "key": "ini_stat_in_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_stat_in_btn",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "ClearFocusOnPress": false,
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
+                    ],
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:ini_stat_in_img.Tint",
+                        "TintColorMode": "Additive",
+                        "NormalColor": [
+                          0.0,
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "HighlightColor": [
+                          0.07,
+                          0.08,
+                          0.11,
+                          0.0
+                        ],
+                        "PressColor": [
+                          0.13,
+                          0.15,
+                          0.19,
+                          0.0
+                        ],
+                        "DisabledColor": [
+                          0.12,
+                          0.13,
+                          0.16,
+                          1.0
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_stat_in_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
+                    ],
+                    "InteractionTarget": true
+                  }
+                },
+                {
+                  "key": "ini_stat_in_editor",
+                  "type": "[FrooxEngine]FrooxEngine.TextEditor",
+                  "fields": {
+                    "Text": "$component:ini_stat_in_txt",
+                    "Undo": true,
+                    "FinishHandling": "NullOnWhitespace"
+                  }
+                },
+                {
+                  "key": "ini_stat_in_field",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.TextField",
+                  "fields": {
+                    "Editor": "$component:ini_stat_in_editor"
+                  }
+                },
+                {
+                  "key": "ini_stat_in_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "FlexibleWidth": 1.0
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_stat_in_clip",
+                    "name": "TextClip"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_stat_in_clip_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "OffsetMin": [
+                          8,
+                          2
+                        ],
+                        "OffsetMax": [
+                          -8,
+                          -2
+                        ]
+                      }
+                    },
+                    {
+                      "key": "ini_stat_in_clip_img",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Tint": [
+                          1.0,
+                          1.0,
+                          1.0,
+                          1.0
+                        ],
+                        "InteractionTarget": false
+                      }
+                    },
+                    {
+                      "key": "ini_stat_in_clip_mask",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
+                      "fields": {
+                        "ShowMaskGraphic": false
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "ini_stat_in_txt_slot",
+                        "name": "Text"
+                      },
+                      "components": [
+                        {
+                          "key": "ini_stat_in_txt_rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                        },
+                        {
+                          "key": "ini_stat_in_txt",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 14.0,
+                            "Color": [
+                              0.88,
+                              0.88,
+                              0.88,
+                              1.0
+                            ],
+                            "HorizontalAlign": "Left",
+                            "VerticalAlign": "Middle",
+                            "ParseRichText": false,
+                            "InteractionTarget": false,
+                            "HorizontalAutoSize": true,
+                            "VerticalAutoSize": true,
+                            "AutoSizeMin": 6.0,
+                            "AutoSizeMax": 14.0,
+                            "NullContent": "<color=#6E7785>イニシアチブ</color>"
+                          },
+                          "initialFields": {
+                            "Content": "イニシアチブ"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_btn_ref",
+                "name": "BtnRefresh"
+              },
+              "components": [
+                {
+                  "key": "ini_btn_ref_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_btn_ref_btn",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "BaseColor": [
+                      0.16,
+                      0.3,
+                      0.36,
+                      1.0
+                    ],
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:ini_btn_ref_img.Tint",
+                        "TintColorMode": "Additive",
+                        "NormalColor": [
+                          0.0,
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "HighlightColor": [
+                          0.12,
+                          0.14,
+                          0.17,
+                          0.0
+                        ],
+                        "PressColor": [
+                          0.22,
+                          0.24,
+                          0.28,
+                          0.0
+                        ],
+                        "DisabledColor": [
+                          0.16,
+                          0.3,
+                          0.36,
+                          1.0
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_btn_ref_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.16,
+                      0.3,
+                      0.36,
+                      1.0
+                    ],
+                    "InteractionTarget": true
+                  }
+                },
+                {
+                  "key": "ini_btn_ref_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 58,
+                    "PreferredWidth": 58
+                  }
+                },
+                {
+                  "key": "ini_ref_trig",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                  "fields": {
+                    "Target": "$slot:ini_root",
+                    "PressedTag": "Init/Cmd.Rebuild",
+                    "ExcludeDisabled": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_btn_ref_lbl",
+                    "name": "Label"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_btn_ref_lbl_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "OffsetMin": [
+                          4,
+                          2
+                        ],
+                        "OffsetMax": [
+                          -4,
+                          -2
+                        ]
+                      }
+                    },
+                    {
+                      "key": "ini_btn_ref_lbl_txt",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 14.0,
+                        "Color": [
+                          0.38,
+                          0.82,
+                          0.98,
+                          1.0
+                        ],
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "ParseRichText": true,
+                        "InteractionTarget": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6.0,
+                        "AutoSizeMax": 14.0,
+                        "Content": "更新"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_scroll",
+            "name": "ListScroll"
+          },
+          "components": [
+            {
+              "key": "ini_scroll_vp_rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+            },
+            {
+              "key": "ini_scroll_vp_img",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+              "fields": {
+                "Tint": [
+                  0.05,
+                  0.06,
+                  0.09,
+                  0.9
+                ],
+                "InteractionTarget": true,
+                "Sprite": "$component:ini_sprite_sm",
+                "NineSliceSizing": "FixedSize"
+              }
+            },
+            {
+              "key": "ini_scroll_vp_mask",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
+              "fields": {
+                "ShowMaskGraphic": true
+              }
+            },
+            {
+              "key": "ini_scroll_vp_le",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "FlexibleHeight": 1.0
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "ini_list_container",
+                "name": "Content"
+              },
+              "components": [
+                {
+                  "key": "ini_list_container_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      1
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "Pivot": [
+                      0.5,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_list_container_scroll",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.ScrollRect",
+                  "fields": {
+                    "ViewportOverride": "$component:ini_scroll_vp_rect"
+                  }
+                },
+                {
+                  "key": "ini_list_container_vlay",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
+                  "fields": {
+                    "PaddingTop": 6.0,
+                    "PaddingBottom": 14.0,
+                    "PaddingLeft": 6.0,
+                    "PaddingRight": 6.0,
+                    "Spacing": 6.0,
+                    "ForceExpandWidth": true,
+                    "ForceExpandHeight": false
+                  }
+                },
+                {
+                  "key": "ini_list_container_fit",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.ContentSizeFitter",
+                  "fields": {
+                    "HorizontalFit": "Disabled",
+                    "VerticalFit": "PreferredSize"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "ini_ctrl",
+            "name": "Controls"
+          },
+          "components": [
+            {
+              "key": "ini_ctrl_rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+            },
+            {
+              "key": "ini_ctrl_le",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinHeight": 40,
+                "PreferredHeight": 40
+              }
+            },
+            {
+              "key": "ini_ctrl_hlay",
+              "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+              "fields": {
+                "Spacing": 8,
+                "ForceExpandWidth": false,
+                "ForceExpandHeight": true
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "ini_btn_reset",
+                "name": "BtnReset"
+              },
+              "components": [
+                {
+                  "key": "ini_btn_reset_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_btn_reset_btn",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
+                    ],
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:ini_btn_reset_img.Tint",
+                        "TintColorMode": "Additive",
+                        "NormalColor": [
+                          0.0,
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "HighlightColor": [
+                          0.12,
+                          0.14,
+                          0.17,
+                          0.0
+                        ],
+                        "PressColor": [
+                          0.22,
+                          0.24,
+                          0.28,
+                          0.0
+                        ],
+                        "DisabledColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_btn_reset_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
+                    ],
+                    "InteractionTarget": true
+                  }
+                },
+                {
+                  "key": "ini_btn_reset_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 92,
+                    "PreferredWidth": 92
+                  }
+                },
+                {
+                  "key": "ini_rst_trig",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                  "fields": {
+                    "Target": "$slot:ini_root",
+                    "PressedTag": "Init/Cmd.Reset",
+                    "ExcludeDisabled": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_btn_reset_lbl",
+                    "name": "Label"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_btn_reset_lbl_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "OffsetMin": [
+                          4,
+                          2
+                        ],
+                        "OffsetMax": [
+                          -4,
+                          -2
+                        ]
+                      }
+                    },
+                    {
+                      "key": "ini_btn_reset_lbl_txt",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 15.0,
+                        "Color": [
+                          0.88,
+                          0.88,
+                          0.88,
+                          1.0
+                        ],
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "ParseRichText": true,
+                        "InteractionTarget": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6.0,
+                        "AutoSizeMax": 15.0,
+                        "Content": "リセット"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_btn_next",
+                "name": "BtnNext"
+              },
+              "components": [
+                {
+                  "key": "ini_btn_next_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_btn_next_btn",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "BaseColor": [
+                      0.28,
+                      0.29,
+                      0.17,
+                      1.0
+                    ],
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:ini_btn_next_img.Tint",
+                        "TintColorMode": "Additive",
+                        "NormalColor": [
+                          0.0,
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "HighlightColor": [
+                          0.12,
+                          0.14,
+                          0.17,
+                          0.0
+                        ],
+                        "PressColor": [
+                          0.22,
+                          0.24,
+                          0.28,
+                          0.0
+                        ],
+                        "DisabledColor": [
+                          0.28,
+                          0.29,
+                          0.17,
+                          1.0
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_btn_next_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.28,
+                      0.29,
+                      0.17,
+                      1.0
+                    ],
+                    "InteractionTarget": true
+                  }
+                },
+                {
+                  "key": "ini_btn_next_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "FlexibleWidth": 1.0
+                  }
+                },
+                {
+                  "key": "ini_nxt_trig",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                  "fields": {
+                    "Target": "$slot:ini_root",
+                    "PressedTag": "Init/Cmd.NextTurn",
+                    "ExcludeDisabled": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_btn_next_lbl",
+                    "name": "Label"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_btn_next_lbl_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "OffsetMin": [
+                          4,
+                          2
+                        ],
+                        "OffsetMax": [
+                          -4,
+                          -2
+                        ]
+                      }
+                    },
+                    {
+                      "key": "ini_btn_next_lbl_txt",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 17.0,
+                        "Color": [
+                          0.97,
+                          0.97,
+                          0.44,
+                          1.0
+                        ],
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "ParseRichText": true,
+                        "InteractionTarget": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6.0,
+                        "AutoSizeMax": 17.0,
+                        "Content": "次の手番 ▶"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "ini_templates",
+        "name": "Templates"
+      },
+      "components": [
+        {
+          "key": "ini_tpl_blk",
+          "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+          "fields": {
+            "SpaceName": "World",
+            "OnlyDirectBinding": true
+          },
+          "identityFields": [
+            "SpaceName"
+          ]
+        },
+        {
+          "key": "ini_tpl_pnl_blk",
+          "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+          "fields": {
+            "SpaceName": "Panel",
+            "OnlyDirectBinding": true
+          },
+          "identityFields": [
+            "SpaceName"
+          ]
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "ini_tpl_row",
+            "name": "TplInitRow"
+          },
+          "components": [
+            {
+              "key": "ini_r_space",
+              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+              "fields": {
+                "SpaceName": "Row",
+                "OnlyDirectBinding": true
+              },
+              "identityFields": [
+                "SpaceName"
+              ]
+            },
+            {
+              "key": "ini_r_rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+            },
+            {
+              "key": "ini_r_le",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinHeight": 46,
+                "PreferredHeight": 46
+              }
+            },
+            {
+              "key": "ini_r_bg_img",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+              "fields": {
+                "Sprite": "$component:ini_sprite_sm",
+                "NineSliceSizing": "FixedSize",
+                "Tint": [
+                  0.17,
+                  0.18,
+                  0.21,
+                  1.0
+                ],
+                "InteractionTarget": true
+              }
+            },
+            {
+              "key": "ini_r_row_mask",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
+              "fields": {
+                "ShowMaskGraphic": true
+              }
+            },
+            {
+              "key": "ini_r_hlay",
+              "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+              "fields": {
+                "PaddingTop": 4,
+                "PaddingBottom": 4,
+                "PaddingLeft": 6,
+                "PaddingRight": 8,
+                "Spacing": 6,
+                "ForceExpandWidth": false,
+                "ForceExpandHeight": true
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "ini_r_dv",
+                "name": "RowDV"
+              },
+              "components": [
+                {
+                  "key": "ini_r_id_dv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "Row/Id",
+                    "Value": "",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "ini_r_ds_dv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "VariableName": "Row/DataSlot",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "ini_r_val_dv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+                  "fields": {
+                    "VariableName": "Row/InitVal",
+                    "Value": 0,
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "ini_r_val_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "{0}",
+                    "Sources": [
+                      "$member:ini_r_val_dv.Value"
+                    ],
+                    "Text": "$member:ini_r_val_txt.Content"
+                  },
+                  "identityFields": [
+                    "Format"
+                  ]
+                },
+                {
+                  "key": "ini_r_col_drv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                  "fields": {
+                    "Target": "$member:ini_r_acc_img.Tint",
+                    "DefaultValue": [
+                      0.38,
+                      0.82,
+                      0.98,
+                      1.0
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_r_col_vn",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "World/TRPG.Chr.ById.{0}.Color",
+                    "Sources": [
+                      "$member:ini_r_id_dv.Value"
+                    ],
+                    "Text": "$member:ini_r_col_drv.VariableName"
+                  },
+                  "identityFields": [
+                    "Format"
+                  ]
+                },
+                {
+                  "key": "ini_r_img_drv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariableDriver<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "Target": "$member:ini_r_icon_raw.Texture"
+                  }
+                },
+                {
+                  "key": "ini_r_img_vn",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "World/TRPG.Chr.ById.{0}.Image",
+                    "Sources": [
+                      "$member:ini_r_id_dv.Value"
+                    ],
+                    "Text": "$member:ini_r_img_drv.VariableName"
+                  },
+                  "identityFields": [
+                    "Format"
+                  ]
+                },
+                {
+                  "key": "ini_r_name_drv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
+                  "fields": {
+                    "Target": "$member:ini_r_name_txt.Content",
+                    "DefaultValue": "Character"
+                  }
+                },
+                {
+                  "key": "ini_r_name_vn",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "World/TRPG.Chr.ById.{0}.Name",
+                    "Sources": [
+                      "$member:ini_r_id_dv.Value"
+                    ],
+                    "Text": "$member:ini_r_name_drv.VariableName"
+                  },
+                  "identityFields": [
+                    "Format"
+                  ]
+                },
+                {
+                  "key": "ini_r_vis_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+                  "initialFields": {
+                    "Value": -1
+                  }
+                },
+                {
+                  "key": "ini_r_vis_drv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<int>",
+                  "fields": {
+                    "Target": "$member:ini_r_vis_vf.Value",
+                    "DefaultValue": -1
+                  }
+                },
+                {
+                  "key": "ini_r_vis_vn",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "World/TRPG.Chr.ById.{0}.Visibility",
+                    "Sources": [
+                      "$member:ini_r_id_dv.Value"
+                    ],
+                    "Text": "$member:ini_r_vis_drv.VariableName"
+                  },
+                  "identityFields": [
+                    "Format"
+                  ]
+                },
+                {
+                  "key": "ini_r_is_pub_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "ini_r_is_res_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "ini_r_is_gm_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "ini_r_loc_ok_dv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                  "fields": {
+                    "VariableName": "Row/LocalAllowed",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "ini_r_loc_ok_uov",
+                  "type": "[FrooxEngine]FrooxEngine.ValueUserOverride<bool>",
+                  "fields": {
+                    "Default": false,
+                    "CreateOverrideOnWrite": true,
+                    "ClearOnUserLeave": true,
+                    "PersistentOverrides": false,
+                    "Target": "$member:ini_r_loc_ok_dv.Value"
+                  }
+                },
+                {
+                  "key": "ini_r_res_ok_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "ini_r_eq_pub",
+                  "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<int>",
+                  "fields": {
+                    "TargetValue": "$member:ini_r_vis_vf.Value",
+                    "Reference": 0,
+                    "Target": "$member:ini_r_is_pub_vf.Value"
+                  }
+                },
+                {
+                  "key": "ini_r_eq_gmo",
+                  "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<int>",
+                  "fields": {
+                    "TargetValue": "$member:ini_r_vis_vf.Value",
+                    "Reference": 1,
+                    "Target": "$slot-member:ini_r_badge_gm.IsActive"
+                  }
+                },
+                {
+                  "key": "ini_r_eq_res",
+                  "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<int>",
+                  "fields": {
+                    "TargetValue": "$member:ini_r_vis_vf.Value",
+                    "Reference": 2,
+                    "Target": "$member:ini_r_is_res_vf.Value"
+                  }
+                },
+                {
+                  "key": "ini_r_is_gm_drv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+                  "fields": {
+                    "VariableName": "World/TRPG.IsGM",
+                    "Target": "$member:ini_r_is_gm_vf.Value",
+                    "DefaultValue": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "ini_r_res_ok_cond",
+                  "type": "[FrooxEngine]FrooxEngine.MultiBoolConditionDriver",
+                  "fields": {
+                    "Mode": "All",
+                    "Target": "$member:ini_r_res_ok_vf.Value",
+                    "Conditions": [
+                      {
+                        "Field": "$member:ini_r_is_res_vf.Value"
+                      },
+                      {
+                        "Field": "$member:ini_r_loc_ok_dv.Value"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_r_vis_cond",
+                  "type": "[FrooxEngine]FrooxEngine.MultiBoolConditionDriver",
+                  "fields": {
+                    "Mode": "Any",
+                    "Target": "$slot-member:ini_tpl_row.IsActive",
+                    "Conditions": [
+                      {
+                        "Field": "$member:ini_r_is_pub_vf.Value"
+                      },
+                      {
+                        "Field": "$member:ini_r_is_gm_vf.Value"
+                      },
+                      {
+                        "Field": "$member:ini_r_res_ok_vf.Value"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "ini_r_res_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:ini_r_is_res_vf.Value",
+                    "Target": "$slot-member:ini_r_badge_res.IsActive",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "ini_r_cur_id_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "ini_r_is_cur_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "ini_r_cur_drv",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
+                  "fields": {
+                    "VariableName": "Panel/ActiveChrId",
+                    "Target": "$member:ini_r_cur_id_vf.Value",
+                    "DefaultValue": ""
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "ini_r_cur_eq",
+                  "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                  "fields": {
+                    "TargetValue": "$member:ini_r_cur_id_vf.Value",
+                    "Target": "$member:ini_r_is_cur_vf.Value"
+                  }
+                },
+                {
+                  "key": "ini_r_cur_ref",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<string>",
+                  "fields": {
+                    "Source": "$member:ini_r_id_dv.Value",
+                    "Target": "$member:ini_r_cur_eq.Reference",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "ini_r_cur_bg",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                  "fields": {
+                    "TrueValue": [
+                      0.28,
+                      0.29,
+                      0.17,
+                      1.0
+                    ],
+                    "FalseValue": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
+                    ],
+                    "TargetField": "$member:ini_r_bg_img.Tint"
+                  }
+                },
+                {
+                  "key": "ini_r_cur_bg_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:ini_r_is_cur_vf.Value",
+                    "Target": "$member:ini_r_cur_bg.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "ini_r_cur_mk",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "TrueValue": "▶",
+                    "FalseValue": "",
+                    "TargetField": "$member:ini_r_mark_txt.Content"
+                  }
+                },
+                {
+                  "key": "ini_r_cur_mk_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:ini_r_is_cur_vf.Value",
+                    "Target": "$member:ini_r_cur_mk.State",
+                    "WriteBack": false
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_r_mark",
+                "name": "TurnMark"
+              },
+              "components": [
+                {
+                  "key": "ini_r_mark_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_r_mark_txt",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 18.0,
+                    "Color": [
+                      0.97,
+                      0.97,
+                      0.44,
+                      1.0
+                    ],
+                    "HorizontalAlign": "Center",
+                    "VerticalAlign": "Middle",
+                    "ParseRichText": true,
+                    "InteractionTarget": false,
+                    "HorizontalAutoSize": true,
+                    "VerticalAutoSize": true,
+                    "AutoSizeMin": 6.0,
+                    "AutoSizeMax": 18.0,
+                    "Content": ""
+                  }
+                },
+                {
+                  "key": "ini_r_mark_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 22,
+                    "PreferredWidth": 22
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_r_acc",
+                "name": "Accent"
+              },
+              "components": [
+                {
+                  "key": "ini_r_acc_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_r_acc_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 5,
+                    "PreferredWidth": 5
+                  }
+                },
+                {
+                  "key": "ini_r_acc_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0.38,
+                      0.82,
+                      0.98,
+                      1.0
+                    ],
+                    "InteractionTarget": false
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_r_icon",
+                "name": "Icon"
+              },
+              "components": [
+                {
+                  "key": "ini_r_icon_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_r_icon_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 38,
+                    "PreferredWidth": 38
+                  }
+                },
+                {
+                  "key": "ini_r_icon_bg",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ],
+                    "InteractionTarget": false
+                  }
+                },
+                {
+                  "key": "ini_r_icon_mask",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
+                  "fields": {
+                    "ShowMaskGraphic": true
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_r_icon_r",
+                    "name": "Raw"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_r_ir_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                    },
+                    {
+                      "key": "ini_r_icon_raw",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RawImage",
+                      "fields": {
+                        "PreserveAspect": true,
+                        "InteractionTarget": false
+                      }
+                    },
+                    {
+                      "key": "ini_r_icon_raw_vis",
+                      "type": "[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "TargetReference": "$member:ini_r_icon_raw.Texture",
+                        "Target": "$member:ini_r_icon_raw.Enabled",
+                        "Invert": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_r_name",
+                "name": "Name"
+              },
+              "components": [
+                {
+                  "key": "ini_r_name_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_r_name_txt",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 17.0,
+                    "Color": [
+                      0.88,
+                      0.88,
+                      0.88,
+                      1.0
+                    ],
+                    "HorizontalAlign": "Left",
+                    "VerticalAlign": "Middle",
+                    "ParseRichText": true,
+                    "InteractionTarget": false,
+                    "HorizontalAutoSize": true,
+                    "VerticalAutoSize": true,
+                    "AutoSizeMin": 6.0,
+                    "AutoSizeMax": 17.0,
+                    "Content": "Character"
+                  }
+                },
+                {
+                  "key": "ini_r_name_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 100,
+                    "FlexibleWidth": 1.0
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_r_badge_gm",
+                "name": "BadgeGM"
+              },
+              "components": [
+                {
+                  "key": "ini_r_bgm_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_r_bgm_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 42,
+                    "PreferredWidth": 42
+                  }
+                },
+                {
+                  "key": "ini_r_bgm_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.29,
+                      0.18,
+                      0.39,
+                      1.0
+                    ],
+                    "InteractionTarget": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_r_bgm_lbl",
+                    "name": "Label"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_r_bgm_lbl_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                    },
+                    {
+                      "key": "ini_r_bgm_lbl_txt",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 12.0,
+                        "Color": [
+                          0.73,
+                          0.39,
+                          0.95,
+                          1.0
+                        ],
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "ParseRichText": true,
+                        "InteractionTarget": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6.0,
+                        "AutoSizeMax": 12.0,
+                        "Content": "GM"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_r_badge_res",
+                "name": "BadgeRestricted"
+              },
+              "components": [
+                {
+                  "key": "ini_r_bres_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_r_bres_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 46,
+                    "PreferredWidth": 46
+                  }
+                },
+                {
+                  "key": "ini_r_bres_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.28,
+                      0.22,
+                      0.16,
+                      1.0
+                    ],
+                    "InteractionTarget": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_r_bres_lbl",
+                    "name": "Label"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_r_bres_lbl_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                    },
+                    {
+                      "key": "ini_r_bres_lbl_txt",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 11.0,
+                        "Color": [
+                          0.9,
+                          0.62,
+                          0.31,
+                          1.0
+                        ],
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "ParseRichText": true,
+                        "InteractionTarget": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6.0,
+                        "AutoSizeMax": 11.0,
+                        "Content": "PL限定"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "ini_r_vbox",
+                "name": "InitBox"
+              },
+              "components": [
+                {
+                  "key": "ini_r_vb_rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                },
+                {
+                  "key": "ini_r_vb_le",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                  "fields": {
+                    "MinWidth": 52,
+                    "PreferredWidth": 52
+                  }
+                },
+                {
+                  "key": "ini_r_vb_img",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:ini_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ],
+                    "InteractionTarget": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_r_val",
+                    "name": "Val"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_r_val_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+                    },
+                    {
+                      "key": "ini_r_val_txt",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 19.0,
+                        "Color": [
+                          0.97,
+                          0.97,
+                          0.44,
+                          1.0
+                        ],
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "ParseRichText": true,
+                        "InteractionTarget": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6.0,
+                        "AutoSizeMax": 19.0,
+                        "Content": "0"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "ini_flux",
+        "name": "Flux"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "initiative-structure",
+      "assertions": [
+        {
+          "target": "$slot:ini_root",
+          "exists": true
+        },
+        {
+          "target": "$slot:ini_canvas",
+          "exists": true
+        },
+        {
+          "target": "$slot:ini_list_container",
+          "exists": true
+        },
+        {
+          "target": "$member:ini_mat_front.ZWrite",
+          "expected": "On"
+        },
+        {
+          "target": "$member:ini_mat_rear.Sidedness",
+          "expected": "Back"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+module PlayerConfigCore
+
+in GMDataSlot: Slot element
+in PLsSlot: Slot element
+in StagingSlot: Slot element
+in PLContainer: Slot element
+in UserContainer: Slot element
+in TplPL: Slot element
+in TplPlayerRow: Slot element
+in TplUserRow: Slot element
+in GMUser: User mutable
+in GMUserId: string mutable
+in GMNames: string mutable
+in GMCount: int mutable
+in NullUser: User
+in WorldIsGM: bool mutable
+in WorldIsPL: bool mutable
+in WorldLocalPLNum: int mutable
+in WorldLocalRolesRev: int mutable
+in PLCount: int mutable
+in PLRev: int mutable
+in AddPlReq: int mutable
+in RemPlReq: int mutable
+in UsersRev: int mutable
+in RefreshUsersReq: int mutable
+in ActionInt: int
+in PickTarget: int mutable
+in EditMode: bool
+in ActionUid: string
+in ActionUname: string
+
+out CanvasSize: float2
+out CanvasPos: float3
+
+where {
+    local _plSlot: Slot;
+    local _usrRow: Slot;
+    local _plIdx: int;
+    local _plNum: int;
+    local _myId: string;
+    local _uIter: User;
+    local _uUid: string;
+    local _uName: string;
+    local _idx: int;
+    local _cnt: int;
+    local _joined: string;
+    local _nm: string;
+    local _leadId: string;
+    local _anyPl: bool;
+    local _myPl: int;
+    local _dirty: bool;
+    local _found: bool;
+    local _chkUid: string;
+
+    _gmIds = GMDataSlot->~read<FrooxEngine.SyncFieldList<string>>("PlayerCfg/GMUserIds").Value;
+    _gmNamesList = GMDataSlot->~read<FrooxEngine.SyncFieldList<string>>("PlayerCfg/GMUserNames").Value;
+
+    // --- Helper: check whether _chkUid is currently present as a non-headless user ---
+    _checkUserPresent = impulse {
+        _found <- false;
+        switch ForEachObject<System.Collections.Generic.IReadOnlyCollection<User>, User>(Collection=Users, Reverse=false)
+        | LoopIteration Fcp |> impulse {
+            _uIter <- Fcp.Element;
+            if (not _found) and (not IsNull<User>(_uIter)) then impulse {
+                _isHeadless = EnumToInt<Renderite.Shared.HeadOutputDevice>(Value=UserHeadOutputDevice(User=_uIter)) == 1;
+                if not _isHeadless then impulse {
+                    _uName <- UserUsername(User=_uIter);
+                    _rawU = UserUserID(User=_uIter);
+                    _uUid <- if StringLength(A=_rawU) > 0 then _rawU else _uName;
+                    if _uUid == _chkUid then impulse {
+                        _found <- true;
+                    };
+                };
+            };
+        };
+    };
+
+    // --- Helper: rebuild GM summary (Count, Names, Leader User/UserId) from _gmIds & _gmNamesList ---
+    _rebuildGM = impulse {
+        if not IsNull<FrooxEngine.SyncFieldList<string>>(_gmIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_gmNamesList) then impulse {
+            _cnt <- Count<FrooxEngine.SyncFieldList<string>, string>(_gmIds);
+            GMCount <- _cnt;
+            _joined <- "";
+            switch For(Count=_cnt, Reverse=false)
+            | LoopIteration Fgn |> impulse {
+                _nm <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmNamesList, Index=Fgn.Iteration);
+                _joined <- if Fgn.Iteration == 0 then _nm else ConcatenateString(ConcatenateString(_joined, ", "), _nm);
+            };
+            GMNames <- _joined;
+            if _cnt > 0 then impulse {
+                _leadId <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmIds, Index=0);
+                GMUserId <- _leadId;
+                GMUser <- UserFromID(UserId=_leadId, MachineId="");
+            } else impulse {
+                GMUserId <- "";
+                GMUser <- NullUser;
+            };
+        };
+    };
+
+    // --- Helper: rebuild PL summary for _plSlot ---
+    _rebuildPL = impulse {
+        if not IsNull<Slot>(_plSlot) then impulse {
+            _pIds = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserIds").Value;
+            _pNames = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserNames").Value;
+            if not IsNull<FrooxEngine.SyncFieldList<string>>(_pIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_pNames) then impulse {
+                _cnt <- Count<FrooxEngine.SyncFieldList<string>, string>(_pIds);
+                _plSlot->~write("TRPGPl/Count", _cnt);
+                _joined <- "";
+                switch For(Count=_cnt, Reverse=false)
+                | LoopIteration Fpn |> impulse {
+                    _nm <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_pNames, Index=Fpn.Iteration);
+                    _joined <- if Fpn.Iteration == 0 then _nm else ConcatenateString(ConcatenateString(_joined, ", "), _nm);
+                };
+                _plSlot->~write("TRPGPl/Names", _joined);
+                if _cnt > 0 then impulse {
+                    _leadId <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_pIds, Index=0);
+                    _plSlot->~write("TRPGPl/LeaderUserId", _leadId);
+                    _plSlot->~write("TRPGPl/User", UserFromID(UserId=_leadId, MachineId=""));
+                } else impulse {
+                    _plSlot->~write("TRPGPl/LeaderUserId", "");
+                    _plSlot->~write("TRPGPl/User", NullUser);
+                };
+            };
+        };
+    };
+
+    // --- Helper: sync UI rows in PLContainer (HostUser only) ---
+    _syncPlayerRows = impulse {
+        if PLContainer->ChildrenCount != PLCount then impulse {
+            DestroySlotChildren(Instance=PLContainer, PreserveAssets=false);
+            switch For(Count=PLCount, Reverse=false)
+            | LoopIteration Fpr |> impulse {
+                bind _dpr = DuplicateSlot(Template=TplPlayerRow, OverrideParent=PLContainer).Next;
+                _plSlot <- _dpr.Duplicate;
+                _plSlot->~write("Row/PLNum", Fpr.Iteration + 1);
+            };
+        };
+    };
+
+    // --- Helper: add one PL data slot (caller updates PLCount) ---
+    _addOnePL = impulse {
+        _plNum <- PLsSlot->ChildrenCount + 1;
+        bind _dpl = DuplicateSlot(Template=TplPL, OverrideParent=StagingSlot).Next;
+        _plSlot <- _dpl.Duplicate;
+        _plSlot->~write("TRPGPl/Number", _plNum);
+        bind _mvpl = SetParent(Instance=_plSlot, NewParent=PLsSlot, PreserveGlobalPosition=false).Next;
+    };
+
+    // --- Helper: sync session user list (HostUser only, excluding Headless) ---
+    _syncSessionUsers = impulse {
+        DestroySlotChildren(Instance=UserContainer, PreserveAssets=false);
+        switch ForEachObject<System.Collections.Generic.IReadOnlyCollection<User>, User>(Collection=Users, Reverse=false)
+        | LoopIteration Fu |> impulse {
+            _uIter <- Fu.Element;
+            if not IsNull<User>(_uIter) then impulse {
+                _isHeadless = EnumToInt<Renderite.Shared.HeadOutputDevice>(Value=UserHeadOutputDevice(User=_uIter)) == 1;
+                if not _isHeadless then impulse {
+                    _uName <- UserUsername(User=_uIter);
+                    _rawU = UserUserID(User=_uIter);
+                    _uUid <- if StringLength(A=_rawU) > 0 then _rawU else _uName;
+                    bind _dur = DuplicateSlot(Template=TplUserRow, OverrideParent=UserContainer).Next;
+                    _usrRow <- _dur.Duplicate;
+                    _usrRow->~write("Row/UserId", _uUid);
+                    _usrRow->~write("Row/UserName", _uName);
+                };
+            };
+        };
+        UsersRev <- UsersRev + 1;
+    };
+
+    // --- Client-local picker highlight sync (updates Row/InTarget for each user row against local PickTarget) ---
+    _syncPickerLights = impulse {
+        if PickTarget > PLsSlot->ChildrenCount then impulse {
+            PickTarget <- -1;
+        };
+        if PickTarget >= 0 then impulse {
+            if PickTarget > 0 then impulse {
+                _plSlot <- PLsSlot->GetChild(PickTarget - 1);
+            };
+            if (PickTarget == 0) or not IsNull<Slot>(_plSlot) then impulse {
+                _targetIds = if PickTarget == 0 then _gmIds else _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserIds").Value;
+                switch For(Count=UserContainer->ChildrenCount, Reverse=false)
+                | LoopIteration Fpu |> impulse {
+                    _usrRow <- UserContainer->GetChild(Fpu.Iteration);
+                    if not IsNull<Slot>(_usrRow) then impulse {
+                        _uUid <- _usrRow->~read<string>("Row/UserId").Value;
+                        _inTgt = (not IsNull<FrooxEngine.SyncFieldList<string>>(_targetIds))
+                            and ContainsObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_targetIds, Value=_uUid);
+                        _usrRow->~write("Row/InTarget", _inTgt);
+                    };
+                };
+            };
+        };
+    };
+
+    _initHost = impulse {
+        if PLsSlot->ChildrenCount == 0 then impulse {
+            switch For(Count=4, Reverse=false)
+            | LoopIteration Finit |> _addOnePL;
+            PLCount <- PLsSlot->ChildrenCount;
+        } else impulse {
+            if PLCount != PLsSlot->ChildrenCount then impulse {
+                PLCount <- PLsSlot->ChildrenCount;
+            };
+        };
+        // Prune stale UserIds from previous sessions and rebuild all User refs / IconUris / summaries
+        if not IsNull<FrooxEngine.SyncFieldList<string>>(_gmIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_gmNamesList) then impulse {
+            switch For(Count=Count<FrooxEngine.SyncFieldList<string>, string>(_gmIds), Reverse=true)
+            | LoopIteration Fpg0 |> impulse {
+                _chkUid <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmIds, Index=Fpg0.Iteration);
+                _checkUserPresent;
+                if not _found then impulse {
+                    RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmIds, Index=Fpg0.Iteration);
+                    if Fpg0.Iteration < Count<FrooxEngine.SyncFieldList<string>, string>(_gmNamesList) then impulse {
+                        RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmNamesList, Index=Fpg0.Iteration);
+                    };
+                };
+            };
+        };
+        _rebuildGM;
+        switch For(Count=PLsSlot->ChildrenCount, Reverse=false)
+        | LoopIteration Fpi0 |> impulse {
+            _plSlot <- PLsSlot->GetChild(Fpi0.Iteration);
+            if not IsNull<Slot>(_plSlot) then impulse {
+                _pIds = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserIds").Value;
+                _pNames = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserNames").Value;
+                if not IsNull<FrooxEngine.SyncFieldList<string>>(_pIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_pNames) then impulse {
+                    switch For(Count=Count<FrooxEngine.SyncFieldList<string>, string>(_pIds), Reverse=true)
+                    | LoopIteration Fpi1 |> impulse {
+                        _chkUid <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_pIds, Index=Fpi1.Iteration);
+                        _checkUserPresent;
+                        if not _found then impulse {
+                            RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_pIds, Index=Fpi1.Iteration);
+                            if Fpi1.Iteration < Count<FrooxEngine.SyncFieldList<string>, string>(_pNames) then impulse {
+                                RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_pNames, Index=Fpi1.Iteration);
+                            };
+                        };
+                    };
+                };
+                _rebuildPL;
+            };
+        };
+        PLRev <- PLRev + 1;
+        _syncPlayerRows;
+        _syncSessionUsers;
+    };
+
+    // --- Per-client local role sync (runs on EVERY client; multi-user GM & PL supported!) ---
+    _syncLocalRoles = impulse {
+        _me = LocalUser;
+        _rawUid = UserUserID(User=_me);
+        _myId <- if StringLength(A=_rawUid) > 0 then _rawUid else UserUsername(User=_me);
+        _hasMyId = StringLength(A=_myId) > 0;
+        _isMeGM = _hasMyId and (not IsNull<FrooxEngine.SyncFieldList<string>>(_gmIds))
+            and ContainsObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmIds, Value=_myId);
+        WorldIsGM <- _isMeGM;
+        _anyPl <- false;
+        _myPl <- 0;
+        switch For(Count=PLsSlot->ChildrenCount, Reverse=false)
+        | LoopIteration Fpl |> impulse {
+            _plSlot <- PLsSlot->GetChild(Fpl.Iteration);
+            if not IsNull<Slot>(_plSlot) then impulse {
+                _pIds = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserIds").Value;
+                _isMePl = _hasMyId and (not IsNull<FrooxEngine.SyncFieldList<string>>(_pIds))
+                    and ContainsObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_pIds, Value=_myId);
+                _plSlot->~write("TRPGPl/IsMe", _isMePl);
+                if _isMePl then impulse {
+                    _anyPl <- true;
+                    if _myPl == 0 then impulse {
+                        _myPl <- Fpl.Iteration + 1;
+                    };
+                };
+            };
+        };
+        WorldIsPL <- _anyPl;
+        WorldLocalPLNum <- _myPl;
+        WorldLocalRolesRev <- WorldLocalRolesRev + 1;
+    };
+
+    // --- Continuous per-client dynamic Canvas height (top edge anchored at Y=+0.1615 so it grows/shrinks downward only!) ---
+    _uCnt = if UserContainer->ChildrenCount > 0 then UserContainer->ChildrenCount else 1;
+    _pCnt = if PLCount > 0 then PLCount else 1;
+    _rawHPx = if PickTarget >= 0 then 119 + (47 * _uCnt) else 127 + (49 * _pCnt);
+    _clampedHPx = if _rawHPx > 740 then 740 else _rawHPx;
+    _hMeters = Cast_int_To_float(Input=_clampedHPx) / 1000.0f;
+    CanvasSize = Pack_Float2(X=0.43f, Y=_hMeters);
+    CanvasPos = Pack_Float3(X=0.0f, Y=0.1615f - (_hMeters * 0.5f), Z=0.0f);
+
+    // --- Auto-close user picker when EditMode is turned OFF ---
+    _onEditModeChanged = impulse {
+        if (not EditMode) and (PickTarget >= 0) then impulse {
+            PickTarget <- -1;
+        };
+    };
+
+    OnStart(OnlyHost=true, Trigger=_initHost);
+    OnStart(OnlyHost=false, Trigger=_syncLocalRoles);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=PLCount, OnChanged=_syncPlayerRows);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=RefreshUsersReq, OnChanged=_syncSessionUsers);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=AddPlReq, OnChanged=impulse {
+        _addOnePL;
+        PLCount <- PLsSlot->ChildrenCount;
+        PLRev <- PLRev + 1;
+    });
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=RemPlReq, OnChanged=impulse {
+        if PLsSlot->ChildrenCount > 1 then impulse {
+            _plIdx <- PLsSlot->ChildrenCount - 1;
+            _plSlot <- PLsSlot->GetChild(_plIdx);
+            if not IsNull<Slot>(_plSlot) then impulse {
+                DestroySlot(Instance=_plSlot, PreserveAssets=false);
+                PLCount <- _plIdx;
+                PLRev <- PLRev + 1;
+            };
+        };
+    });
+    FireOnLocalValueChange<bool>(Value=EditMode, OnChange=_onEditModeChanged);
+    FireOnLocalValueChange<int>(Value=PLRev, OnChange=impulse {
+        _syncLocalRoles;
+        _syncPickerLights;
+    });
+    FireOnLocalValueChange<int>(Value=PickTarget, OnChange=_syncPickerLights);
+    FireOnLocalValueChange<int>(Value=UsersRev, OnChange=_syncPickerLights);
+
+    // --- Auto-refresh session user list on join ---
+    switch UserJoined(OnlyHost=true)
+    | OnJoined Uj |> _syncSessionUsers;
+
+    // --- Auto-cleanup when a user leaves the session (HostUser only) ---
+    switch UserLeft(OnlyHost=true)
+    | OnLeft Ul |> impulse {
+        _lu = Ul.LeftUser;
+        if not IsNull<User>(_lu) then impulse {
+            _lUid = UserUserID(User=_lu);
+            _myId <- if StringLength(A=_lUid) > 0 then _lUid else UserUsername(User=_lu);
+            _dirty <- false;
+            if not IsNull<FrooxEngine.SyncFieldList<string>>(_gmIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_gmNamesList) then impulse {
+                switch For(Count=Count<FrooxEngine.SyncFieldList<string>, string>(_gmIds), Reverse=true)
+                | LoopIteration Flg |> impulse {
+                    _uUid <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmIds, Index=Flg.Iteration);
+                    if _uUid == _myId then impulse {
+                        RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmIds, Index=Flg.Iteration);
+                        if Flg.Iteration < Count<FrooxEngine.SyncFieldList<string>, string>(_gmNamesList) then impulse {
+                            RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmNamesList, Index=Flg.Iteration);
+                        };
+                        _dirty <- true;
+                    };
+                };
+                if _dirty then impulse {
+                    _rebuildGM;
+                };
+            };
+            switch For(Count=PLsSlot->ChildrenCount, Reverse=false)
+            | LoopIteration Flp |> impulse {
+                _plSlot <- PLsSlot->GetChild(Flp.Iteration);
+                if not IsNull<Slot>(_plSlot) then impulse {
+                    _pIds = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserIds").Value;
+                    _pNames = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserNames").Value;
+                    if not IsNull<FrooxEngine.SyncFieldList<string>>(_pIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_pNames) then impulse {
+                        _found <- false;
+                        switch For(Count=Count<FrooxEngine.SyncFieldList<string>, string>(_pIds), Reverse=true)
+                        | LoopIteration Flp2 |> impulse {
+                            _uUid <- GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_pIds, Index=Flp2.Iteration);
+                            if _uUid == _myId then impulse {
+                                RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_pIds, Index=Flp2.Iteration);
+                                if Flp2.Iteration < Count<FrooxEngine.SyncFieldList<string>, string>(_pNames) then impulse {
+                                    RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_pNames, Index=Flp2.Iteration);
+                                };
+                                _found <- true;
+                                _dirty <- true;
+                            };
+                        };
+                        if _found then impulse {
+                            _rebuildPL;
+                        };
+                    };
+                };
+            };
+            if _dirty then impulse {
+                PLRev <- PLRev + 1;
+            };
+        };
+        _syncSessionUsers;
+    };
+
+    // --- Add / Remove PL slot (serialized to HostUser to prevent concurrent slot creation/destruction races) ---
+    switch ~receive("TRPGPl/Cmd.AddPL")
+    | OnTriggered |> impulse {
+        if EditMode then impulse {
+            AddPlReq <- AddPlReq + 1;
+        };
+    };
+
+    switch ~receive("TRPGPl/Cmd.RemovePL")
+    | OnTriggered |> impulse {
+        if EditMode and (PLsSlot->ChildrenCount > 1) then impulse {
+            RemPlReq <- RemPlReq + 1;
+        };
+    };
+
+    // --- Helper: toggle (_uUid, _uName) into GM (_plIdx == -1) or PL slot (_plIdx >= 0) ---
+    _toggleMember = impulse {
+        _validPl = (_plIdx >= 0) and (_plIdx < PLsSlot->ChildrenCount);
+        if _validPl then impulse {
+            _plSlot <- PLsSlot->GetChild(_plIdx);
+        };
+        if (_plIdx == -1) or (_validPl and not IsNull<Slot>(_plSlot)) then impulse {
+            _tIds = if _plIdx == -1 then _gmIds else _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserIds").Value;
+            _tNames = if _plIdx == -1 then _gmNamesList else _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserNames").Value;
+            if not IsNull<FrooxEngine.SyncFieldList<string>>(_tIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_tNames) then impulse {
+                _idx <- IndexOfObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_tIds, Value=_uUid);
+                if _idx >= 0 then impulse {
+                    RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_tIds, Index=_idx);
+                    if _idx < Count<FrooxEngine.SyncFieldList<string>, string>(_tNames) then impulse {
+                        RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Collection=_tNames, Index=_idx);
+                    };
+                } else impulse {
+                    AddObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_tIds, Element=_uUid);
+                    AddObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_tNames, Element=_uName);
+                };
+                if _plIdx == -1 then _rebuildGM else _rebuildPL;
+                PLRev <- PLRev + 1;
+            };
+        };
+    };
+
+    // --- Helper: populate (_uUid, _uName) from LocalUser ---
+    _loadLocalUser = impulse {
+        _me = LocalUser;
+        _rawUid = UserUserID(User=_me);
+        _uName <- UserUsername(User=_me);
+        _uUid <- if StringLength(A=_rawUid) > 0 then _rawUid else _uName;
+    };
+
+    // --- Multi-user GM Toggle (runs on pressing client; adds/removes only LocalUser!) ---
+    switch ~receive("TRPGPl/Cmd.ToggleGM")
+    | OnTriggered |> impulse {
+        if EditMode then impulse {
+            _loadLocalUser;
+            _plIdx <- -1;
+            _toggleMember;
+        };
+    };
+
+    switch ~receive("TRPGPl/Cmd.ClearGM")
+    | OnTriggered |> impulse {
+        if EditMode and (not IsNull<FrooxEngine.SyncFieldList<string>>(_gmIds)) and (not IsNull<FrooxEngine.SyncFieldList<string>>(_gmNamesList)) then impulse {
+            Clear<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmIds);
+            Clear<FrooxEngine.SyncFieldList<string>, string>(Collection=_gmNamesList);
+            _rebuildGM;
+            PLRev <- PLRev + 1;
+        };
+    };
+
+    // --- Multi-user PL Toggle (uses ActionInt UserOverride; adds/removes only LocalUser!) ---
+    switch ~receive("TRPGPl/Cmd.TogglePL")
+    | OnTriggered |> impulse {
+        if EditMode and (ActionInt >= 1) then impulse {
+            _loadLocalUser;
+            _plIdx <- ActionInt - 1;
+            _toggleMember;
+        };
+    };
+
+    switch ~receive("TRPGPl/Cmd.ClearPL")
+    | OnTriggered |> impulse {
+        if EditMode then impulse {
+            _plIdx <- ActionInt - 1;
+            if (_plIdx >= 0) and (_plIdx < PLsSlot->ChildrenCount) then impulse {
+                _plSlot <- PLsSlot->GetChild(_plIdx);
+                if not IsNull<Slot>(_plSlot) then impulse {
+                    _pIds = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserIds").Value;
+                    _pNames = _plSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGPl/UserNames").Value;
+                    if not IsNull<FrooxEngine.SyncFieldList<string>>(_pIds) and not IsNull<FrooxEngine.SyncFieldList<string>>(_pNames) then impulse {
+                        Clear<FrooxEngine.SyncFieldList<string>, string>(Collection=_pIds);
+                        Clear<FrooxEngine.SyncFieldList<string>, string>(Collection=_pNames);
+                        _rebuildPL;
+                        PLRev <- PLRev + 1;
+                    };
+                };
+            };
+        };
+    };
+
+    // --- Toggle an arbitrary session user into the currently picked target slot (GM or PL{n}) ---
+    switch ~receive("TRPGPl/Cmd.TogglePickedUser")
+    | OnTriggered |> impulse {
+        if EditMode and (PickTarget >= 0) and (StringLength(A=ActionUid) > 0) then impulse {
+            _uUid <- ActionUid;
+            _uName <- ActionUname;
+            _plIdx <- PickTarget - 1;
+            _toggleMember;
+        };
+    };
+
+    switch ~receive("TRPGPl/Cmd.RefreshUsers")
+    | OnTriggered |> impulse {
+        RefreshUsersReq <- RefreshUsersReq + 1;
+    };
+
+    // --- Manual Rebuild Trigger (for external/E2E edits to UserIds/UserNames) ---
+    switch ~receive("TRPGPl/Cmd.RebuildAll")
+    | OnTriggered |> impulse {
+        _rebuildGM;
+        switch For(Count=PLsSlot->ChildrenCount, Reverse=false)
+        | LoopIteration Frb |> impulse {
+            _plSlot <- PLsSlot->GetChild(Frb.Iteration);
+            _rebuildPL;
+        };
+        PLRev <- PLRev + 1;
+    };
+}

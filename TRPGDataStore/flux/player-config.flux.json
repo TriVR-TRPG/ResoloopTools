@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:pc_flux",
+  "worldState": "../.resoloop/state/trpg_player_config.json",
+  "deployState": "../.resoloop/flux-state/player-config.json",
+  "modules": [
+    {
+      "name": "player-config-core",
+      "source": "PlayerConfigCore.pg",
+      "module": "PlayerConfigCore",
+      "bindings": {
+        "GMDataSlot": { "mode": "source", "target": "$slot:pc_gm_slot" },
+        "PLsSlot": { "mode": "source", "target": "$slot:pc_pl_list" },
+        "StagingSlot": { "mode": "source", "target": "$slot:pc_staging" },
+        "PLContainer": { "mode": "source", "target": "$slot:pc_pl_container" },
+        "UserContainer": { "mode": "source", "target": "$slot:pc_usr_container" },
+        "TplPL": { "mode": "source", "target": "$slot:pc_tpl_pl_slot" },
+        "TplPlayerRow": { "mode": "source", "target": "$slot:pc_tpl_player_row" },
+        "TplUserRow": { "mode": "source", "target": "$slot:pc_tpl_user_row" },
+        "GMUser": { "mode": "source", "target": "$member:pc_dv_gm.Reference" },
+        "GMUserId": { "mode": "source", "target": "$member:pc_cui_gm.UserId" },
+        "GMNames": { "mode": "source", "target": "$member:pc_dv_gm_names.Value" },
+        "GMCount": { "mode": "source", "target": "$member:pc_dv_gm_cnt.Value" },
+        "NullUser": { "mode": "source", "target": "$member:pc_rf_null_user.Reference" },
+        "WorldIsGM": { "mode": "source", "target": "$member:pc_dv_isgm.Value" },
+        "WorldIsPL": { "mode": "source", "target": "$member:pc_dv_ispl.Value" },
+        "WorldLocalPLNum": { "mode": "source", "target": "$member:pc_dv_local_plnum.Value" },
+        "WorldLocalRolesRev": { "mode": "source", "target": "$member:pc_dv_local_roles_rev.Value" },
+        "PLCount": { "mode": "source", "target": "$member:pc_dv_pl_count.Value" },
+        "PLRev": { "mode": "source", "target": "$member:pc_dv_pl_rev.Value" },
+        "AddPlReq": { "mode": "source", "target": "$member:pc_vf_add_pl_req.Value" },
+        "RemPlReq": { "mode": "source", "target": "$member:pc_vf_rem_pl_req.Value" },
+        "UsersRev": { "mode": "source", "target": "$member:pc_vf_users_rev.Value" },
+        "RefreshUsersReq": { "mode": "source", "target": "$member:pc_vf_ref_users_req.Value" },
+        "ActionInt": { "mode": "source", "target": "$member:pc_vf_act_int.Value" },
+        "PickTarget": { "mode": "source", "target": "$member:pc_vf_pick_target.Value" },
+        "EditMode": { "mode": "source", "target": "$member:pc_dv_edit_mode.Value" },
+        "CanvasSize": { "mode": "drive", "target": "$member:pc_canvas_comp.Size" },
+        "CanvasPos": { "mode": "drive", "target": "$member:pc_vf_canvas_pos.Value" },
+        "ActionUid": { "mode": "source", "target": "$member:pc_vf_act_uid.Value" },
+        "ActionUname": { "mode": "source", "target": "$member:pc_vf_act_uname.Value" }
+      }
+    }
+  ]
+}
