@@ -22,7 +22,6 @@ in TplHdrPlChip: Slot element
 in TplHdrAplChip: Slot element
 in WorldRev: int
 in WorldListRev: int
-in WorldCmdRev: int
 in LeftViewRev: int mutable
 in RefreshReq: int mutable
 in PLCount: int
@@ -32,7 +31,9 @@ in SelLocalAllowed: bool mutable
 in SelectedChrId: string mutable
 in SelectedChrSlot: Slot mutable
 in NullSlot: Slot
+in NullString: string
 in NewCmdText: string mutable
+in NewCmdLabel: string mutable
 in ActionSlot: Slot
 in ActionInt: int
 in ActionFloat: float
@@ -50,6 +51,7 @@ where {
     local _cSlot: Slot;
     local _sgSlot: Slot;
     local _stSlot: Slot;
+    local _cmdSlot: Slot;
     local _vGrp: Slot;
     local _vChr: Slot;
     local _vSg: Slot;
@@ -60,6 +62,7 @@ where {
     local _cList: Slot;
     local _sgList: Slot;
     local _stList: Slot;
+    local _cmdList: Slot;
     local _id: string;
     local _firstChrId: string;
     local _actTarget: Slot;
@@ -79,6 +82,7 @@ where {
     _vChrMap = ViewMapsSlot->~read<FrooxEngine.SyncRefDictionary<string, Slot>>("Panel/ViewChrMap").Value;
     _vSgMap = ViewMapsSlot->~read<FrooxEngine.SyncRefDictionary<string, Slot>>("Panel/ViewStatGroupMap").Value;
     _vStMap = ViewMapsSlot->~read<FrooxEngine.SyncRefDictionary<string, Slot>>("Panel/ViewStatMap").Value;
+    _vCmdMap = ViewMapsSlot->~read<FrooxEngine.SyncRefDictionary<string, Slot>>("Panel/ViewCmdMap").Value;
 
     // --- Helper: 0.5s double-click protected delete of _actTarget (per-client via UserOverride) ---
     _doSafeDelete = impulse {
@@ -140,19 +144,54 @@ where {
         DestroySlotChildren(Instance=StatGroupContainer, PreserveAssets=false);
     };
 
-    // --- Sync Commands (Tab 2) for SelectedChrSlot ---
-    _syncCmds = impulse {
+    // --- Helper: clear all Commands in right pane ---
+    _clearCmds = impulse {
+        switch For(Count=CmdContainer->ChildrenCount, Reverse=true)
+        | LoopIteration Fccmd |> impulse {
+            _vCmd <- CmdContainer->GetChild(Fccmd.Iteration);
+            if not IsNull<Slot>(_vCmd) then impulse {
+                _id <- _vCmd->~read<string>("Row/Id").Value;
+                RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vCmdMap, Key=_id);
+            };
+        };
         DestroySlotChildren(Instance=CmdContainer, PreserveAssets=false);
-        if not IsNull<Slot>(SelectedChrSlot) then impulse {
-            _cmds = SelectedChrSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGChr/Commands").Value;
-            if not IsNull<FrooxEngine.SyncFieldList<string>>(_cmds) then impulse {
-                switch For(Count=Count<FrooxEngine.SyncFieldList<string>, string>(_cmds), Reverse=false)
-                | LoopIteration Fk |> impulse {
-                    _cmd = GetAtObject<FrooxEngine.SyncFieldList<string>, string>(Collection=_cmds, Index=Fk.Iteration);
-                    bind _dc = DuplicateSlot(Template=TplCmdRow, OverrideParent=CmdContainer).Next;
-                    _vCmd <- _dc.Duplicate;
-                    _vCmd->~write("Row/Index", Fk.Iteration);
-                    _vCmd->~write("Row/Text", _cmd);
+    };
+
+    // --- Diff-sync Commands (Tab 2) for SelectedChrSlot ---
+    _syncCmds = impulse {
+        if IsNull<Slot>(SelectedChrSlot) then impulse {
+            _clearCmds;
+        } else impulse {
+            _cmdList <- SelectedChrSlot->~read<Slot>("TRPGChr/CommandList").Value;
+            switch For(Count=CmdContainer->ChildrenCount, Reverse=true)
+            | LoopIteration Fpcmd |> impulse {
+                _vCmd <- CmdContainer->GetChild(Fpcmd.Iteration);
+                if not IsNull<Slot>(_vCmd) then impulse {
+                    _cds = _vCmd->~read<Slot>("Row/DataSlot").Value;
+                    if IsNull<Slot>(_cds) or (_cds->GetParentSlot != _cmdList) then impulse {
+                        _id <- _vCmd->~read<string>("Row/Id").Value;
+                        RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vCmdMap, Key=_id);
+                        DestroySlot(Instance=_vCmd, PreserveAssets=false);
+                    };
+                };
+            };
+            if not IsNull<Slot>(_cmdList) then impulse {
+                switch For(Count=_cmdList->ChildrenCount, Reverse=false)
+                | LoopIteration Fbcmd |> impulse {
+                    _cmdSlot <- _cmdList->GetChild(Fbcmd.Iteration);
+                    if not IsNull<Slot>(_cmdSlot) then impulse {
+                        _id <- _cmdSlot->~read<string>("TRPGChrCmd/Id").Value;
+                        if StringLength(A=_id) > 0 then impulse {
+                            _existingCmd = GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vCmdMap, Key=_id);
+                            if IsNull<Slot>(_existingCmd) then impulse {
+                                bind _dc = DuplicateSlot(Template=TplCmdRow, OverrideParent=CmdContainer).Next;
+                                _vCmd <- _dc.Duplicate;
+                                _vCmd->~write("Row/Id", _id);
+                                _vCmd->~write("Row/DataSlot", _cmdSlot);
+                                SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vCmdMap, Key=_id, Value=_vCmd);
+                            };
+                        };
+                    };
                 };
             };
         };
@@ -286,9 +325,9 @@ where {
         if IsNull<Slot>(SelectedChrSlot) then impulse {
             _clearHeaderMemo;
             _clearStats;
-            DestroySlotChildren(Instance=CmdContainer, PreserveAssets=false);
+            _clearCmds;
         } else impulse {
-            // Recreate isolated Header, Memo, PL chips & Commands only when selected character changes
+            // Recreate isolated Header, Memo & PL chips only when selected character changes
             if (_renderedChrId != SelectedChrId) or (HeaderHost->ChildrenCount == 0) then impulse {
                 DestroySlotChildren(Instance=HeaderHost, PreserveAssets=false);
                 DestroySlotChildren(Instance=MemoHost, PreserveAssets=false);
@@ -300,8 +339,8 @@ where {
                 _vHdr->~write("Row/Id", SelectedChrId);
                 _renderedChrId <- SelectedChrId;
                 _syncHeaderChips;
-                _syncCmds;
             };
+            _syncCmds;
             _sgList <- SelectedChrSlot->~read<Slot>("TRPGChr/List").Value;
             switch For(Count=StatGroupContainer->ChildrenCount, Reverse=true)
             | LoopIteration Fpsg |> impulse {
@@ -492,13 +531,11 @@ where {
     _syncFull = impulse {
         _syncAll;
         _syncHeaderChips;
-        _syncCmds;
     };
 
     // --- Triggers (HostUser only for shared View tree mutations) ---
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldRev, OnChanged=_syncAll);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldListRev, OnChanged=_syncHeaderAplLights);
-    FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldCmdRev, OnChanged=_syncCmds);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=RefreshReq, OnChanged=_syncFull);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=PLCount, OnChanged=_syncHeaderChips);
     FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=SelectedChrId, OnChanged=_syncSelected);
@@ -582,28 +619,17 @@ where {
         };
     };
 
-    // --- Chat Palette: Add / Remove Command (single-writer UI rebuild via HostUser WorldCmdRev) ---
+    // --- Chat Palette: Add Command (creates TRPGChrCmd entity with split Command + Label) ---
     switch ~receive("Panel/Cmd.AddCommand")
     | OnTriggered |> impulse {
-        if (not IsLocked) and IsEditMode and _isSelMatch and StringLength(A=NewCmdText) > 0 then impulse {
-            _cmds = SelectedChrSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGChr/Commands").Value;
-            if not IsNull<FrooxEngine.SyncFieldList<string>>(_cmds) then impulse {
-                AddObject<FrooxEngine.SyncFieldList<string>, string>(Element=NewCmdText, Collection=_cmds);
-                bind _clrCmd = (NewCmdText <- "").OnWritten;
-                if not IsNull<Slot>(_storeRoot) then _storeRoot->~trigger("TRPGChr/Cmd.BumpCmdRev");
-            };
-        };
-    };
-
-    switch ~receive("Panel/Cmd.RemoveCommand")
-    | OnTriggered |> impulse {
-        if (not IsLocked) and IsEditMode and _isSelMatch then impulse {
-            _cmds = SelectedChrSlot->~read<FrooxEngine.SyncFieldList<string>>("TRPGChr/Commands").Value;
-            if not IsNull<FrooxEngine.SyncFieldList<string>>(_cmds) then impulse {
-                if (ActionInt >= 0) and (ActionInt < Count<FrooxEngine.SyncFieldList<string>, string>(_cmds)) then impulse {
-                    RemoveAt<FrooxEngine.SyncFieldList<string>, string>(Index=ActionInt, Collection=_cmds);
-                    if not IsNull<Slot>(_storeRoot) then _storeRoot->~trigger("TRPGChr/Cmd.BumpCmdRev");
-                };
+        if (not IsLocked) and IsEditMode and _isSelMatch and ((StringLength(A=NewCmdText) > 0) or (StringLength(A=NewCmdLabel) > 0)) and not IsNull<Slot>(_storeRoot) then impulse {
+            _storeRoot->~trigger<Slot>("TRPGChr/Cmd.AddCommand", SelectedChrSlot);
+            _cmdSlot <- _storeRoot->~read<Slot>("TRPGChrStore/LastCreated").Value;
+            if not IsNull<Slot>(_cmdSlot) then impulse {
+                _cmdSlot->~write("TRPGChrCmd/Command", if StringLength(A=NewCmdText) > 0 then NewCmdText else NullString);
+                _cmdSlot->~write("TRPGChrCmd/Label", if StringLength(A=NewCmdLabel) > 0 then NewCmdLabel else NullString);
+                bind _clrCmd = (NewCmdText <- NullString).OnWritten;
+                bind _clrLbl = (NewCmdLabel <- NullString).OnWritten;
             };
         };
     };

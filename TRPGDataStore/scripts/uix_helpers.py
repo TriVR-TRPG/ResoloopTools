@@ -43,6 +43,14 @@ PRESET_PALETTE = [
 
 CIRCLE_TEX_URL = "resdb:///cb7ba11c8a391d6c8b4b5c5122684888a6a719179996e88c954a49b6b031a845.png"
 
+TOPBAR_ICON_ASSETS = {
+    "icon_edit": {"kind": "texture", "source": "../assets/icons/edit.png"},
+    "icon_lock_open": {"kind": "texture", "source": "../assets/icons/lock_open.png"},
+    "icon_lock_closed": {"kind": "texture", "source": "../assets/icons/lock_closed.png"},
+    "icon_grab_on": {"kind": "texture", "source": "../assets/icons/grab_on.png"},
+    "icon_grab_off": {"kind": "texture", "source": "../assets/icons/grab_off.png"},
+}
+
 # Component type constants
 T_OBJ_ROOT = "[FrooxEngine]FrooxEngine.ObjectRoot"
 T_GRABBABLE = "[FrooxEngine]FrooxEngine.Grabbable"
@@ -140,11 +148,9 @@ def t_ruo(ty: str) -> str:
     return f"[FrooxEngine]FrooxEngine.ReferenceUserOverride<{ty}>"
 
 
-def build_shared_assets(prefix: str) -> dict:
-    """Create shared Assets subtree with rounded sprites and front/rear UI_UnlitMaterials."""
-    return {
-        "slot": {"key": f"{prefix}_assets", "name": "Assets"},
-        "children": [
+def build_shared_assets(prefix: str, include_topbar_icons: bool = False) -> dict:
+    """Create shared Assets subtree with rounded sprites, front/rear UI_UnlitMaterials, and optional TopBar icon textures."""
+    children = [
             {
                 "slot": {"key": f"{prefix}_asset_circle_tex", "name": "CircleTex"},
                 "components": [
@@ -219,7 +225,28 @@ def build_shared_assets(prefix: str) -> dict:
                     }
                 ],
             },
-        ],
+        ]
+    if include_topbar_icons:
+        for icon_key in TOPBAR_ICON_ASSETS:
+            children.append(
+                {
+                    "slot": {"key": f"{prefix}_asset_{icon_key}", "name": f"Tex_{icon_key}"},
+                    "components": [
+                        {
+                            "key": f"{prefix}_tex_{icon_key}",
+                            "type": T_STATIC_TEX,
+                            "fields": {
+                                "URL": f"$asset:{icon_key}",
+                                "PreferredProfile": "sRGB",
+                                "MipMaps": True,
+                            },
+                        }
+                    ],
+                }
+            )
+    return {
+        "slot": {"key": f"{prefix}_assets", "name": "Assets"},
+        "children": children,
     }
 
 
@@ -422,6 +449,109 @@ def button_slot(
     return {"slot": {"key": key, "name": name}, "components": comps, "children": children}
 
 
+def icon_button_slot(
+    key: str,
+    name: str,
+    sprite_key: str,
+    bg_color: list[float],
+    icon_tex_key: str | None = None,
+    icon_tint: list[float] | None = None,
+    dual_icons: tuple[tuple[str, list[float], bool], tuple[str, list[float], bool]] | None = None,
+    icon_pad: float = 6.0,
+    layout: dict | None = None,
+    extra_comps: list[dict] | None = None,
+) -> dict:
+    """Build a square icon-only UIX Button with hover ColorDrivers and single or dual-state RawImage icons."""
+    comps: list[dict] = [
+        rect_comp(f"{key}_rect"),
+        {
+            "key": f"{key}_btn",
+            "type": T_BUTTON,
+            "fields": {
+                "BaseColor": bg_color,
+                "ColorDrivers": [make_color_driver(f"{key}_img", bg_color=bg_color)],
+            },
+        },
+        {
+            "key": f"{key}_img",
+            "type": T_IMAGE,
+            "fields": {
+                "Sprite": f"$component:{sprite_key}",
+                "NineSliceSizing": "FixedSize",
+                "Tint": bg_color,
+                "InteractionTarget": True,
+            },
+        },
+    ]
+    if layout:
+        comps.append(layout_elem(f"{key}_le", **layout))
+    if extra_comps:
+        comps.extend(extra_comps)
+
+    pad_rect = {"OffsetMin": [icon_pad, icon_pad], "OffsetMax": [-icon_pad, -icon_pad]}
+    children: list[dict] = []
+    if dual_icons is not None:
+        (on_tex, on_tint, on_init), (off_tex, off_tint, off_init) = dual_icons
+        children.append(
+            {
+                "slot": {"key": f"{key}_ico_on", "name": "IconOn"},
+                "components": [
+                    rect_comp(f"{key}_ico_on_rect", **pad_rect),
+                    {
+                        "key": f"{key}_ico_on_raw",
+                        "type": T_RAW_IMAGE,
+                        "fields": {
+                            "Texture": f"$component:{on_tex}",
+                            "Tint": on_tint,
+                            "PreserveAspect": True,
+                            "InteractionTarget": False,
+                            "Enabled": on_init,
+                        },
+                    },
+                ],
+            }
+        )
+        children.append(
+            {
+                "slot": {"key": f"{key}_ico_off", "name": "IconOff"},
+                "components": [
+                    rect_comp(f"{key}_ico_off_rect", **pad_rect),
+                    {
+                        "key": f"{key}_ico_off_raw",
+                        "type": T_RAW_IMAGE,
+                        "fields": {
+                            "Texture": f"$component:{off_tex}",
+                            "Tint": off_tint,
+                            "PreserveAspect": True,
+                            "InteractionTarget": False,
+                            "Enabled": off_init,
+                        },
+                    },
+                ],
+            }
+        )
+    elif icon_tex_key is not None:
+        children.append(
+            {
+                "slot": {"key": f"{key}_ico", "name": "Icon"},
+                "components": [
+                    rect_comp(f"{key}_ico_rect", **pad_rect),
+                    {
+                        "key": f"{key}_ico_raw",
+                        "type": T_RAW_IMAGE,
+                        "fields": {
+                            "Texture": f"$component:{icon_tex_key}",
+                            "Tint": icon_tint or STYLE["Neutrals.Light"],
+                            "PreserveAspect": True,
+                            "InteractionTarget": False,
+                        },
+                    },
+                ],
+            }
+        )
+    return {"slot": {"key": key, "name": name}, "components": comps, "children": children}
+
+
 def text_input_slot(
     key: str,
     name: str,
@@ -429,6 +559,7 @@ def text_input_slot(
     placeholder: str = "",
     initial_text: str = "",
     text_size: float = 17.0,
+    text_color: list[float] | None = None,
     bg_color: list[float] | None = None,
     layout: dict | None = None,
     multiline: bool = False,
@@ -440,7 +571,7 @@ def text_input_slot(
     # Multiline inputs wrap naturally and shrink gently down to AutoSizeMin before clipping.
     t_fields: dict = {
         "Size": text_size,
-        "Color": STYLE["Neutrals.Light"],
+        "Color": text_color or STYLE["Neutrals.Light"],
         "HorizontalAlign": "Left",
         "VerticalAlign": "Top" if multiline else "Middle",
         "ParseRichText": False,

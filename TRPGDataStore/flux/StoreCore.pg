@@ -4,6 +4,7 @@ in GroupsSlot: Slot element
 in StagingSlot: Slot element
 in TplGroup: Slot element
 in TplChr: Slot element
+in TplChrCmd: Slot element
 in TplStatGroup: Slot element
 in TplStatInt: Slot element
 in TplStatStr: Slot element
@@ -12,7 +13,7 @@ in TplStatBool: Slot element
 in TplStatFloat: Slot element
 in Revision: int mutable
 in ListRev: int mutable
-in CmdRev: int mutable
+in LastCreated: Slot mutable
 in DupReqSlot: Slot mutable
 in DupReqParent: Slot mutable
 in DupReqCnt: int mutable
@@ -41,9 +42,11 @@ where {
     local _raw: string;
     local _clean: string;
     local _cSlot: Slot;
+    local _cmdSlot: Slot;
     local _sgSlot: Slot;
     local _stSlot: Slot;
     local _cList: Slot;
+    local _cmdList: Slot;
     local _sgList: Slot;
     local _stList: Slot;
     local _statTarget: Slot;
@@ -64,6 +67,7 @@ where {
     _detectedSpace =
         if _target->~read<string>("TRPGChrStat/Id").FoundValue then "TRPGChrStat"
         else if _target->~read<string>("TRPGChrStatGroup/Id").FoundValue then "TRPGChrStatGroup"
+        else if _target->~read<string>("TRPGChrCmd/Id").FoundValue then "TRPGChrCmd"
         else if _target->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr"
         else if _target->~read<string>("TRPGChrGroup/Id").FoundValue then "TRPGChrGroup"
         else "";
@@ -73,7 +77,7 @@ where {
         Revision <- Revision + 1;
     };
 
-    // Shared helper: assign fresh IDs and register ByIdMap for all StatGroups & Stats under _dupSlot (Chr)
+    // Shared helper: assign fresh IDs and register ByIdMap for all StatGroups, Stats & Commands under _dupSlot (Chr)
     _reindexChrChildren = impulse {
         _sgList <- _dupSlot->~read<Slot>("TRPGChr/List").Value;
         if not IsNull<Slot>(_sgList) then impulse {
@@ -107,6 +111,22 @@ where {
                 };
             };
         };
+        _cmdList <- _dupSlot->~read<Slot>("TRPGChr/CommandList").Value;
+        if not IsNull<Slot>(_cmdList) then impulse {
+            switch For(Count=_cmdList->ChildrenCount, Reverse=false)
+            | LoopIteration Fcmd |> impulse {
+                _cmdSlot <- _cmdList->GetChild(Fcmd.Iteration);
+                if not IsNull<Slot>(_cmdSlot) then impulse {
+                    _n <- NextId;
+                    bind _incCmd = (NextId <- _n + 1).OnWritten;
+                    _id <- ConcatenateString("cm", ToString_Int(V=_n));
+                    _cmdSlot->~write("TRPGChrCmd/Id", _id);
+                    SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                        Dictionary=_byIdMap, Key=_id, Value=_cmdSlot
+                    );
+                };
+            };
+        };
     };
 
     // Shared helper: remove _sgSlot and all child Stats from _byIdMap
@@ -128,7 +148,7 @@ where {
         };
     };
 
-    // Shared helper: remove _cSlot and all descendant StatGroups/Stats from _byIdMap
+    // Shared helper: remove _cSlot and all descendant StatGroups/Stats/Commands from _byIdMap
     _removeChrKeys = impulse {
         if not IsNull<Slot>(_cSlot) then impulse {
             _id <- _cSlot->~read<string>("TRPGChr/Id").Value;
@@ -139,6 +159,17 @@ where {
                 | LoopIteration Frsg |> impulse {
                     _sgSlot <- _sgList->GetChild(Frsg.Iteration);
                     _removeStatGroupKeys;
+                };
+            };
+            _cmdList <- _cSlot->~read<Slot>("TRPGChr/CommandList").Value;
+            if not IsNull<Slot>(_cmdList) then impulse {
+                switch For(Count=_cmdList->ChildrenCount, Reverse=true)
+                | LoopIteration Frcmd |> impulse {
+                    _cmdSlot <- _cmdList->GetChild(Frcmd.Iteration);
+                    if not IsNull<Slot>(_cmdSlot) then impulse {
+                        _id <- _cmdSlot->~read<string>("TRPGChrCmd/Id").Value;
+                        RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+                    };
                 };
             };
         };
@@ -301,6 +332,32 @@ where {
         };
     };
 
+    // --- 4b. AddCommand(chrSlot) -> creates TRPGChrCmd under CommandList and returns via per-client LastCreated ---
+    switch ~receive<Slot>("TRPGChr/Cmd.AddCommand")
+    | OnTriggered RxAddCmd |> impulse {
+        LastCreated <- NullSlot;
+        _target <- RxAddCmd.Value;
+        if not IsNull<Slot>(_target) then impulse {
+            _cmdList <- _target->~read<Slot>("TRPGChr/CommandList").Value;
+            if not IsNull<Slot>(_cmdList) then impulse {
+                _n <- NextId;
+                bind _incAc = (NextId <- _n + 1).OnWritten;
+                _id <- ConcatenateString("cm", ToString_Int(V=_n));
+                _ordA <- Cast_int_To_long(_n);
+                bind _dAc = DuplicateSlot(Template=TplChrCmd, OverrideParent=StagingSlot).Next;
+                _newSlot <- _dAc.Duplicate;
+                _newSlot->~write("TRPGChrCmd/Id", _id);
+                _newSlot->~write("TRPGChrCmd/Order", _ordA);
+                bind _mvAc = SetParent(Instance=_newSlot, NewParent=_cmdList, PreserveGlobalPosition=false).Next;
+                SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                    Dictionary=_byIdMap, Key=_id, Value=_newSlot
+                );
+                bind _wrLc = (LastCreated <- _newSlot).OnWritten;
+                _bumpRev;
+            };
+        };
+    };
+
     // --- 5. AddStat.{Int,String,Text,Bool,Float}(statGroupSlot) ---
     switch ~receive<Slot>("TRPGChr/Cmd.AddStat.Int")
     | OnTriggered RxAddInt |> impulse {
@@ -398,6 +455,9 @@ where {
                 } else if _space == "TRPGChrStatGroup" then impulse {
                     _sgSlot <- _target;
                     _removeStatGroupKeys;
+                } else if _space == "TRPGChrCmd" then impulse {
+                    _id <- _target->~read<string>("TRPGChrCmd/Id").Value;
+                    RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
                 } else impulse {
                     _id <- _target->~read<string>("TRPGChrStat/Id").Value;
                     RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
@@ -414,7 +474,7 @@ where {
         _target <- RxSanitize.Value;
         if not IsNull<Slot>(_target) then impulse {
             _space <- _detectedSpace;
-            if StringLength(A=_space) > 0 then impulse {
+            if (StringLength(A=_space) > 0) and (_space != "TRPGChrCmd") then impulse {
                 _safeKey = ConcatenateString(_space, "/SafeName");
                 _id <- _target->~read<string>(ConcatenateString(_space, "/Id")).Value;
                 _curSafe <- _target->~read<string>(_safeKey).Value;
@@ -436,14 +496,9 @@ where {
         };
     };
 
-    // --- 9. BumpListRev (AllowedPLs) & BumpCmdRev (Commands) ---
+    // --- 9. BumpListRev (AllowedPLs) ---
     switch ~receive("TRPGChr/Cmd.BumpListRev")
     | OnTriggered |> impulse {
         ListRev <- ListRev + 1;
-    };
-
-    switch ~receive("TRPGChr/Cmd.BumpCmdRev")
-    | OnTriggered |> impulse {
-        CmdRev <- CmdRev + 1;
     };
 }

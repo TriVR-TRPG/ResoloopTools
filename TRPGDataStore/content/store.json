@@ -275,25 +275,6 @@
               ]
             },
             {
-              "key": "vf_cmd_rev",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-              "initialFields": {
-                "Value": 1
-              }
-            },
-            {
-              "key": "df_world_cmd_rev",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<int>",
-              "fields": {
-                "VariableName": "World/TRPG.Chr.CmdRevision",
-                "TargetField": "$member:vf_cmd_rev.Value",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
               "key": "rf_dup_req_slot",
               "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
             },
@@ -336,6 +317,40 @@
                 "Target": "$slot-member:store_staging.IsActive",
                 "WriteBack": false
               }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "st_last_created",
+            "name": "LastCreated"
+          },
+          "components": [
+            {
+              "key": "rf_last_created",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+            },
+            {
+              "key": "uov_last_created",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceUserOverride<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "CreateOverrideOnWrite": true,
+                "ClearOnUserLeave": true,
+                "PersistentOverrides": false,
+                "Target": "$member:rf_last_created.Reference"
+              }
+            },
+            {
+              "key": "dr_last_created",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "TRPGChrStore/LastCreated",
+                "TargetReference": "$member:rf_last_created.Reference",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
             }
           ]
         },
@@ -1335,15 +1350,11 @@
                   ]
                 },
                 {
-                  "key": "tpl_chr_commands_list",
-                  "type": "[FrooxEngine]FrooxEngine.ValueList<string>"
-                },
-                {
-                  "key": "tpl_chr_ro_commands",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<string>>",
+                  "key": "tpl_chr_ro_commandlist",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                   "fields": {
-                    "VariableName": "TRPGChr/Commands",
-                    "Reference": "$member:tpl_chr_commands_list.Values",
+                    "VariableName": "TRPGChr/CommandList",
+                    "Reference": "$slot:tpl_chr_cmd_list",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
@@ -1978,39 +1989,39 @@
                   }
                 },
                 {
-                  "key": "tpl_chr_robi_commands",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<string>>",
+                  "key": "tpl_chr_robi_commandlist",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                   "fields": {
-                    "Reference": "$member:tpl_chr_commands_list.Values",
+                    "Reference": "$slot:tpl_chr_cmd_list",
                     "OverrideOnLink": false
                   }
                 },
                 {
-                  "key": "tpl_chr_robi_commands_fmt",
+                  "key": "tpl_chr_robi_commandlist_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
                     "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
-                    "Text": "$member:tpl_chr_robi_commands.VariableName"
+                    "Text": "$member:tpl_chr_robi_commandlist.VariableName"
                   }
                 },
                 {
-                  "key": "tpl_chr_robi_commands_gate",
+                  "key": "tpl_chr_robi_commandlist_gate",
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "FalseValue": "",
-                    "TrueValue": "World/TRPG.Chr.ById.{0}.Commands",
-                    "TargetField": "$member:tpl_chr_robi_commands_fmt.Format"
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.CommandList",
+                    "TargetField": "$member:tpl_chr_robi_commandlist_fmt.Format"
                   }
                 },
                 {
-                  "key": "tpl_chr_robi_commands_gate_cp",
+                  "key": "tpl_chr_robi_commandlist_gate_cp",
                   "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
                   "fields": {
                     "Source": "$member:tpl_chr_has_id.Value",
-                    "Target": "$member:tpl_chr_robi_commands_gate.State",
+                    "Target": "$member:tpl_chr_robi_commandlist_gate.State",
                     "WriteBack": false
                   }
                 },
@@ -3025,6 +3036,12 @@
             },
             {
               "slot": {
+                "key": "tpl_chr_cmd_list",
+                "name": "CommandList"
+              }
+            },
+            {
+              "slot": {
                 "key": "tpl_chr_pl_link",
                 "name": "PlayerConfigLink"
               },
@@ -3212,6 +3229,316 @@
                 "key": "tpl_chr_list",
                 "name": "List"
               }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "tpl_chr_cmd",
+            "name": "ChrCmd"
+          },
+          "components": [
+            {
+              "key": "tpl_cmd_space",
+              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+              "fields": {
+                "SpaceName": "TRPGChrCmd",
+                "OnlyDirectBinding": true
+              },
+              "identityFields": [
+                "SpaceName"
+              ]
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "tpl_cmd_dv",
+                "name": "DV"
+              },
+              "components": [
+                {
+                  "key": "tpl_cmd_has_id",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_has_id_eq",
+                  "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                  "fields": {
+                    "TargetValue": "$member:tpl_cmd_dv_id.Value",
+                    "Reference": "",
+                    "Invert": true,
+                    "Target": "$member:tpl_cmd_has_id.Value"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_dv_id",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChrCmd/Id",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "tpl_cmd_dv_order",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<long>",
+                  "fields": {
+                    "VariableName": "TRPGChrCmd/Order",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": 0
+                  }
+                },
+                {
+                  "key": "tpl_cmd_dv_command",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChrCmd/Command",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_cmd_dv_label",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChrCmd/Label",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_cmd_ro_slot",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "VariableName": "TRPGChrCmd/Slot",
+                    "Reference": "$slot:tpl_chr_cmd",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_cmd_order_copy",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<long>",
+                  "fields": {
+                    "Source": "$member:tpl_cmd_dv_order.Value",
+                    "Target": "$slot-member:tpl_chr_cmd.OrderOffset",
+                    "WriteBack": false
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "tpl_cmd_byid",
+                "name": "WorldById"
+              },
+              "components": [
+                {
+                  "key": "tpl_cmd_bi_id",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_cmd_dv_id.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_id_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_cmd_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_cmd_bi_id.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_id_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Id",
+                    "TargetField": "$member:tpl_cmd_bi_id_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_id_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_cmd_has_id.Value",
+                    "Target": "$member:tpl_cmd_bi_id_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_order",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<long>",
+                  "fields": {
+                    "TargetField": "$member:tpl_cmd_dv_order.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_order_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_cmd_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_cmd_bi_order.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_order_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Order",
+                    "TargetField": "$member:tpl_cmd_bi_order_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_order_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_cmd_has_id.Value",
+                    "Target": "$member:tpl_cmd_bi_order_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_command",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_cmd_dv_command.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_command_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_cmd_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_cmd_bi_command.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_command_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Command",
+                    "TargetField": "$member:tpl_cmd_bi_command_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_command_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_cmd_has_id.Value",
+                    "Target": "$member:tpl_cmd_bi_command_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_label",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_cmd_dv_label.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_label_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_cmd_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_cmd_bi_label.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_label_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Label",
+                    "TargetField": "$member:tpl_cmd_bi_label_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_bi_label_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_cmd_has_id.Value",
+                    "Target": "$member:tpl_cmd_bi_label_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_robi_slot",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Reference": "$slot:tpl_chr_cmd",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_cmd_robi_slot_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_cmd_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_cmd_robi_slot.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_robi_slot_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Slot",
+                    "TargetField": "$member:tpl_cmd_robi_slot_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_cmd_robi_slot_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_cmd_has_id.Value",
+                    "Target": "$member:tpl_cmd_robi_slot_gate.State",
+                    "WriteBack": false
+                  }
+                }
+              ]
             }
           ]
         },
