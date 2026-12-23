@@ -27,6 +27,7 @@ from uix_helpers import (
     rect_comp,
     scroll_box,
     text_slot,
+    workspace_parent,
     write_manifest,
 )
 
@@ -121,11 +122,10 @@ def build_manifest() -> dict:
         "slot": {
             "key": "pnl_root",
             "name": "TRPGCharacterPanel",
-            "parent": "Root",
+            "parent": workspace_parent("panel"),
             "position": [-0.85, 1.35, 4.6],
             "rotation": [0.0, 0.0, 0.0, 1.0],
             "scale": [1.0, 1.0, 1.0],
-            "runtimeRelocatable": True,
         },
         "components": [
             {"key": "pnl_obj_root", "type": T_OBJ_ROOT},

@@ -6,7 +6,7 @@
   "slot": {
     "key": "pc_root",
     "name": "TRPGPlayerConfig",
-    "parent": "Root",
+    "parent": "Root/TRPGTools/PlayerConfig",
     "position": [
       -1.85,
       1.35,
@@ -22,8 +22,7 @@
       1.0,
       1.0,
       1.0
-    ],
-    "runtimeRelocatable": true
+    ]
   },
   "components": [
     {

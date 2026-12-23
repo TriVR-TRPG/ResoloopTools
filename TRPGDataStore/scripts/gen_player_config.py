@@ -38,6 +38,7 @@ from uix_helpers import (
     t_vf,
     t_vuo,
     text_slot,
+    workspace_parent,
     write_manifest,
 )
 
@@ -715,11 +716,10 @@ def build_manifest() -> dict:
         "slot": {
             "key": "pc_root",
             "name": "TRPGPlayerConfig",
-            "parent": "Root",
+            "parent": workspace_parent("player_config"),
             "position": [-1.85, 1.35, 4.6],
             "rotation": [0.0, 0.0, 0.0, 1.0],
             "scale": [1.0, 1.0, 1.0],
-            "runtimeRelocatable": True,
         },
         "components": [
             {"key": "pc_obj_root", "type": T_OBJ_ROOT},
