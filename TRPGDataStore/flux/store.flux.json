@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:store_flux",
+  "worldState": "../.resoloop/state/trpg_data_store.json",
+  "deployState": "../.resoloop/flux-state/store.json",
+  "modules": [
+    {
+      "name": "store-core",
+      "source": "StoreCore.pg",
+      "module": "StoreCore",
+      "bindings": {
+        "GroupsSlot": { "mode": "source", "target": "$slot:data_groups" },
+        "StagingSlot": { "mode": "source", "target": "$slot:store_staging" },
+        "TplGroup": { "mode": "source", "target": "$slot:tpl_chr_group" },
+        "TplChr": { "mode": "source", "target": "$slot:tpl_chr" },
+        "TplStatGroup": { "mode": "source", "target": "$slot:tpl_stat_group" },
+        "TplStatInt": { "mode": "source", "target": "$slot:tpl_stat_int" },
+        "TplStatStr": { "mode": "source", "target": "$slot:tpl_stat_string" },
+        "TplStatText": { "mode": "source", "target": "$slot:tpl_stat_text" },
+        "TplStatBool": { "mode": "source", "target": "$slot:tpl_stat_bool" },
+        "TplStatFloat": { "mode": "source", "target": "$slot:tpl_stat_float" },
+        "Revision": { "mode": "source", "target": "$member:vf_revision.Value" },
+        "ListRev": { "mode": "source", "target": "$member:vf_list_rev.Value" },
+        "CmdRev": { "mode": "source", "target": "$member:vf_cmd_rev.Value" },
+        "DupReqSlot": { "mode": "source", "target": "$member:rf_dup_req_slot.Reference" },
+        "DupReqParent": { "mode": "source", "target": "$member:rf_dup_req_parent.Reference" },
+        "DupReqCnt": { "mode": "source", "target": "$member:vf_dup_req_cnt.Value" },
+        "NullSlot": { "mode": "source", "target": "$member:rf_store_null_slot.Reference" },
+        "NextId": { "mode": "source", "target": "$member:vf_next_id.Value" },
+        "ByIdMapSlot": { "mode": "source", "target": "$slot:st_byid_map" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# ResoLoop / Flux-SDK local state & build outputs
+.resoloop/
+.resoloop.json
+.tools/
+build/
+**/build/
+**/.pg-packages/
+**/.protograph/
+*.brson
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

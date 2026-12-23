@@ -1,0 +1,449 @@
+module StoreCore
+
+in GroupsSlot: Slot element
+in StagingSlot: Slot element
+in TplGroup: Slot element
+in TplChr: Slot element
+in TplStatGroup: Slot element
+in TplStatInt: Slot element
+in TplStatStr: Slot element
+in TplStatText: Slot element
+in TplStatBool: Slot element
+in TplStatFloat: Slot element
+in Revision: int mutable
+in ListRev: int mutable
+in CmdRev: int mutable
+in DupReqSlot: Slot mutable
+in DupReqParent: Slot mutable
+in DupReqCnt: int mutable
+in NullSlot: Slot
+in NextId: int mutable
+in ByIdMapSlot: Slot element
+
+where {
+    store _dupBusy: bool;
+    store _dupSlot: Slot;
+    store _dupParent: Slot;
+    store _dupSrc: Slot;
+    store _dupIsCopy: bool;
+    local _n: int;
+    local _id: string;
+    local _name: string;
+    local _newSlot: Slot;
+    local _listSlot: Slot;
+    local _target: Slot;
+    local _parentSlot: Slot;
+    local _neighborSlot: Slot;
+    local _idx: int;
+    local _ordA: long;
+    local _ordB: long;
+    local _space: string;
+    local _raw: string;
+    local _clean: string;
+    local _cSlot: Slot;
+    local _sgSlot: Slot;
+    local _stSlot: Slot;
+    local _cList: Slot;
+    local _sgList: Slot;
+    local _stList: Slot;
+    local _statTarget: Slot;
+    local _statTpl: Slot;
+    local _statPrefix: string;
+    local _curSafe: string;
+    local _crTpl: Slot;
+    local _crParent: Slot;
+    local _crSpace: string;
+    local _crIdPx: string;
+    local _crNamePx: string;
+    local _moveDir: int;
+
+    // Resolve ByIdMap from local TRPGChrStore space (works even without a World DV space)
+    _byIdMap = ByIdMapSlot->~read<FrooxEngine.SyncRefDictionary<string, Slot>>("TRPGChrStore/Map.ById").Value;
+
+    // Shared helper: detect local DV space of _target ("" if not a managed TRPGDataStore entity)
+    _detectedSpace =
+        if _target->~read<string>("TRPGChrStat/Id").FoundValue then "TRPGChrStat"
+        else if _target->~read<string>("TRPGChrStatGroup/Id").FoundValue then "TRPGChrStatGroup"
+        else if _target->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr"
+        else if _target->~read<string>("TRPGChrGroup/Id").FoundValue then "TRPGChrGroup"
+        else "";
+
+    // Shared helper: bump Revision
+    _bumpRev = impulse {
+        Revision <- Revision + 1;
+    };
+
+    // Shared helper: assign fresh IDs and register ByIdMap for all StatGroups & Stats under _dupSlot (Chr)
+    _reindexChrChildren = impulse {
+        _sgList <- _dupSlot->~read<Slot>("TRPGChr/List").Value;
+        if not IsNull<Slot>(_sgList) then impulse {
+            switch For(Count=_sgList->ChildrenCount, Reverse=false)
+            | LoopIteration Fsg |> impulse {
+                _sgSlot <- _sgList->GetChild(Fsg.Iteration);
+                if not IsNull<Slot>(_sgSlot) then impulse {
+                    _n <- NextId;
+                    bind _incSg = (NextId <- _n + 1).OnWritten;
+                    _id <- ConcatenateString("sg", ToString_Int(V=_n));
+                    _sgSlot->~write("TRPGChrStatGroup/Id", _id);
+                    SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                        Dictionary=_byIdMap, Key=_id, Value=_sgSlot
+                    );
+                    _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                    if not IsNull<Slot>(_stList) then impulse {
+                        switch For(Count=_stList->ChildrenCount, Reverse=false)
+                        | LoopIteration Fst |> impulse {
+                            _stSlot <- _stList->GetChild(Fst.Iteration);
+                            if not IsNull<Slot>(_stSlot) then impulse {
+                                _n <- NextId;
+                                bind _incSt = (NextId <- _n + 1).OnWritten;
+                                _id <- ConcatenateString("s", ToString_Int(V=_n));
+                                _stSlot->~write("TRPGChrStat/Id", _id);
+                                SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                                    Dictionary=_byIdMap, Key=_id, Value=_stSlot
+                                );
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+
+    // Shared helper: remove _sgSlot and all child Stats from _byIdMap
+    _removeStatGroupKeys = impulse {
+        if not IsNull<Slot>(_sgSlot) then impulse {
+            _id <- _sgSlot->~read<string>("TRPGChrStatGroup/Id").Value;
+            RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+            _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+            if not IsNull<Slot>(_stList) then impulse {
+                switch For(Count=_stList->ChildrenCount, Reverse=true)
+                | LoopIteration Frst |> impulse {
+                    _stSlot <- _stList->GetChild(Frst.Iteration);
+                    if not IsNull<Slot>(_stSlot) then impulse {
+                        _id <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
+                        RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+                    };
+                };
+            };
+        };
+    };
+
+    // Shared helper: remove _cSlot and all descendant StatGroups/Stats from _byIdMap
+    _removeChrKeys = impulse {
+        if not IsNull<Slot>(_cSlot) then impulse {
+            _id <- _cSlot->~read<string>("TRPGChr/Id").Value;
+            RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+            _sgList <- _cSlot->~read<Slot>("TRPGChr/List").Value;
+            if not IsNull<Slot>(_sgList) then impulse {
+                switch For(Count=_sgList->ChildrenCount, Reverse=true)
+                | LoopIteration Frsg |> impulse {
+                    _sgSlot <- _sgList->GetChild(Frsg.Iteration);
+                    _removeStatGroupKeys;
+                };
+            };
+        };
+    };
+
+    // Shared helper: instantiate any standard template into StagingSlot, initialize ID/Name/SafeName/Order, move & register
+    _createEntity = impulse {
+        if not IsNull<Slot>(_crParent) then impulse {
+            _n <- NextId;
+            bind _incE = (NextId <- _n + 1).OnWritten;
+            _id <- ConcatenateString(_crIdPx, ToString_Int(V=_n));
+            _name <- ConcatenateString(_crNamePx, ToString_Int(V=_n));
+            _ordA <- Cast_int_To_long(_n);
+            bind _dE = DuplicateSlot(Template=_crTpl, OverrideParent=StagingSlot).Next;
+            _newSlot <- _dE.Duplicate;
+            _newSlot->~write(ConcatenateString(_crSpace, "/Id"), _id);
+            _newSlot->~write(ConcatenateString(_crSpace, "/Name"), _name);
+            _newSlot->~write(ConcatenateString(_crSpace, "/SafeName"), _name);
+            _newSlot->~write(ConcatenateString(_crSpace, "/Order"), _ordA);
+            bind _mvE = SetParent(Instance=_newSlot, NewParent=_crParent, PreserveGlobalPosition=false).Next;
+            SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                Dictionary=_byIdMap, Key=_id, Value=_newSlot
+            );
+            _bumpRev;
+        };
+    };
+
+    // Shared helper: add stat of any of the 5 types
+    _doAddStat = impulse {
+        if not IsNull<Slot>(_statTarget) then impulse {
+            _crTpl <- _statTpl;
+            _crParent <- _statTarget->~read<Slot>("TRPGChrStatGroup/List").Value;
+            _crSpace <- "TRPGChrStat";
+            _crIdPx <- "s";
+            _crNamePx <- _statPrefix;
+            _createEntity;
+        };
+    };
+
+    // --- 1. AddGroup ---
+    switch ~receive("TRPGChr/Cmd.AddGroup")
+    | OnTriggered |> impulse {
+        _crTpl <- TplGroup;
+        _crParent <- GroupsSlot;
+        _crSpace <- "TRPGChrGroup";
+        _crIdPx <- "g";
+        _crNamePx <- "Group";
+        _createEntity;
+    };
+
+    // --- 2. AddChr(groupSlot) ---
+    switch ~receive<Slot>("TRPGChr/Cmd.AddChr")
+    | OnTriggered RxAddChr |> impulse {
+        _target <- RxAddChr.Value;
+        if not IsNull<Slot>(_target) then impulse {
+            _listSlot <- _target->~read<Slot>("TRPGChrGroup/List").Value;
+            _customTpl = _target->~read<Slot>("TRPGChrGroup/Template").Value;
+            if not IsNull<Slot>(_listSlot) then impulse {
+                if not IsNull<Slot>(_customTpl) then impulse {
+                    // Delegate custom template instantiation to Host-serialized async clone worker (waits for FormatDrivers)
+                    bind _wds = (DupReqSlot <- _customTpl).OnWritten;
+                    bind _wdp = (DupReqParent <- _listSlot).OnWritten;
+                    DupReqCnt <- DupReqCnt + 1;
+                } else impulse {
+                    _crTpl <- TplChr;
+                    _crParent <- _listSlot;
+                    _crSpace <- "TRPGChr";
+                    _crIdPx <- "c";
+                    _crNamePx <- "Chr";
+                    _createEntity;
+                };
+            };
+        };
+    };
+
+    // --- 3. Host-serialized async character clone (DuplicateChr & custom ChrGroup/Template AddChr) ---
+    // Runs exclusively on HostUser so client disconnect/concurrent clicks can never deadlock _dupBusy or leak clones.
+    _doHostCloneChr = impulse {
+        if (not _dupBusy) and not IsNull<Slot>(DupReqSlot) then impulse {
+            _target <- DupReqSlot;
+            _isCopy = IsNull<Slot>(DupReqParent);
+            _parentSlot <- if _isCopy then _target->GetParentSlot else DupReqParent;
+            if not IsNull<Slot>(_parentSlot) then impulse {
+                bind _d3 = DuplicateSlot(Template=_target, OverrideParent=StagingSlot).Next;
+                if not IsNull<Slot>(_d3.Duplicate) then impulse {
+                    _dupBusy <- true;
+                    _dupSrc <- _target;
+                    _dupParent <- _parentSlot;
+                    _dupSlot <- _d3.Duplicate;
+                    _dupIsCopy <- _isCopy;
+                    StartAsyncTask(TaskStart=impulse {
+                        bind _waitIso = DelaySecondsFloat(Duration=0.05).Next;
+                        if not IsNull<Slot>(_dupSlot) and not IsNull<Slot>(_dupParent) and not IsNull<Slot>(_dupSrc) then impulse {
+                            _n <- NextId;
+                            bind _inc3 = (NextId <- _n + 1).OnWritten;
+                            _id <- ConcatenateString("c", ToString_Int(V=_n));
+                            _origName = _dupSrc->~read<string>("TRPGChr/Name").Value;
+                            _origSafe = _dupSrc->~read<string>("TRPGChr/SafeName").Value;
+                            _name <- if _dupIsCopy then ConcatenateString(_origName, "_copy") else ConcatenateString("Chr", ToString_Int(V=_n));
+                            _clean <- if _dupIsCopy then ConcatenateString(_origSafe, ToString_Int(V=_n)) else _name;
+                            _ordA <- Cast_int_To_long(_n);
+                            _dupSlot->~write("TRPGChr/Id", _id);
+                            _dupSlot->~write("TRPGChr/Name", _name);
+                            _dupSlot->~write("TRPGChr/SafeName", _clean);
+                            _dupSlot->~write("TRPGChr/Order", _ordA);
+                            SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                                Dictionary=_byIdMap, Key=_id, Value=_dupSlot
+                            );
+                            _reindexChrChildren;
+                            bind _waitFmt = DelaySecondsFloat(Duration=0.15).Next;
+                            if not IsNull<Slot>(_dupSlot) and not IsNull<Slot>(_dupParent) then impulse {
+                                bind _act3 = SetSlotActiveSelf(Instance=_dupSlot, Active=true).Next;
+                                bind _mv3 = SetParent(Instance=_dupSlot, NewParent=_dupParent, PreserveGlobalPosition=false).Next;
+                                _bumpRev;
+                            } else impulse {
+                                if not IsNull<Slot>(_dupSlot) then impulse {
+                                    _cSlot <- _dupSlot;
+                                    _removeChrKeys;
+                                    DestroySlot(Instance=_dupSlot, PreserveAssets=false);
+                                };
+                            };
+                        } else impulse {
+                            if not IsNull<Slot>(_dupSlot) then impulse {
+                                DestroySlot(Instance=_dupSlot, PreserveAssets=false);
+                            };
+                        };
+                        _dupBusy <- false;
+                    });
+                };
+            };
+        };
+    };
+
+    OnStart(OnlyHost=true, Trigger=impulse {
+        _dupBusy <- false;
+    });
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=DupReqCnt, OnChanged=_doHostCloneChr);
+
+    switch ~receive<Slot>("TRPGChr/Cmd.DuplicateChr")
+    | OnTriggered RxDupChr |> impulse {
+        _target <- RxDupChr.Value;
+        if not IsNull<Slot>(_target) then impulse {
+            bind _wds2 = (DupReqSlot <- _target).OnWritten;
+            bind _wdp2 = (DupReqParent <- NullSlot).OnWritten;
+            DupReqCnt <- DupReqCnt + 1;
+        };
+    };
+
+    // --- 4. AddStatGroup(chrSlot) ---
+    switch ~receive<Slot>("TRPGChr/Cmd.AddStatGroup")
+    | OnTriggered RxAddSG |> impulse {
+        _target <- RxAddSG.Value;
+        if not IsNull<Slot>(_target) then impulse {
+            _crTpl <- TplStatGroup;
+            _crParent <- _target->~read<Slot>("TRPGChr/List").Value;
+            _crSpace <- "TRPGChrStatGroup";
+            _crIdPx <- "sg";
+            _crNamePx <- "Status";
+            _createEntity;
+        };
+    };
+
+    // --- 5. AddStat.{Int,String,Text,Bool,Float}(statGroupSlot) ---
+    switch ~receive<Slot>("TRPGChr/Cmd.AddStat.Int")
+    | OnTriggered RxAddInt |> impulse {
+        _statTarget <- RxAddInt.Value;
+        _statTpl <- TplStatInt;
+        _statPrefix <- "Stat";
+        _doAddStat;
+    };
+    switch ~receive<Slot>("TRPGChr/Cmd.AddStat.String")
+    | OnTriggered RxAddStr |> impulse {
+        _statTarget <- RxAddStr.Value;
+        _statTpl <- TplStatStr;
+        _statPrefix <- "Text";
+        _doAddStat;
+    };
+    switch ~receive<Slot>("TRPGChr/Cmd.AddStat.Text")
+    | OnTriggered RxAddTxt |> impulse {
+        _statTarget <- RxAddTxt.Value;
+        _statTpl <- TplStatText;
+        _statPrefix <- "Memo";
+        _doAddStat;
+    };
+    switch ~receive<Slot>("TRPGChr/Cmd.AddStat.Bool")
+    | OnTriggered RxAddBool |> impulse {
+        _statTarget <- RxAddBool.Value;
+        _statTpl <- TplStatBool;
+        _statPrefix <- "Flag";
+        _doAddStat;
+    };
+    switch ~receive<Slot>("TRPGChr/Cmd.AddStat.Float")
+    | OnTriggered RxAddFlt |> impulse {
+        _statTarget <- RxAddFlt.Value;
+        _statTpl <- TplStatFloat;
+        _statPrefix <- "Num";
+        _doAddStat;
+    };
+
+    // --- 6. MoveUp / MoveDown(targetSlot) ---
+    _moveEntity = impulse {
+        if not IsNull<Slot>(_target) then impulse {
+            _space <- _detectedSpace;
+            if StringLength(A=_space) > 0 then impulse {
+                _parentSlot <- _target->GetParentSlot;
+                _idx <- _target->IndexOfChild;
+                _nIdx = _idx + _moveDir;
+                if (_nIdx >= 0) and (_nIdx < _parentSlot->ChildrenCount) then impulse {
+                    _neighborSlot <- _parentSlot->GetChild(_nIdx);
+                    _ordKey = ConcatenateString(_space, "/Order");
+                    _ordA <- _target->~read<long>(_ordKey).Value;
+                    _ordB <- _neighborSlot->~read<long>(_ordKey).Value;
+                    _stepL = Cast_int_To_long(_moveDir);
+                    _target->~write(_ordKey, if _ordA == _ordB then _ordB + _stepL else _ordB);
+                    _neighborSlot->~write(_ordKey, if _ordA == _ordB then _ordA - _stepL else _ordA);
+                    _bumpRev;
+                };
+            };
+        };
+    };
+
+    switch ~receive<Slot>("TRPGChr/Cmd.MoveUp")
+    | OnTriggered RxMoveUp |> impulse {
+        _target <- RxMoveUp.Value;
+        _moveDir <- -1;
+        _moveEntity;
+    };
+
+    switch ~receive<Slot>("TRPGChr/Cmd.MoveDown")
+    | OnTriggered RxMoveDown |> impulse {
+        _target <- RxMoveDown.Value;
+        _moveDir <- 1;
+        _moveEntity;
+    };
+
+    // --- 7. Delete(targetSlot) with recursive ByIdMap cleanup ---
+    switch ~receive<Slot>("TRPGChr/Cmd.Delete")
+    | OnTriggered RxDelete |> impulse {
+        _target <- RxDelete.Value;
+        if not IsNull<Slot>(_target) then impulse {
+            _space <- _detectedSpace;
+            if StringLength(A=_space) > 0 then impulse {
+                if _space == "TRPGChrGroup" then impulse {
+                    _id <- _target->~read<string>("TRPGChrGroup/Id").Value;
+                    RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+                    _cList <- _target->~read<Slot>("TRPGChrGroup/List").Value;
+                    if not IsNull<Slot>(_cList) then impulse {
+                        switch For(Count=_cList->ChildrenCount, Reverse=true)
+                        | LoopIteration Frc |> impulse {
+                            _cSlot <- _cList->GetChild(Frc.Iteration);
+                            _removeChrKeys;
+                        };
+                    };
+                } else if _space == "TRPGChr" then impulse {
+                    _cSlot <- _target;
+                    _removeChrKeys;
+                } else if _space == "TRPGChrStatGroup" then impulse {
+                    _sgSlot <- _target;
+                    _removeStatGroupKeys;
+                } else impulse {
+                    _id <- _target->~read<string>("TRPGChrStat/Id").Value;
+                    RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+                };
+                DestroySlot(Instance=_target, PreserveAssets=false);
+                _bumpRev;
+            };
+        };
+    };
+
+    // --- 8. Sanitize(targetSlot): Name -> SafeName (idempotent, no unnecessary Revision bump) ---
+    switch ~receive<Slot>("TRPGChr/Cmd.Sanitize")
+    | OnTriggered RxSanitize |> impulse {
+        _target <- RxSanitize.Value;
+        if not IsNull<Slot>(_target) then impulse {
+            _space <- _detectedSpace;
+            if StringLength(A=_space) > 0 then impulse {
+                _safeKey = ConcatenateString(_space, "/SafeName");
+                _id <- _target->~read<string>(ConcatenateString(_space, "/Id")).Value;
+                _curSafe <- _target->~read<string>(_safeKey).Value;
+                _raw0 = _target->~read<string>(ConcatenateString(_space, "/Name")).Value;
+                _raw <- StripRTF_Tags(String=_raw0);
+                _clean <- "";
+                switch For(Count=StringLength(A=_raw), Reverse=false)
+                | LoopIteration Fch |> impulse {
+                    _ch = GetCharacter(Str=_raw, Index=Fch.Iteration);
+                    if IsLetterOrDigit(Character=_ch) then impulse {
+                        _clean <- ConcatenateStringChar(A=_clean, B=_ch);
+                    };
+                };
+                _final = if StringLength(A=_clean) == 0 then _id else _clean;
+                if _final != _curSafe then impulse {
+                    _target->~write(_safeKey, _final);
+                };
+            };
+        };
+    };
+
+    // --- 9. BumpListRev (AllowedPLs) & BumpCmdRev (Commands) ---
+    switch ~receive("TRPGChr/Cmd.BumpListRev")
+    | OnTriggered |> impulse {
+        ListRev <- ListRev + 1;
+    };
+
+    switch ~receive("TRPGChr/Cmd.BumpCmdRev")
+    | OnTriggered |> impulse {
+        CmdRev <- CmdRev + 1;
+    };
+}
