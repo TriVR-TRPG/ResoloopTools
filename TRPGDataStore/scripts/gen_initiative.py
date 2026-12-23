@@ -246,7 +246,7 @@ def build_manifest() -> dict:
             "key": "ini_root",
             "name": "TRPGInitiativeTracker",
             "parent": "Root",
-            "position": [0.72, 1.35, 4.6],
+            "position": [0.88, 1.35, 4.6],
             "rotation": [0.0, 0.0, 0.0, 1.0],
             "scale": [1.0, 1.0, 1.0],
             "runtimeRelocatable": True,

@@ -163,7 +163,7 @@ def main():
     # Only items containing UIX.TextField need duplicate TextEditor cleanup
     state_map = {
         "TRPGCharacterPanel": (BASE / ".resoloop/state/trpg_character_panel.json", "pnl_root"),
-        "TRPGMiniSheet": (BASE / ".resoloop/state/trpg_mini_sheet.json", "ms_root"),
+        "TRPGCharacterSheet": (BASE / ".resoloop/state/trpg_character_sheet.json", "pnl_root"),
         "TRPGInitiativeTracker": (BASE / ".resoloop/state/trpg_initiative_tracker.json", "ini_root"),
     }
     roots = {}

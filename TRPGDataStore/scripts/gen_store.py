@@ -27,6 +27,7 @@ from uix_helpers import (
     t_dvv_drv,
     t_eq_drv,
     t_rf,
+    t_ruo,
     t_val_copy,
     t_vf,
     write_manifest,
@@ -47,11 +48,9 @@ T_VAL_EQ_STR = t_eq_drv("string")
 T_VAL_COPY_LONG = t_val_copy("long")
 T_VAL_COPY_STR = t_val_copy("string")
 T_VAL_COPY_BOOL = t_val_copy("bool")
-T_VAL_LIST_STR = "[FrooxEngine]FrooxEngine.ValueList<string>"
 T_VAL_LIST_INT = "[FrooxEngine]FrooxEngine.ValueList<int>"
 
 USER_T = "[FrooxEngine]FrooxEngine.User"
-SYNC_LIST_STR_T = "[FrooxEngine]FrooxEngine.SyncFieldList<string>"
 SYNC_LIST_INT_T = "[FrooxEngine]FrooxEngine.SyncFieldList<int>"
 
 
@@ -336,10 +335,9 @@ def build_chr_template() -> dict:
     b.add_field("Memo", "string", None)
     b.add_field("Image", TEX_PROVIDER_T, None, is_ref=True)
 
-    # Commands: ValueList<string> (exposed via local + ById only)
-    cmd_k = "tpl_chr_commands_list"
-    b.dv.append({"key": cmd_k, "type": T_VAL_LIST_STR})
-    b.add_readonly_ref("Commands", SYNC_LIST_STR_T, f"$member:{cmd_k}.Values", expose_byname=False)
+    # CommandList: child Slot container of TRPGChrCmd entities (split Command + Label)
+    b.extra_children.append({"slot": {"key": "tpl_chr_cmd_list", "name": "CommandList"}})
+    b.add_readonly_ref("CommandList", SLOT_T, "$slot:tpl_chr_cmd_list", expose_byname=False)
 
     # PlayerConfig link: PLNumber == -1 -> NPC, 0 -> GM (IsGM=True), >=1 -> PC (IsPC=True)
     plnum_ref = b.add_field("PLNumber", "int", -1)
@@ -523,6 +521,48 @@ def build_chr_template() -> dict:
     b.add_readonly_ref("AllowedPLs", SYNC_LIST_INT_T, f"$member:{apl_k}.Values", expose_byname=False)
 
     return b.build("Chr", "tpl_chr_list")
+
+
+def build_cmd_template() -> dict:
+    """Lightweight chat palette command entity: Id, Order, Command (expr), Label (【...】 title)."""
+    b = EntityBuilder("tpl_cmd", "TRPGChrCmd", "tpl_chr_cmd")
+    b.dv.extend(
+        [
+            {"key": f"{b.p}_has_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {
+                "key": f"{b.p}_has_id_eq",
+                "type": T_VAL_EQ_STR,
+                "fields": {"TargetValue": b.id_ref, "Reference": "", "Invert": True, "Target": b.has_id_ref},
+            },
+        ]
+    )
+    b.add_field("Id", "string", "", expose_byname=False)
+    b.add_field("Order", "long", 0, expose_byname=False)
+    b.add_field("Command", "string", None, expose_byname=False)
+    b.add_field("Label", "string", None, expose_byname=False)
+    b.add_readonly_ref("Slot", SLOT_T, f"$slot:{b.root_key}", expose_byname=False)
+    b.dv.append(
+        {
+            "key": f"{b.p}_order_copy",
+            "type": T_VAL_COPY_LONG,
+            "fields": {"Source": b.order_ref, "Target": f"$slot-member:{b.root_key}.OrderOffset", "WriteBack": False},
+        }
+    )
+    return {
+        "slot": {"key": b.root_key, "name": "ChrCmd"},
+        "components": [
+            {
+                "key": f"{b.p}_space",
+                "type": T_DV_SPACE,
+                "fields": {"SpaceName": b.space, "OnlyDirectBinding": True},
+                "identityFields": ["SpaceName"],
+            }
+        ],
+        "children": [
+            {"slot": {"key": f"{b.p}_dv", "name": "DV"}, "components": b.dv},
+            {"slot": {"key": f"{b.p}_byid", "name": "WorldById"}, "components": b.byid},
+        ],
+    }
 
 
 def build_stat_group_template() -> dict:
@@ -748,17 +788,6 @@ def build_manifest() -> dict:
                                 },
                                 "identityFields": ["VariableName"],
                             },
-                            {"key": "vf_cmd_rev", "type": t_vf("int"), "initialFields": {"Value": 1}},
-                            {
-                                "key": "df_world_cmd_rev",
-                                "type": t_df("int"),
-                                "fields": {
-                                    "VariableName": "World/TRPG.Chr.CmdRevision",
-                                    "TargetField": "$member:vf_cmd_rev.Value",
-                                    "OverrideOnLink": False,
-                                },
-                                "identityFields": ["VariableName"],
-                            },
                             # Host-serialized clone request fields (DuplicateChr & custom ChrGroup/Template AddChr)
                             {"key": "rf_dup_req_slot", "type": t_rf(SLOT_T)},
                             {"key": "rf_dup_req_parent", "type": t_rf(SLOT_T)},
@@ -768,6 +797,32 @@ def build_manifest() -> dict:
                             {"key": "vf_store_false", "type": t_vf("bool"), "fields": {"Value": False}},
                             {"key": "cp_tpl_inactive", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_store_false.Value", "Target": "$slot-member:store_templates.IsActive", "WriteBack": False}},
                             {"key": "cp_stg_inactive", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_store_false.Value", "Target": "$slot-member:store_staging.IsActive", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "st_last_created", "name": "LastCreated"},
+                        "components": [
+                            {"key": "rf_last_created", "type": t_rf(SLOT_T)},
+                            {
+                                "key": "uov_last_created",
+                                "type": t_ruo(SLOT_T),
+                                "fields": {
+                                    "CreateOverrideOnWrite": True,
+                                    "ClearOnUserLeave": True,
+                                    "PersistentOverrides": False,
+                                    "Target": "$member:rf_last_created.Reference",
+                                },
+                            },
+                            {
+                                "key": "dr_last_created",
+                                "type": t_dr(SLOT_T),
+                                "fields": {
+                                    "VariableName": "TRPGChrStore/LastCreated",
+                                    "TargetReference": "$member:rf_last_created.Reference",
+                                    "OverrideOnLink": False,
+                                },
+                                "identityFields": ["VariableName"],
+                            },
                         ],
                     },
                     {
@@ -815,6 +870,7 @@ def build_manifest() -> dict:
                 "children": [
                     build_chr_group_template(),
                     build_chr_template(),
+                    build_cmd_template(),
                     build_stat_group_template(),
                     build_stat_template("int", 0, "int", 0, numeric=True),
                     build_stat_template("string", 1, "string", None, numeric=False),

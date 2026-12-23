@@ -9,10 +9,10 @@ Resonite 内の TRPG セッション向け汎用データ保持・同期シス�
 
 | アイテム | マニフェスト / Flux | 役割 |
 | --- | --- | --- |
-| `TRPGDataStore` | `content/store.json` + `flux/StoreCore.pg` (`flux/store.flux.json`) | **Data Store (Model)**。ワールドに 1 つ配置。4 階層データ保持（`ChrGroup → Chr → StatGroup → Stat`）、二重パス WorldDV（不変 `ById` + 名前パス）、`ByIdMap` 逆引き辞書、CRUD コマンド受付を担当。UIX ゼロ。 |
+| `TRPGDataStore` | `content/store.json` + `flux/StoreCore.pg` (`flux/store.flux.json`) | **Data Store (Model)**。ワールドに 1 つ配置。4 階層データ（`ChrGroup → Chr → StatGroup → Stat`）および分割チャットパレット（`Chr → ChrCmd`）、二重パス WorldDV（不変 `ById` + 名前パス）、`ByIdMap` 逆引き辞書、CRUD コマンド受付を担当。UIX ゼロ。 |
 | `TRPGPlayerConfig` | `content/player-config.json` + `flux/PlayerConfigCore.pg` (`flux/player-config.flux.json`) | **プレイヤー設定パネル**。複数人同時参加対応の GM / 動的 PL 枠管理、セッション内ユーザーピッカー、クライアントローカル編集モード、上端固定の動的縦幅伸縮、`World/TRPG.*` 公開（既存テンプレートワールド規約と後方互換）。 |
-| `TRPGCharacterPanel` | `content/panel.json` + `flux/PanelCore.pg` (`flux/panel.flux.json`) | **全体共有 2 ペインキャラクター管理パネル (View)**。ロック（閲覧のみ許可）／通常運用（値操作のみ）／編集モード（構造・定義編集）の 3 段階切替、5 型ステータス（数値・小数・1行・複数行・真偽）、スクロール対応メモ、チャットパレット、GM 限定・PL 限定可視性制御。 |
-| `TRPGMiniSheet` | `content/mini-sheet.json` *(ProtoFlux ゼロ)* | **手元ミニキャラシ (サンプル View)**。グループ名・キャラ名・ステータスグループ名を入力するだけで `World/TRPG.Chr.List.*` に直結し、主要 3 ステータスとスクロール対応メモを双方向同期。 |
+| `TRPGCharacterPanel` | `content/panel.json` + `flux/PanelCore.pg` (`flux/panel.flux.json`) | **全体共有 2 ペインキャラクター管理パネル (View)**。TopBar アイコンボタン（`Grabbable` ON/OFF・編集モード・ロック）による 3 段階切替、5 型ステータス（数値・小数・1行・複数行・真偽）、スクロール対応メモ、チャットパレット、コンパクト `DV` タブ、GM 限定・PL 限定可視性制御。 |
+| `TRPGCharacterSheet` | `content/character-sheet.json` + `flux/CharacterSheetCore.pg` (`flux/character-sheet.flux.json`) | **手元キャラシ (1 キャラ専用 View)**。`TRPGCharacterPanel` の右ペイン相当（`Grabbable`・編集・ロックアイコン、5 型ステータス、アイコン D&D・クリア、メモ、チャットパレット、`DV` タブ。キャラ複製・削除は除外）を単体パネル化。ヘッダに所属グループ名・色を表示し、`キャラ選択` ピッカー（内に `自分` 自動接続ボタンを搭載）でキャラを切り替え可能。 |
 | `TRPGInitiativeTracker` | `content/initiative.json` + `flux/InitiativeCore.pg` (`flux/initiative.flux.json`) | **イニシアチブ表 (サンプル View)**。`World/TRPG.Chr.List` を走査して指定ステータス名（既定 `イニシアチブ`）で降順ソート表示し、ラウンド／手番送りを行うトラッカー。 |
 
 ## ディレクトリ構成
@@ -20,8 +20,10 @@ Resonite 内の TRPG セッション向け汎用データ保持・同期シス�
 | パス | 用途 |
 | --- | --- |
 | `scripts/uix_helpers.py` | 共通 UIX ビルダー（ダークネイビー配色、ホバー `ColorDrivers`、自動縮小 + `UIX.Mask` クリップ、スクロール対応メモ欄） |
+| `scripts/chr_detail_builders.py` | `TRPGCharacterPanel` / `TRPGCharacterSheet` 共通のキャラクター詳細ペイン・状態・テンプレートビルダー |
 | `scripts/gen_*.py` | 各アイテムの `content/*.json` マニフェスト生成スクリプト（Python 3.10+ 標準ライブラリのみ） |
 | `scripts/clean_text_editors.py` | `UIX.TextField.OnAttach()` で自動付与される重複未使用 `TextEditor` の除去と `Undo` / `FinishHandling` 統一（Python 3.10+ + Node.js 22+ ネイティブ `WebSocket`） |
+| `assets/icons/*.png` | TopBar アイコンボタン用透過 PNG（`edit` / `lock_open` / `lock_closed` / `grab_on` / `grab_off`） |
 | `content/*.json` | ResoLoop 宣言的マニフェスト |
 | `flux/*.pg`, `flux/*.flux.json` | ProtoGraph ソースおよび Flux-SDK デプロイマニフェスト |
 | `docs/` | 設計書（`design.md`）・WorldDV リファレンス（`world-dv.md`） |
@@ -62,12 +64,13 @@ resoloop doctor
 python3 scripts/gen_store.py
 python3 scripts/gen_player_config.py
 python3 scripts/gen_panel.py
-python3 scripts/gen_mini_sheet.py
+python3 scripts/gen_character_sheet.py
 python3 scripts/gen_initiative.py
 
 resoloop flux check flux/StoreCore.pg --project flux
 resoloop flux check flux/PlayerConfigCore.pg --project flux
 resoloop flux check flux/PanelCore.pg --project flux
+resoloop flux check flux/CharacterSheetCore.pg --project flux
 resoloop flux check flux/InitiativeCore.pg --project flux
 
 # 2. 差分確認（任意）→ ワールドへ適用
@@ -79,13 +82,14 @@ resoloop apply content/player-config.json --brief --json
 resoloop flux deploy-manifest flux/player-config.flux.json --json
 
 resoloop apply content/panel.json --brief --json
-resoloop apply content/mini-sheet.json --brief --json
+resoloop apply content/character-sheet.json --brief --json
 resoloop apply content/initiative.json --brief --json
 
 # TextField.OnAttach() 由来の重複 TextEditor をクローン前に除去
 python3 scripts/clean_text_editors.py
 
 resoloop flux deploy-manifest flux/panel.flux.json --json
+resoloop flux deploy-manifest flux/character-sheet.flux.json --json
 resoloop flux deploy-manifest flux/initiative.flux.json --json
 
 # クローン済み行も含めて最終確認
@@ -95,7 +99,7 @@ python3 scripts/clean_text_editors.py
 ## 設計・運用上の重要ポイント
 
 - **テンプレート隔離 (`Staging` / `Templates`)**: `TRPGDataStore/Templates`・`Staging` や各 View の `Templates` 親スロットは `ValueCopy<bool>` ドライブで常時非アクティブ（`IsActive = false`）にし、`World` に加えて各アイテムのローカルスペース（`Panel` / `PlayerCfg`）のダミー `DynamicVariableSpace(OnlyDirectBinding=true)` を併設して未複製テンプレートによる汚染・誤バインドを防止しています。
-- **インベントリ保存・別ワールド再スポーン耐性**: セッション／UI 一時状態用の `ValueUserOverride` / `ReferenceUserOverride` / `BooleanUserOverrideGather` はすべて `PersistentOverrides: false` とし、`TRPGPlayerConfig` 起動時の不在ユーザー自動掃除・参照再構築および `TRPGCharacterPanel` 未接続時のクリア処理を実装しています。
+- **インベントリ保存・別ワールド再スポーン耐性**: セッション／UI 一時状態用の `ValueUserOverride` / `ReferenceUserOverride` / `BooleanUserOverrideGather` はすべて `PersistentOverrides: false` とし、`TRPGPlayerConfig` 起動時の不在ユーザー自動掃除・参照再構築および `TRPGCharacterPanel` / `TRPGCharacterSheet` 未接続時のクリア処理を実装しています。
 - **Headless と実ユーザーの分離**:
   - 共有ツリーのスロット生成・削除および更新系リクエストは `OnlyForUser = HostUser` に集約し重複生成を防止します。
   - 各クライアント固有の反応（権限同期・`AllowedPLs` 評価・編集モード等）は `FireOnLocalValueChange` / `FireOnLocalObjectChange` または連続 `out` ドライブを使用し、`World/TRPG.LocalRolesRev` でモジュール間の実行順を保証しています。

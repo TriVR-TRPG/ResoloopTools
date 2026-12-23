@@ -1,0 +1,2652 @@
+"""Shared character detail, template, and CoreState builders for TRPGCharacterPanel & TRPGCharacterSheet."""
+from __future__ import annotations
+
+from uix_helpers import (
+    PRESET_PALETTE,
+    SLOT_T,
+    STYLE,
+    SYNC_DICT_STR_SLOT_T,
+    T_ASSET_RECV_TEX,
+    T_BTN_TOGGLE,
+    T_BTN_TRIG,
+    T_BUTTON,
+    T_DV_SPACE,
+    T_FITTER,
+    T_FMT,
+    T_HLAYOUT,
+    T_IMAGE,
+    T_MASK,
+    T_MULTI_BOOL,
+    T_RAW_IMAGE,
+    T_REF_DICT_STR_SLOT,
+    T_REF_EQ_TEX,
+    T_SCROLL,
+    T_VLAYOUT,
+    TEX_PROVIDER_T,
+    button_slot,
+    icon_button_slot,
+    layout_elem,
+    make_color_driver,
+    numeric_input_slot,
+    rect_comp,
+    scroll_box,
+    scrollable_text_input_slot,
+    t_bool_drv,
+    t_btn_set,
+    t_btn_shift,
+    t_df,
+    t_dr,
+    t_drv,
+    t_drv_drv,
+    t_dvv,
+    t_dvv_drv,
+    t_eq_drv,
+    t_rf,
+    t_ruo,
+    t_val_copy,
+    t_vf,
+    t_vuo,
+    text_input_slot,
+    text_slot,
+)
+
+
+T_BTN_REF_SET_SLOT = "[FrooxEngine]FrooxEngine.ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>"
+T_BTN_REF_SET_TEX = f"[FrooxEngine]FrooxEngine.ButtonReferenceSet<{TEX_PROVIDER_T}>"
+T_VAL_COPY_BOOL = t_val_copy("bool")
+APL_ON_BG = [0.56, 0.34, 0.14, 1.0]
+APL_ON_TXT = [1.0, 0.92, 0.72, 1.0]
+
+
+def _name_autosan_comps(key: str, id_member_ref: str) -> list[dict]:
+    """Attach ButtonValueSet<string> so clicking a NameInput tracks its entity ID for auto-Sanitize."""
+    return [
+        {
+            "key": f"{key}_asan_set",
+            "type": t_btn_set("string"),
+            "fields": {"TargetValue": "$member:vf_edit_name_id.Value", "SetValue": ""},
+        },
+        {
+            "key": f"{key}_asan_cp",
+            "type": t_val_copy("string"),
+            "fields": {"Source": id_member_ref, "Target": f"$member:{key}_asan_set.SetValue", "WriteBack": False},
+        },
+    ]
+
+
+def _input_gate_comps(
+    key: str,
+    dv_name: str,
+    is_text_field: bool = True,
+    bg_pair: tuple[list[float], list[float]] | None = None,
+    toggle_comp_key: str | None = None,
+) -> list[dict]:
+    """Gate interactivity of a text/numeric input or toggle button by a Panel/* boolean DV.
+
+    Keeps Button.Enabled=True so ColorDrivers continue driving Image.Tint from Button.BaseColor
+    (allowing bg_pair to switch active vs read-only background colors cleanly), while gating
+    pointer interaction via Image.InteractionTarget and disabling TextField / ButtonToggle.
+    """
+    default_v = dv_name == "Panel/IsUnlocked"
+    vf = f"{key}_gate_vf"
+    comps: list[dict] = [
+        {"key": vf, "type": t_vf("bool"), "initialFields": {"Value": default_v}},
+        {
+            "key": f"{key}_gate_drv",
+            "type": t_dvv_drv("bool"),
+            "fields": {"VariableName": dv_name, "Target": f"$member:{vf}.Value", "DefaultValue": default_v},
+            "identityFields": ["VariableName"],
+        },
+        {"key": f"{key}_gate_it", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{vf}.Value", "Target": f"$member:{key}_img.InteractionTarget", "WriteBack": False}},
+    ]
+    if toggle_comp_key is not None:
+        comps.append({"key": f"{key}_gate_tog", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{vf}.Value", "Target": f"$member:{toggle_comp_key}.Enabled", "WriteBack": False}})
+    if is_text_field:
+        comps.append({"key": f"{key}_gate_tf", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{vf}.Value", "Target": f"$member:{key}_field.Enabled", "WriteBack": False}})
+    if bg_pair is not None:
+        on_col, off_col = bg_pair
+        comps.extend(
+            [
+                {"key": f"{key}_gate_bg_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": on_col, "FalseValue": off_col, "TargetField": f"$member:{key}_btn.BaseColor"}},
+                {"key": f"{key}_gate_bg_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{vf}.Value", "Target": f"$member:{key}_gate_bg_drv.State", "WriteBack": False}},
+            ]
+        )
+    return comps
+
+
+def _edit_gm_vis_comps(key: str, target_slot_key: str, is_gm_vf_member: str) -> list[dict]:
+    """Show a control only when Panel/IsEditActive is ON AND the local user is GM (reusing RowDV's IsGM VF)."""
+    ev = f"{key}_vis_edit_vf"
+    return [
+        {"key": ev, "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {
+            "key": f"{key}_vis_edit_drv",
+            "type": t_dvv_drv("bool"),
+            "fields": {"VariableName": "Panel/IsEditActive", "Target": f"$member:{ev}.Value", "DefaultValue": False},
+            "identityFields": ["VariableName"],
+        },
+        {
+            "key": f"{key}_vis_cond",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": f"$slot-member:{target_slot_key}.IsActive",
+                "Conditions": [{"Field": f"$member:{ev}.Value"}, {"Field": is_gm_vf_member}],
+            },
+        },
+    ]
+
+
+def _color_palette_row(prefix: str, color_vf_member: str, edit_only: bool = True, bg_color: list[float] | None = None) -> dict:
+    """Compact 8-swatch color picker row driving a ValueField<colorX>."""
+    swatches = [
+        text_slot(
+            f"{prefix}_pal_lbl",
+            "Label",
+            content="色:",
+            size=12.0,
+            color=STYLE["Neutrals.Sub"],
+            layout={"MinWidth": 22, "PreferredWidth": 22},
+        )
+    ]
+    for cname, cval in PRESET_PALETTE:
+        ck = f"{prefix}_sw_{cname.lower()}"
+        swatches.append(
+            button_slot(
+                ck,
+                f"Swatch_{cname}",
+                "",
+                "pnl_sprite_sm",
+                cval,
+                layout={"MinWidth": 22, "PreferredWidth": 22, "MinHeight": 20, "PreferredHeight": 20},
+                extra_comps=[{"key": f"{ck}_set", "type": t_btn_set("colorX"), "fields": {"TargetValue": color_vf_member, "SetValue": cval}}],
+                explicit_bright=True,
+            )
+        )
+    comps: list[dict] = [
+        rect_comp(f"{prefix}_pal_rect"),
+        layout_elem(f"{prefix}_pal_le", MinHeight=26, PreferredHeight=26),
+    ]
+    if bg_color is not None:
+        comps.append(
+            {
+                "key": f"{prefix}_pal_bg",
+                "type": T_IMAGE,
+                "fields": {
+                    "Sprite": "$component:pnl_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": bg_color,
+                    "InteractionTarget": False,
+                },
+            }
+        )
+    comps.append(
+        {
+            "key": f"{prefix}_pal_hlay",
+            "type": T_HLAYOUT,
+            "fields": {
+                "PaddingLeft": 6,
+                "PaddingRight": 6,
+                "PaddingTop": 3,
+                "PaddingBottom": 3,
+                "Spacing": 4,
+                "HorizontalAlign": "Left",
+                "ForceExpandWidth": False,
+                "ForceExpandHeight": True,
+            },
+        }
+    )
+    if edit_only:
+        comps.append(
+            {
+                "key": f"{prefix}_pal_vis",
+                "type": t_dvv_drv("bool"),
+                "fields": {"VariableName": "Panel/IsEditActive", "Target": f"$slot-member:{prefix}_pal_row.IsActive", "DefaultValue": False},
+                "identityFields": ["VariableName"],
+            }
+        )
+    return {"slot": {"key": f"{prefix}_pal_row", "name": "ColorPaletteRow"}, "components": comps, "children": swatches}
+
+
+def _byid_bind(
+    comps: list[dict],
+    key: str,
+    ty: str,
+    prefix_ref,
+    field_name: str,
+    target_ref: str,
+    is_ref: bool = False,
+    read_only: bool = False,
+    default_val=None,
+):
+    """Attach DynamicField/DynamicReference (bidirectional) or Dynamic*VariableDriver (read-only).
+
+    When prefix_ref is a (id_ref, has_id_ref) tuple and read_only is False, the VariableName
+    format is gated by has_id_ref so cloned template rows keep VariableName == "" (unregistered
+    in DynamicVariableSpace) until their real Row/Id is assigned — preventing cross-row
+    overwrite between sibling clones during multiplayer sync.
+    """
+    if read_only:
+        c_type = t_drv_drv(ty) if is_ref else t_dvv_drv(ty)
+        fields: dict = {"Target": target_ref}
+        if not is_ref and default_val is not None:
+            fields["DefaultValue"] = default_val
+    else:
+        c_type = t_dr(ty) if is_ref else t_df(ty)
+        t_prop = "TargetReference" if is_ref else "TargetField"
+        fields = {t_prop: target_ref, "OverrideOnLink": False}
+
+    comps.append({"key": key, "type": c_type, "fields": fields})
+    if isinstance(prefix_ref, tuple):
+        id_ref, has_id_ref = prefix_ref
+        full_fmt = f"World/TRPG.Chr.ById.{{0}}.{field_name}"
+        if read_only:
+            comps.append(
+                {
+                    "key": f"{key}_vn",
+                    "type": T_FMT,
+                    "fields": {
+                        "Format": full_fmt,
+                        "Sources": [id_ref],
+                        "Text": f"$member:{key}.VariableName",
+                    },
+                    "identityFields": ["Format"],
+                }
+            )
+        else:
+            comps.append(
+                {
+                    "key": f"{key}_vn",
+                    "type": T_FMT,
+                    "fields": {
+                        "Format": "",
+                        "Sources": [id_ref],
+                        "Text": f"$member:{key}.VariableName",
+                    },
+                }
+            )
+            comps.append(
+                {
+                    "key": f"{key}_vn_gate",
+                    "type": t_bool_drv("string"),
+                    "fields": {
+                        "FalseValue": "",
+                        "TrueValue": full_fmt,
+                        "TargetField": f"$member:{key}_vn.Format",
+                    },
+                }
+            )
+            comps.append(
+                {
+                    "key": f"{key}_vn_gate_cp",
+                    "type": T_VAL_COPY_BOOL,
+                    "fields": {
+                        "Source": has_id_ref,
+                        "Target": f"$member:{key}_vn_gate.State",
+                        "WriteBack": False,
+                    },
+                }
+            )
+    else:
+        comps.append(
+            {
+                "key": f"{key}_vn",
+                "type": T_FMT,
+                "fields": {
+                    "Format": f"{{0}}.{field_name}",
+                    "Sources": [prefix_ref],
+                    "Text": f"$member:{key}.VariableName",
+                },
+                "identityFields": ["Format"],
+            }
+        )
+
+
+def _row_slot_btn(
+    key: str,
+    name: str,
+    label: str,
+    tag: str,
+    bg_color: list[float],
+    data_slot_ref: str,
+    width: float = 30.0,
+    height: float = 28.0,
+    text_color: list[float] | None = None,
+    text_size: float = 15.0,
+    edit_only: bool = False,
+) -> dict:
+    """Compact row button: ButtonReferenceSet<Slot> -> rf_act_slot, then ButtonDynamicImpulseTrigger -> pnl_root."""
+    act_tag = f"Panel/Act.{tag.split('.')[-1]}"
+    extra = [
+        {
+            "key": f"{key}_rset",
+            "type": T_BTN_REF_SET_SLOT,
+            "fields": {"TargetReference": "$member:rf_act_slot.Reference"},
+        },
+        {
+            "key": f"{key}_arg_drv",
+            "type": t_drv_drv(SLOT_T),
+            "fields": {"VariableName": data_slot_ref, "Target": f"$member:{key}_rset.SetReference"},
+            "identityFields": ["VariableName"],
+        },
+        {
+            "key": f"{key}_trig",
+            "type": T_BTN_TRIG,
+            "fields": {"Target": "$slot:pnl_root", "PressedTag": act_tag, "ExcludeDisabled": False},
+        },
+    ]
+    if edit_only:
+        extra.append(
+            {
+                "key": f"{key}_edit_vis",
+                "type": t_dvv_drv("bool"),
+                "fields": {
+                    "VariableName": "Panel/IsEditActive",
+                    "Target": f"$slot-member:{key}.IsActive",
+                    "DefaultValue": False,
+                },
+                "identityFields": ["VariableName"],
+            }
+        )
+    return button_slot(
+        key,
+        name,
+        label,
+        "pnl_sprite_sm",
+        bg_color,
+        text_color=text_color,
+        text_size=text_size,
+        layout={"MinWidth": width, "PreferredWidth": width, "MinHeight": height, "PreferredHeight": height},
+        extra_comps=extra,
+    )
+
+
+def _row_base_dv(prefix: str, root_key: str, need_has_id: bool = True) -> tuple[dict, tuple[str, str]]:
+    """Create local Row DV slot (Row/Id, Row/DataSlot[, Row/HasId]) + OrderOffset driver.
+
+    Row/Id starts empty ("") so cloned rows keep bidirectional DynamicFields unregistered
+    until PanelCore writes the real target ID.
+    """
+    id_k = f"{prefix}_row_id"
+    ds_k = f"{prefix}_row_ds"
+    has_k = f"{prefix}_row_has_id"
+    ord_k = f"{prefix}_row_ord"
+    comps: list[dict] = [
+        {
+            "key": id_k,
+            "type": t_dvv("string"),
+            "fields": {"VariableName": "Row/Id", "Value": "", "OverrideOnLink": False},
+            "identityFields": ["VariableName"],
+        },
+        {
+            "key": ds_k,
+            "type": t_drv(SLOT_T),
+            "fields": {"VariableName": "Row/DataSlot", "OverrideOnLink": False},
+            "identityFields": ["VariableName"],
+        },
+    ]
+    if need_has_id:
+        comps.extend(
+            [
+                {"key": has_k, "type": t_vf("bool"), "initialFields": {"Value": False}},
+                {
+                    "key": f"{has_k}_eq",
+                    "type": t_eq_drv("string"),
+                    "fields": {
+                        "TargetValue": f"$member:{id_k}.Value",
+                        "Reference": "",
+                        "Invert": True,
+                        "Target": f"$member:{has_k}.Value",
+                    },
+                },
+            ]
+        )
+    px_ref = (f"$member:{id_k}.Value", f"$member:{has_k}.Value" if need_has_id else "")
+    _byid_bind(
+        comps,
+        ord_k,
+        "long",
+        px_ref,
+        "Order",
+        f"$slot-member:{root_key}.OrderOffset",
+        read_only=True,
+        default_val=0,
+    )
+    return {"slot": {"key": f"{prefix}_row_dv", "name": "RowDV"}, "components": comps}, px_ref
+
+
+def _gmonly_vis_comps(prefix: str, root_key: str, gmo_vf: str) -> list[dict]:
+    """Attach client-local IsGMOnly visibility driver: active if (not gmo_vf) OR (World/TRPG.IsGM)."""
+    is_gm_vf = f"{prefix}_is_gm_vf"
+    return [
+        {"key": is_gm_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {
+            "key": f"{prefix}_is_gm_drv",
+            "type": t_dvv_drv("bool"),
+            "fields": {
+                "VariableName": "World/TRPG.IsGM",
+                "Target": f"$member:{is_gm_vf}.Value",
+                "DefaultValue": False,
+            },
+            "identityFields": ["VariableName"],
+        },
+        {
+            "key": f"{prefix}_vis_cond",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "Any",
+                "Target": f"$slot-member:{root_key}.IsActive",
+                "Conditions": [
+                    {"Field": f"$member:{gmo_vf}.Value", "Invert": True},
+                    {"Field": f"$member:{is_gm_vf}.Value"},
+                ],
+            },
+        },
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Templates (placed outside Canvas so they never render until cloned)
+# ---------------------------------------------------------------------------
+
+def build_tpl_group_row(editable: bool = True) -> dict:
+    p = "tgrp"
+    root_k = "pnl_tpl_group_row"
+    row_dv, px_ref = _row_base_dv(p, root_k, need_has_id=editable)
+
+    # Collapse state
+    col_vf = f"{p}_collapsed_vf"
+    row_dv["components"].extend(
+        [
+            {"key": col_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {
+                "key": f"{p}_list_vis",
+                "type": t_bool_drv("bool"),
+                "fields": {
+                    "TrueValue": False,
+                    "FalseValue": True,
+                    "TargetField": f"$slot-member:{p}_chr_list.IsActive",
+                },
+            },
+            {
+                "key": f"{p}_list_vis_cp",
+                "type": T_VAL_COPY_BOOL,
+                "fields": {"Source": f"$member:{col_vf}.Value", "Target": f"$member:{p}_list_vis.State", "WriteBack": False},
+            },
+            {
+                "key": f"{p}_col_lbl_drv",
+                "type": t_bool_drv("string"),
+                "fields": {
+                    "TrueValue": "▶",
+                    "FalseValue": "▼",
+                    "TargetField": f"$member:{p}_btn_col_lbl_txt.Content",
+                },
+            },
+            {
+                "key": f"{p}_col_lbl_cp",
+                "type": T_VAL_COPY_BOOL,
+                "fields": {"Source": f"$member:{col_vf}.Value", "Target": f"$member:{p}_col_lbl_drv.State", "WriteBack": False},
+            },
+        ]
+    )
+
+    col_vf_k = f"{p}_color_vf"
+    if editable:
+        # Bind outer border tint (bidirectional via ColorPaletteRow in EditMode) & Name TextField
+        row_dv["components"].append({"key": col_vf_k, "type": t_vf("colorX"), "initialFields": {"Value": STYLE["Hero.Cyan"]}})
+        _byid_bind(row_dv["components"], f"{p}_col_bind", "colorX", px_ref, "Color", f"$member:{col_vf_k}.Value")
+        row_dv["components"].append(
+            {
+                "key": f"{p}_col_frame_cp",
+                "type": t_val_copy("colorX"),
+                "fields": {"Source": f"$member:{col_vf_k}.Value", "Target": f"$member:{p}_frame_img.Tint", "WriteBack": False},
+            }
+        )
+        _byid_bind(row_dv["components"], f"{p}_name_bind", "string", px_ref, "Name", f"$member:{p}_name_in_txt.Content")
+    else:
+        _byid_bind(row_dv["components"], f"{p}_col_drv", "colorX", px_ref, "Color", f"$member:{p}_frame_img.Tint", read_only=True, default_val=STYLE["Hero.Cyan"])
+        _byid_bind(row_dv["components"], f"{p}_name_drv", "string", px_ref, "Name", f"$member:{p}_name_lbl_txt.Content", read_only=True, default_val="Group")
+
+    hdr_children: list[dict] = [
+        button_slot(
+            f"{p}_btn_col",
+            "BtnCollapse",
+            "▼",
+            "pnl_sprite_sm",
+            STYLE["Neutrals.Mid"],
+            text_size=14.0,
+            layout={"MinWidth": 28, "PreferredWidth": 28},
+            extra_comps=[{"key": f"{p}_btn_col_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{col_vf}.Value"}}],
+        ),
+    ]
+    if editable:
+        hdr_children.extend(
+            [
+                text_input_slot(
+                    f"{p}_name_in",
+                    "NameInput",
+                    "pnl_sprite_sm",
+                    placeholder="グループ名",
+                    text_size=16.0,
+                    bg_color=STYLE["Neutrals.Dark"],
+                    layout={"MinWidth": 100, "FlexibleWidth": 1.0},
+                    extra_comps=[
+                        *_name_autosan_comps(f"{p}_name_in", px_ref[0]),
+                        *_input_gate_comps(f"{p}_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
+                    ],
+                ),
+                _row_slot_btn(f"{p}_btn_addc", "BtnAddChr", "+", "TRPGChr/Cmd.AddChr", STYLE["Sub.Cyan"], "Row/DataSlot", width=28, text_color=STYLE["Hero.Cyan"], text_size=18.0, edit_only=True),
+                _row_slot_btn(f"{p}_btn_up", "BtnUp", "▲", "TRPGChr/Cmd.MoveUp", STYLE["Sub.Green"], "Row/DataSlot", width=24, text_size=12.0, edit_only=True),
+                _row_slot_btn(f"{p}_btn_dn", "BtnDown", "▼", "TRPGChr/Cmd.MoveDown", STYLE["Sub.Green"], "Row/DataSlot", width=24, text_size=12.0, edit_only=True),
+                _row_slot_btn(f"{p}_btn_del", "BtnDelete", "×", "Panel/Cmd.SafeDelete", STYLE["Sub.Red"], "Row/DataSlot", width=26, text_color=STYLE["Hero.Red"], text_size=17.0, edit_only=True),
+            ]
+        )
+    else:
+        hdr_children.append(
+            text_slot(f"{p}_name_lbl", "GroupName", content="Group", size=16.0, color=STYLE["Neutrals.Light"], layout={"MinWidth": 100, "FlexibleWidth": 1.0}, clip=True)
+        )
+
+    hdr = {
+        "slot": {"key": f"{p}_hdr", "name": "Header"},
+        "components": [
+            rect_comp(f"{p}_hdr_rect"),
+            {
+                "key": f"{p}_hdr_img",
+                "type": T_IMAGE,
+                "fields": {
+                    "Sprite": "$component:pnl_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": STYLE["Neutrals.Dark"],
+                    "InteractionTarget": False,
+                },
+            },
+            {
+                "key": f"{p}_hdr_hlay",
+                "type": T_HLAYOUT,
+                "fields": {
+                    "PaddingTop": 4,
+                    "PaddingBottom": 4,
+                    "PaddingLeft": 6,
+                    "PaddingRight": 6,
+                    "Spacing": 4,
+                    "ForceExpandWidth": False,
+                    "ForceExpandHeight": True,
+                },
+            },
+            layout_elem(f"{p}_hdr_le", MinHeight=38, PreferredHeight=38),
+        ],
+        "children": hdr_children,
+    }
+
+    chr_list = {
+        "slot": {"key": f"{p}_chr_list", "name": "ChrList"},
+        "components": [
+            rect_comp(f"{p}_clist_rect"),
+            {
+                "key": f"{p}_clist_vlay",
+                "type": T_VLAYOUT,
+                "fields": {
+                    "PaddingTop": 4,
+                    "PaddingBottom": 2,
+                    "PaddingLeft": 4,
+                    "PaddingRight": 4,
+                    "Spacing": 5,
+                    "ForceExpandWidth": True,
+                    "ForceExpandHeight": False,
+                },
+            },
+            {"key": f"{p}_clist_fit", "type": T_FITTER, "fields": {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}},
+        ],
+    }
+
+    children = [row_dv, hdr]
+    if editable:
+        children.append(_color_palette_row(p, f"$member:{col_vf_k}.Value", edit_only=True, bg_color=STYLE["Neutrals.Dark"]))
+    children.append(chr_list)
+
+    return {
+        "slot": {"key": root_k, "name": "TplGroupRow"},
+        "components": [
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp(f"{p}_rect"),
+            {
+                "key": f"{p}_frame_img",
+                "type": T_IMAGE,
+                "fields": {
+                    "Sprite": "$component:pnl_sprite_sm",
+                    "NineSliceSizing": "FixedSize",
+                    "Tint": STYLE["Hero.Cyan"],
+                    "InteractionTarget": True,
+                },
+            },
+            {"key": f"{p}_row_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+            {
+                "key": f"{p}_vlay",
+                "type": T_VLAYOUT,
+                "fields": {
+                    "PaddingTop": 3,
+                    "PaddingBottom": 3,
+                    "PaddingLeft": 3,
+                    "PaddingRight": 3,
+                    "Spacing": 3,
+                    "ForceExpandWidth": True,
+                    "ForceExpandHeight": False,
+                },
+            },
+            {"key": f"{p}_fit", "type": T_FITTER, "fields": {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}},
+            {
+                "key": f"{p}_clist_dv",
+                "type": t_drv(SLOT_T),
+                "fields": {"VariableName": "Row/ChrListSlot", "Reference": f"$slot:{p}_chr_list", "OverrideOnLink": False},
+                "identityFields": ["VariableName"],
+            },
+        ],
+        "children": children,
+    }
+
+
+def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None) -> dict:
+    p = "tchr"
+    root_k = "pnl_tpl_chr_row"
+    row_dv, px_ref = _row_base_dv(p, root_k, need_has_id=False)
+
+    # Local visibility: Public (Visibility==0) OR World/TRPG.IsGM OR Row/LocalAllowed (for Restricted)
+    vis_vf = f"{p}_vis_vf"
+    is_pub_vf = f"{p}_is_pub_vf"
+    is_res_vf = f"{p}_is_res_vf"
+    is_gm_vf = f"{p}_is_gm_vf"
+    loc_ok_dv = f"{p}_loc_ok_dv"
+    sel_id_vf = f"{p}_sel_id_vf"
+    is_sel_vf = f"{p}_is_sel_vf"
+    plnum_vf = f"{p}_plnum_vf"
+    uname_vf = f"{p}_uname_vf"
+
+    row_dv["components"].extend(
+        [
+            {"key": vis_vf, "type": t_vf("int"), "initialFields": {"Value": -1}},
+            {"key": is_pub_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": is_res_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": is_gm_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": loc_ok_dv, "type": t_dvv("bool"), "fields": {"VariableName": "Row/LocalAllowed", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {
+                "key": f"{p}_loc_ok_uov",
+                "type": t_vuo("bool"),
+                "fields": {
+                    "Default": False,
+                    "CreateOverrideOnWrite": True,
+                    "ClearOnUserLeave": True,
+                    "PersistentOverrides": False,
+                    "Target": f"$member:{loc_ok_dv}.Value",
+                },
+            },
+            {"key": f"{p}_res_ok_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": sel_id_vf, "type": t_vf("string"), "initialFields": {"Value": ""}},
+            {"key": is_sel_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": plnum_vf, "type": t_vf("int"), "initialFields": {"Value": -1}},
+            {"key": uname_vf, "type": t_vf("string"), "initialFields": {"Value": ""}},
+            {"key": f"{p}_is_npc_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
+            {"key": f"{p}_is_gmchr_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": f"{p}_plnum_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+            {"key": f"{p}_non_npc_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+            {"key": f"{p}_role_str_vf", "type": t_vf("string"), "initialFields": {"Value": "NPC"}},
+        ]
+    )
+    _byid_bind(row_dv["components"], f"{p}_vis_drv", "int", px_ref, "Visibility", f"$member:{vis_vf}.Value", read_only=True, default_val=-1)
+    _byid_bind(row_dv["components"], f"{p}_col_drv", "colorX", px_ref, "Color", f"$member:{p}_accent_img.Tint", read_only=True, default_val=STYLE["Hero.Green"])
+    _byid_bind(row_dv["components"], f"{p}_img_drv", TEX_PROVIDER_T, px_ref, "Image", f"$member:{p}_icon_raw.Texture", is_ref=True, read_only=True)
+    _byid_bind(row_dv["components"], f"{p}_name_drv", "string", px_ref, "Name", f"$member:{p}_name_txt.Content", read_only=True, default_val="Character")
+    _byid_bind(row_dv["components"], f"{p}_plnum_drv", "int", px_ref, "PLNumber", f"$member:{plnum_vf}.Value", read_only=True, default_val=-1)
+    _byid_bind(row_dv["components"], f"{p}_uname_drv", "string", px_ref, "UserName", f"$member:{uname_vf}.Value", read_only=True, default_val="")
+
+    row_dv["components"].extend(
+        [
+            # Visibility == 0 (Public), == 1 (GMOnly), == 2 (Restricted)
+            {"key": f"{p}_eq_pub", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{vis_vf}.Value", "Reference": 0, "Target": f"$member:{is_pub_vf}.Value"}},
+            {"key": f"{p}_eq_gmo", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{vis_vf}.Value", "Reference": 1, "Target": f"$slot-member:{p}_badge_gm.IsActive"}},
+            {"key": f"{p}_eq_res", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{vis_vf}.Value", "Reference": 2, "Target": f"$member:{is_res_vf}.Value"}},
+            {
+                "key": f"{p}_is_gm_drv",
+                "type": t_dvv_drv("bool"),
+                "fields": {"VariableName": "World/TRPG.IsGM", "Target": f"$member:{is_gm_vf}.Value", "DefaultValue": False},
+                "identityFields": ["VariableName"],
+            },
+            # Dynamic client-local Restricted visibility (unlimited PL count via Row/LocalAllowed UserOverride)
+            {
+                "key": f"{p}_res_ok_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": f"$member:{p}_res_ok_vf.Value",
+                    "Conditions": [
+                        {"Field": f"$member:{is_res_vf}.Value"},
+                        {"Field": f"$member:{loc_ok_dv}.Value"},
+                    ],
+                },
+            },
+            {
+                "key": f"{p}_vis_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "Any",
+                    "Target": f"$slot-member:{root_k}.IsActive",
+                    "Conditions": [
+                        {"Field": f"$member:{is_pub_vf}.Value"},
+                        {"Field": f"$member:{is_gm_vf}.Value"},
+                        {"Field": f"$member:{p}_res_ok_vf.Value"},
+                    ],
+                },
+            },
+            # Restricted badge active flag (GMOnly badge is driven directly by eq_gmo)
+            {"key": f"{p}_res_badge_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{is_res_vf}.Value", "Target": f"$slot-member:{p}_badge_res.IsActive", "WriteBack": False}},
+            # Sub-line: NPC (-1), GM (0), or PL{n} (>=1) + optional UserName
+            {"key": f"{p}_eq_npc", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{plnum_vf}.Value", "Reference": -1, "Target": f"$member:{p}_is_npc_vf.Value"}},
+            {"key": f"{p}_eq_gmchr", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{plnum_vf}.Value", "Reference": 0, "Target": f"$member:{p}_is_gmchr_vf.Value"}},
+            {
+                "key": f"{p}_plnum_fmt",
+                "type": T_FMT,
+                "fields": {"Format": "PL{0}", "Sources": [f"$member:{plnum_vf}.Value"], "Text": f"$member:{p}_plnum_str_vf.Value"},
+                "identityFields": ["Format"],
+            },
+            {
+                "key": f"{p}_non_npc_drv",
+                "type": t_bool_drv("string"),
+                "fields": {"TrueValue": "GM", "FalseValue": "PL1", "TargetField": f"$member:{p}_non_npc_str_vf.Value"},
+            },
+            {"key": f"{p}_non_npc_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{p}_is_gmchr_vf.Value", "Target": f"$member:{p}_non_npc_drv.State", "WriteBack": False}},
+            {"key": f"{p}_non_npc_fv", "type": t_val_copy("string"), "fields": {"Source": f"$member:{p}_plnum_str_vf.Value", "Target": f"$member:{p}_non_npc_drv.FalseValue", "WriteBack": False}},
+            {
+                "key": f"{p}_role_drv",
+                "type": t_bool_drv("string"),
+                "fields": {"TrueValue": "NPC", "FalseValue": "GM", "TargetField": f"$member:{p}_role_str_vf.Value"},
+            },
+            {"key": f"{p}_role_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{p}_is_npc_vf.Value", "Target": f"$member:{p}_role_drv.State", "WriteBack": False}},
+            {"key": f"{p}_role_fv", "type": t_val_copy("string"), "fields": {"Source": f"$member:{p}_non_npc_str_vf.Value", "Target": f"$member:{p}_role_drv.FalseValue", "WriteBack": False}},
+            {
+                "key": f"{p}_sub_fmt",
+                "type": T_FMT,
+                "fields": {"Format": "{0}  {1}", "Sources": [f"$member:{p}_role_str_vf.Value", f"$member:{uname_vf}.Value"], "Text": f"$member:{p}_sub_txt.Content"},
+                "identityFields": ["Format"],
+            },
+            # Selection highlight: Panel/SelectedChrId == Row/Id
+            {
+                "key": f"{p}_sel_drv",
+                "type": t_dvv_drv("string"),
+                "fields": {"VariableName": "Panel/SelectedChrId", "Target": f"$member:{sel_id_vf}.Value", "DefaultValue": ""},
+                "identityFields": ["VariableName"],
+            },
+            {
+                "key": f"{p}_sel_eq",
+                "type": t_eq_drv("string"),
+                "fields": {"TargetValue": f"$member:{sel_id_vf}.Value", "Target": f"$member:{is_sel_vf}.Value"},
+            },
+            {
+                "key": f"{p}_sel_ref_cp",
+                "type": t_val_copy("string"),
+                "fields": {"Source": f"$member:{p}_row_id.Value", "Target": f"$member:{p}_sel_eq.Reference", "WriteBack": False},
+            },
+            {
+                "key": f"{p}_sel_bg_drv",
+                "type": t_bool_drv("colorX"),
+                "fields": {
+                    "TrueValue": STYLE["Sub.Cyan"],
+                    "FalseValue": STYLE["Neutrals.Mid"],
+                    "TargetField": f"$member:{p}_btn.BaseColor",
+                },
+            },
+            {
+                "key": f"{p}_sel_bg_cp",
+                "type": T_VAL_COPY_BOOL,
+                "fields": {"Source": f"$member:{is_sel_vf}.Value", "Target": f"$member:{p}_sel_bg_drv.State", "WriteBack": False},
+            },
+            # Click -> ButtonValueSet<string> directly sets Panel's SelectedChrId!
+            {
+                "key": f"{p}_click_val",
+                "type": t_val_copy("string"),
+                "fields": {"Source": f"$member:{p}_row_id.Value", "Target": f"$member:{p}_sel_set.SetValue", "WriteBack": False},
+            },
+        ]
+    )
+
+    root_comps: list[dict] = [
+        {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+        rect_comp(f"{p}_rect"),
+        layout_elem(f"{p}_le", MinHeight=52, PreferredHeight=52),
+        {
+            "key": f"{p}_btn",
+            "type": T_BUTTON,
+            "fields": {
+                "BaseColor": STYLE["Neutrals.Mid"],
+                "ColorDrivers": [make_color_driver(f"{p}_bg_img")],
+            },
+        },
+        {
+            "key": f"{p}_bg_img",
+            "type": T_IMAGE,
+            "fields": {
+                "Sprite": "$component:pnl_sprite_sm",
+                "NineSliceSizing": "FixedSize",
+                "Tint": STYLE["Neutrals.Mid"],
+                "InteractionTarget": True,
+            },
+        },
+        {"key": f"{p}_row_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+        {
+            "key": f"{p}_sel_set",
+            "type": t_btn_set("string"),
+            "fields": {"TargetValue": "$member:vf_sel_chr_id.Value", "SetValue": ""},
+        },
+    ]
+    if close_picker_key:
+        root_comps.append(
+            {
+                "key": f"{p}_close_pick_set",
+                "type": t_btn_set("bool"),
+                "fields": {"TargetValue": f"$member:{close_picker_key}.Value", "SetValue": False},
+            }
+        )
+    root_comps.append(
+        {
+            "key": f"{p}_hlay",
+            "type": T_HLAYOUT,
+            "fields": {
+                "PaddingTop": 4,
+                "PaddingBottom": 4,
+                "PaddingLeft": 4,
+                "PaddingRight": 6,
+                "Spacing": 6,
+                "ForceExpandWidth": False,
+                "ForceExpandHeight": True,
+            },
+        }
+    )
+
+    row_children: list[dict] = [
+        row_dv,
+        {
+            "slot": {"key": f"{p}_accent", "name": "Accent"},
+            "components": [
+                rect_comp(f"{p}_accent_rect"),
+                layout_elem(f"{p}_accent_le", MinWidth=6, PreferredWidth=6),
+                {"key": f"{p}_accent_img", "type": T_IMAGE, "fields": {"Tint": STYLE["Hero.Green"], "InteractionTarget": False}},
+            ],
+        },
+        {
+            "slot": {"key": f"{p}_icon", "name": "Icon"},
+            "components": [
+                rect_comp(f"{p}_icon_rect"),
+                layout_elem(f"{p}_icon_le", MinWidth=44, PreferredWidth=44),
+                {
+                    "key": f"{p}_icon_bg",
+                    "type": T_IMAGE,
+                    "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Neutrals.Dark"], "InteractionTarget": False},
+                },
+                {"key": f"{p}_icon_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+            ],
+            "children": [
+                {
+                    "slot": {"key": f"{p}_icon_img_slot", "name": "RawIcon"},
+                    "components": [
+                        rect_comp(f"{p}_icon_raw_rect"),
+                        {"key": f"{p}_icon_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": True, "InteractionTarget": False}},
+                        {"key": f"{p}_icon_raw_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": f"$member:{p}_icon_raw.Texture", "Target": f"$member:{p}_icon_raw.Enabled", "Invert": True}},
+                    ],
+                }
+            ],
+        },
+        {
+            "slot": {"key": f"{p}_info", "name": "Info"},
+            "components": [
+                rect_comp(f"{p}_info_rect"),
+                layout_elem(f"{p}_info_le", MinWidth=80, FlexibleWidth=1.0),
+                {"key": f"{p}_info_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 2, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+            ],
+            "children": [
+                text_slot(f"{p}_name", "Name", content="Character", size=16.0, layout={"MinHeight": 22, "PreferredHeight": 22}, clip=True),
+                text_slot(f"{p}_sub", "Sub", content="", size=12.0, color=STYLE["Neutrals.Sub"], layout={"MinHeight": 16, "PreferredHeight": 16}, clip=True),
+            ],
+        },
+        {
+            "slot": {"key": f"{p}_badge_gm", "name": "BadgeGM"},
+            "components": [
+                rect_comp(f"{p}_bgm_rect"),
+                layout_elem(f"{p}_bgm_le", MinWidth=54, PreferredWidth=54),
+                {"key": f"{p}_bgm_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}},
+            ],
+            "children": [text_slot(f"{p}_bgm_lbl", "Label", content="GM限定", size=12.0, color=STYLE["Hero.Purple"], h_align="Center")],
+        },
+        {
+            "slot": {"key": f"{p}_badge_res", "name": "BadgeRestricted"},
+            "components": [
+                rect_comp(f"{p}_bres_rect"),
+                layout_elem(f"{p}_bres_le", MinWidth=50, PreferredWidth=50),
+                {"key": f"{p}_bres_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Orange"], "InteractionTarget": False}},
+            ],
+            "children": [text_slot(f"{p}_bres_lbl", "Label", content="PL限定", size=12.0, color=STYLE["Hero.Orange"], h_align="Center")],
+        },
+    ]
+    if editable:
+        row_children.extend(
+            [
+                _row_slot_btn(f"{p}_btn_up", "BtnUp", "▲", "TRPGChr/Cmd.MoveUp", STYLE["Sub.Green"], "Row/DataSlot", width=24, text_size=12.0, edit_only=True),
+                _row_slot_btn(f"{p}_btn_dn", "BtnDown", "▼", "TRPGChr/Cmd.MoveDown", STYLE["Sub.Green"], "Row/DataSlot", width=24, text_size=12.0, edit_only=True),
+                _row_slot_btn(f"{p}_btn_del", "BtnDelete", "×", "Panel/Cmd.SafeDelete", STYLE["Sub.Red"], "Row/DataSlot", width=26, text_color=STYLE["Hero.Red"], text_size=17.0, edit_only=True),
+            ]
+        )
+
+    return {
+        "slot": {"key": root_k, "name": "TplChrRow"},
+        "components": root_comps,
+        "children": row_children,
+    }
+
+
+def build_tpl_stat_group_row() -> dict:
+    p = "tsg"
+    root_k = "pnl_tpl_stat_group_row"
+    row_dv, px_ref = _row_base_dv(p, root_k)
+
+    col_vf_k = f"{p}_color_vf"
+    gmo_edit_vf = f"{p}_gmo_edit_vf"
+    row_dv["components"].extend(
+        [
+            {"key": col_vf_k, "type": t_vf("colorX"), "initialFields": {"Value": STYLE["Hero.Purple"]}},
+            {"key": gmo_edit_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            *_gmonly_vis_comps(p, root_k, gmo_edit_vf),
+        ]
+    )
+    _byid_bind(row_dv["components"], f"{p}_name_bind", "string", px_ref, "Name", f"$member:{p}_name_in_txt.Content")
+    _byid_bind(row_dv["components"], f"{p}_col_bind", "colorX", px_ref, "Color", f"$member:{col_vf_k}.Value")
+    _byid_bind(row_dv["components"], f"{p}_gmo_bi", "bool", px_ref, "IsGMOnly", f"$member:{gmo_edit_vf}.Value")
+    row_dv["components"].extend(
+        [
+            {
+                "key": f"{p}_col_bar_cp",
+                "type": t_val_copy("colorX"),
+                "fields": {"Source": f"$member:{col_vf_k}.Value", "Target": f"$member:{p}_bar_img.Tint", "WriteBack": False},
+            },
+            {"key": f"{p}_gmo_badge_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{gmo_edit_vf}.Value", "Target": f"$slot-member:{p}_badge_gm.IsActive", "WriteBack": False}},
+            {
+                "key": f"{p}_gmo_btn_tint",
+                "type": t_bool_drv("colorX"),
+                "fields": {"TrueValue": STYLE["Sub.Purple"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_btn_gmo_btn.BaseColor"},
+            },
+            {"key": f"{p}_gmo_btn_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{gmo_edit_vf}.Value", "Target": f"$member:{p}_gmo_btn_tint.State", "WriteBack": False}},
+        ]
+    )
+
+    hdr = {
+        "slot": {"key": f"{p}_hdr", "name": "Header"},
+        "components": [
+            rect_comp(f"{p}_hdr_rect"),
+            layout_elem(f"{p}_hdr_le", MinHeight=34, PreferredHeight=34),
+            {
+                "key": f"{p}_hdr_hlay",
+                "type": T_HLAYOUT,
+                "fields": {"Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True},
+            },
+        ],
+        "children": [
+            {
+                "slot": {"key": f"{p}_bar", "name": "Bar"},
+                "components": [
+                    rect_comp(f"{p}_bar_rect"),
+                    layout_elem(f"{p}_bar_le", MinWidth=5, PreferredWidth=5),
+                    {"key": f"{p}_bar_img", "type": T_IMAGE, "fields": {"Tint": STYLE["Hero.Purple"], "InteractionTarget": False}},
+                ],
+            },
+            text_input_slot(
+                f"{p}_name_in",
+                "NameInput",
+                "pnl_sprite_sm",
+                placeholder="ステータスグループ名",
+                text_size=16.0,
+                bg_color=STYLE["Neutrals.Dark"],
+                layout={"MinWidth": 120, "FlexibleWidth": 1.0},
+                extra_comps=[
+                    *_name_autosan_comps(f"{p}_name_in", px_ref[0]),
+                    *_input_gate_comps(f"{p}_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], [0.10, 0.11, 0.15, 1.0])),
+                ],
+            ),
+            {
+                "slot": {"key": f"{p}_badge_gm", "name": "BadgeGM"},
+                "components": [
+                    rect_comp(f"{p}_bgm_rect"),
+                    layout_elem(f"{p}_bgm_le", MinWidth=52, PreferredWidth=52),
+                    {"key": f"{p}_bgm_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}},
+                ],
+                "children": [text_slot(f"{p}_bgm_lbl", "Label", content="GM限定", size=12.0, color=STYLE["Hero.Purple"], h_align="Center")],
+            },
+            button_slot(
+                f"{p}_btn_gmo",
+                "BtnGMOnly",
+                "GM",
+                "pnl_sprite_sm",
+                STYLE["Neutrals.Mid"],
+                text_size=13.0,
+                layout={"MinWidth": 36, "PreferredWidth": 36},
+                extra_comps=[
+                    {"key": f"{p}_btn_gmo_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{gmo_edit_vf}.Value"}},
+                    *_edit_gm_vis_comps(f"{p}_btn_gmo", f"{p}_btn_gmo", f"$member:{p}_is_gm_vf.Value"),
+                ],
+            ),
+            _row_slot_btn(f"{p}_btn_up", "BtnUp", "▲", "TRPGChr/Cmd.MoveUp", STYLE["Sub.Green"], "Row/DataSlot", width=24, text_size=12.0, edit_only=True),
+            _row_slot_btn(f"{p}_btn_dn", "BtnDown", "▼", "TRPGChr/Cmd.MoveDown", STYLE["Sub.Green"], "Row/DataSlot", width=24, text_size=12.0, edit_only=True),
+            _row_slot_btn(f"{p}_btn_del", "BtnDel", "×", "Panel/Cmd.SafeDelete", STYLE["Sub.Red"], "Row/DataSlot", width=26, text_color=STYLE["Hero.Red"], edit_only=True),
+        ],
+    }
+
+    sg_pal_row = _color_palette_row(p, f"$member:{col_vf_k}.Value", edit_only=True)
+
+    add_bar = {
+        "slot": {"key": f"{p}_addbar", "name": "AddStatBar"},
+        "components": [
+            rect_comp(f"{p}_addbar_rect"),
+            layout_elem(f"{p}_addbar_le", MinHeight=28, PreferredHeight=28),
+            {"key": f"{p}_addbar_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+            {"key": f"{p}_addbar_vis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": f"$slot-member:{p}_addbar.IsActive", "DefaultValue": False}, "identityFields": ["VariableName"]},
+        ],
+        "children": [
+            _row_slot_btn(f"{p}_add_int", "AddInt", "+数値", "TRPGChr/Cmd.AddStat.Int", STYLE["Dark.Green"], "Row/DataSlot", width=60, height=26, text_color=STYLE["Hero.Green"], text_size=13.0),
+            _row_slot_btn(f"{p}_add_flt", "AddFloat", "+小数", "TRPGChr/Cmd.AddStat.Float", STYLE["Dark.Cyan"], "Row/DataSlot", width=60, height=26, text_color=STYLE["Hero.Cyan"], text_size=13.0),
+            _row_slot_btn(f"{p}_add_str", "AddStr", "+1行", "TRPGChr/Cmd.AddStat.String", STYLE["Dark.Red"], "Row/DataSlot", width=60, height=26, text_color=STYLE["Hero.Red"], text_size=13.0),
+            _row_slot_btn(f"{p}_add_txt", "AddText", "+複数行", "TRPGChr/Cmd.AddStat.Text", STYLE["Dark.Orange"], "Row/DataSlot", width=64, height=26, text_color=STYLE["Hero.Orange"], text_size=13.0),
+            _row_slot_btn(f"{p}_add_bool", "AddBool", "+真偽", "TRPGChr/Cmd.AddStat.Bool", STYLE["Dark.Purple"], "Row/DataSlot", width=60, height=26, text_color=STYLE["Hero.Purple"], text_size=13.0),
+        ],
+    }
+
+    stat_list = {
+        "slot": {"key": f"{p}_stat_list", "name": "StatList"},
+        "components": [
+            rect_comp(f"{p}_slist_rect"),
+            {"key": f"{p}_slist_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 4, "Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+            {"key": f"{p}_slist_fit", "type": T_FITTER, "fields": {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}},
+        ],
+    }
+
+    divider = {
+        "slot": {"key": f"{p}_div", "name": "Divider"},
+        "components": [
+            rect_comp(f"{p}_div_rect"),
+            layout_elem(f"{p}_div_le", MinHeight=1, PreferredHeight=1),
+            {"key": f"{p}_div_img", "type": T_IMAGE, "fields": {"Tint": [0.22, 0.24, 0.31, 1.0], "InteractionTarget": False}},
+        ],
+    }
+
+    return {
+        "slot": {"key": root_k, "name": "TplStatGroupRow"},
+        "components": [
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp(f"{p}_rect"),
+            {"key": f"{p}_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.10, 0.11, 0.15, 1.0], "InteractionTarget": True}},
+            {"key": f"{p}_row_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+            {"key": f"{p}_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 7, "PaddingBottom": 7, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+            {"key": f"{p}_fit", "type": T_FITTER, "fields": {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}},
+            {"key": f"{p}_slist_dv", "type": t_drv(SLOT_T), "fields": {"VariableName": "Row/StatListSlot", "Reference": f"$slot:{p}_stat_list", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        ],
+        "children": [row_dv, hdr, divider, sg_pal_row, add_bar, stat_list],
+    }
+
+
+def _stat_common_edit_controls(p: str, gmo_vf: str) -> list[dict]:
+    """Return EditMode controls shared by all 5 stat row types (GM button restricted to GM only)."""
+    return [
+        button_slot(
+            f"{p}_btn_gmo",
+            "BtnGMOnly",
+            "GM",
+            "pnl_sprite_sm",
+            STYLE["Neutrals.Mid"],
+            text_size=12.0,
+            layout={"MinWidth": 34, "PreferredWidth": 34},
+            extra_comps=[
+                {"key": f"{p}_btn_gmo_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{gmo_vf}.Value"}},
+                *_edit_gm_vis_comps(f"{p}_btn_gmo", f"{p}_btn_gmo", f"$member:{p}_is_gm_vf.Value"),
+            ],
+        ),
+        _row_slot_btn(f"{p}_btn_up", "BtnUp", "▲", "TRPGChr/Cmd.MoveUp", STYLE["Sub.Green"], "Row/DataSlot", width=22, text_size=11.0, edit_only=True),
+        _row_slot_btn(f"{p}_btn_dn", "BtnDown", "▼", "TRPGChr/Cmd.MoveDown", STYLE["Sub.Green"], "Row/DataSlot", width=22, text_size=11.0, edit_only=True),
+        _row_slot_btn(f"{p}_btn_del", "BtnDel", "×", "Panel/Cmd.SafeDelete", STYLE["Sub.Red"], "Row/DataSlot", width=24, text_color=STYLE["Hero.Red"], edit_only=True),
+    ]
+
+
+STAT_ROW_BG = [0.15, 0.16, 0.21, 1.0]
+STAT_NAME_W = 176.0
+
+
+def build_tpl_stat_numeric(kind: str, val_ty: str, step1, step10) -> dict:
+    """Stat row template for int or float with unified grid alignment across all stat types."""
+    p = f"tst_{kind}"
+    root_k = f"pnl_tpl_stat_{kind}"
+    row_dv, px_ref = _row_base_dv(p, root_k)
+
+    val_vf = f"{p}_val_vf"
+    min_vf = f"{p}_min_vf"
+    max_vf = f"{p}_max_vf"
+    showmax_vf = f"{p}_showmax_vf"
+    step10_vf = f"{p}_step10_vf"
+    minstop_vf = f"{p}_minstop_vf"
+    maxstop_vf = f"{p}_maxstop_vf"
+    gmo_vf = f"{p}_gmo_edit_vf"
+
+    zero_v = 0 if val_ty == "int" else 0.0
+    max_default = 100 if val_ty == "int" else 100.0
+
+    row_dv["components"].extend(
+        [
+            {"key": val_vf, "type": t_vf(val_ty), "initialFields": {"Value": zero_v}},
+            {"key": min_vf, "type": t_vf(val_ty), "initialFields": {"Value": zero_v}},
+            {"key": max_vf, "type": t_vf(val_ty), "initialFields": {"Value": max_default}},
+            {"key": showmax_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": step10_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": minstop_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": maxstop_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": gmo_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            *_gmonly_vis_comps(p, root_k, gmo_vf),
+        ]
+    )
+    _byid_bind(row_dv["components"], f"{p}_name_bi", "string", px_ref, "Name", f"$member:{p}_name_in_txt.Content")
+    _byid_bind(row_dv["components"], f"{p}_val_bi", val_ty, px_ref, "Value", f"$member:{val_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_min_bi", val_ty, px_ref, "Min", f"$member:{min_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_max_bi", val_ty, px_ref, "Max", f"$member:{max_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_smax_bi", "bool", px_ref, "ShowMax", f"$member:{showmax_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_s10_bi", "bool", px_ref, "IsStep10", f"$member:{step10_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_mins_bi", "bool", px_ref, "IsMinStop", f"$member:{minstop_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_maxs_bi", "bool", px_ref, "IsMaxStop", f"$member:{maxstop_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_gmo_bi", "bool", px_ref, "IsGMOnly", f"$member:{gmo_vf}.Value")
+
+    # Effective Min/Max clamping drivers for ButtonValueShift<int> (float shifts are clamped in PanelCore)
+    if val_ty == "int":
+        row_dv["components"].extend(
+            [
+                {"key": f"{p}_eff_min", "type": t_vf("int"), "initialFields": {"Value": -2147483647}},
+                {"key": f"{p}_eff_max", "type": t_vf("int"), "initialFields": {"Value": 2147483647}},
+                {"key": f"{p}_emin_drv", "type": t_bool_drv("int"), "fields": {"FalseValue": -2147483647, "TargetField": f"$member:{p}_eff_min.Value"}},
+                {"key": f"{p}_emin_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{minstop_vf}.Value", "Target": f"$member:{p}_emin_drv.State", "WriteBack": False}},
+                {"key": f"{p}_emin_tv", "type": t_val_copy("int"), "fields": {"Source": f"$member:{min_vf}.Value", "Target": f"$member:{p}_emin_drv.TrueValue", "WriteBack": False}},
+                {"key": f"{p}_emax_drv", "type": t_bool_drv("int"), "fields": {"FalseValue": 2147483647, "TargetField": f"$member:{p}_eff_max.Value"}},
+                {"key": f"{p}_emax_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{maxstop_vf}.Value", "Target": f"$member:{p}_emax_drv.State", "WriteBack": False}},
+                {"key": f"{p}_emax_tv", "type": t_val_copy("int"), "fields": {"Source": f"$member:{max_vf}.Value", "Target": f"$member:{p}_emax_drv.TrueValue", "WriteBack": False}},
+            ]
+        )
+
+    row_dv["components"].extend(
+        [
+            # Bidirectional ValueCopy (WriteBack=True) connecting ValueFields <-> direct numeric input parsers
+            {"key": f"{p}_val_in_cp", "type": t_val_copy(val_ty), "fields": {"Source": f"$member:{val_vf}.Value", "Target": f"$member:{p}_val_in_parser.ParsedValue", "WriteBack": True}},
+            {"key": f"{p}_max_in_cp", "type": t_val_copy(val_ty), "fields": {"Source": f"$member:{max_vf}.Value", "Target": f"$member:{p}_max_in_parser.ParsedValue", "WriteBack": True}},
+            {"key": f"{p}_cfg_min_cp", "type": t_val_copy(val_ty), "fields": {"Source": f"$member:{min_vf}.Value", "Target": f"$member:{p}_cfg_min_in_parser.ParsedValue", "WriteBack": True}},
+            {"key": f"{p}_cfg_max_cp", "type": t_val_copy(val_ty), "fields": {"Source": f"$member:{max_vf}.Value", "Target": f"$member:{p}_cfg_max_in_parser.ParsedValue", "WriteBack": True}},
+            # ShowMax inline visibility (inside fixed-width MaxSlot) & ±10 buttons visibility
+            {"key": f"{p}_max_inline_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{showmax_vf}.Value", "Target": f"$slot-member:{p}_max_inline.IsActive", "WriteBack": False}},
+            {"key": f"{p}_m10_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{step10_vf}.Value", "Target": f"$slot-member:{p}_btn_m10.IsActive", "WriteBack": False}},
+            {"key": f"{p}_p10_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{step10_vf}.Value", "Target": f"$slot-member:{p}_btn_p10.IsActive", "WriteBack": False}},
+            # Toggle button highlight tints in settings row (drive Button.BaseColor so hover ColorDrivers stay active)
+            {"key": f"{p}_gmo_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Purple"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_btn_gmo_btn.BaseColor"}},
+            {"key": f"{p}_gmo_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{gmo_vf}.Value", "Target": f"$member:{p}_gmo_tint.State", "WriteBack": False}},
+            {"key": f"{p}_smax_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_cfg_smax_btn.BaseColor"}},
+            {"key": f"{p}_smax_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{showmax_vf}.Value", "Target": f"$member:{p}_smax_tint.State", "WriteBack": False}},
+            {"key": f"{p}_s10_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_cfg_s10_btn.BaseColor"}},
+            {"key": f"{p}_s10_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{step10_vf}.Value", "Target": f"$member:{p}_s10_tint.State", "WriteBack": False}},
+            {"key": f"{p}_mins_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Green"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_cfg_mins_btn.BaseColor"}},
+            {"key": f"{p}_mins_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{minstop_vf}.Value", "Target": f"$member:{p}_mins_tint.State", "WriteBack": False}},
+            {"key": f"{p}_maxs_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Green"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_cfg_maxs_btn.BaseColor"}},
+            {"key": f"{p}_maxs_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{maxstop_vf}.Value", "Target": f"$member:{p}_maxs_tint.State", "WriteBack": False}},
+        ]
+    )
+
+    def shift_btn(bk: str, nm: str, lbl: str, delta, bg: list[float], text_size: float = 14.0) -> dict:
+        if val_ty == "float":
+            extra = [
+                {"key": f"{bk}_rset", "type": T_BTN_REF_SET_SLOT, "fields": {"TargetReference": "$member:rf_act_slot.Reference"}},
+                {"key": f"{bk}_arg_drv", "type": t_drv_drv(SLOT_T), "fields": {"VariableName": "Row/DataSlot", "Target": f"$member:{bk}_rset.SetReference"}, "identityFields": ["VariableName"]},
+                {"key": f"{bk}_fset", "type": t_btn_set("float"), "fields": {"TargetValue": "$member:vf_act_float.Value", "SetValue": float(delta)}},
+                {"key": f"{bk}_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Act.ShiftFloat", "ExcludeDisabled": False}},
+            ]
+        else:
+            sh_k = f"{bk}_sh"
+            extra = [
+                {"key": sh_k, "type": t_btn_shift(val_ty), "fields": {"TargetValue": f"$member:{val_vf}.Value", "Delta": delta, "WrapAround": False}},
+                {"key": f"{bk}_mincp", "type": t_val_copy(val_ty), "fields": {"Source": f"$member:{p}_eff_min.Value", "Target": f"$member:{sh_k}.Min", "WriteBack": False}},
+                {"key": f"{bk}_maxcp", "type": t_val_copy(val_ty), "fields": {"Source": f"$member:{p}_eff_max.Value", "Target": f"$member:{sh_k}.Max", "WriteBack": False}},
+            ]
+        return button_slot(
+            bk,
+            nm,
+            lbl,
+            "pnl_sprite_sm",
+            bg,
+            text_size=text_size,
+            layout={"FlexibleHeight": 1.0},
+            extra_comps=extra,
+        )
+
+    def step_col(col_k: str, col_nm: str, btn1_node: dict, btn10_node: dict) -> dict:
+        """Vertical stack: ±1 fills full height when ±10 is OFF, or splits 50/50 vertically (±1 top, ±10 bottom) when ON."""
+        return {
+            "slot": {"key": col_k, "name": col_nm},
+            "components": [
+                rect_comp(f"{col_k}_rect"),
+                layout_elem(f"{col_k}_le", MinWidth=46, PreferredWidth=46),
+                {"key": f"{col_k}_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 2, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+                {
+                    "key": f"{col_k}_ul_vis",
+                    "type": t_dvv_drv("bool"),
+                    "fields": {"VariableName": "Panel/IsUnlocked", "Target": f"$slot-member:{col_k}.IsActive", "DefaultValue": True},
+                    "identityFields": ["VariableName"],
+                },
+            ],
+            "children": [btn1_node, btn10_node],
+        }
+
+    # Unified widths across BOTH int and float so -, Value, /, Max, + align 100% vertically
+    val_w = 78
+    max_w = 68
+    max_slot_w = 14 + 2 + max_w
+    sub_red_10 = [0.29, 0.14, 0.17, 1.0]
+    sub_green_10 = [0.10, 0.25, 0.13, 1.0]
+
+    minus_col = step_col(
+        f"{p}_minus_col",
+        "MinusCol",
+        shift_btn(f"{p}_btn_m1", "BtnM1", f"-{int(step1)}", -step1, STYLE["Sub.Red"], text_size=13.5),
+        shift_btn(f"{p}_btn_m10", "BtnM10", f"-{int(step10)}", -step10, sub_red_10, text_size=12.0),
+    )
+    plus_col = step_col(
+        f"{p}_plus_col",
+        "PlusCol",
+        shift_btn(f"{p}_btn_p1", "BtnP1", f"+{int(step1)}", step1, STYLE["Sub.Green"], text_size=13.5),
+        shift_btn(f"{p}_btn_p10", "BtnP10", f"+{int(step10)}", step10, sub_green_10, text_size=12.0),
+    )
+
+    main_row = {
+        "slot": {"key": f"{p}_main", "name": "MainRow"},
+        "components": [
+            rect_comp(f"{p}_main_rect"),
+            layout_elem(f"{p}_main_le", MinHeight=44, PreferredHeight=44),
+            {"key": f"{p}_main_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            text_input_slot(
+                f"{p}_name_in",
+                "NameInput",
+                "pnl_sprite_sm",
+                placeholder="項目名",
+                text_size=15.0,
+                bg_color=STYLE["Neutrals.Dark"],
+                layout={"MinWidth": STAT_NAME_W, "PreferredWidth": STAT_NAME_W},
+                extra_comps=[
+                    *_name_autosan_comps(f"{p}_name_in", px_ref[0]),
+                    *_input_gate_comps(f"{p}_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+                ],
+            ),
+            minus_col,
+            numeric_input_slot(
+                f"{p}_val_in",
+                "ValueInput",
+                val_ty,
+                "pnl_sprite_sm",
+                initial_val=zero_v,
+                text_size=18.0,
+                text_color=STYLE["Hero.Cyan"],
+                bg_color=STYLE["Neutrals.Dark"],
+                layout={"MinWidth": val_w, "PreferredWidth": val_w},
+                extra_comps=_input_gate_comps(f"{p}_val_in", "Panel/IsUnlocked", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+            ),
+            plus_col,
+            {
+                "slot": {"key": f"{p}_max_slot", "name": "MaxSlot"},
+                "components": [
+                    rect_comp(f"{p}_mslot_rect"),
+                    layout_elem(f"{p}_mslot_le", MinWidth=max_slot_w, PreferredWidth=max_slot_w),
+                ],
+                "children": [
+                    {
+                        "slot": {"key": f"{p}_max_inline", "name": "MaxInline"},
+                        "components": [
+                            rect_comp(f"{p}_mi_rect"),
+                            {"key": f"{p}_mi_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 2, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": [
+                            text_slot(f"{p}_slash", "Slash", content="/", size=15.0, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinWidth": 14, "PreferredWidth": 14}),
+                            numeric_input_slot(
+                                f"{p}_max_in",
+                                "MaxInput",
+                                val_ty,
+                                "pnl_sprite_sm",
+                                initial_val=max_default,
+                                text_size=15.0,
+                                text_color=[0.74, 0.82, 0.90, 1.0],
+                                bg_color=STYLE["Neutrals.Dark"],
+                                layout={"MinWidth": max_w, "PreferredWidth": max_w},
+                                extra_comps=_input_gate_comps(f"{p}_max_in", "Panel/IsUnlocked", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+                            ),
+                        ],
+                    }
+                ],
+            },
+            {"slot": {"key": f"{p}_spacer", "name": "RightSpacer"}, "components": [rect_comp(f"{p}_sp_rect"), layout_elem(f"{p}_sp_le", FlexibleWidth=1.0)]},
+            *_stat_common_edit_controls(p, gmo_vf),
+        ],
+    }
+
+    cfg_row = {
+        "slot": {"key": f"{p}_cfg", "name": "EditConfigRow"},
+        "components": [
+            rect_comp(f"{p}_cfg_rect"),
+            layout_elem(f"{p}_cfg_le", MinHeight=28, PreferredHeight=28),
+            {"key": f"{p}_cfg_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+            {"key": f"{p}_cfg_vis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": f"$slot-member:{p}_cfg.IsActive", "DefaultValue": False}, "identityFields": ["VariableName"]},
+        ],
+        "children": [
+            {"slot": {"key": f"{p}_cfg_indent", "name": "Indent"}, "components": [rect_comp(f"{p}_cfg_ind_rect"), layout_elem(f"{p}_cfg_ind_le", MinWidth=STAT_NAME_W + 2, PreferredWidth=STAT_NAME_W + 2)]},
+            button_slot(f"{p}_cfg_smax", "TogShowMax", "最大表示", "pnl_sprite_sm", STYLE["Neutrals.Mid"], text_size=12.0, layout={"MinWidth": 62, "PreferredWidth": 62}, extra_comps=[{"key": f"{p}_cfg_smax_t", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{showmax_vf}.Value"}}]),
+            button_slot(f"{p}_cfg_s10", "TogStep10", "±10", "pnl_sprite_sm", STYLE["Neutrals.Mid"], text_size=12.0, layout={"MinWidth": 40, "PreferredWidth": 40}, extra_comps=[{"key": f"{p}_cfg_s10_t", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{step10_vf}.Value"}}]),
+            button_slot(f"{p}_cfg_mins", "TogMinStop", "下限止", "pnl_sprite_sm", STYLE["Neutrals.Mid"], text_size=12.0, layout={"MinWidth": 50, "PreferredWidth": 50}, extra_comps=[{"key": f"{p}_cfg_mins_t", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{minstop_vf}.Value"}}]),
+            button_slot(f"{p}_cfg_maxs", "TogMaxStop", "上限止", "pnl_sprite_sm", STYLE["Neutrals.Mid"], text_size=12.0, layout={"MinWidth": 50, "PreferredWidth": 50}, extra_comps=[{"key": f"{p}_cfg_maxs_t", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{maxstop_vf}.Value"}}]),
+            text_slot(f"{p}_cfg_min_lbl", "MinLabel", content="Min:", size=12.0, color=STYLE["Neutrals.Sub"], h_align="Right", layout={"MinWidth": 30, "PreferredWidth": 30}),
+            numeric_input_slot(f"{p}_cfg_min_in", "MinInput", val_ty, "pnl_sprite_sm", initial_val=zero_v, text_size=13.0, text_color=STYLE["Neutrals.Light"], bg_color=STYLE["Neutrals.Dark"], layout={"MinWidth": 56, "PreferredWidth": 56}),
+            text_slot(f"{p}_cfg_max_lbl", "MaxLabel", content="Max:", size=12.0, color=STYLE["Neutrals.Sub"], h_align="Right", layout={"MinWidth": 32, "PreferredWidth": 32}),
+            numeric_input_slot(f"{p}_cfg_max_in", "MaxInput", val_ty, "pnl_sprite_sm", initial_val=max_default, text_size=13.0, text_color=STYLE["Neutrals.Light"], bg_color=STYLE["Neutrals.Dark"], layout={"MinWidth": 56, "PreferredWidth": 56}),
+        ],
+    }
+
+    return {
+        "slot": {"key": root_k, "name": f"TplStat_{kind}"},
+        "components": [
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp(f"{p}_rect"),
+            {"key": f"{p}_card_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STAT_ROW_BG, "InteractionTarget": True}},
+            {"key": f"{p}_row_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+            {"key": f"{p}_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 4, "PaddingBottom": 4, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+            {"key": f"{p}_fit", "type": T_FITTER, "fields": {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}},
+        ],
+        "children": [row_dv, main_row, cfg_row],
+    }
+
+
+def build_tpl_stat_string(kind: str, multiline: bool) -> dict:
+    p = f"tst_{kind}"
+    root_k = f"pnl_tpl_stat_{kind}"
+    row_dv, px_ref = _row_base_dv(p, root_k)
+
+    gmo_vf = f"{p}_gmo_edit_vf"
+    row_dv["components"].extend(
+        [
+            {"key": gmo_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            *_gmonly_vis_comps(p, root_k, gmo_vf),
+        ]
+    )
+    _byid_bind(row_dv["components"], f"{p}_name_bi", "string", px_ref, "Name", f"$member:{p}_name_in_txt.Content")
+    _byid_bind(row_dv["components"], f"{p}_val_bi", "string", px_ref, "Value", f"$member:{p}_val_in_txt.Content")
+    _byid_bind(row_dv["components"], f"{p}_gmo_bi", "bool", px_ref, "IsGMOnly", f"$member:{gmo_vf}.Value")
+    row_dv["components"].extend(
+        [
+            {"key": f"{p}_gmo_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Purple"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_btn_gmo_btn.BaseColor"}},
+            {"key": f"{p}_gmo_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{gmo_vf}.Value", "Target": f"$member:{p}_gmo_tint.State", "WriteBack": False}},
+        ]
+    )
+
+    h = 78 if multiline else 40
+    return {
+        "slot": {"key": root_k, "name": f"TplStat_{kind}"},
+        "components": [
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp(f"{p}_rect"),
+            layout_elem(f"{p}_le", MinHeight=h, PreferredHeight=h),
+            {"key": f"{p}_card_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STAT_ROW_BG, "InteractionTarget": True}},
+            {"key": f"{p}_row_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+            {"key": f"{p}_hlay", "type": T_HLAYOUT, "fields": {"PaddingTop": 4, "PaddingBottom": 4, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            row_dv,
+            text_input_slot(
+                f"{p}_name_in",
+                "NameInput",
+                "pnl_sprite_sm",
+                placeholder="項目名",
+                text_size=15.0,
+                bg_color=STYLE["Neutrals.Dark"],
+                layout={"MinWidth": STAT_NAME_W, "PreferredWidth": STAT_NAME_W},
+                extra_comps=[
+                    *_name_autosan_comps(f"{p}_name_in", px_ref[0]),
+                    *_input_gate_comps(f"{p}_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+                ],
+            ),
+            text_input_slot(
+                f"{p}_val_in",
+                "ValueInput",
+                "pnl_sprite_sm",
+                placeholder="テキスト入力...",
+                text_size=15.0,
+                bg_color=STYLE["Neutrals.Dark"],
+                multiline=multiline,
+                layout={"MinWidth": 160, "FlexibleWidth": 1.0},
+                extra_comps=_input_gate_comps(f"{p}_val_in", "Panel/IsUnlocked", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+            ),
+            *_stat_common_edit_controls(p, gmo_vf),
+        ],
+    }
+
+
+def build_tpl_stat_bool() -> dict:
+    p = "tst_bool"
+    root_k = "pnl_tpl_stat_bool"
+    row_dv, px_ref = _row_base_dv(p, root_k)
+
+    val_vf = f"{p}_val_vf"
+    gmo_vf = f"{p}_gmo_edit_vf"
+    row_dv["components"].extend(
+        [
+            {"key": val_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": gmo_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            *_gmonly_vis_comps(p, root_k, gmo_vf),
+        ]
+    )
+    _byid_bind(row_dv["components"], f"{p}_name_bi", "string", px_ref, "Name", f"$member:{p}_name_in_txt.Content")
+    _byid_bind(row_dv["components"], f"{p}_val_bi", "bool", px_ref, "Value", f"$member:{val_vf}.Value")
+    _byid_bind(row_dv["components"], f"{p}_gmo_bi", "bool", px_ref, "IsGMOnly", f"$member:{gmo_vf}.Value")
+    row_dv["components"].extend(
+        [
+            {"key": f"{p}_val_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Green"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_tog_btn_btn.BaseColor"}},
+            {"key": f"{p}_val_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{val_vf}.Value", "Target": f"$member:{p}_val_tint.State", "WriteBack": False}},
+            {"key": f"{p}_val_lbl", "type": t_bool_drv("string"), "fields": {"TrueValue": "ON", "FalseValue": "OFF", "TargetField": f"$member:{p}_tog_btn_lbl_txt.Content"}},
+            {"key": f"{p}_val_lbl_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{val_vf}.Value", "Target": f"$member:{p}_val_lbl.State", "WriteBack": False}},
+            {"key": f"{p}_gmo_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Purple"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_btn_gmo_btn.BaseColor"}},
+            {"key": f"{p}_gmo_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{gmo_vf}.Value", "Target": f"$member:{p}_gmo_tint.State", "WriteBack": False}},
+        ]
+    )
+
+    return {
+        "slot": {"key": root_k, "name": "TplStat_bool"},
+        "components": [
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp(f"{p}_rect"),
+            layout_elem(f"{p}_le", MinHeight=40, PreferredHeight=40),
+            {"key": f"{p}_card_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STAT_ROW_BG, "InteractionTarget": True}},
+            {"key": f"{p}_row_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+            {"key": f"{p}_hlay", "type": T_HLAYOUT, "fields": {"PaddingTop": 4, "PaddingBottom": 4, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            row_dv,
+            text_input_slot(
+                f"{p}_name_in",
+                "NameInput",
+                "pnl_sprite_sm",
+                placeholder="フラグ名",
+                text_size=15.0,
+                bg_color=STYLE["Neutrals.Dark"],
+                layout={"MinWidth": STAT_NAME_W, "PreferredWidth": STAT_NAME_W},
+                extra_comps=[
+                    *_name_autosan_comps(f"{p}_name_in", px_ref[0]),
+                    *_input_gate_comps(f"{p}_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+                ],
+            ),
+            {
+                "slot": {"key": f"{p}_val_wrap", "name": "BoolValueWrap"},
+                "components": [
+                    rect_comp(f"{p}_vw_rect"),
+                    layout_elem(f"{p}_vw_le", MinWidth=160, FlexibleWidth=1.0),
+                    {"key": f"{p}_vw_hlay", "type": T_HLAYOUT, "fields": {"HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                ],
+                "children": [
+                    button_slot(
+                        f"{p}_tog_btn",
+                        "BtnToggle",
+                        "OFF",
+                        "pnl_sprite_sm",
+                        STYLE["Neutrals.Mid"],
+                        text_size=15.0,
+                        layout={"MinWidth": 78, "PreferredWidth": 78},
+                        extra_comps=[
+                            {"key": f"{p}_tog_comp", "type": T_BTN_TOGGLE, "fields": {"TargetValue": f"$member:{val_vf}.Value"}},
+                            *_input_gate_comps(f"{p}_tog_btn", "Panel/IsUnlocked", is_text_field=False, toggle_comp_key=f"{p}_tog_comp"),
+                        ],
+                    ),
+                ],
+            },
+            *_stat_common_edit_controls(p, gmo_vf),
+        ],
+    }
+
+
+def build_tpl_cmd_row() -> dict:
+    """Editable split chat palette row: Command (expr) + 【Label】 + EditMode reorder/delete."""
+    p = "tcmd"
+    root_k = "pnl_tpl_cmd_row"
+    row_dv, px_ref = _row_base_dv(p, root_k)
+
+    _byid_bind(row_dv["components"], f"{p}_cmd_bi", "string", px_ref, "Command", f"$member:{p}_cmd_in_txt.Content")
+    _byid_bind(row_dv["components"], f"{p}_lbl_bi", "string", px_ref, "Label", f"$member:{p}_lbl_in_txt.Content")
+    # Show 【Label】 block whenever Label is non-empty (normalizing null -> "" via FormatDriver) OR EditMode is active
+    row_dv["children"] = [
+        {
+            "slot": {"key": f"{p}_lbl_norm_slot", "name": "LabelNorm"},
+            "components": [
+                {"key": f"{p}_lbl_norm", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                {
+                    "key": f"{p}_lbl_norm_fmt",
+                    "type": T_FMT,
+                    "fields": {"Format": "{0}", "Sources": [f"$member:{p}_lbl_in_txt.Content"], "Text": f"$member:{p}_lbl_norm.Value"},
+                    "identityFields": ["Format"],
+                },
+            ],
+        }
+    ]
+    row_dv["components"].extend(
+        [
+            {"key": f"{p}_lbl_has", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {
+                "key": f"{p}_lbl_has_eq",
+                "type": t_eq_drv("string"),
+                "fields": {"TargetValue": f"$member:{p}_lbl_norm.Value", "Reference": "", "Invert": True, "Target": f"$member:{p}_lbl_has.Value"},
+            },
+            {"key": f"{p}_edit_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {
+                "key": f"{p}_edit_drv",
+                "type": t_dvv_drv("bool"),
+                "fields": {"VariableName": "Panel/IsEditActive", "Target": f"$member:{p}_edit_vf.Value", "DefaultValue": False},
+                "identityFields": ["VariableName"],
+            },
+            {
+                "key": f"{p}_lbl_vis_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "Any",
+                    "Target": f"$slot-member:{p}_lbl_wrap.IsActive",
+                    "Conditions": [{"Field": f"$member:{p}_lbl_has.Value"}, {"Field": f"$member:{p}_edit_vf.Value"}],
+                },
+            },
+        ]
+    )
+
+    lbl_wrap = {
+        "slot": {"key": f"{p}_lbl_wrap", "name": "LabelWrap"},
+        "components": [
+            rect_comp(f"{p}_lw_rect"),
+            layout_elem(f"{p}_lw_le", MinWidth=120, FlexibleWidth=0.75),
+            {"key": f"{p}_lw_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 2, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            text_slot(f"{p}_brk_l", "BrkL", content="【", size=15.0, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinWidth": 16, "PreferredWidth": 16}),
+            text_input_slot(
+                f"{p}_lbl_in",
+                "LabelInput",
+                "pnl_sprite_sm",
+                placeholder="ラベル (例: 目星)",
+                text_size=15.0,
+                text_color=STYLE["Hero.Yellow"],
+                bg_color=STYLE["Neutrals.Dark"],
+                layout={"MinWidth": 80, "FlexibleWidth": 1.0},
+                extra_comps=_input_gate_comps(f"{p}_lbl_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+            ),
+            text_slot(f"{p}_brk_r", "BrkR", content="】", size=15.0, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinWidth": 16, "PreferredWidth": 16}),
+        ],
+    }
+
+    return {
+        "slot": {"key": root_k, "name": "TplCmdRow"},
+        "components": [
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp(f"{p}_rect"),
+            layout_elem(f"{p}_le", MinHeight=38, PreferredHeight=38),
+            {"key": f"{p}_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STAT_ROW_BG, "InteractionTarget": True}},
+            {"key": f"{p}_row_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+            {"key": f"{p}_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 6, "PaddingRight": 6, "PaddingTop": 4, "PaddingBottom": 4, "Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            row_dv,
+            text_input_slot(
+                f"{p}_cmd_in",
+                "CmdInput",
+                "pnl_sprite_sm",
+                placeholder="コマンド (例: 1d100<=75)",
+                text_size=15.0,
+                text_color=STYLE["Hero.Cyan"],
+                bg_color=STYLE["Neutrals.Dark"],
+                layout={"MinWidth": 130, "FlexibleWidth": 1.0},
+                extra_comps=_input_gate_comps(f"{p}_cmd_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Dark"], STAT_ROW_BG)),
+            ),
+            lbl_wrap,
+            _row_slot_btn(f"{p}_btn_up", "BtnUp", "▲", "TRPGChr/Cmd.MoveUp", STYLE["Sub.Green"], "Row/DataSlot", width=22, text_size=11.0, edit_only=True),
+            _row_slot_btn(f"{p}_btn_dn", "BtnDown", "▼", "TRPGChr/Cmd.MoveDown", STYLE["Sub.Green"], "Row/DataSlot", width=22, text_size=11.0, edit_only=True),
+            _row_slot_btn(f"{p}_btn_del", "BtnDel", "×", "Panel/Cmd.SafeDelete", STYLE["Sub.Red"], "Row/DataSlot", width=24, text_color=STYLE["Hero.Red"], edit_only=True),
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Right Pane Templates (per-selected-character isolated Header & Memo)
+# Recreated on character switch so bidirectional DynamicFields NEVER retarget
+# across characters in multiplayer sessions (zero cross-character overwrite).
+# ---------------------------------------------------------------------------
+
+def _sel_action_btn(bk: str, nm: str, lbl: str, tag: str, bg: list[float], w: float = 54.0, text_col=None, edit_only=False) -> dict:
+    sel_tag = f"Panel/Sel.{tag.split('.')[-1]}"
+    extra = [
+        {"key": f"{bk}_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": sel_tag, "ExcludeDisabled": False}},
+    ]
+    if edit_only:
+        extra.append({"key": f"{bk}_evis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": f"$slot-member:{bk}.IsActive", "DefaultValue": False}, "identityFields": ["VariableName"]})
+    return button_slot(bk, nm, lbl, "pnl_sprite_sm", bg, text_color=text_col, text_size=14.0, layout={"MinWidth": w, "PreferredWidth": w}, extra_comps=extra)
+
+
+def build_tpl_hdr_pl_chip() -> dict:
+    """Dynamic PL assignment chip (PL1..PLN) inside TplChrHeader/RowKanaPL."""
+    p = "thpl"
+    root_k = "pnl_tpl_hdr_pl_chip"
+    num_k = f"{p}_num_dv"
+    cur_k = f"{p}_cur_vf"
+    eq_k = f"{p}_eq_vf"
+    return button_slot(
+        root_k,
+        "TplHdrPlChip",
+        "PL1",
+        "pnl_sprite_sm",
+        STYLE["Neutrals.Mid"],
+        text_size=12.5,
+        layout={"MinWidth": 40, "PreferredWidth": 42},
+        extra_comps=[
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Chip", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            {"key": num_k, "type": t_dvv("int"), "fields": {"VariableName": "Chip/PLNum", "Value": 1, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": cur_k, "type": t_vf("int"), "initialFields": {"Value": -1}},
+            {"key": eq_k, "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": f"{p}_cur_drv", "type": t_dvv_drv("int"), "fields": {"VariableName": "Row/PLNumber", "Target": f"$member:{cur_k}.Value", "DefaultValue": -1}, "identityFields": ["VariableName"]},
+            {"key": f"{p}_eq_drv", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{cur_k}.Value", "Target": f"$member:{eq_k}.Value"}},
+            {"key": f"{p}_eq_ref_cp", "type": t_val_copy("int"), "fields": {"Source": f"$member:{num_k}.Value", "Target": f"$member:{p}_eq_drv.Reference", "WriteBack": False}},
+            {"key": f"{p}_tint_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{root_k}_btn.BaseColor"}},
+            {"key": f"{p}_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{eq_k}.Value", "Target": f"$member:{p}_tint_drv.State", "WriteBack": False}},
+            {"key": f"{p}_lbl_fmt", "type": T_FMT, "fields": {"Format": "PL{0}", "Sources": [f"$member:{num_k}.Value"], "Text": f"$member:{root_k}_lbl_txt.Content"}, "identityFields": ["Format"]},
+            {"key": f"{p}_act_set", "type": t_btn_set("int"), "fields": {"TargetValue": "$member:vf_act_int.Value", "SetValue": 1}},
+            {"key": f"{p}_act_cp", "type": t_val_copy("int"), "fields": {"Source": f"$member:{num_k}.Value", "Target": f"$member:{p}_act_set.SetValue", "WriteBack": False}},
+            {"key": f"{p}_act_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.SetSelPL", "ExcludeDisabled": False}},
+        ],
+    )
+
+
+def build_tpl_hdr_apl_chip() -> dict:
+    """Dynamic AllowedPLs toggle chip (PL1..PLN) with clear ON/OFF lighting inside TplChrHeader."""
+    p = "thapl"
+    root_k = "pnl_tpl_hdr_apl_chip"
+    num_k = f"{p}_num_dv"
+    on_k = f"{p}_on_dv"
+    return button_slot(
+        root_k,
+        "TplHdrAplChip",
+        "PL1",
+        "pnl_sprite_sm",
+        STYLE["Neutrals.Mid"],
+        text_color=STYLE["Neutrals.Sub"],
+        text_size=12.0,
+        layout={"MinWidth": 40, "PreferredWidth": 42},
+        extra_comps=[
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Chip", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            {"key": num_k, "type": t_dvv("int"), "fields": {"VariableName": "Chip/PLNum", "Value": 1, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": on_k, "type": t_dvv("bool"), "fields": {"VariableName": "Chip/IsAllowed", "Value": False, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": f"{p}_bg_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": APL_ON_BG, "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{root_k}_btn.BaseColor"}},
+            {"key": f"{p}_bg_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{on_k}.Value", "Target": f"$member:{p}_bg_drv.State", "WriteBack": False}},
+            {"key": f"{p}_tc_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": APL_ON_TXT, "FalseValue": STYLE["Neutrals.Sub"], "TargetField": f"$member:{root_k}_lbl_txt.Color"}},
+            {"key": f"{p}_tc_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{on_k}.Value", "Target": f"$member:{p}_tc_drv.State", "WriteBack": False}},
+            {"key": f"{p}_lbl_fmt", "type": T_FMT, "fields": {"Format": "PL{0}", "Sources": [f"$member:{num_k}.Value"], "Text": f"$member:{root_k}_lbl_txt.Content"}, "identityFields": ["Format"]},
+            {"key": f"{p}_act_set", "type": t_btn_set("int"), "fields": {"TargetValue": "$member:vf_act_int.Value", "SetValue": 1}},
+            {"key": f"{p}_act_cp", "type": t_val_copy("int"), "fields": {"Source": f"$member:{num_k}.Value", "Target": f"$member:{p}_act_set.SetValue", "WriteBack": False}},
+            {"key": f"{p}_act_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.ToggleAllowedPL", "ExcludeDisabled": False}},
+        ],
+    )
+
+
+def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
+    px_ref = ("$member:rp_hdr_id_dv.Value", "$member:rp_hdr_has_id.Value")
+    bind_comps: list[dict] = [
+        {"key": "rp_hdr_id_dv", "type": t_dvv("string"), "fields": {"VariableName": "Row/Id", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        {"key": "rp_hdr_has_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_hdr_has_id_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:rp_hdr_id_dv.Value", "Reference": "", "Invert": True, "Target": "$member:rp_hdr_has_id.Value"}},
+        {"key": "rp_plnum_vf", "type": t_vf("int"), "initialFields": {"Value": -1}},
+        {"key": "rp_plnum_row_df", "type": t_df("int"), "fields": {"VariableName": "Row/PLNumber", "TargetField": "$member:rp_plnum_vf.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        {"key": "rp_plchips_dv", "type": t_drv(SLOT_T), "fields": {"VariableName": "Row/PLChipsSlot", "Reference": "$slot:rp_pl_chips_box", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        {"key": "rp_aplchips_dv", "type": t_drv(SLOT_T), "fields": {"VariableName": "Row/AplChipsSlot", "Reference": "$slot:rp_apl_chips_box", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        {"key": "rp_vis_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
+        {"key": "rp_color_vf", "type": t_vf("colorX"), "initialFields": {"Value": STYLE["Hero.Green"]}},
+        {"key": "rp_hdr_uname_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_hdr_edit_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_hdr_plnum_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_hdr_non_npc_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_icon_isnull_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
+        {"key": "rp_row3_vis_gm_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+    ]
+    _byid_bind(bind_comps, "rp_bi_name", "string", px_ref, "Name", "$member:rp_name_in_txt.Content")
+    _byid_bind(bind_comps, "rp_bi_kana", "string", px_ref, "NameKana", "$member:rp_kana_in_txt.Content")
+    _byid_bind(bind_comps, "rp_bi_plnum", "int", px_ref, "PLNumber", "$member:rp_plnum_vf.Value")
+    _byid_bind(bind_comps, "rp_bi_vis", "int", px_ref, "Visibility", "$member:rp_vis_vf.Value")
+    _byid_bind(bind_comps, "rp_bi_color", "colorX", px_ref, "Color", "$member:rp_color_vf.Value")
+    _byid_bind(bind_comps, "rp_bi_img", TEX_PROVIDER_T, px_ref, "Image", "$member:rp_icon_raw.Texture", is_ref=True)
+    _byid_bind(bind_comps, "rp_hdr_ro_uname", "string", px_ref, "UserName", "$member:rp_hdr_uname_vf.Value", read_only=True, default_val="")
+    bind_comps.extend(
+        [
+            {"key": "rp_col_hdr_cp", "type": t_val_copy("colorX"), "fields": {"Source": "$member:rp_color_vf.Value", "Target": "$member:rp_hdr_frame_img.Tint", "WriteBack": False}},
+            {"key": "rp_user_fmt", "type": T_FMT, "fields": {"Format": "担当: {0}", "Sources": ["$member:rp_hdr_uname_vf.Value"], "Text": "$member:rp_user_lbl_txt.Content"}, "identityFields": ["Format"]},
+            # Reuse vis_chips equality results (rp_vis_1_eq_vf / rp_vis_2_eq_vf) for badges & AllowedPLs row
+            {"key": "rp_hdr_bgm_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_vis_1_eq_vf.Value", "Target": "$slot-member:rp_hdr_badge_gm.IsActive", "WriteBack": False}},
+            {"key": "rp_hdr_bres_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_vis_2_eq_vf.Value", "Target": "$slot-member:rp_hdr_badge_res.IsActive", "WriteBack": False}},
+            {"key": "rp_vis_is_res", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_vis_2_eq_vf.Value", "Target": "$slot-member:rp_allowed_pls_row.IsActive", "WriteBack": False}},
+            # EditMode gating for header controls, icon D&D, compact height, and read-only role badge
+            {"key": "rp_hdr_edit_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$member:rp_hdr_edit_vf.Value", "DefaultValue": False}, "identityFields": ["VariableName"]},
+            {"key": "rp_role_ro_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$slot-member:rp_role_badge.IsActive"}},
+            {"key": "rp_role_ro_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_role_ro_drv.State", "WriteBack": False}},
+            {"key": "rp_icon_recv_en", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_icon_recv.Enabled", "WriteBack": False}},
+            {"key": "rp_icon_it_en", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_icon_box_img.InteractionTarget", "WriteBack": False}},
+            # Show drop hint only in EditMode AND when no icon texture is assigned (avoids bleed-through on transparent PNGs)
+            {"key": "rp_icon_isnull_eq", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_icon_raw.Texture", "Target": "$member:rp_icon_isnull_vf.Value", "Invert": False}},
+            {
+                "key": "rp_icon_hint_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$slot-member:rp_icon_hint.IsActive",
+                    "Conditions": [{"Field": "$member:rp_hdr_edit_vf.Value"}, {"Field": "$member:rp_icon_isnull_vf.Value"}],
+                },
+            },
+            # Show top-right clear button only in EditMode AND when an icon texture is assigned
+            {
+                "key": "rp_icon_clr_vis_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$slot-member:rp_icon_btn_clr.IsActive",
+                    "Conditions": [{"Field": "$member:rp_hdr_edit_vf.Value"}, {"Field": "$member:rp_icon_isnull_vf.Value", "Invert": True}],
+                },
+            },
+            {"key": "rp_pl_edit_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$slot-member:rp_pl_edit_wrap.IsActive", "WriteBack": False}},
+            {"key": "rp_row4_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$slot-member:rp_row4.IsActive", "WriteBack": False}},
+            {"key": "rp_kana_ph_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "<color=#6E7785>カナ</color>", "FalseValue": "", "TargetField": "$member:rp_kana_in_txt.NullContent"}},
+            {"key": "rp_kana_ph_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_kana_ph_drv.State", "WriteBack": False}},
+            # Compact header height (92px in normal/locked mode, 158px in edit mode) + exact square icon box (70x70 / 136x136)
+            {"key": "rp_hdr_minh_drv", "type": t_bool_drv("float"), "fields": {"TrueValue": 158.0, "FalseValue": 92.0, "TargetField": "$member:rp_hdr_frame_le.MinHeight"}},
+            {"key": "rp_hdr_minh_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_hdr_minh_drv.State", "WriteBack": False}},
+            {"key": "rp_hdr_prefh_drv", "type": t_bool_drv("float"), "fields": {"TrueValue": 158.0, "FalseValue": 92.0, "TargetField": "$member:rp_hdr_frame_le.PreferredHeight"}},
+            {"key": "rp_hdr_prefh_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_hdr_prefh_drv.State", "WriteBack": False}},
+            {"key": "rp_icon_minw_drv", "type": t_bool_drv("float"), "fields": {"TrueValue": 136.0, "FalseValue": 70.0, "TargetField": "$member:rp_icon_box_le.MinWidth"}},
+            {"key": "rp_icon_minw_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_icon_minw_drv.State", "WriteBack": False}},
+            {"key": "rp_icon_prefw_drv", "type": t_bool_drv("float"), "fields": {"TrueValue": 136.0, "FalseValue": 70.0, "TargetField": "$member:rp_icon_box_le.PreferredWidth"}},
+            {"key": "rp_icon_prefw_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_icon_prefw_drv.State", "WriteBack": False}},
+            # Read-only role label (NPC / GM / PL{n}) for EditMode OFF (reuses rp_pl_npc_eq_vf & rp_pl_0_eq_vf)
+            {"key": "rp_hdr_plnum_fmt", "type": T_FMT, "fields": {"Format": "PL{0}", "Sources": ["$member:rp_plnum_vf.Value"], "Text": "$member:rp_hdr_plnum_str_vf.Value"}, "identityFields": ["Format"]},
+            {"key": "rp_hdr_non_npc_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "GM", "FalseValue": "PL1", "TargetField": "$member:rp_hdr_non_npc_str_vf.Value"}},
+            {"key": "rp_hdr_non_npc_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_pl_0_eq_vf.Value", "Target": "$member:rp_hdr_non_npc_drv.State", "WriteBack": False}},
+            {"key": "rp_hdr_non_npc_fv", "type": t_val_copy("string"), "fields": {"Source": "$member:rp_hdr_plnum_str_vf.Value", "Target": "$member:rp_hdr_non_npc_drv.FalseValue", "WriteBack": False}},
+            {"key": "rp_hdr_role_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "NPC", "FalseValue": "GM", "TargetField": "$member:rp_role_badge_lbl_txt.Content"}},
+            {"key": "rp_hdr_role_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_pl_npc_eq_vf.Value", "Target": "$member:rp_hdr_role_drv.State", "WriteBack": False}},
+            {"key": "rp_hdr_role_fv", "type": t_val_copy("string"), "fields": {"Source": "$member:rp_hdr_non_npc_str_vf.Value", "Target": "$member:rp_hdr_role_drv.FalseValue", "WriteBack": False}},
+            # Restrict RowVisibility (公開/GM限定/PL限定 & 許可PL) to EditMode ON AND GM only (reuses rp_hdr_edit_vf)
+            {
+                "key": "rp_row3_vis_gm_drv",
+                "type": t_dvv_drv("bool"),
+                "fields": {"VariableName": "World/TRPG.IsGM", "Target": "$member:rp_row3_vis_gm_vf.Value", "DefaultValue": False},
+                "identityFields": ["VariableName"],
+            },
+            {
+                "key": "rp_row3_vis_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$slot-member:rp_row3.IsActive",
+                    "Conditions": [{"Field": "$member:rp_hdr_edit_vf.Value"}, {"Field": "$member:rp_row3_vis_gm_vf.Value"}],
+                },
+            },
+        ]
+    )
+
+    # Fixed NPC (-1) and GM (0) chips; PL1..PLN are populated dynamically in rp_pl_chips_box
+    pl_chips = []
+    for pl_val, pl_lbl, w in [(-1, "NPC", 40), (0, "GM", 36)]:
+        ck = f"rp_pl_{pl_val if pl_val >= 0 else 'npc'}"
+        eq_vf = f"{ck}_eq_vf"
+        bind_comps.extend(
+            [
+                {"key": eq_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+                {"key": f"{ck}_eq", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:rp_plnum_vf.Value", "Reference": pl_val, "Target": f"$member:{eq_vf}.Value"}},
+                {"key": f"{ck}_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{ck}_btn.BaseColor"}},
+                {"key": f"{ck}_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{eq_vf}.Value", "Target": f"$member:{ck}_tint.State", "WriteBack": False}},
+            ]
+        )
+        pl_chips.append(
+            button_slot(
+                ck,
+                f"BtnPL_{pl_lbl}",
+                pl_lbl,
+                "pnl_sprite_sm",
+                STYLE["Neutrals.Mid"],
+                text_size=12.5,
+                layout={"MinWidth": w, "PreferredWidth": w},
+                extra_comps=[{"key": f"{ck}_set", "type": t_btn_set("int"), "fields": {"TargetValue": "$member:rp_plnum_vf.Value", "SetValue": pl_val}}],
+            )
+        )
+
+    vis_chips = []
+    for v_val, v_lbl, v_on in [(0, "公開", STYLE["Sub.Green"]), (1, "GM限定", STYLE["Sub.Purple"]), (2, "PL限定", STYLE["Sub.Orange"])]:
+        ck = f"rp_vis_{v_val}"
+        eq_vf = f"{ck}_eq_vf"
+        bind_comps.extend(
+            [
+                {"key": eq_vf, "type": t_vf("bool"), "initialFields": {"Value": False}},
+                {"key": f"{ck}_eq", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:rp_vis_vf.Value", "Reference": v_val, "Target": f"$member:{eq_vf}.Value"}},
+                {"key": f"{ck}_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": v_on, "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{ck}_btn.BaseColor"}},
+                {"key": f"{ck}_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{eq_vf}.Value", "Target": f"$member:{ck}_tint.State", "WriteBack": False}},
+            ]
+        )
+        vis_chips.append(
+            button_slot(
+                ck,
+                f"BtnVis_{v_val}",
+                v_lbl,
+                "pnl_sprite_sm",
+                STYLE["Neutrals.Mid"],
+                text_size=13.0,
+                layout={"MinWidth": 62, "PreferredWidth": 66},
+                extra_comps=[{"key": f"{ck}_set", "type": t_btn_set("int"), "fields": {"TargetValue": "$member:rp_vis_vf.Value", "SetValue": v_val}}],
+            )
+        )
+
+    apl_chips = [
+        text_slot("rp_apl_lbl", "Label", content="許可PL:", size=12.0, color=STYLE["Hero.Orange"], layout={"MinWidth": 50, "PreferredWidth": 50}),
+        {
+            "slot": {"key": "rp_apl_scroll_vp", "name": "AplChipsViewport"},
+            "components": [
+                rect_comp("rp_apl_vp_rect"),
+                layout_elem("rp_apl_vp_le", MinWidth=80, FlexibleWidth=1.0),
+                {"key": "rp_apl_vp_img", "type": T_IMAGE, "fields": {"Tint": [1.0, 1.0, 1.0, 1.0], "InteractionTarget": True}},
+                {"key": "rp_apl_vp_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": False}},
+            ],
+            "children": [
+                {
+                    "slot": {"key": "rp_apl_chips_box", "name": "AplChipsBox"},
+                    "components": [
+                        rect_comp("rp_apl_box_rect", AnchorMin=[0, 0], AnchorMax=[0, 1], Pivot=[0, 0.5]),
+                        {"key": "rp_apl_box_img", "type": T_IMAGE, "fields": {"Tint": [0.0, 0.0, 0.0, 0.0], "InteractionTarget": True}},
+                        {"key": "rp_apl_box_scroll", "type": T_SCROLL, "fields": {"ViewportOverride": "$component:rp_apl_vp_rect"}, "initialFields": {"NormalizedPosition": [1.0, 0.0]}},
+                        {"key": "rp_apl_box_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 3, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        {"key": "rp_apl_box_fit", "type": T_FITTER, "fields": {"HorizontalFit": "PreferredSize", "VerticalFit": "Disabled"}},
+                    ],
+                }
+            ],
+        },
+    ]
+
+    swatches = [text_slot("rp_pal_lbl", "Label", content="色:", size=13.0, color=STYLE["Neutrals.Sub"], layout={"MinWidth": 26, "PreferredWidth": 26})]
+    for cname, cval in PRESET_PALETTE:
+        ck = f"rp_sw_{cname.lower()}"
+        swatches.append(
+            button_slot(
+                ck,
+                f"Swatch_{cname}",
+                "",
+                "pnl_sprite_sm",
+                cval,
+                layout={"MinWidth": 26, "PreferredWidth": 26, "MinHeight": 24, "PreferredHeight": 24},
+                extra_comps=[{"key": f"{ck}_set", "type": t_btn_set("colorX"), "fields": {"TargetValue": "$member:rp_color_vf.Value", "SetValue": cval}}],
+                explicit_bright=True,
+            )
+        )
+
+    return {
+        "slot": {"key": "pnl_tpl_chr_header", "name": "TplChrHeader"},
+        "components": [
+            {"key": "rp_hdr_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp("rp_hdr_frame_rect"),
+            layout_elem("rp_hdr_frame_le", MinHeight=158, PreferredHeight=158),
+            {"key": "rp_hdr_frame_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Hero.Green"], "InteractionTarget": False}},
+            {"key": "rp_hdr_frame_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 3, "PaddingBottom": 3, "PaddingLeft": 3, "PaddingRight": 3, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            {"slot": {"key": "rp_hdr_dv", "name": "RowDV"}, "components": bind_comps},
+            {
+                "slot": {"key": "rp_hdr_inner", "name": "Inner"},
+                "components": [
+                    rect_comp("rp_hdr_in_rect"),
+                    {"key": "rp_hdr_in_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Neutrals.Dark"], "InteractionTarget": False}},
+                    {"key": "rp_hdr_in_hlay", "type": T_HLAYOUT, "fields": {"PaddingTop": 8, "PaddingBottom": 8, "PaddingLeft": 10, "PaddingRight": 10, "Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "rp_icon_box", "name": "IconDropZone"},
+                        "components": [
+                            rect_comp("rp_icon_box_rect"),
+                            layout_elem("rp_icon_box_le", MinWidth=136, PreferredWidth=136),
+                            {
+                                "key": "rp_icon_box_btn",
+                                "type": T_BUTTON,
+                                "fields": {
+                                    "BaseColor": STYLE["Neutrals.Mid"],
+                                    "ColorDrivers": [make_color_driver("rp_icon_box_img", bg_color=STYLE["Neutrals.Mid"])],
+                                },
+                            },
+                            {"key": "rp_icon_box_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Neutrals.Mid"], "InteractionTarget": True}},
+                            {"key": "rp_icon_box_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+                            {"key": "rp_icon_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": "$member:rp_icon_raw.Texture", "Undoable": True}},
+                        ],
+                        "children": [
+                            text_slot("rp_icon_hint", "DropHint", content="アイコン画像", size=12.0, color=STYLE["Neutrals.Sub"], h_align="Center"),
+                            {
+                                "slot": {"key": "rp_icon_raw_slot", "name": "IconTexture"},
+                                "components": [
+                                    rect_comp("rp_icon_raw_rect"),
+                                    {"key": "rp_icon_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": True, "InteractionTarget": False}},
+                                    {"key": "rp_icon_raw_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_icon_raw.Texture", "Target": "$member:rp_icon_raw.Enabled", "Invert": True}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "rp_icon_btn_clr", "name": "BtnClearIcon"},
+                                "components": [
+                                    rect_comp("rp_icon_btn_clr_rect", AnchorMin=[0.76, 0.76], AnchorMax=[0.96, 0.96]),
+                                    {
+                                        "key": "rp_icon_btn_clr_btn",
+                                        "type": T_BUTTON,
+                                        "fields": {
+                                            "BaseColor": [0.36, 0.16, 0.20, 0.88],
+                                            "ColorDrivers": [make_color_driver("rp_icon_btn_clr_img", bg_color=[0.36, 0.16, 0.20, 0.88])],
+                                        },
+                                    },
+                                    {
+                                        "key": "rp_icon_btn_clr_img",
+                                        "type": T_IMAGE,
+                                        "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.36, 0.16, 0.20, 0.88], "InteractionTarget": True},
+                                    },
+                                    {
+                                        "key": "rp_icon_btn_clr_set",
+                                        "type": T_BTN_REF_SET_TEX,
+                                        "fields": {"TargetReference": "$member:rp_icon_raw.Texture"},
+                                    },
+                                ],
+                                "children": [
+                                    text_slot("rp_icon_btn_clr_lbl", "Label", content="×", size=16.0, color=STYLE["Neutrals.Light"], h_align="Center", rect_fields={"OffsetMin": [2, 1], "OffsetMax": [-2, -1]}),
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_meta", "name": "MetaRows"},
+                        "components": [
+                            rect_comp("rp_meta_rect"),
+                            layout_elem("rp_meta_le", MinWidth=200, FlexibleWidth=1.0),
+                            {"key": "rp_meta_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "rp_row1", "name": "RowName"},
+                                "components": [rect_comp("rp_r1_rect"), layout_elem("rp_r1_le", MinHeight=34, PreferredHeight=34), {"key": "rp_r1_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 5, "ForceExpandWidth": False, "ForceExpandHeight": True}}],
+                                "children": [
+                                    text_input_slot(
+                                        "rp_name_in",
+                                        "NameInput",
+                                        "pnl_sprite_sm",
+                                        placeholder="キャラクター名",
+                                        text_size=19.0,
+                                        bg_color=STYLE["Neutrals.Dark"],
+                                        layout={"MinWidth": 140, "FlexibleWidth": 1.0},
+                                        extra_comps=[
+                                            *_name_autosan_comps("rp_name_in", px_ref[0]),
+                                            *_input_gate_comps("rp_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
+                                        ],
+                                    ),
+                                    {
+                                        "slot": {"key": "rp_hdr_badge_gm", "name": "BadgeGM"},
+                                        "components": [
+                                            rect_comp("rp_hbgm_rect"),
+                                            layout_elem("rp_hbgm_le", MinWidth=58, PreferredWidth=58),
+                                            {"key": "rp_hbgm_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}},
+                                        ],
+                                        "children": [text_slot("rp_hbgm_lbl", "Label", content="GM限定", size=12.0, color=STYLE["Hero.Purple"], h_align="Center")],
+                                    },
+                                    {
+                                        "slot": {"key": "rp_hdr_badge_res", "name": "BadgeRestricted"},
+                                        "components": [
+                                            rect_comp("rp_hbres_rect"),
+                                            layout_elem("rp_hbres_le", MinWidth=54, PreferredWidth=54),
+                                            {"key": "rp_hbres_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Orange"], "InteractionTarget": False}},
+                                        ],
+                                        "children": [text_slot("rp_hbres_lbl", "Label", content="PL限定", size=12.0, color=STYLE["Hero.Orange"], h_align="Center")],
+                                    },
+                                    *(
+                                        [
+                                            _sel_action_btn("rp_btn_dup", "BtnDuplicate", "複製", "TRPGChr/Cmd.DuplicateChr", STYLE["Sub.Cyan"], w=56, text_col=STYLE["Hero.Cyan"], edit_only=True),
+                                            _sel_action_btn("rp_btn_del", "BtnDelete", "削除", "Panel/Cmd.SafeDelete", STYLE["Sub.Red"], w=56, text_col=STYLE["Hero.Red"], edit_only=True),
+                                        ]
+                                        if include_chr_actions
+                                        else []
+                                    ),
+                                ],
+                            },
+                            {
+                                "slot": {"key": "rp_row2", "name": "RowKanaPL"},
+                                "components": [rect_comp("rp_r2_rect"), layout_elem("rp_r2_le", MinHeight=28, PreferredHeight=28), {"key": "rp_r2_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}}],
+                                "children": [
+                                    text_input_slot(
+                                        "rp_kana_in",
+                                        "KanaInput",
+                                        "pnl_sprite_sm",
+                                        placeholder="カナ",
+                                        text_size=14.0,
+                                        bg_color=STYLE["Neutrals.Dark"],
+                                        layout={"MinWidth": 88, "PreferredWidth": 108},
+                                        extra_comps=_input_gate_comps("rp_kana_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
+                                    ),
+                                    {
+                                        "slot": {"key": "rp_role_badge", "name": "RoleBadge"},
+                                        "components": [
+                                            rect_comp("rp_rb_rect"),
+                                            layout_elem("rp_rb_le", MinWidth=48, PreferredWidth=48),
+                                            {"key": "rp_rb_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Cyan"], "InteractionTarget": False}},
+                                        ],
+                                        "children": [text_slot("rp_role_badge_lbl", "Label", content="NPC", size=12.5, color=STYLE["Hero.Cyan"], h_align="Center")],
+                                    },
+                                    {
+                                        "slot": {"key": "rp_pl_edit_wrap", "name": "PLEditWrap"},
+                                        "components": [
+                                            rect_comp("rp_ple_rect"),
+                                            layout_elem("rp_ple_le", MinWidth=180, FlexibleWidth=1.0),
+                                            {"key": "rp_ple_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                                        ],
+                                        "children": [
+                                            *pl_chips,
+                                            {
+                                                "slot": {"key": "rp_pl_scroll_vp", "name": "PLChipsViewport"},
+                                                "components": [
+                                                    rect_comp("rp_pl_vp_rect"),
+                                                    layout_elem("rp_pl_vp_le", MinWidth=80, FlexibleWidth=1.0),
+                                                    {"key": "rp_pl_vp_img", "type": T_IMAGE, "fields": {"Tint": [1.0, 1.0, 1.0, 1.0], "InteractionTarget": True}},
+                                                    {"key": "rp_pl_vp_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": False}},
+                                                ],
+                                                "children": [
+                                                    {
+                                                        "slot": {"key": "rp_pl_chips_box", "name": "PLChipsBox"},
+                                                        "components": [
+                                                            rect_comp("rp_pl_box_rect", AnchorMin=[0, 0], AnchorMax=[0, 1], Pivot=[0, 0.5]),
+                                                            {"key": "rp_pl_box_img", "type": T_IMAGE, "fields": {"Tint": [0.0, 0.0, 0.0, 0.0], "InteractionTarget": True}},
+                                                            {"key": "rp_pl_box_scroll", "type": T_SCROLL, "fields": {"ViewportOverride": "$component:rp_pl_vp_rect"}, "initialFields": {"NormalizedPosition": [1.0, 0.0]}},
+                                                            {"key": "rp_pl_box_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 3, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                                                            {"key": "rp_pl_box_fit", "type": T_FITTER, "fields": {"HorizontalFit": "PreferredSize", "VerticalFit": "Disabled"}},
+                                                        ],
+                                                    }
+                                                ],
+                                            },
+                                        ],
+                                    },
+                                    text_slot("rp_user_lbl", "UserLabel", content="担当: ", size=13.0, color=STYLE["Hero.Yellow"], layout={"MinWidth": 96, "PreferredWidth": 130}, clip=True),
+                                ],
+                            },
+                            {
+                                "slot": {"key": "rp_row3", "name": "RowVisibility"},
+                                "components": [rect_comp("rp_r3_rect"), layout_elem("rp_r3_le", MinHeight=28, PreferredHeight=28), {"key": "rp_r3_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}}],
+                                "children": [
+                                    *vis_chips,
+                                    {
+                                        "slot": {"key": "rp_allowed_pls_row", "name": "AllowedPLsRow"},
+                                        "components": [rect_comp("rp_apl_rect"), layout_elem("rp_apl_le", MinWidth=220, FlexibleWidth=1.0), {"key": "rp_apl_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 3, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}}],
+                                        "children": apl_chips,
+                                    },
+                                ],
+                            },
+                            {
+                                "slot": {"key": "rp_row4", "name": "RowPalette"},
+                                "components": [rect_comp("rp_r4_rect"), layout_elem("rp_r4_le", MinHeight=26, PreferredHeight=26), {"key": "rp_r4_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 5, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}}],
+                                "children": swatches,
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    }
+
+
+def build_tpl_chr_memo() -> dict:
+    px_ref = ("$member:rp_memo_id_dv.Value", "$member:rp_memo_has_id.Value")
+    memo_comps: list[dict] = [
+        {"key": "rp_memo_id_dv", "type": t_dvv("string"), "fields": {"VariableName": "Row/Id", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        {"key": "rp_memo_has_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_memo_has_id_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:rp_memo_id_dv.Value", "Reference": "", "Invert": True, "Target": "$member:rp_memo_has_id.Value"}},
+    ]
+    _byid_bind(memo_comps, "rp_bi_memo", "string", px_ref, "Memo", "$member:rp_memo_in_txt.Content")
+    return {
+        "slot": {"key": "pnl_tpl_chr_memo", "name": "TplChrMemo"},
+        "components": [
+            {"key": "rp_memo_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp("rp_memo_tpl_rect"),
+            layout_elem("rp_memo_tpl_le", FlexibleHeight=1.0),
+            {"key": "rp_memo_tpl_vlay", "type": T_VLAYOUT, "fields": {"ForceExpandWidth": True, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            {"slot": {"key": "rp_memo_dv", "name": "RowDV"}, "components": memo_comps},
+            scrollable_text_input_slot(
+                "rp_memo_in",
+                "MemoInput",
+                "pnl_sprite_sm",
+                placeholder="メモを入力...",
+                text_size=16.0,
+                bg_color=STYLE["Neutrals.Mid"],
+                layout={"FlexibleHeight": 1.0},
+                min_scroll_h=520.0,
+                extra_comps=_input_gate_comps("rp_memo_in", "Panel/IsUnlocked", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
+            ),
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Right Pane (read-only DV detail + per-character HeaderHost/MemoHost)
+# ---------------------------------------------------------------------------
+
+def build_right_pane(
+    empty_text: str = "左のリストからキャラクターを選択するか\n[+ グループ] ボタンで作成してください",
+    layout_fields: dict | None = None,
+) -> dict:
+    sel_px_ref = "$member:pnl_sel_px_vf.Value"
+
+    # Read-only bindings for Tab 3 (DV detail) & tab switching (zero bidirectional DFs here)
+    bind_comps: list[dict] = [
+        {"key": "rp_ro_plnum_vf", "type": t_vf("int"), "initialFields": {"Value": -1}},
+        {"key": "rp_uid_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_uname_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_safename_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_path_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+    ]
+    _byid_bind(bind_comps, "rp_ro_plnum", "int", sel_px_ref, "PLNumber", "$member:rp_ro_plnum_vf.Value", read_only=True, default_val=-1)
+    _byid_bind(bind_comps, "rp_ro_uid", "string", sel_px_ref, "UserId", "$member:rp_uid_vf.Value", read_only=True, default_val="")
+    _byid_bind(bind_comps, "rp_ro_uname", "string", sel_px_ref, "UserName", "$member:rp_uname_vf.Value", read_only=True, default_val="")
+    _byid_bind(bind_comps, "rp_ro_sname", "string", sel_px_ref, "SafeName", "$member:rp_safename_vf.Value", read_only=True, default_val="")
+    _byid_bind(bind_comps, "rp_ro_path", "string", sel_px_ref, "Path", "$member:rp_path_vf.Value", read_only=True, default_val="")
+
+    bind_comps.extend(
+        [
+            {"key": "rp_dv_id_fmt", "type": T_FMT, "fields": {"Format": "ID: {0}   SafeName: {1}", "Sources": ["$member:vf_sel_chr_id.Value", "$member:rp_safename_vf.Value"], "Text": "$member:rp_dv_id_txt.Content"}, "identityFields": ["Format"]},
+            {"key": "rp_dv_path_fmt", "type": T_FMT, "fields": {"Format": "名前パス:\n{0}.*", "Sources": ["$member:rp_path_vf.Value"], "Text": "$member:rp_dv_path_txt.Content"}, "identityFields": ["Format"]},
+            {"key": "rp_dv_byid_fmt", "type": T_FMT, "fields": {"Format": "不変IDパス:\n{0}.*", "Sources": [sel_px_ref], "Text": "$member:rp_dv_byid_txt.Content"}, "identityFields": ["Format"]},
+            {"key": "rp_dv_user_fmt", "type": T_FMT, "fields": {"Format": "PlayerConfig連携: PLNumber={0} / UserName={1} / UserId={2}", "Sources": ["$member:rp_ro_plnum_vf.Value", "$member:rp_uname_vf.Value", "$member:rp_uid_vf.Value"], "Text": "$member:rp_dv_user_txt.Content"}, "identityFields": ["Format"]},
+            # Match HeaderHost height to compact (92px) vs edit (158px) TplChrHeader
+            {"key": "rp_hh_minh_drv", "type": t_bool_drv("float"), "fields": {"TrueValue": 158.0, "FalseValue": 92.0, "TargetField": "$member:rp_hdr_host_le.MinHeight"}},
+            {"key": "rp_hh_minh_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_edit_active.Value", "Target": "$member:rp_hh_minh_drv.State", "WriteBack": False}},
+            {"key": "rp_hh_prefh_drv", "type": t_bool_drv("float"), "fields": {"TrueValue": 158.0, "FalseValue": 92.0, "TargetField": "$member:rp_hdr_host_le.PreferredHeight"}},
+            {"key": "rp_hh_prefh_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_edit_active.Value", "Target": "$member:rp_hh_prefh_drv.State", "WriteBack": False}},
+        ]
+    )
+
+    header_host = {
+        "slot": {"key": "pnl_hdr_host", "name": "HeaderHost"},
+        "components": [
+            rect_comp("rp_hdr_host_rect"),
+            layout_elem("rp_hdr_host_le", MinHeight=92, PreferredHeight=92),
+            {"key": "rp_hdr_host_vlay", "type": T_VLAYOUT, "fields": {"ForceExpandWidth": True, "ForceExpandHeight": True}},
+        ],
+    }
+
+    # Tabs (0:ステータス, 1:メモ, 2:チャットパレット, 3:DV compact)
+    tab_btns = []
+    tab_specs = [
+        (0, "ステータス", "rp_tab_stats", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
+        (1, "メモ", "rp_tab_memo", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
+        (2, "チャットパレット", "rp_tab_cmds", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
+        (3, "DV", "rp_tab_dv", 14.0, {"MinWidth": 46, "PreferredWidth": 46, "FlexibleWidth": 0.0}),
+    ]
+    for tidx, tlbl, tpage_k, tsize, tlay in tab_specs:
+        bk = f"rp_tbtn_{tidx}"
+        eq_vf = f"{bk}_eq_vf"
+        bind_comps.extend(
+            [
+                {"key": eq_vf, "type": t_vf("bool"), "initialFields": {"Value": tidx == 0}},
+                {"key": f"{bk}_eq", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:vf_active_tab.Value", "Reference": tidx, "Target": f"$member:{eq_vf}.Value"}},
+                {"key": f"{bk}_page_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{eq_vf}.Value", "Target": f"$slot-member:{tpage_k}.IsActive", "WriteBack": False}},
+                {"key": f"{bk}_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{bk}_btn.BaseColor"}},
+                {"key": f"{bk}_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{eq_vf}.Value", "Target": f"$member:{bk}_tint.State", "WriteBack": False}},
+            ]
+        )
+        tab_btns.append(
+            button_slot(
+                bk,
+                f"TabBtn_{tidx}",
+                tlbl,
+                "pnl_sprite_sm",
+                STYLE["Sub.Cyan"] if tidx == 0 else STYLE["Neutrals.Mid"],
+                text_size=tsize,
+                layout=tlay,
+                extra_comps=[{"key": f"{bk}_set", "type": t_btn_set("int"), "fields": {"TargetValue": "$member:vf_active_tab.Value", "SetValue": tidx}}],
+            )
+        )
+
+    tab_bar = {
+        "slot": {"key": "rp_tab_bar", "name": "TabBar"},
+        "components": [rect_comp("rp_tbar_rect"), layout_elem("rp_tbar_le", MinHeight=34, PreferredHeight=34), {"key": "rp_tbar_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}}],
+        "children": tab_btns,
+    }
+
+    # Tab 0: Stats
+    tab_stats = {
+        "slot": {"key": "rp_tab_stats", "name": "TabStats"},
+        "components": [rect_comp("rp_ts_rect"), layout_elem("rp_ts_le", FlexibleHeight=1.0), {"key": "rp_ts_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": True, "ForceExpandHeight": False}}],
+        "children": [
+            {
+                "slot": {"key": "rp_ts_bar", "name": "StatActionBar"},
+                "components": [
+                    rect_comp("rp_tsb_rect"),
+                    layout_elem("rp_tsb_le", MinHeight=32, PreferredHeight=32),
+                    {"key": "rp_tsb_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                    {"key": "rp_tsb_edit_vis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$slot-member:rp_ts_bar.IsActive", "DefaultValue": False}, "identityFields": ["VariableName"]},
+                ],
+                "children": [
+                    _sel_action_btn("rp_btn_add_sg", "BtnAddStatGroup", "+ ステータスグループ追加", "TRPGChr/Cmd.AddStatGroup", STYLE["Sub.Purple"], w=210, text_col=STYLE["Hero.Purple"]),
+                ],
+            },
+            scroll_box("rp_stat_scroll", "StatScroll", "pnl_stat_container", spacing=8.0, padding=6.0, layout={"FlexibleHeight": 1.0}, sprite_key="pnl_sprite_sm"),
+        ],
+    }
+
+    # Tab 1: Memo (per-character isolated MemoHost)
+    tab_memo = {
+        "slot": {"key": "rp_tab_memo", "name": "TabMemo"},
+        "components": [rect_comp("rp_tm_rect"), layout_elem("rp_tm_le", FlexibleHeight=1.0), {"key": "rp_tm_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": True, "ForceExpandHeight": False}}],
+        "children": [
+            {
+                "slot": {"key": "pnl_memo_host", "name": "MemoHost"},
+                "components": [
+                    rect_comp("rp_memo_host_rect"),
+                    layout_elem("rp_memo_host_le", FlexibleHeight=1.0),
+                    {"key": "rp_memo_host_vlay", "type": T_VLAYOUT, "fields": {"ForceExpandWidth": True, "ForceExpandHeight": True}},
+                ],
+            },
+        ],
+    }
+
+    # Tab 2: Chat Palette (scrollable command rows + bottom AddCmdRow)
+    tab_cmds = {
+        "slot": {"key": "rp_tab_cmds", "name": "TabCommands"},
+        "components": [rect_comp("rp_tc_rect"), layout_elem("rp_tc_le", FlexibleHeight=1.0), {"key": "rp_tc_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": True, "ForceExpandHeight": False}}],
+        "children": [
+            scroll_box("rp_cmd_scroll", "CmdScroll", "pnl_cmd_container", spacing=5.0, padding=6.0, layout={"FlexibleHeight": 1.0}, sprite_key="pnl_sprite_sm"),
+            {
+                "slot": {"key": "rp_cmd_add_row", "name": "AddCmdRow"},
+                "components": [
+                    rect_comp("rp_car_rect"),
+                    layout_elem("rp_car_le", MinHeight=36, PreferredHeight=36),
+                    {"key": "rp_car_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                    {"key": "rp_car_evis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$slot-member:rp_cmd_add_row.IsActive", "DefaultValue": False}, "identityFields": ["VariableName"]},
+                ],
+                "children": [
+                    text_input_slot("rp_new_cmd_in", "NewCmdInput", "pnl_sprite_sm", placeholder="例: 1d100<=75", text_size=15.0, text_color=STYLE["Hero.Cyan"], bg_color=STYLE["Neutrals.Mid"], layout={"MinWidth": 130, "FlexibleWidth": 1.0}),
+                    text_slot("rp_new_brk_l", "NewBrkL", content="【", size=15.0, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinWidth": 16, "PreferredWidth": 16}),
+                    text_input_slot("rp_new_lbl_in", "NewLabelInput", "pnl_sprite_sm", placeholder="例: 目星", text_size=15.0, text_color=STYLE["Hero.Yellow"], bg_color=STYLE["Neutrals.Mid"], layout={"MinWidth": 100, "FlexibleWidth": 0.75}),
+                    text_slot("rp_new_brk_r", "NewBrkR", content="】", size=15.0, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinWidth": 16, "PreferredWidth": 16}),
+                    button_slot(
+                        "rp_btn_add_cmd",
+                        "BtnAddCmd",
+                        "+ 追加",
+                        "pnl_sprite_sm",
+                        STYLE["Sub.Cyan"],
+                        text_color=STYLE["Hero.Cyan"],
+                        text_size=15.0,
+                        layout={"MinWidth": 74, "PreferredWidth": 74},
+                        extra_comps=[{"key": "rp_btn_add_cmd_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.AddCommand", "ExcludeDisabled": False}}],
+                    ),
+                ],
+            },
+        ],
+    }
+
+    # Tab 3: DV Details
+    tab_dv = {
+        "slot": {"key": "rp_tab_dv", "name": "TabDV"},
+        "components": [rect_comp("rp_td_rect"), layout_elem("rp_td_le", FlexibleHeight=1.0), {"key": "rp_td_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 8, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 10, "ForceExpandWidth": True, "ForceExpandHeight": False}}],
+        "children": [
+            text_slot("rp_dv_id", "DvId", content="ID: ", size=16.0, color=STYLE["Hero.Cyan"], layout={"MinHeight": 28, "PreferredHeight": 28}, clip=True),
+            text_slot("rp_dv_path", "DvPath", content="名前パス:", size=15.0, color=STYLE["Hero.Green"], layout={"MinHeight": 54, "PreferredHeight": 54}, clip=True),
+            text_slot("rp_dv_byid", "DvById", content="不変IDパス:", size=15.0, color=STYLE["Hero.Yellow"], layout={"MinHeight": 54, "PreferredHeight": 54}, clip=True),
+            text_slot("rp_dv_user", "DvUser", content="PlayerConfig連携:", size=14.0, color=STYLE["Neutrals.Light"], layout={"MinHeight": 32, "PreferredHeight": 32}, clip=True),
+        ],
+    }
+
+    return {
+        "slot": {"key": "pnl_right_pane", "name": "RightPane"},
+        "components": [
+            rect_comp("rp_rect"),
+            layout_elem("rp_le", **(layout_fields or {"MinWidth": 400, "FlexibleWidth": 1.0})),
+            {"key": "rp_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.09, 0.10, 0.14, 1.0], "InteractionTarget": False}},
+            {"key": "rp_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 8, "PaddingBottom": 8, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 8, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            {"slot": {"key": "rp_bindings", "name": "Bindings"}, "components": bind_comps},
+            text_slot(
+                "rp_empty",
+                "EmptyPlaceholder",
+                content=empty_text,
+                size=20.0,
+                color=STYLE["Neutrals.Sub"],
+                h_align="Center",
+                v_align="Middle",
+                layout={"FlexibleHeight": 1.0},
+            ),
+            text_slot(
+                "rp_hidden",
+                "HiddenPlaceholder",
+                content="このキャラクターは非公開設定です\n(GM または許可された PL のみ閲覧できます)",
+                size=20.0,
+                color=STYLE["Hero.Purple"],
+                h_align="Center",
+                v_align="Middle",
+                layout={"FlexibleHeight": 1.0},
+            ),
+            {
+                "slot": {"key": "rp_detail", "name": "DetailRoot"},
+                "components": [
+                    rect_comp("rp_det_rect"),
+                    layout_elem("rp_det_le", FlexibleHeight=1.0),
+                    {"key": "rp_det_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 8, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                ],
+                "children": [header_host, tab_bar, tab_stats, tab_memo, tab_cmds, tab_dv],
+            },
+        ],
+    }
+
+
+
+def build_state_slot(
+    include_addgrp: bool = True,
+    include_rev: bool = True,
+    extra_core_comps: list[dict] | None = None,
+) -> dict:
+    state_slot = {
+        "slot": {"key": "pnl_state", "name": "State"},
+        "children": [
+            {
+                "slot": {"key": "pnl_st_core", "name": "CoreState"},
+                "components": [
+                    {"key": "vf_world_rev", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {"key": "drv_world_rev", "type": t_dvv_drv("int"), "fields": {"VariableName": "World/TRPG.Chr.Revision", "Target": "$member:vf_world_rev.Value", "DefaultValue": 0}, "identityFields": ["VariableName"]},
+                    {"key": "vf_world_list_rev", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {"key": "drv_world_list_rev", "type": t_dvv_drv("int"), "fields": {"VariableName": "World/TRPG.Chr.ListRevision", "Target": "$member:vf_world_list_rev.Value", "DefaultValue": 0}, "identityFields": ["VariableName"]},
+                    {"key": "vf_left_view_rev", "type": t_vf("int"), "initialFields": {"Value": 1}},
+                    {"key": "vf_refresh_req", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {"key": "vf_sel_chr_id", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                    {"key": "df_sel_chr_id", "type": t_df("string"), "fields": {"VariableName": "Panel/SelectedChrId", "TargetField": "$member:vf_sel_chr_id.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "rf_sel_chr_slot", "type": t_rf(SLOT_T)},
+                    {"key": "rf_null_slot", "type": t_rf(SLOT_T)},
+                    {"key": "vf_active_tab", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {"key": "rf_act_slot", "type": t_rf(SLOT_T)},
+                    {
+                        "key": "uov_act_slot",
+                        "type": t_ruo(SLOT_T),
+                        "fields": {"CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:rf_act_slot.Reference"},
+                    },
+                    {"key": "vf_act_int", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {
+                        "key": "uov_act_int",
+                        "type": t_vuo("int"),
+                        "fields": {"Default": 0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_act_int.Value"},
+                    },
+                    {"key": "vf_act_float", "type": t_vf("float"), "initialFields": {"Value": 0.0}},
+                    {
+                        "key": "uov_act_float",
+                        "type": t_vuo("float"),
+                        "fields": {"Default": 0.0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_act_float.Value"},
+                    },
+                    {"key": "rf_del_target", "type": t_rf(SLOT_T)},
+                    {
+                        "key": "uov_del_target",
+                        "type": t_ruo(SLOT_T),
+                        "fields": {"CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:rf_del_target.Reference"},
+                    },
+                    {"key": "vf_del_time", "type": t_vf("double"), "initialFields": {"Value": 0.0}},
+                    {
+                        "key": "uov_del_time",
+                        "type": t_vuo("double"),
+                        "fields": {"Default": 0.0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_del_time.Value"},
+                    },
+                    # Shared Lock & EditMode state:
+                    # - vf_is_locked: stops all value mutations & edits (read-only browsing remains allowed)
+                    # - Panel/IsUnlocked: !IsLocked (gates normal value ops & EditMode button visibility)
+                    # - vf_edit_mode: raw edit toggle (auto-cleared on lock by PanelCore)
+                    # - Panel/IsEditActive: IsUnlocked && IsEditMode (gates all structural/definition edit UI)
+                    {"key": "vf_is_locked", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "vf_is_unlocked", "type": t_vf("bool"), "initialFields": {"Value": True}},
+                    {"key": "df_is_unlocked", "type": t_df("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "TargetField": "$member:vf_is_unlocked.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "drv_is_unlocked", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$member:vf_is_unlocked.Value"}},
+                    {"key": "cp_is_unlocked", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_is_locked.Value", "Target": "$member:drv_is_unlocked.State", "WriteBack": False}},
+                    {"key": "vf_edit_mode", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "vf_edit_active", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "df_edit_active", "type": t_df("bool"), "fields": {"VariableName": "Panel/IsEditActive", "TargetField": "$member:vf_edit_active.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {
+                        "key": "cond_edit_active",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "All",
+                            "Target": "$member:vf_edit_active.Value",
+                            "Conditions": [
+                                {"Field": "$member:vf_is_unlocked.Value"},
+                                {"Field": "$member:vf_edit_mode.Value"},
+                            ],
+                        },
+                    },
+                    # External standalone TRPGPlayerConfig bindings (dynamic PL count & multi-user role sync)
+                    {"key": "vf_pl_count", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {"key": "drv_pl_count", "type": t_dvv_drv("int"), "fields": {"VariableName": "World/TRPG.PL.Count", "Target": "$member:vf_pl_count.Value", "DefaultValue": 0}, "identityFields": ["VariableName"]},
+                    {"key": "vf_pl_rev", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {"key": "drv_pl_rev", "type": t_dvv_drv("int"), "fields": {"VariableName": "World/TRPG.LocalRolesRev", "Target": "$member:vf_pl_rev.Value", "DefaultValue": 0}, "identityFields": ["VariableName"]},
+                    {"key": "vf_local_isgm", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "drv_local_isgm", "type": t_dvv_drv("bool"), "fields": {"VariableName": "World/TRPG.IsGM", "Target": "$member:vf_local_isgm.Value", "DefaultValue": False}, "identityFields": ["VariableName"]},
+                    # Auto-Sanitize watcher: tracks last-clicked NameInput entity ID per user & watches its Name DV
+                    {"key": "vf_edit_name_id", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                    {
+                        "key": "uov_edit_name_id",
+                        "type": t_vuo("string"),
+                        "fields": {"Default": "", "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_edit_name_id.Value"},
+                    },
+                    {"key": "vf_edit_name_has", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "eq_edit_name_has", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:vf_edit_name_id.Value", "Reference": "", "Invert": True, "Target": "$member:vf_edit_name_has.Value"}},
+                    {"key": "vf_edit_name_val", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                    {"key": "drv_edit_name_val", "type": t_dvv_drv("string"), "fields": {"Target": "$member:vf_edit_name_val.Value", "DefaultValue": ""}},
+                    {"key": "fmt_edit_name_vn", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:vf_edit_name_id.Value"], "Text": "$member:drv_edit_name_val.VariableName"}},
+                    {"key": "gate_edit_name_vn", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Name", "TargetField": "$member:fmt_edit_name_vn.Format"}},
+                    {"key": "gate_edit_name_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_edit_name_has.Value", "Target": "$member:gate_edit_name_vn.State", "WriteBack": False}},
+                    {"key": "pnl_sel_px_vf", "type": t_vf("string")},
+                    {"key": "pnl_sel_px_fmt", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}", "Sources": ["$member:vf_sel_chr_id.Value"], "Text": "$member:pnl_sel_px_vf.Value"}, "identityFields": ["Format"]},
+                    # Right-pane per-client Visibility guard (fail-closed defaults: Public || LocalIsGM || (Restricted && SelLocalAllowed))
+                    {"key": "vf_sel_vis", "type": t_vf("int"), "initialFields": {"Value": -1}},
+                    {"key": "drv_sel_vis", "type": t_dvv_drv("int"), "fields": {"Target": "$member:vf_sel_vis.Value", "DefaultValue": -1}},
+                    {"key": "fmt_sel_vis_vn", "type": T_FMT, "fields": {"Format": "{0}.Visibility", "Sources": ["$member:pnl_sel_px_vf.Value"], "Text": "$member:drv_sel_vis.VariableName"}, "identityFields": ["Format"]},
+                    {"key": "vf_sel_is_pub", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "eq_sel_pub", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:vf_sel_vis.Value", "Reference": 0, "Target": "$member:vf_sel_is_pub.Value"}},
+                    {"key": "vf_sel_is_res", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "eq_sel_res", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:vf_sel_vis.Value", "Reference": 2, "Target": "$member:vf_sel_is_res.Value"}},
+                    {"key": "vf_sel_loc_ok", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {
+                        "key": "uov_sel_loc_ok",
+                        "type": t_vuo("bool"),
+                        "fields": {"Default": False, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_sel_loc_ok.Value"},
+                    },
+                    {"key": "vf_sel_res_ok", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {
+                        "key": "cond_sel_res_ok",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "All",
+                            "Target": "$member:vf_sel_res_ok.Value",
+                            "Conditions": [{"Field": "$member:vf_sel_is_res.Value"}, {"Field": "$member:vf_sel_loc_ok.Value"}],
+                        },
+                    },
+                    {"key": "vf_sel_can_view", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {
+                        "key": "cond_sel_can_view",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "Any",
+                            "Target": "$member:vf_sel_can_view.Value",
+                            "Conditions": [
+                                {"Field": "$member:vf_sel_is_pub.Value"},
+                                {"Field": "$member:vf_local_isgm.Value"},
+                                {"Field": "$member:vf_sel_res_ok.Value"},
+                            ],
+                        },
+                    },
+                    {"key": "vf_sel_nonempty", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    # Toggle EmptyPlaceholder / DetailRoot / HiddenPlaceholder
+                    {"key": "eq_sel_empty", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:vf_sel_chr_id.Value", "Reference": "", "Target": "$slot-member:rp_empty.IsActive", "Invert": False}},
+                    {"key": "eq_sel_nonempty", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:vf_sel_chr_id.Value", "Reference": "", "Target": "$member:vf_sel_nonempty.Value", "Invert": True}},
+                    {
+                        "key": "cond_rp_detail_vis",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "All",
+                            "Target": "$slot-member:rp_detail.IsActive",
+                            "Conditions": [{"Field": "$member:vf_sel_nonempty.Value"}, {"Field": "$member:vf_sel_can_view.Value"}],
+                        },
+                    },
+                    {
+                        "key": "cond_rp_hidden_vis",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "All",
+                            "Target": "$slot-member:rp_hidden.IsActive",
+                            "Conditions": [{"Field": "$member:vf_sel_nonempty.Value"}, {"Field": "$member:vf_sel_can_view.Value", "Invert": True}],
+                        },
+                    },
+                    # TopBar button visibility & icon visual states (Grabbable / EditMode / Lock / +Group / Refresh)
+                    *([{"key": "top_addgrp_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_edit_active.Value", "Target": "$slot-member:top_btn_addgrp.IsActive", "WriteBack": False}}] if include_addgrp else []),
+                    {"key": "top_ref_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_edit_active.Value", "Target": "$slot-member:top_btn_ref.IsActive", "WriteBack": False}},
+                    {"key": "top_edit_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_is_unlocked.Value", "Target": "$slot-member:top_btn_edit.IsActive", "WriteBack": False}},
+                    # Grabbable icon toggle (always available, directly tracks pnl_grabbable.Enabled)
+                    {"key": "grab_btn_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": "$member:top_btn_grab_btn.BaseColor"}},
+                    {"key": "grab_btn_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:pnl_grabbable.Enabled", "Target": "$member:grab_btn_tint.State", "WriteBack": False}},
+                    {"key": "grab_ico_on_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:pnl_grabbable.Enabled", "Target": "$member:top_btn_grab_ico_on_raw.Enabled", "WriteBack": False}},
+                    {"key": "grab_ico_off_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$member:top_btn_grab_ico_off_raw.Enabled"}},
+                    {"key": "grab_ico_off_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:pnl_grabbable.Enabled", "Target": "$member:grab_ico_off_drv.State", "WriteBack": False}},
+                    # EditMode pencil icon toggle
+                    {"key": "edit_btn_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Yellow"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": "$member:top_btn_edit_btn.BaseColor"}},
+                    {"key": "edit_btn_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_edit_active.Value", "Target": "$member:edit_btn_tint.State", "WriteBack": False}},
+                    {"key": "edit_ico_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Hero.Yellow"], "FalseValue": STYLE["Neutrals.Light"], "TargetField": "$member:top_btn_edit_ico_raw.Tint"}},
+                    {"key": "edit_ico_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_edit_active.Value", "Target": "$member:edit_ico_tint.State", "WriteBack": False}},
+                    # Lock open/closed padlock icon toggle
+                    {"key": "lock_btn_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Red"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": "$member:top_btn_lock_btn.BaseColor"}},
+                    {"key": "lock_btn_tint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_is_locked.Value", "Target": "$member:lock_btn_tint.State", "WriteBack": False}},
+                    {"key": "lock_ico_on_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_is_locked.Value", "Target": "$member:top_btn_lock_ico_on_raw.Enabled", "WriteBack": False}},
+                    {"key": "lock_ico_off_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_is_unlocked.Value", "Target": "$member:top_btn_lock_ico_off_raw.Enabled", "WriteBack": False}},
+                    *([{"key": "rev_status_fmt", "type": T_FMT, "fields": {"Format": "Rev.{0}", "Sources": ["$member:vf_world_rev.Value"], "Text": "$member:top_rev_txt.Content"}, "identityFields": ["Format"]}] if include_rev else []),
+                    *(extra_core_comps or []),
+                    # Keep Templates inactive declaratively
+                    {"key": "pnl_vf_false", "type": t_vf("bool"), "fields": {"Value": False}},
+                    {"key": "pnl_cp_tpl_inactive", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:pnl_vf_false.Value", "Target": "$slot-member:pnl_templates.IsActive", "WriteBack": False}},
+                ],
+            },
+            {
+                "slot": {"key": "pnl_st_null_str", "name": "NullString"},
+                "components": [{"key": "vf_null_str", "type": t_vf("string")}],
+            },
+            {
+                "slot": {"key": "pnl_view_maps", "name": "ViewMaps"},
+                "children": [
+                    {
+                        "slot": {"key": "vm_groups", "name": "ViewGroupMap"},
+                        "components": [
+                            {"key": "dict_vgrp", "type": T_REF_DICT_STR_SLOT},
+                            {"key": "dv_dict_vgrp", "type": t_drv(SYNC_DICT_STR_SLOT_T), "fields": {"VariableName": "Panel/ViewGroupMap", "Reference": "$member:dict_vgrp.References", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "vm_chrs", "name": "ViewChrMap"},
+                        "components": [
+                            {"key": "dict_vchr", "type": T_REF_DICT_STR_SLOT},
+                            {"key": "dv_dict_vchr", "type": t_drv(SYNC_DICT_STR_SLOT_T), "fields": {"VariableName": "Panel/ViewChrMap", "Reference": "$member:dict_vchr.References", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "vm_sgrps", "name": "ViewStatGroupMap"},
+                        "components": [
+                            {"key": "dict_vsgrp", "type": T_REF_DICT_STR_SLOT},
+                            {"key": "dv_dict_vsgrp", "type": t_drv(SYNC_DICT_STR_SLOT_T), "fields": {"VariableName": "Panel/ViewStatGroupMap", "Reference": "$member:dict_vsgrp.References", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "vm_stats", "name": "ViewStatMap"},
+                        "components": [
+                            {"key": "dict_vstat", "type": T_REF_DICT_STR_SLOT},
+                            {"key": "dv_dict_vstat", "type": t_drv(SYNC_DICT_STR_SLOT_T), "fields": {"VariableName": "Panel/ViewStatMap", "Reference": "$member:dict_vstat.References", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "vm_cmds", "name": "ViewCmdMap"},
+                        "components": [
+                            {"key": "dict_vcmd", "type": T_REF_DICT_STR_SLOT},
+                            {"key": "dv_dict_vcmd", "type": t_drv(SYNC_DICT_STR_SLOT_T), "fields": {"VariableName": "Panel/ViewCmdMap", "Reference": "$member:dict_vcmd.References", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                        ],
+                    },
+                ],
+            },
+        ],
+    }
+    return state_slot
+
+
+def build_topbar_icon_buttons() -> list[dict]:
+    """Build shared TopBar square icon toggle buttons: Grabbable, EditMode, and Lock."""
+    sq_layout = {"MinWidth": 36, "PreferredWidth": 36}
+    return [
+        icon_button_slot(
+            "top_btn_grab",
+            "BtnGrabbable",
+            "pnl_sprite_sm",
+            STYLE["Sub.Cyan"],
+            dual_icons=(
+                ("pnl_tex_icon_grab_on", STYLE["Hero.Cyan"], True),
+                ("pnl_tex_icon_grab_off", STYLE["Neutrals.Sub"], False),
+            ),
+            layout=sq_layout,
+            extra_comps=[{"key": "top_btn_grab_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:pnl_grabbable.Enabled"}}],
+        ),
+        icon_button_slot(
+            "top_btn_edit",
+            "BtnEditMode",
+            "pnl_sprite_sm",
+            STYLE["Neutrals.Mid"],
+            icon_tex_key="pnl_tex_icon_edit",
+            icon_tint=STYLE["Neutrals.Light"],
+            layout=sq_layout,
+            extra_comps=[{"key": "top_btn_edit_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:vf_edit_mode.Value"}}],
+        ),
+        icon_button_slot(
+            "top_btn_lock",
+            "BtnLock",
+            "pnl_sprite_sm",
+            STYLE["Neutrals.Mid"],
+            dual_icons=(
+                ("pnl_tex_icon_lock_closed", STYLE["Hero.Red"], False),
+                ("pnl_tex_icon_lock_open", STYLE["Neutrals.Light"], True),
+            ),
+            layout=sq_layout,
+            extra_comps=[{"key": "top_btn_lock_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:vf_is_locked.Value"}}],
+        ),
+    ]
+
+
+def build_templates_slot(
+    group_editable: bool = True,
+    chr_editable: bool = True,
+    close_picker_key: str | None = None,
+    include_chr_actions: bool = True,
+) -> dict:
+    return {
+        "slot": {"key": "pnl_templates", "name": "Templates"},
+        "components": [
+            {"key": "pnl_tpl_world_blk", "type": T_DV_SPACE, "fields": {"SpaceName": "World", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            {"key": "pnl_tpl_panel_blk", "type": T_DV_SPACE, "fields": {"SpaceName": "Panel", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+        ],
+        "children": [
+            build_tpl_group_row(editable=group_editable),
+            build_tpl_chr_row(editable=chr_editable, close_picker_key=close_picker_key),
+            build_tpl_stat_group_row(),
+            build_tpl_stat_numeric("int", "int", 1, 10),
+            build_tpl_stat_numeric("float", "float", 1.0, 10.0),
+            build_tpl_stat_string("string", multiline=False),
+            build_tpl_stat_string("text", multiline=True),
+            build_tpl_stat_bool(),
+            build_tpl_cmd_row(),
+            build_tpl_chr_header(include_chr_actions=include_chr_actions),
+            build_tpl_chr_memo(),
+            build_tpl_hdr_pl_chip(),
+            build_tpl_hdr_apl_chip(),
+        ],
+    }
