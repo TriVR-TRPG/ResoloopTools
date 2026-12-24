@@ -7,6 +7,7 @@ in StatGroupContainer: Slot element
 in CmdContainer: Slot element
 in HeaderHost: Slot element
 in MemoHost: Slot element
+in StandingHost: Slot element
 in TplGroupRow: Slot element
 in TplChrRow: Slot element
 in TplStatGroupRow: Slot element
@@ -18,6 +19,7 @@ in TplStatBool: Slot element
 in TplCmdRow: Slot element
 in TplChrHeader: Slot element
 in TplChrMemo: Slot element
+in TplChrStanding: Slot element
 in TplHdrPlChip: Slot element
 in TplHdrAplChip: Slot element
 in WorldRev: int
@@ -315,14 +317,15 @@ where {
         };
     };
 
-    // --- Helper: clear per-character Header & Memo views ---
-    _clearHeaderMemo = impulse {
+    // --- Helper: clear per-character Header, Memo & Standing views ---
+    _clearPerChrViews = impulse {
         DestroySlotChildren(Instance=HeaderHost, PreserveAssets=false);
         DestroySlotChildren(Instance=MemoHost, PreserveAssets=false);
+        DestroySlotChildren(Instance=StandingHost, PreserveAssets=false);
         _renderedChrId <- "";
     };
 
-    // --- Sync Sheet Detail (Header, Memo, StatGroups, Stats, Commands) for SelectedChrId ---
+    // --- Sync Sheet Detail (Header, Memo, Standing, StatGroups, Stats, Commands) for SelectedChrId ---
     _syncSelected = impulse {
         _foundChr = if (StringLength(A=SelectedChrId) > 0) and not IsNull<FrooxEngine.SyncRefDictionary<string, Slot>>(_byIdMap)
             then GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_byIdMap, Key=SelectedChrId)
@@ -332,7 +335,7 @@ where {
             if StringLength(A=SelectedGroupId) > 0 then impulse {
                 SelectedGroupId <- "";
             };
-            _clearHeaderMemo;
+            _clearPerChrViews;
             _clearStats;
             _clearCmds;
         } else impulse {
@@ -342,15 +345,19 @@ where {
             if SelectedGroupId != _grpId then impulse {
                 SelectedGroupId <- _grpId;
             };
-            // Recreate isolated Header, Memo & PL chips only when selected character changes
-            if (_renderedChrId != SelectedChrId) or (HeaderHost->ChildrenCount == 0) then impulse {
+            // Recreate isolated Header, Memo, Standing & PL chips only when selected character changes
+            if (_renderedChrId != SelectedChrId) or (HeaderHost->ChildrenCount == 0) or (MemoHost->ChildrenCount == 0) or (StandingHost->ChildrenCount == 0) then impulse {
                 DestroySlotChildren(Instance=HeaderHost, PreserveAssets=false);
                 DestroySlotChildren(Instance=MemoHost, PreserveAssets=false);
+                DestroySlotChildren(Instance=StandingHost, PreserveAssets=false);
                 bind _dh = DuplicateSlot(Template=TplChrHeader, OverrideParent=HeaderHost).Next;
                 _vHdr <- _dh.Duplicate;
                 _vHdr->~write("Row/Id", SelectedChrId);
                 bind _dm = DuplicateSlot(Template=TplChrMemo, OverrideParent=MemoHost).Next;
                 _vHdr <- _dm.Duplicate;
+                _vHdr->~write("Row/Id", SelectedChrId);
+                bind _ds = DuplicateSlot(Template=TplChrStanding, OverrideParent=StandingHost).Next;
+                _vHdr <- _ds.Duplicate;
                 _vHdr->~write("Row/Id", SelectedChrId);
                 _renderedChrId <- SelectedChrId;
                 _syncHeaderChips;
@@ -708,6 +715,7 @@ where {
                         bind _sp = SetGlobalPosition(Instance=_newTok, Position=_pos).Next;
                         _newTok->~write("Token/IsTemplate", false);
                         _newTok->~write("Token/ChrId", SelectedChrId);
+                        _newTok->~write("Token/BillboardArt", false);
                     };
                 };
             };

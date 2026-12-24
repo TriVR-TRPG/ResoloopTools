@@ -335,6 +335,10 @@ def build_chr_template() -> dict:
     b.add_field("Url", "Uri", None)
     b.add_field("Memo", "string", None)
     b.add_field("Image", TEX_PROVIDER_T, None, is_ref=True)
+    b.add_field("StandingImage", TEX_PROVIDER_T, None, is_ref=True)
+    b.add_field("StandingImageBack", TEX_PROVIDER_T, None, is_ref=True)
+    b.add_field("StandingImageLeft", TEX_PROVIDER_T, None, is_ref=True)
+    b.add_field("StandingImageRight", TEX_PROVIDER_T, None, is_ref=True)
 
     # CommandList: child Slot container of TRPGChrCmd entities (split Command + Label)
     b.extra_children.append({"slot": {"key": "tpl_chr_cmd_list", "name": "CommandList"}})
@@ -347,7 +351,6 @@ def build_chr_template() -> dict:
 
     b.dv.extend(
         [
-            {"key": "tpl_chr_not_npc_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
             {
                 "key": "tpl_chr_isgm_eq",
                 "type": T_VAL_EQ_INT,
@@ -383,6 +386,7 @@ def build_chr_template() -> dict:
         {
             "slot": {"key": "tpl_chr_pl_link", "name": "PlayerConfigLink"},
             "components": [
+                {"key": "tpl_chr_not_npc_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
                 {"key": "tpl_chr_pl_sel_vf", "type": t_vf("string")},
                 {
                     "key": "tpl_chr_pl_sel_drv",
@@ -507,10 +511,11 @@ def build_chr_template() -> dict:
         }
     )
 
-    # Visibility, HideName & AllowedPLs
+    # Visibility, HideName, HideTokenHud & AllowedPLs
     vis_ref = b.add_field("Visibility", "int", 0)
     isgmonly_ref = b.add_field("IsGMOnly", "bool", driven=True)
     b.add_field("HideName", "bool", False)
+    b.add_field("HideTokenHud", "bool", False)
     b.dv.append(
         {
             "key": "tpl_chr_isgmonly_eq",

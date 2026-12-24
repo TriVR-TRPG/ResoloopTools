@@ -54,6 +54,16 @@ in CondNorm: string
 in ChrColor: colorX
 in GroupColor: colorX
 in IsHidden: bool
+in UseStanding: bool
+in StandingSize: float2
+in ViewSize: float2
+in BillboardArt: bool
+in LookRefRot: floatQ
+in IconTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
+in StdFrontTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
+in StdBackTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
+in StdLeftTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
+in StdRightTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
 
 out Bar1AnchorMax: float2
 out Bar1Color: colorX
@@ -62,6 +72,14 @@ out CondRowActive: bool
 out ArtTint: colorX
 out FrameColor: colorX
 out BaseRingColor: colorX
+out StandeeRot: floatQ
+out ActiveViewTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
+out ArtTexScale: float2
+out ArtTexOffset: float2
+out ArtSize: float2
+out ArtColliderSize: float3
+out PivotPos: float3
+out OverheadPos: float3
 
 where {
     local _sgList: Slot;
@@ -132,12 +150,15 @@ where {
 
     _artR = if _hpZero then 0.32
         else if _hpCrit then (if _isActed then 0.52 else 1.0)
+        else if _hpWarn and UseStanding then (if _isActed then 0.50 else 1.0)
         else if _isActed then 0.42 else 1.0;
     _artG = if _hpZero then 0.32
         else if _hpCrit then (if _isActed then 0.28 else 0.56)
+        else if _hpWarn and UseStanding then (if _isActed then 0.46 else 0.92)
         else if _isActed then 0.42 else 1.0;
     _artB = if _hpZero then 0.36
         else if _hpCrit then (if _isActed then 0.30 else 0.56)
+        else if _hpWarn and UseStanding then (if _isActed then 0.32 else 0.64)
         else if _isActed then 0.46 else 1.0;
     ArtTint = Pack_ColorX(R=_artR, G=_artG, B=_artB, A=_alpha, Profile=_srgb);
 
@@ -150,9 +171,78 @@ where {
         then Pack_ColorX(R=0.98, G=0.80, B=0.22, A=_alpha, Profile=_srgb)
         else Pack_ColorX(R=_cU.R, G=_cU.G, B=_cU.B, A=_alpha, Profile=_cU.Profile);
 
-    // Base outer torus ring synced to character's Group color
+    // Base outer torus ring synced to character's Group color (75% alpha normal, 42% hidden)
     _gU = Unpack_ColorX(V=GroupColor);
-    BaseRingColor = Pack_ColorX(R=_gU.R, G=_gU.G, B=_gU.B, A=_alpha, Profile=_gU.Profile);
+    _ringAlpha = if IsHidden then 0.42 else 0.75;
+    BaseRingColor = Pack_ColorX(R=_gU.R, G=_gU.G, B=_gU.B, A=_ringAlpha, Profile=_gU.Profile);
+
+    // 4-view standing art (90-deg snapped card, character-perspective Left=+X / Right=-X, auto-mirror single side)
+    _hasBack = not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(StdBackTex);
+    _hasLeft = not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(StdLeftTex);
+    _hasRight = not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(StdRightTex);
+    _hasSides = _hasLeft or _hasRight;
+    _snapActive = UseStanding and (not BillboardArt) and (_hasBack or _hasSides);
+
+    // StandeeLookRef (Invert=true, AroundAxis=Y): local -Z points from token toward LocalUser
+    // For Y-axis quaternion (0, y, 0, w): q * (0, 0, -1) = (-2*w*y, 0, 2*y*y - 1)
+    _lq = Unpack_FloatQ(V=LookRefRot);
+    _vx = -2.0 * _lq.W * _lq.Y;
+    _vz = (2.0 * _lq.Y * _lq.Y) - 1.0;
+    _absVx = if _vx < 0.0 then (0.0 - _vx) else _vx;
+    _absVz = if _vz < 0.0 then (0.0 - _vz) else _vz;
+
+    _isSideZone = _hasSides and (_absVx > _absVz);
+    _isLeftView = _isSideZone and (_vx > 0.0);
+    _isRightView = _isSideZone and (_vx <= 0.0);
+    _isBackView = (not _isSideZone) and (_vz > 0.0);
+
+    _rotFront = Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0);
+    _rotBack  = Pack_FloatQ(X=0.0, Y=1.0, Z=0.0, W=0.0);
+    _rotLeft  = Pack_FloatQ(X=0.0, Y=-0.7071068, Z=0.0, W=0.7071068);
+    _rotRight = Pack_FloatQ(X=0.0, Y=0.7071068, Z=0.0, W=0.7071068);
+
+    StandeeRot = if BillboardArt then LookRefRot
+        else if not _snapActive then _rotFront
+        else if _isLeftView then _rotLeft
+        else if _isRightView then _rotRight
+        else if _isBackView then _rotBack
+        else _rotFront;
+
+    ActiveViewTex = if not UseStanding then IconTex
+        else if not _snapActive then StdFrontTex
+        else if _isLeftView then (if _hasLeft then StdLeftTex else StdRightTex)
+        else if _isRightView then (if _hasRight then StdRightTex else StdLeftTex)
+        else if _isBackView then (if _hasBack then StdBackTex else StdFrontTex)
+        else StdFrontTex;
+
+    _flipX = _snapActive and (
+        (_isLeftView and (not _hasLeft) and _hasRight)
+        or (_isRightView and (not _hasRight) and _hasLeft)
+        or (_isBackView and (not _hasBack))
+    );
+    ArtTexScale = Pack_Float2(X=(if _flipX then -1.0 else 1.0), Y=1.0);
+    ArtTexOffset = Pack_Float2(X=(if _flipX then 1.0 else 0.0), Y=0.0);
+
+    // Standing art dynamic sizing & vertical layout (active view aspect ratio with fallback to front StandingSize)
+    _stdSz = Unpack_Float2(V=StandingSize);
+    _stdValid = (_stdSz.X > 0.001) and (_stdSz.Y > 0.001);
+    _viewSz = Unpack_Float2(V=ViewSize);
+    _viewValid = (_viewSz.X > 0.001) and (_viewSz.Y > 0.001);
+    _stdW = if _viewValid then _viewSz.X else if _stdValid then _stdSz.X else 0.152;
+    _stdH = if _viewValid then _viewSz.Y else if _stdValid then _stdSz.Y else 0.28;
+
+    _artW = if UseStanding then _stdW else 0.152;
+    _artH = if UseStanding then _stdH else 0.152;
+    ArtSize = Pack_Float2(X=_artW, Y=_artH);
+
+    _visH = if UseStanding then _stdH else 0.164;
+    _colW = if UseStanding then (if _stdW > 0.08 then _stdW else 0.08) else 0.164;
+    _colH = if UseStanding then (if _stdH > 0.08 then _stdH else 0.08) else 0.164;
+    ArtColliderSize = Pack_Float3(X=_colW, Y=_colH, Z=0.012);
+
+    _pivotY = 0.0122 + (_visH * 0.5);
+    PivotPos = Pack_Float3(X=0.0, Y=_pivotY, Z=0.0);
+    OverheadPos = Pack_Float3(X=0.0, Y=0.0122 + _visH + 0.080, Z=0.0);
 
     // --- Helper: resolve ChrSlot, GroupId, and target Stat slots by name (HostUser only) ---
     _resolveTarget = impulse {

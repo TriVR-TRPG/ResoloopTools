@@ -582,9 +582,9 @@ def text_input_slot(
     multiline: bool = False,
     extra_comps: list[dict] | None = None,
 ) -> dict:
-    """Editable UIX TextField + TextEditor + Button + dedicated ClipMask so text never overflows."""
+    """Editable UIX TextField + TextEditor + Button + self-Mask so text clips cleanly and never gets occluded."""
     col = bg_color or STYLE["Neutrals.Mid"]
-    # Single-line inputs auto-shrink to fit within bounds (with ClipMask as hard safety net).
+    # Single-line inputs auto-shrink to fit within bounds (with self-Mask as hard safety net).
     # Multiline inputs wrap naturally and shrink gently down to AutoSizeMin before clipping.
     t_fields: dict = {
         "Size": text_size,
@@ -603,21 +603,13 @@ def text_input_slot(
     txt_comp: dict = {"key": f"{key}_txt", "type": T_TEXT, "fields": t_fields}
     if initial_text or not placeholder:
         txt_comp["initialFields"] = {"Content": initial_text}
-    text_comps: list[dict] = [
-        rect_comp(f"{key}_txt_rect"),
-        txt_comp,
-    ]
 
     pad_y = 4 if multiline else 2
-    clip_node = {
-        "slot": {"key": f"{key}_clip", "name": "TextClip"},
+    txt_node = {
+        "slot": {"key": f"{key}_txt_slot", "name": "Text"},
         "components": [
-            rect_comp(f"{key}_clip_rect", OffsetMin=[8, pad_y], OffsetMax=[-8, -pad_y]),
-            {"key": f"{key}_clip_img", "type": T_IMAGE, "fields": {"Tint": [1.0, 1.0, 1.0, 1.0], "InteractionTarget": False}},
-            {"key": f"{key}_clip_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": False}},
-        ],
-        "children": [
-            {"slot": {"key": f"{key}_txt_slot", "name": "Text"}, "components": text_comps}
+            rect_comp(f"{key}_txt_rect", OffsetMin=[8, pad_y], OffsetMax=[-8, -pad_y]),
+            txt_comp,
         ],
     }
 
@@ -649,6 +641,11 @@ def text_input_slot(
             },
         },
         {
+            "key": f"{key}_mask",
+            "type": T_MASK,
+            "fields": {"ShowMaskGraphic": True},
+        },
+        {
             "key": f"{key}_editor",
             "type": T_TEXT_EDITOR,
             "fields": {
@@ -671,7 +668,7 @@ def text_input_slot(
     return {
         "slot": {"key": key, "name": name},
         "components": comps,
-        "children": [clip_node],
+        "children": [txt_node],
     }
 
 
