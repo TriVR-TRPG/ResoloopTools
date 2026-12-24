@@ -1349,6 +1349,50 @@
                   ]
                 },
                 {
+                  "key": "tpl_chr_dv_standingimage",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChr/StandingImage",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_chr_dv_standingimageback",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChr/StandingImageBack",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_chr_dv_standingimageleft",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChr/StandingImageLeft",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_chr_dv_standingimageright",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChr/StandingImageRight",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
                   "key": "tpl_chr_ro_commandlist",
                   "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                   "fields": {
@@ -1395,13 +1439,6 @@
                   "identityFields": [
                     "VariableName"
                   ]
-                },
-                {
-                  "key": "tpl_chr_not_npc_vf",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
                 },
                 {
                   "key": "tpl_chr_isgm_eq",
@@ -1514,6 +1551,20 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
                   "fields": {
                     "VariableName": "TRPGChr/HideName",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_hidetokenhud",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                  "fields": {
+                    "VariableName": "TRPGChr/HideTokenHud",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
@@ -2002,6 +2053,154 @@
                   }
                 },
                 {
+                  "key": "tpl_chr_bi_standingimage",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimage.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimage_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_standingimage.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimage_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImage",
+                    "TargetField": "$member:tpl_chr_bi_standingimage_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimage_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_standingimage_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageback",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimageback.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageback_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_standingimageback.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageback_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImageBack",
+                    "TargetField": "$member:tpl_chr_bi_standingimageback_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageback_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_standingimageback_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageleft",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimageleft.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageleft_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_standingimageleft.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageleft_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImageLeft",
+                    "TargetField": "$member:tpl_chr_bi_standingimageleft_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageleft_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_standingimageleft_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageright",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimageright.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageright_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_standingimageright.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageright_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImageRight",
+                    "TargetField": "$member:tpl_chr_bi_standingimageright_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_standingimageright_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_standingimageright_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
                   "key": "tpl_chr_robi_commandlist",
                   "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                   "fields": {
@@ -2409,6 +2608,43 @@
                   }
                 },
                 {
+                  "key": "tpl_chr_bi_hidetokenhud",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_hidetokenhud.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hidetokenhud_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_hidetokenhud.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hidetokenhud_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.HideTokenHud",
+                    "TargetField": "$member:tpl_chr_bi_hidetokenhud_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hidetokenhud_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_hidetokenhud_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
                   "key": "tpl_chr_robi_allowedpls",
                   "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<int>>",
                   "fields": {
@@ -2746,6 +2982,154 @@
                   "fields": {
                     "Source": "$member:tpl_chr_has_id.Value",
                     "Target": "$member:tpl_chr_bn_image_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimage",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimage.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimage_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_path.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bn_standingimage.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimage_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "{0}.StandingImage",
+                    "TargetField": "$member:tpl_chr_bn_standingimage_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimage_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bn_standingimage_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageback",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimageback.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageback_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_path.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bn_standingimageback.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageback_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "{0}.StandingImageBack",
+                    "TargetField": "$member:tpl_chr_bn_standingimageback_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageback_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bn_standingimageback_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageleft",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimageleft.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageleft_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_path.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bn_standingimageleft.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageleft_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "{0}.StandingImageLeft",
+                    "TargetField": "$member:tpl_chr_bn_standingimageleft_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageleft_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bn_standingimageleft_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageright",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_chr_dv_standingimageright.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageright_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_path.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bn_standingimageright.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageright_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "{0}.StandingImageRight",
+                    "TargetField": "$member:tpl_chr_bn_standingimageright_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_standingimageright_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bn_standingimageright_gate.State",
                     "WriteBack": false
                   }
                 },
@@ -3118,6 +3502,43 @@
                     "Target": "$member:tpl_chr_bn_hidename_gate.State",
                     "WriteBack": false
                   }
+                },
+                {
+                  "key": "tpl_chr_bn_hidetokenhud",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_hidetokenhud.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_hidetokenhud_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_path.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bn_hidetokenhud.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_hidetokenhud_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "{0}.HideTokenHud",
+                    "TargetField": "$member:tpl_chr_bn_hidetokenhud_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_hidetokenhud_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bn_hidetokenhud_gate.State",
+                    "WriteBack": false
+                  }
                 }
               ]
             },
@@ -3133,6 +3554,13 @@
                 "name": "PlayerConfigLink"
               },
               "components": [
+                {
+                  "key": "tpl_chr_not_npc_vf",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
                 {
                   "key": "tpl_chr_pl_sel_vf",
                   "type": "[FrooxEngine]FrooxEngine.ValueField<string>"

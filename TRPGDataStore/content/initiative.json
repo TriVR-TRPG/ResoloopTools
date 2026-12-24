@@ -664,6 +664,13 @@
                   }
                 },
                 {
+                  "key": "ini_stat_in_mask",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
+                  "fields": {
+                    "ShowMaskGraphic": true
+                  }
+                },
+                {
                   "key": "ini_stat_in_editor",
                   "type": "[FrooxEngine]FrooxEngine.TextEditor",
                   "fields": {
@@ -690,12 +697,12 @@
               "children": [
                 {
                   "slot": {
-                    "key": "ini_stat_in_clip",
-                    "name": "TextClip"
+                    "key": "ini_stat_in_txt_slot",
+                    "name": "Text"
                   },
                   "components": [
                     {
-                      "key": "ini_stat_in_clip_rect",
+                      "key": "ini_stat_in_txt_rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
                         "OffsetMin": [
@@ -709,63 +716,29 @@
                       }
                     },
                     {
-                      "key": "ini_stat_in_clip_img",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "key": "ini_stat_in_txt",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
-                        "Tint": [
-                          1.0,
-                          1.0,
-                          1.0,
+                        "Size": 14.0,
+                        "Color": [
+                          0.88,
+                          0.88,
+                          0.88,
                           1.0
                         ],
-                        "InteractionTarget": false
-                      }
-                    },
-                    {
-                      "key": "ini_stat_in_clip_mask",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
-                      "fields": {
-                        "ShowMaskGraphic": false
-                      }
-                    }
-                  ],
-                  "children": [
-                    {
-                      "slot": {
-                        "key": "ini_stat_in_txt_slot",
-                        "name": "Text"
+                        "HorizontalAlign": "Left",
+                        "VerticalAlign": "Middle",
+                        "ParseRichText": false,
+                        "InteractionTarget": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6.0,
+                        "AutoSizeMax": 14.0,
+                        "NullContent": "<color=#6E7785>イニシアチブ</color>"
                       },
-                      "components": [
-                        {
-                          "key": "ini_stat_in_txt_rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
-                        },
-                        {
-                          "key": "ini_stat_in_txt",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                          "fields": {
-                            "Size": 14.0,
-                            "Color": [
-                              0.88,
-                              0.88,
-                              0.88,
-                              1.0
-                            ],
-                            "HorizontalAlign": "Left",
-                            "VerticalAlign": "Middle",
-                            "ParseRichText": false,
-                            "InteractionTarget": false,
-                            "HorizontalAutoSize": true,
-                            "VerticalAutoSize": true,
-                            "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 14.0,
-                            "NullContent": "<color=#6E7785>イニシアチブ</color>"
-                          },
-                          "initialFields": {
-                            "Content": "イニシアチブ"
-                          }
-                        }
-                      ]
+                      "initialFields": {
+                        "Content": "イニシアチブ"
+                      }
                     }
                   ]
                 }

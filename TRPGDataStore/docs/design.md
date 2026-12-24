@@ -63,7 +63,7 @@
   - `Template : Slot`（任意：新規キャラ作成時のテンプレート参照）
 - **`Chr`**:
   - `List : Slot`（子 `StatGroup` 群の親）
-  - `NameKana : string`, `Url : Uri`, `Image : IAssetProvider<ITexture2D>`, `Memo : string`
+  - `NameKana : string`, `Url : Uri`, `Image : IAssetProvider<ITexture2D>`（正方形アイコン画像）, `StandingImage : IAssetProvider<ITexture2D>`（正面立ち絵）, `StandingImageBack : IAssetProvider<ITexture2D>`（背面立ち絵）, `StandingImageLeft : IAssetProvider<ITexture2D>`（キャラ左手側立ち絵）, `StandingImageRight : IAssetProvider<ITexture2D>`（キャラ右手側立ち絵）, `Memo : string`
   - `CommandList : Slot`（子 `ChrCmd` 群の親、チャットパレット）
   - `PLNumber : int`（`-1: NPC/未割当`, `0: GM`, `1..n: PLn`）
   - `IsGM : bool`（`PLNumber == 0`）、`IsPC : bool`（`PLNumber != -1 && PLNumber != 0` の自動計算）
@@ -71,6 +71,7 @@
   - `Visibility : int`（`0: Public`, `1: GMOnly`, `2: Restricted`）
   - `IsGMOnly : bool`（`Visibility == 1` の派生フラグ）
   - `HideName : bool`（`true` 時、非 GM ユーザーへキャラ名を `???` 表示しカナも隠蔽。GM には本名＋`???` バッジを表示）
+  - `HideTokenHud : bool`（`true` 時、連携コマ `TRPGCharacterToken` の頭上パネル `OverheadPivot` を非表示にする。既定 `false`）
   - `AllowedPLs : SyncFieldList<int>`（`ValueList<int>.Values` 参照、`Restricted` 時に閲覧を許可する PL 番号リスト。GM は常に閲覧可）
 - **`ChrCmd`**（チャットパレット行、ローカル空間 `TRPGChrCmd` + `ById` 公開のみ）:
   - `Slot : Slot`, `Id : string`（`cm1`, `cm2`, ...）, `Order : long`（`OrderOffset` 駆動）
@@ -126,7 +127,7 @@
 ## 4. View アイテム群
 
 1. **`TRPGCharacterPanel`（全体共有 2 ペイン管理パネル）**
-   - **TopBar アイコンボタン（両パネル共通）**: `Grabbable` ON/OFF（手／斜線付き手、ロック中も操作可）・編集モード（鉛筆）・ロック（開いた鍵／閉じた鍵）の正方形アイコンボタン（`assets/icons/*.png` をマニフェスト `assets` 経由でインポート）を配置。右ペインのキャラヘッダにはコマ呼び出しアイコンボタン（`BtnSpawnToken` → `Panel/Sel.SpawnToken`、ロック時は非表示）を配置し、4 つ目のタブはコンパクトな固定幅 `DV` タブとしている。
+   - **TopBar アイコンボタン（両パネル共通）**: `Grabbable` ON/OFF（手／斜線付き手、ロック中も操作可）・編集モード（鉛筆）・ロック（開いた鍵／閉じた鍵）の正方形アイコンボタン（`assets/icons/*.png` をマニフェスト `assets` 経由でインポート）を配置。右ペインのキャラヘッダにはコマ呼び出しアイコンボタン（`BtnSpawnToken` → `Panel/Sel.SpawnToken`、ロック時は非表示）およびコマ頭上パネル表示切替ボタン（`BtnTokenHud`：`HUD:ON` / `HUD:OFF`、`HideTokenHud` を双方向同期、ロック解除中なら編集モード OFF でも操作可）を配置し、タブバーは `ステータス` / `メモ` / `チャットパレット` / `立ち絵`（`正面`・`背面`・`左`・`右` の 4 面図 2×2 グリッド、各枠任意アス比プレビュー＋編集モード時 D&D 登録・右上 `×` 削除ボタン、キャラ切替隔離 `StandingHost`） / コンパクト固定幅 `DV` の 5 タブ構成としている。
    - **3 段階モード（全員共有）**:
      - **ロック中（ロックボタン ON / `Panel/IsUnlocked = false`）**: 値変更・編集系をすべて停止・非表示にし、キャラ選択・タブ切替・スクロール・グループ折りたたみ・メモ閲覧のみ許可（編集モードは自動で OFF に戻る）。
      - **通常運用 (`IsLocked = false, IsEditMode = false`)**: セッション中の値操作（数値 `±1`/`±10`・現在値および最大値の直接入力・テキスト値・Bool `ON/OFF`・メモ編集・GM 限定のキャラ名 `???` トグル）と閲覧操作のみに絞り込み、構造編集系 UI を非表示・読み取り専用化。キャラヘッダもコンパクト表示（`92px`）になる。
@@ -139,7 +140,7 @@
      - 数値・小数行は `項目名 → [-1/-10] → 現在値 → [+1/+10] → / 最大値` の並びとし、`±10` ON 時は左右の増減枠を上下 2 分割する。小数の `±1`/`±10` は `PanelCore` で倍精度丸め（小数第 3 位）を行い浮動小数点誤差を防止。
      - 追加ボタンの型カラーは Resonite 標準に準拠（`+数値`: 緑、`+小数`: 青、`+1行`: 赤、`+複数行`: オレンジ、`+真偽`: 紫）。
 2. **`TRPGCharacterSheet`（手元キャラシ・1 キャラ専用 View）**
-   - `TRPGCharacterPanel` の右ペイン相当（TopBar アイコン群：`Grabbable` ON/OFF・編集モード・ロック、ヘッダ・角丸マスク付きアイコン D&D／削除、PL 割当・公開設定・色変更、5 型ステータスとステータスグループの追加・並べ替え・削除、メモ、チャットパレット、コンパクト `DV` タブ）を 1 キャラ用の単体パネル（幅 `0.74m` × 高さ `0.84m`）として切り出したアイテム。手元シートからの誤操作を防ぐため、キャラ単位の `複製` / `削除` ボタンは意図的に省略している。
+   - `TRPGCharacterPanel` の右ペイン相当（TopBar アイコン群：`Grabbable` ON/OFF・編集モード・ロック、ヘッダ・角丸マスク付きアイコン D&D／削除、PL 割当・公開設定・色変更、5 型ステータスとステータスグループの追加・並べ替え・削除、メモ、チャットパレット、任意アス比対応の「立ち絵」タブ、コンパクト `DV` タブ）を 1 キャラ用の単体パネル（幅 `0.74m` × 高さ `0.84m`）として切り出したアイテム。手元シートからの誤操作を防ぐため、キャラ単位の `複製` / `削除` ボタンは意図的に省略している。
    - **ヘッダ表示**: TopBar のタイトルおよび左アクセントバーには選択中キャラの所属グループ名（`ChrGroup/Name`）およびグループ色（`ChrGroup/Color`）を自動反映する（未選択時・権限外の非公開キャラ選択時は既定の「手元キャラシ」表示を維持）。
    - **キャラ選択手段**:
      - `キャラ選択` ボタン: 読み取り専用のグループ／キャラ一覧オーバーレイピッカーを開き、任意のキャラを選択すると即座にシートへ切り替えてピッカーを閉じる（`GM限定` / `PL限定` のローカル可視性フィルタ付き）。
@@ -149,16 +150,24 @@
 3. **`TRPGCharacterToken`（連携コマ・アクリルスタンド風）**
    - **配置・生成方式（`World/TRPG.Token.Template` / `World/TRPG.Token.SpawnRoot`）**:
      - `TRPGTools/CharacterToken/TRPGCharacterToken` は `Token/IsTemplate = true` のテンプレートとして `World/TRPG.Token.Template` を公開する（複製後の実体では `Token/IsTemplate = false` となり WorldDV 名を自動で空にして衝突を防止）。
-     - `TRPGCharacterPanel` / `TRPGCharacterSheet` のキャラヘッダにあるコマ呼び出しボタン（`Panel/Sel.SpawnToken`、閲覧権限・ロック解除チェック付き）を押すと、`World/TRPG.Token.Template` を `World/TRPG.Token.SpawnRoot`（`Root/TRPGTools/Tokens`、未設定時は `RootSlot`）へ複製して `SetSlotActiveSelf(true)` で有効化し、パネル正面（ローカル `(0, -0.12, -0.35)`）へ配置して `Token/IsTemplate = false`・`Token/ChrId = SelectedChrId` を書き込む。
-   - **3D 形状**: 円形ベース（径 `0.19m`）＋**所属グループ色（`ChrGroup/Color`）連動トーラスリング**＋差込溝スロット（`StandeePivot` 内に配置しビルボード回転に追従）＋厚さ `4mm` アクリルフレーム（`0.164×0.164×0.004m`、キャラ色／HP エフェクト連動）＋表裏キャラクター画像クワッド（`0.152×0.152m`、片面描画・Z-fighting 回避オフセット）。`Grabbable(Scalable=true)` により盤面上で掴んで移動・リサイズ可能。
-   - **頭上 HUD（常時ビルボード・動的カード高）**: `LookAtUser(TargetAtLocalUser=true, Invert=true, AroundAxis=true, Axis=[0,1,0], PositionSource="View")` で常時ローカルユーザー正対。`ContentSizeFitter` により表示行（キャラ名／`HideName` 時 PL へ `???`＆GM へ本名＋`???` バッジ・`済`/`GM`/`PL` バッジ・`⚙` ボタン・中立色の状態ピル・主要 2 数値ゲージ `HP`/`MP` 等）に合わせて下端基準で自動伸縮する。
+     - `TRPGCharacterPanel` / `TRPGCharacterSheet` のキャラヘッダにあるコマ呼び出しボタン（`Panel/Sel.SpawnToken`、閲覧権限・ロック解除チェック付き）を押すと、`World/TRPG.Token.Template` を `World/TRPG.Token.SpawnRoot`（`Root/TRPGTools/Tokens`、未設定時は `RootSlot`）へ複製して `SetSlotActiveSelf(true)` で有効化し、パネル正面（ローカル `(0, -0.12, -0.35)`）へ配置して `Token/IsTemplate = false`・`Token/ChrId = SelectedChrId`・`Token/BillboardArt = false` を書き込む（立ち絵の有無に関わらず既定でビルボード OFF）。
+   - **3D 形状・4 面図立ち絵優先＋アイコンフォールバック**:
+     - 半透明ダークネイビーの円形ベース（径 `0.19m`、`PBS_Metallic` `BlendMode=Alpha`, `alpha=0.45`, `RenderQueue=2990` で足元の盤面やグリッドが透過）＋**所属グループ色（`ChrGroup/Color`）連動の半透明トーラスリング（`BlendMode=Alpha`, 通常 `alpha=0.75` / 非公開時 `0.42`, `RenderQueue=2995`）**＋表裏キャラクター画像クワッド（片面描画・Z-fighting 回避オフセット）。`Grabbable(Scalable=true)` により盤面上で掴んで移動・リサイズ可能。
+     - **立ち絵あり (`StandingImage != null`)**: `AcrylicFrame` と `ArtBg` を非表示にし、`TextureSizeDriver(DriveMode=UnitHeight, Ratio=[0.28,0.28], MaxSize=[0.28,0.28])` で表示中の立ち絵の任意アス比に合わせて透過立ち絵をそのまま表示（高さ基準 `0.28m`・横幅上限 `0.28m`、表裏 Z 間隔 `±0.5mm`）。`StandeePivot`・頭上 HUD（`OverheadPivot`）の位置とサイズもすべて 0-RTT で自動追従し、HUD アクセントおよび立ち絵の色味でキャラ色／HP エフェクトを表現する。
+     - **4 面図 90° スナップ表示（`BillboardArt == false` かつ 2 面以上設定時）**: `StandeeLookRef` のローカル回転から `LocalUser` への水平方向 `(vx, vz)` を 0-RTT でクライアントローカル計算し、板の向きを前後左右の 4 方向（`0°` / `-90°` / `180°` / `+90°`）に 90° 刻みでスナップして該当面の立ち絵へ切り替える（`BillboardArt == true` 時は常に正面をビルボード表示）。左右はキャラ視点基準（キャラの左手側＝`+X` で `左`、キャラの右手側＝`-X` で `右`）。左右のどちらか一方しか設定されていない場合は、反対側で `TextureScale.X = -1, TextureOffset.X = 1` により自動で左右反転表示する（背面未設定時は正面を反転表示）。各面のテクスチャは `ITexture2DAssetMetadata` で事前ロードし、切替時の白抜けを防止する。
+     - **立ち絵の形状合わせコライダー (`TokenShapeCollider.pg`)**:
+       - 立ち絵の透過余白で誤って掴んだりクリックしたりしないよう、独立 ProtoFlux モジュール `TokenShapeCollider` により画像の不透明シルエットに合わせた `BoxArrayMesh` + `MeshCollider`（`ArtShapeCollider`、スケールを `[ArtW, ArtH, 1.0]` に 0-RTT 追従・厚さ `0.012m`）を自動生成する。
+       - 実クライアント（`UserHeadOutputDevice != Headless`）1 名が分散先着ロック（`BuilderUser` + 8 秒タイムアウト）を取得し、台座内部の不可視マイクロブース（`ProbeBooth`、`ValueUserOverride<bool>` で撮影クライアントのみ数フレーム有効・`SelectiveRender`・`Orthographic`・`ClearColor=(0,0,0,0)`）で `32×32` 透過 PNG（`Cutout`, `AlphaCutoff=0.08`）を撮影→`StaticTexture2D(Readable=true)` + `AssetLoader<Texture2D>` で読み込み→水平スキャンライン RLE 圧縮で連続不透明スパンを `BoxArrayMesh` の `Points`/`Sizes` へ格納して全クライアントに同期する（完了後に一時 URL・ブース・ロックを即時解放）。
+       - 生成完了まで、または立ち絵クリア／未ロード／ヘッドレスのみ／全透明画像時は 0-RTT で通常の `BoxCollider`（`ArtCollider`）へ自動フォールバックし、立ち絵解除・テンプレート時は Host 側で配列を自動クリアして常に掴める状態を保証する（設定パネルの `更新` ボタンで手動再スキャンも可能）。
+     - **立ち絵なし（アイコンフォールバック）**: 従来通り厚さ `4mm` アクリルフレーム（`0.164×0.164×0.004m`、キャラ色／HP エフェクト連動）＋暗背景パネル＋正方形アイコン画像（`0.152×0.152m`、表裏 Z 間隔 `±2.4mm`）および `BoxCollider` を表示する。
+   - **頭上 HUD（常時ビルボード・動的カード高・シート側表示切替）**: `LookAtUser(TargetAtLocalUser=true, Invert=true, AroundAxis=true, Axis=[0,1,0], PositionSource="View")` で常時ローカルユーザー正対。`ContentSizeFitter` により表示行（キャラ名／`HideName` 時 PL へ `???`＆GM へ本名＋`???` バッジ・`済`/`GM`/`PL` バッジ・`⚙` ボタン・中立色の状態ピル・主要 2 数値ゲージ `HP`/`MP` 等）に合わせて下端基準で自動伸縮する。また `World/TRPG.Chr.ById.<id>.HideTokenHud` を 0-RTT ライブ購読しており、管理パネル／手元キャラシの `HUD:ON` / `HUD:OFF` ボタンから `OverheadPivot`（頭上 HUD および設定ポップオーバー）自体を表示・非表示にできる（未接続／テンプレート時は常に表示）。
    - **個別ステータス／グループ `GM限定` 同期**: `Stat1`/`Stat2`/`行動済`/`状態` それぞれについて、自身または親 StatGroup の `IsGMOnly` を 0-RTT ライブ購読し、GM 限定時は PL 側のバー／状態行／行動済表示／クイック操作をすべて非表示＆ガードしつつ、GM には紫の `GM` 印付きで表示する。
    - **4 大ギミック**:
      1. **可視性同期（`Public` / `GM限定` / `PL限定`）**: 権限外ユーザーには `Visual.IsActive = false` で完全非表示（fail-closed）。GM や許可 PL に見えている非公開コマは、台座を**半透明グリーン**（`BaseHidden`）へ切り替え、アクスタ本体（立ち絵・背面パネル・フレーム）も半透明＋`GM`/`PL` バッジを表示して視覚的に識別できる。
-     2. **ビルボード切替**: 頭上 HUD は常時ビルボード、アクスタ本体（`StandeePivot`）のビルボードは `StandeeLookRef`＋`BooleanValueDriver<floatQ>` により設定パネルの `ビルボード: ON/OFF`（`Token/BillboardArt`）で切替可能（OFF 時は全クライアントで確実に基準向き `[0,0,0,1]` へリセット）。
+     2. **ビルボード切替＆台座正面マーカー**: 頭上 HUD は常時ビルボード、アクスタ本体（`StandeePivot`）の回転は `StandeeLookRef` → `TokenCore.StandeeRot` → `ValueMultiDriver<floatQ>`（`tok_standee_rot_drv`）により設定パネルの `ビルボード: ON/OFF`（`Token/BillboardArt`）で切替可能（OFF 時は 1 面以下なら基準向き `[0,0,0,1]` へリセット、2 面以上の立ち絵設定時は前後左右 4 方向 90° スナップ表示となり、台座上面の内側 `-Z` 寄りに控えめな正面方向マーカー `FrontMarker` を表示）。
      3. **コマ上クイック操作・設定ポップオーバー（`⚙`）**: `ValueUserOverride<bool>` でユーザーローカル開閉。主要 2 数値の `-1`/`+1`（`int`/`float` 両対応・`Min`/`Max` クランプ＋小数第 3 位倍精度丸め、`GM限定` 時は PL 非表示＆ガード）、`行動済` トグル、参照ステータス名 4 枠（`1:`/`2:`/`済:`/`態:`）の直接編集、ステータス名変更後の手動再同期（`更新` → `Token/Cmd.Refresh`）、およびテンプレートでは非表示かつ 0.5 秒ダブルクリック保護付きの `コマを削除` を備える（公開／GM限定／名前 `???` の切替は管理パネル／手元キャラシ側へ集約）。
      4. **HP 残量割合エフェクト＆行動済エフェクト**:
-        - **HP (`1:`) 残量割合エフェクト**（最大値表示 ON かつ `Max > 0` のときのみ有効。HP が `GM限定` でも PL にエフェクトのみ表示し、数値は秘匿しつつ負傷・瀕死を視覚伝達）: 50% 超＝キャラ色通常、50% 以下＝黄枠、25% 以下＝赤枠＋立ち絵赤み、0%＝暗転グレー枠＋立ち絵暗転。
+        - **HP (`1:`) 残量割合エフェクト**（最大値表示 ON かつ `Max > 0` のときのみ有効。HP が `GM限定` でも PL にエフェクトのみ表示し、数値は秘匿しつつ負傷・瀕死を視覚伝達）: 50% 超＝キャラ色通常、50% 以下＝黄枠（立ち絵時は黄み＋黄色 HUD アクセント）、25% 以下＝赤枠＋立ち絵赤み、0%＝暗転グレー枠＋立ち絵暗転。
         - **行動済エフェクト**（HP エフェクトと独立して合成）: `行動済 == true`（閲覧可能時）で立ち絵をグレイアウト＋`済` バッジ点灯。
 4. **`TRPGInitiativeTracker`（イニシアチブ表・サンプル）**
    - `World/TRPG.Chr.List` を走査して各キャラの指定ステータス名（既定 `イニシアチブ`、空入力時は自動フォールバック）を読み出し、降順ソート表示＋ラウンド／現在手番の「次へ」送りができる軽量トラッカー。`GM限定`・`PL限定`（`AllowedPLs`）のローカル可視性フィルタおよび `HideName`（PL へ `???`、GM へ本名＋`???` バッジ）にも対応。

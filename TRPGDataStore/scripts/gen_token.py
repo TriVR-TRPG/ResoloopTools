@@ -34,6 +34,7 @@ from uix_helpers import (
     t_dvv_drv,
     t_eq_drv,
     t_rf,
+    t_ruo,
     t_val_copy,
     t_vf,
     t_vuo,
@@ -47,6 +48,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT_DIR / "content" / "token.json"
 
 T_CYL_MESH = "[FrooxEngine]FrooxEngine.CylinderMesh"
+T_CONE_MESH = "[FrooxEngine]FrooxEngine.ConeMesh"
 T_TORUS_MESH = "[FrooxEngine]FrooxEngine.TorusMesh"
 T_BOX_MESH = "[FrooxEngine]FrooxEngine.BoxMesh"
 T_QUAD_MESH = "[FrooxEngine]FrooxEngine.QuadMesh"
@@ -55,10 +57,23 @@ T_UNLIT_MAT = "[FrooxEngine]FrooxEngine.UnlitMaterial"
 T_PBS = "[FrooxEngine]FrooxEngine.PBS_Metallic"
 T_CYL_COL = "[FrooxEngine]FrooxEngine.CylinderCollider"
 T_BOX_COL = "[FrooxEngine]FrooxEngine.BoxCollider"
+T_MESH_COL = "[FrooxEngine]FrooxEngine.MeshCollider"
+T_BOX_ARRAY_MESH = "[FrooxEngine]FrooxEngine.BoxArrayMesh"
+T_CAMERA = "[FrooxEngine]FrooxEngine.Camera"
 T_LOOK_AT = "[FrooxEngine]FrooxEngine.LookAtUser"
 T_STATIC_TEX = "[FrooxEngine]FrooxEngine.StaticTexture2D"
+T_ASSET_LOADER_TEX2D = "[FrooxEngine]FrooxEngine.AssetLoader<[FrooxEngine]FrooxEngine.Texture2D>"
+T_ITEX_META = "[FrooxEngine]FrooxEngine.ITexture2DAssetMetadata"
+USER_T = "[FrooxEngine]FrooxEngine.User"
+SYNC_ARRAY_F3_T = "[FrooxEngine]FrooxEngine.SyncArray<float3>"
 T_REF_EQ_TEX = f"[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<{TEX_PROVIDER_T}>"
+T_BOOL_REF_DRV_TEX = f"[FrooxEngine]FrooxEngine.BooleanReferenceDriver<{TEX_PROVIDER_T}>"
+T_REF_MULTI_TEX = f"[FrooxEngine]FrooxEngine.ReferenceMultiDriver<{TEX_PROVIDER_T}>"
+T_TEX_SIZE_DRV = "[FrooxEngine]FrooxEngine.TextureSizeDriver"
+T_VAL_MULTI_BOOL = "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>"
 T_VAL_MULTI_F2 = "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>"
+T_VAL_MULTI_F3 = "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>"
+T_VAL_MULTI_FQ = "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>"
 T_VAL_MULTI_COL = "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>"
 T_VAL_COPY_BOOL = t_val_copy("bool")
 
@@ -126,10 +141,51 @@ def build_manifest() -> dict:
                 "components": [
                     {"key": "tok_mesh_base", "type": T_CYL_MESH, "fields": {"Radius": 0.095, "Height": 0.012, "Sides": 48, "FlatShading": False}},
                     {"key": "tok_mesh_ring", "type": T_TORUS_MESH, "fields": {"MajorRadius": 0.096, "MinorRadius": 0.0045, "MajorSegments": 48, "MinorSegments": 12}},
-                    {"key": "tok_mesh_slot", "type": T_BOX_MESH, "fields": {"Size": [0.115, 0.006, 0.012]}},
+                    {"key": "tok_mesh_front_marker", "type": T_CONE_MESH, "fields": {"Height": 0.022, "RadiusBase": 0.016, "RadiusTop": 0.0, "Sides": 16, "Caps": True, "FlatShading": False}},
                     {"key": "tok_mesh_frame", "type": T_BOX_MESH, "fields": {"Size": [0.164, 0.164, 0.004]}},
-                    {"key": "tok_mesh_art_bg", "type": T_QUAD_MESH, "fields": {"Size": [0.148, 0.148], "DualSided": False}},
-                    {"key": "tok_mesh_art", "type": T_QUAD_MESH, "fields": {"Size": [0.152, 0.152], "DualSided": False}},
+                    {"key": "tok_mesh_art", "type": T_QUAD_MESH, "fields": {"DualSided": False}, "initialFields": {"Size": [0.152, 0.152]}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "tok_3d_mesh_art_bg", "name": "ArtBgMesh"},
+                        "components": [
+                            {"key": "tok_mesh_art_bg", "type": T_QUAD_MESH, "fields": {"Size": [0.148, 0.148], "DualSided": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_3d_shape_mesh", "name": "ShapeColliderMesh"},
+                        "components": [
+                            {"key": "tok_mesh_art_shape", "type": T_BOX_ARRAY_MESH},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_3d_probe_assets", "name": "ProbeAssets"},
+                        "components": [
+                            {"key": "tok_mesh_probe", "type": T_QUAD_MESH, "fields": {"Size": [0.004, 0.004], "DualSided": True}},
+                            {
+                                "key": "tok_mat_probe",
+                                "type": T_UNLIT_MAT,
+                                "fields": {"TintColor": [1.0, 1.0, 1.0, 1.0], "BlendMode": "Cutout", "AlphaCutoff": 0.08, "Sidedness": "Double", "ZWrite": "On"},
+                            },
+                            {
+                                "key": "tok_tex_probe",
+                                "type": T_STATIC_TEX,
+                                "fields": {
+                                    "Readable": True,
+                                    "MipMaps": False,
+                                    "Uncompressed": True,
+                                    "FilterMode": "Point",
+                                    "MaxSize": 64,
+                                    "PreferredProfile": "sRGB",
+                                },
+                            },
+                            {
+                                "key": "tok_tex_probe_loader",
+                                "type": T_ASSET_LOADER_TEX2D,
+                                "fields": {"Asset": "$component:tok_tex_probe"},
+                            },
+                        ],
+                    },
                 ],
             },
             {
@@ -138,32 +194,38 @@ def build_manifest() -> dict:
                     {
                         "key": "tok_mat_base_pub",
                         "type": T_PBS,
-                        "fields": {"AlbedoColor": [0.10, 0.12, 0.17, 1.0], "Smoothness": 0.72, "Metallic": 0.25},
+                        "fields": {"AlbedoColor": [0.10, 0.13, 0.20, 0.45], "BlendMode": "Alpha", "Smoothness": 0.72, "Metallic": 0.20, "RenderQueue": 2990},
                     },
                     {
                         "key": "tok_mat_base_hid",
                         "type": T_UNLIT_MAT,
-                        "fields": {"TintColor": [0.34, 0.82, 0.56, 0.36], "BlendMode": "Alpha", "Sidedness": "Double"},
+                        "fields": {"TintColor": [0.34, 0.82, 0.56, 0.36], "BlendMode": "Alpha", "Sidedness": "Double", "RenderQueue": 2990},
                     },
                     {
                         "key": "tok_mat_ring",
                         "type": T_PBS,
-                        "fields": {"AlbedoColor": STYLE["Hero.Cyan"], "EmissiveColor": [0.04, 0.04, 0.05, 1.0], "Smoothness": 0.80, "Metallic": 0.20},
+                        "fields": {"AlbedoColor": [0.38, 0.82, 0.98, 0.75], "BlendMode": "Alpha", "EmissiveColor": [0.04, 0.04, 0.05, 1.0], "Smoothness": 0.80, "Metallic": 0.20, "RenderQueue": 2995},
+                    },
+                    {
+                        "key": "tok_mat_front_marker",
+                        "type": T_UNLIT_MAT,
+                        "initialFields": {"TintColor": [0.34, 0.38, 0.46, 1.0]},
+                        "fields": {"BlendMode": "Alpha", "Sidedness": "Front", "ZWrite": "On", "RenderQueue": 2997},
                     },
                     {
                         "key": "tok_mat_frame",
                         "type": T_UNLIT_MAT,
-                        "fields": {"TintColor": STYLE["Hero.Cyan"], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3000},
+                        "fields": {"TintColor": STYLE["Hero.Cyan"], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 2998},
                     },
                     {
                         "key": "tok_mat_art_bg",
                         "type": T_UNLIT_MAT,
-                        "fields": {"TintColor": [0.09, 0.10, 0.14, 0.96], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3005, "OffsetFactor": -1.0, "OffsetUnits": -10.0},
+                        "fields": {"TintColor": [0.09, 0.10, 0.14, 0.96], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 2999, "OffsetFactor": -1.0, "OffsetUnits": -10.0},
                     },
                     {
                         "key": "tok_mat_art",
                         "type": T_UNLIT_MAT,
-                        "fields": {"TintColor": [1.0, 1.0, 1.0, 1.0], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3010, "OffsetFactor": -2.0, "OffsetUnits": -20.0},
+                        "fields": {"TintColor": [1.0, 1.0, 1.0, 1.0], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": -1, "OffsetFactor": -2.0, "OffsetUnits": -20.0},
                     },
                 ],
             },
@@ -321,16 +383,16 @@ def build_manifest() -> dict:
                     {"key": "tok_has_chr_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:tok_chr_id_vf.Value", "Reference": "", "Invert": True, "Target": "$member:tok_has_chr_vf.Value"}},
                     {"key": "tok_no_chr_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
                     {"key": "tok_no_chr_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:tok_chr_id_vf.Value", "Reference": "", "Invert": False, "Target": "$member:tok_no_chr_vf.Value"}},
-                    # UI toggles (Billboard art via LookAtRef + BooleanValueDriver<floatQ> so OFF cleanly resets to identity on all clients)
-                    {"key": "tok_bb_art_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
+                    # UI toggles (Billboard art rotation is driven by TokenCore StandeeRot for 4-view 90-deg snap + billboard; default OFF)
+                    {"key": "tok_bb_art_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
                     {"key": "tok_bb_art_df", "type": t_df("bool"), "fields": {"VariableName": "Token/BillboardArt", "TargetField": "$member:tok_bb_art_vf.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
-                    {"key": "tok_bb_rot_drv", "type": t_bool_drv("floatQ"), "fields": {"FalseValue": [0.0, 0.0, 0.0, 1.0], "TrueValue": [0.0, 0.0, 0.0, 1.0], "TargetField": "$slot-member:tok_standee_pivot.Rotation"}},
-                    {"key": "tok_bb_rot_src_cp", "type": t_val_copy("floatQ"), "fields": {"Source": "$slot-member:tok_standee_look_ref.Rotation", "Target": "$member:tok_bb_rot_drv.TrueValue", "WriteBack": False}},
-                    {"key": "tok_bb_art_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_bb_art_vf.Value", "Target": "$member:tok_bb_rot_drv.State", "WriteBack": False}},
                     {"key": "tok_bb_btn_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": "$member:tok_cfg_btn_bb_btn.BaseColor"}},
                     {"key": "tok_bb_btn_tcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_bb_art_vf.Value", "Target": "$member:tok_bb_btn_tint.State", "WriteBack": False}},
                     {"key": "tok_bb_btn_lbl", "type": t_bool_drv("string"), "fields": {"TrueValue": "ビルボード: ON", "FalseValue": "ビルボード: OFF", "TargetField": "$member:tok_cfg_btn_bb_lbl_txt.Content"}},
                     {"key": "tok_bb_btn_lcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_bb_art_vf.Value", "Target": "$member:tok_bb_btn_lbl.State", "WriteBack": False}},
+                    # Show base front-direction marker (-Z) only when BillboardArt is OFF
+                    {"key": "tok_fmk_vis_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$slot-member:tok_front_marker.IsActive"}},
+                    {"key": "tok_fmk_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_bb_art_vf.Value", "Target": "$member:tok_fmk_vis_drv.State", "WriteBack": False}},
                     {"key": "tok_cfg_open_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
                     {
                         "key": "tok_cfg_open_uov",
@@ -392,10 +454,6 @@ def build_manifest() -> dict:
                     {"key": "tok_col_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_col_drv.VariableName"}},
                     {"key": "tok_col_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Color", "TargetField": "$member:tok_col_fmt.Format"}},
                     {"key": "tok_col_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_col_gate.State", "WriteBack": False}},
-                    {"key": "tok_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": "$member:tok_mat_art.Texture"}},
-                    {"key": "tok_img_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_img_drv.VariableName"}},
-                    {"key": "tok_img_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Image", "TargetField": "$member:tok_img_fmt.Format"}},
-                    {"key": "tok_img_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_img_gate.State", "WriteBack": False}},
                     # Visibility (fail-closed when HasChr; template/unlinked stays visible so it's never lost)
                     {"key": "tok_vis_vf", "type": t_vf("int"), "initialFields": {"Value": -1}},
                     {"key": "tok_vis_drv", "type": t_dvv_drv("int"), "fields": {"Target": "$member:tok_vis_vf.Value", "DefaultValue": -1}},
@@ -425,12 +483,13 @@ def build_manifest() -> dict:
                         },
                     },
                     # Visual.IsActive = NoChr || IsPublic || LocalIsGM || (IsRestricted && LocalAllowed)
+                    {"key": "tok_vis_active_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
                     {
                         "key": "tok_visual_vis",
                         "type": T_MULTI_BOOL,
                         "fields": {
                             "Mode": "Any",
-                            "Target": "$slot-member:tok_visual.IsActive",
+                            "Target": "$member:tok_vis_active_vf.Value",
                             "Conditions": [
                                 {"Field": "$member:tok_no_chr_vf.Value"},
                                 {"Field": "$member:tok_is_pub_vf.Value"},
@@ -439,6 +498,7 @@ def build_manifest() -> dict:
                             ],
                         },
                     },
+                    {"key": "tok_vis_active_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_vis_active_vf.Value", "Target": "$slot-member:tok_visual.IsActive", "WriteBack": False}},
                     # Hidden visual feedback for GM/AllowedPL: IsHidden = HasChr && !IsPublic -> translucent base!
                     {"key": "tok_is_hidden_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
                     {
@@ -455,6 +515,8 @@ def build_manifest() -> dict:
                     {"key": "tok_base_hid_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_is_hidden_vf.Value", "Target": "$slot-member:tok_base_hid.IsActive", "WriteBack": False}},
                     {"key": "tok_art_bg_col_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": [0.09, 0.10, 0.14, 0.40], "FalseValue": [0.09, 0.10, 0.14, 0.96], "TargetField": "$member:tok_mat_art_bg.TintColor"}},
                     {"key": "tok_art_bg_col_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_is_hidden_vf.Value", "Target": "$member:tok_art_bg_col_drv.State", "WriteBack": False}},
+                    {"key": "tok_fmk_col_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": [0.34, 0.38, 0.46, 0.45], "FalseValue": [0.34, 0.38, 0.46, 1.0], "TargetField": "$member:tok_mat_front_marker.TintColor"}},
+                    {"key": "tok_fmk_col_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_is_hidden_vf.Value", "Target": "$member:tok_fmk_col_drv.State", "WriteBack": False}},
                     # Badges on HUD (GM限定 / PL限定)
                     {
                         "key": "tok_badge_gm_cond",
@@ -486,6 +548,131 @@ def build_manifest() -> dict:
                 ],
             },
             {
+                "slot": {"key": "tok_st_art", "name": "ArtState"},
+                "components": [
+                    # StandingImage (preferred, frameless any-aspect) with fallback to square Image (framed)
+                    # Note: tok_active_tex_md drives front-reference size/probe/meta (synced); visual tok_mat_art.Texture is driven client-locally by TokenCore via tok_view_tex_md
+                    {"key": "tok_tex_sel_drv", "type": T_BOOL_REF_DRV_TEX, "fields": {"TargetReference": "$member:tok_active_tex_md.Reference"}},
+                    {
+                        "key": "tok_active_tex_md",
+                        "type": T_REF_MULTI_TEX,
+                        "fields": {
+                            "Drives": [
+                                "$member:tok_std_size_drv.Texture",
+                                "$member:tok_mat_probe.Texture",
+                                "$member:tok_std_meta.Texture",
+                            ]
+                        },
+                    },
+                    {"key": "tok_std_meta", "type": T_ITEX_META},
+                    {"key": "tok_std_msz_vf", "type": t_vf("int2"), "initialFields": {"Value": [-1, -1]}},
+                    {"key": "tok_std_msz_cp", "type": t_val_copy("int2"), "fields": {"Source": "$member:tok_std_meta.Size", "Target": "$member:tok_std_msz_vf.Value", "WriteBack": False}},
+                    {"key": "tok_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": "$member:tok_tex_sel_drv.FalseTarget"}},
+                    {"key": "tok_img_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_img_drv.VariableName"}},
+                    {"key": "tok_img_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Image", "TargetField": "$member:tok_img_fmt.Format"}},
+                    {"key": "tok_img_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_img_gate.State", "WriteBack": False}},
+                    {"key": "tok_std_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": "$member:tok_tex_sel_drv.TrueTarget"}},
+                    {"key": "tok_std_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_std_drv.VariableName"}},
+                    {"key": "tok_std_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImage", "TargetField": "$member:tok_std_fmt.Format"}},
+                    {"key": "tok_std_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_std_gate.State", "WriteBack": False}},
+                    {"key": "tok_has_std_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "tok_has_std_eq", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:tok_tex_sel_drv.TrueTarget", "Target": "$member:tok_has_std_vf.Value", "Invert": True}},
+                    {"key": "tok_use_std_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {
+                        "key": "tok_use_std_cond",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "All",
+                            "Target": "$member:tok_use_std_vf.Value",
+                            "Conditions": [{"Field": "$member:tok_has_chr_vf.Value"}, {"Field": "$member:tok_has_std_vf.Value"}],
+                        },
+                    },
+                    {"key": "tok_tex_sel_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_use_std_vf.Value", "Target": "$member:tok_tex_sel_drv.State", "WriteBack": False}},
+                    # Hide AcrylicFrame & ArtBg when StandingImage is active; show them for square Icon fallback
+                    {"key": "tok_show_frame_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
+                    {"key": "tok_show_frame_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$member:tok_show_frame_vf.Value"}},
+                    {"key": "tok_show_frame_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_use_std_vf.Value", "Target": "$member:tok_show_frame_drv.State", "WriteBack": False}},
+                    {
+                        "key": "tok_frame_vis_md",
+                        "type": T_VAL_MULTI_BOOL,
+                        "fields": {
+                            "Value": True,
+                            "Drives": ["$slot-member:tok_frame_slot.IsActive", "$slot-member:tok_art_bg_f.IsActive", "$slot-member:tok_art_bg_b.IsActive"],
+                        },
+                    },
+                    {"key": "tok_frame_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_show_frame_vf.Value", "Target": "$member:tok_frame_vis_md.Value", "WriteBack": False}},
+                    # Measure standing image aspect ratio (target height 0.28m, clamped max width/height 0.28m)
+                    {"key": "tok_std_size_vf", "type": t_vf("float2"), "initialFields": {"Value": [0.152, 0.28]}},
+                    {
+                        "key": "tok_std_size_drv",
+                        "type": T_TEX_SIZE_DRV,
+                        "fields": {
+                            "Target": "$member:tok_std_size_vf.Value",
+                            "DriveMode": "UnitHeight",
+                            "Premultiply": [1.0, 1.0],
+                            "Ratio": [0.28, 0.28],
+                            "MaxSize": [0.28, 0.28],
+                        },
+                    },
+                    # Tighter Z separation (+/-0.5mm) for frameless standing art vs +/-2.4mm outside 4mm acrylic frame
+                    {"key": "tok_art_f_pos_drv", "type": t_bool_drv("float3"), "fields": {"TrueValue": [0.0, 0.0, -0.0005], "FalseValue": [0.0, 0.0, -0.0024], "TargetField": "$slot-member:tok_art_front.Position"}},
+                    {"key": "tok_art_f_pos_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_use_std_vf.Value", "Target": "$member:tok_art_f_pos_drv.State", "WriteBack": False}},
+                    {"key": "tok_art_b_pos_drv", "type": t_bool_drv("float3"), "fields": {"TrueValue": [0.0, 0.0, 0.0005], "FalseValue": [0.0, 0.0, 0.0024], "TargetField": "$slot-member:tok_art_back.Position"}},
+                    {"key": "tok_art_b_pos_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_use_std_vf.Value", "Target": "$member:tok_art_b_pos_drv.State", "WriteBack": False}},
+                ],
+                "children": [
+                    *[
+                        {
+                            "slot": {"key": f"tok_st_art_{tag}", "name": f"Standing{nm}"},
+                            "components": [
+                                {"key": f"tok_std_{tag}_rf", "type": t_rf(TEX_PROVIDER_T)},
+                                {"key": f"tok_std_{tag}_meta", "type": T_ITEX_META},
+                                {
+                                    "key": f"tok_std_{tag}_md",
+                                    "type": T_REF_MULTI_TEX,
+                                    "fields": {"Drives": [f"$member:tok_std_{tag}_rf.Reference", f"$member:tok_std_{tag}_meta.Texture"]},
+                                },
+                                {"key": f"tok_std_{tag}_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": f"$member:tok_std_{tag}_md.Reference"}},
+                                {"key": f"tok_std_{tag}_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": f"$member:tok_std_{tag}_drv.VariableName"}},
+                                {"key": f"tok_std_{tag}_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": f"World/TRPG.Chr.ById.{{0}}.StandingImage{nm}", "TargetField": f"$member:tok_std_{tag}_fmt.Format"}},
+                                {"key": f"tok_std_{tag}_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": f"$member:tok_std_{tag}_gate.State", "WriteBack": False}},
+                            ],
+                        }
+                        for tag, nm in [("b", "Back"), ("l", "Left"), ("r", "Right")]
+                    ],
+                    {
+                        "slot": {"key": "tok_st_view", "name": "MultiViewState"},
+                        "components": [
+                            {"key": "tok_look_rot_vf", "type": t_vf("floatQ"), "initialFields": {"Value": [0.0, 0.0, 0.0, 1.0]}},
+                            {"key": "tok_look_rot_cp", "type": t_val_copy("floatQ"), "fields": {"Source": "$slot-member:tok_standee_look_ref.Rotation", "Target": "$member:tok_look_rot_vf.Value", "WriteBack": False}},
+                            {
+                                "key": "tok_standee_rot_drv",
+                                "type": T_VAL_MULTI_FQ,
+                                "initialFields": {"Value": [0.0, 0.0, 0.0, 1.0]},
+                                "fields": {"Drives": ["$slot-member:tok_standee_pivot.Rotation"]},
+                            },
+                            {
+                                "key": "tok_view_tex_md",
+                                "type": T_REF_MULTI_TEX,
+                                "fields": {"Drives": ["$member:tok_mat_art.Texture", "$member:tok_view_size_drv.Texture"]},
+                            },
+                            {"key": "tok_view_size_vf", "type": t_vf("float2"), "initialFields": {"Value": [0.152, 0.28]}},
+                            {
+                                "key": "tok_view_size_drv",
+                                "type": T_TEX_SIZE_DRV,
+                                "fields": {
+                                    "Target": "$member:tok_view_size_vf.Value",
+                                    "DriveMode": "UnitHeight",
+                                    "Premultiply": [1.0, 1.0],
+                                    "Ratio": [0.28, 0.28],
+                                    "MaxSize": [0.28, 0.28],
+                                },
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
                 "slot": {"key": "tok_st_group", "name": "GroupColorState"},
                 "components": [
                     {"key": "tok_grp_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
@@ -502,6 +689,97 @@ def build_manifest() -> dict:
                 "slot": {"key": "tok_st_refresh", "name": "RefreshState"},
                 "components": [
                     {"key": "tok_refresh_req_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                ],
+            },
+            {
+                "slot": {"key": "tok_st_hud", "name": "TokenHudState"},
+                "components": [
+                    {"key": "tok_hide_hud_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "tok_hide_hud_drv", "type": t_dvv_drv("bool"), "fields": {"Target": "$member:tok_hide_hud_vf.Value", "DefaultValue": False}},
+                    {"key": "tok_hide_hud_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_hide_hud_drv.VariableName"}},
+                    {"key": "tok_hide_hud_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.HideTokenHud", "TargetField": "$member:tok_hide_hud_fmt.Format"}},
+                    {"key": "tok_hide_hud_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_hide_hud_gate.State", "WriteBack": False}},
+                    {
+                        "key": "tok_show_hud_cond",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "Any",
+                            "Target": "$slot-member:tok_overhead_pivot.IsActive",
+                            "Conditions": [
+                                {"Field": "$member:tok_no_chr_vf.Value"},
+                                {"Field": "$member:tok_hide_hud_vf.Value", "Invert": True},
+                            ],
+                        },
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "tok_st_shape", "name": "ShapeColliderState"},
+                "components": [
+                    {"key": "tok_shape_built_tex_rf", "type": t_rf(TEX_PROVIDER_T)},
+                    {"key": "tok_shape_ready_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "tok_shape_builder_rf", "type": t_rf(USER_T)},
+                    {"key": "tok_shape_lock_t_vf", "type": t_vf("double"), "initialFields": {"Value": 0.0}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "tok_st_shape_probe", "name": "ProbeState"},
+                        "components": [
+                            {"key": "tok_shape_probe_act_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {
+                                "key": "tok_shape_probe_act_uov",
+                                "type": t_vuo("bool"),
+                                "fields": {
+                                    "Default": False,
+                                    "CreateOverrideOnWrite": True,
+                                    "ClearOnUserLeave": True,
+                                    "PersistentOverrides": False,
+                                    "Target": "$member:tok_shape_probe_act_vf.Value",
+                                },
+                            },
+                            {
+                                "key": "tok_shape_probe_act_cp",
+                                "type": T_VAL_COPY_BOOL,
+                                "fields": {"Source": "$member:tok_shape_probe_act_vf.Value", "Target": "$slot-member:tok_probe_booth.IsActive", "WriteBack": False},
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_shape_fail", "name": "LocalFailState"},
+                        "components": [
+                            {"key": "tok_shape_fail_tex_rf", "type": t_rf(TEX_PROVIDER_T)},
+                            {
+                                "key": "tok_shape_fail_tex_uov",
+                                "type": t_ruo(TEX_PROVIDER_T),
+                                "fields": {
+                                    "CreateOverrideOnWrite": True,
+                                    "ClearOnUserLeave": True,
+                                    "PersistentOverrides": False,
+                                    "Target": "$member:tok_shape_fail_tex_rf.Reference",
+                                },
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_shape_pts", "name": "PointsRef"},
+                        "components": [
+                            {"key": "tok_shape_pts_rf", "type": t_rf(SYNC_ARRAY_F3_T), "fields": {"Reference": "$member:tok_mesh_art_shape.Points"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_shape_szs", "name": "SizesRef"},
+                        "components": [
+                            {"key": "tok_shape_szs_rf", "type": t_rf(SYNC_ARRAY_F3_T), "fields": {"Reference": "$member:tok_mesh_art_shape.Sizes"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_shape_nulls", "name": "NullRefs"},
+                        "components": [
+                            {"key": "tok_shape_null_usr_rf", "type": t_rf(USER_T)},
+                            {"key": "tok_shape_null_uri_vf", "type": t_vf("Uri")},
+                            {"key": "tok_shape_null_tex_rf", "type": t_rf(TEX_PROVIDER_T)},
+                        ],
+                    },
                 ],
             },
             _stat_bind_slot("tok_st_stat1", "Stat1", "tok_s1", "HP", "tok_s1_bar"),
@@ -587,6 +865,18 @@ def build_manifest() -> dict:
                 ],
             },
             {
+                "slot": {
+                    "key": "tok_front_marker",
+                    "name": "FrontMarker",
+                    "position": [0.0, 0.0124, -0.070],
+                    "rotation": [-0.7071068, 0.0, 0.0, 0.7071068],
+                    "scale": [1.0, 1.0, 0.12],
+                },
+                "components": [
+                    {"key": "tok_front_marker_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_front_marker", "Materials": ["$component:tok_mat_front_marker"]}},
+                ],
+            },
+            {
                 "slot": {"key": "tok_base_col_slot", "name": "BaseCollider", "position": [0.0, 0.012, 0.0]},
                 "components": [
                     {"key": "tok_base_col", "type": T_CYL_COL, "fields": {"Radius": 0.10, "Height": 0.025, "Type": "NoCollision", "CharacterCollider": False}},
@@ -607,19 +897,48 @@ def build_manifest() -> dict:
     }
 
     standee_pivot = {
-        "slot": {"key": "tok_standee_pivot", "name": "StandeePivot", "position": [0.0, 0.096, 0.0]},
+        "slot": {"key": "tok_standee_pivot", "name": "StandeePivot"},
+        "components": [
+            {
+                "key": "tok_pivot_pos_drv",
+                "type": T_VAL_MULTI_F3,
+                "initialFields": {"Value": [0.0, 0.0942, 0.0]},
+                "fields": {"Drives": ["$slot-member:tok_standee_pivot.Position"]},
+            }
+        ],
         "children": [
             {
-                "slot": {"key": "tok_base_slot", "name": "StandSlot", "position": [0.0, -0.0808, 0.0]},
+                "slot": {"key": "tok_art_col_slot", "name": "ArtCollider", "position": [0.0, 0.0, 0.0]},
                 "components": [
-                    {"key": "tok_base_slot_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_slot", "Materials": ["$component:tok_mat_base_pub"]}},
+                    {
+                        "key": "tok_art_col",
+                        "type": T_BOX_COL,
+                        "initialFields": {"Size": [0.164, 0.164, 0.012], "Enabled": True},
+                        "fields": {"Type": "NoCollision", "CharacterCollider": False},
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "tok_art_shape_col_slot", "name": "ArtShapeCollider", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0]},
+                "components": [
+                    {
+                        "key": "tok_shape_scale_drv",
+                        "type": T_VAL_MULTI_F3,
+                        "initialFields": {"Value": [0.152, 0.28, 1.0]},
+                        "fields": {"Drives": ["$slot-member:tok_art_shape_col_slot.Scale"]},
+                    },
+                    {
+                        "key": "tok_art_shape_col",
+                        "type": T_MESH_COL,
+                        "initialFields": {"Enabled": False},
+                        "fields": {"Mesh": "$component:tok_mesh_art_shape", "Sidedness": "Front", "Type": "NoCollision", "CharacterCollider": False},
+                    },
                 ],
             },
             {
                 "slot": {"key": "tok_frame_slot", "name": "AcrylicFrame", "position": [0.0, 0.0, 0.0]},
                 "components": [
                     {"key": "tok_frame_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_frame", "Materials": ["$component:tok_mat_frame"]}},
-                    {"key": "tok_art_col", "type": T_BOX_COL, "fields": {"Size": [0.164, 0.164, 0.012], "Type": "NoCollision", "CharacterCollider": False}},
                 ],
             },
             {
@@ -635,14 +954,14 @@ def build_manifest() -> dict:
                 ],
             },
             {
-                "slot": {"key": "tok_art_front", "name": "ArtFront", "position": [0.0, 0.0, -0.0024]},
+                "slot": {"key": "tok_art_front", "name": "ArtFront"},
                 "components": [
                     {"key": "tok_art_f_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_art", "Materials": ["$component:tok_mat_art"]}},
                     {"key": "tok_art_f_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:tok_mat_art.Texture", "Target": "$member:tok_art_f_mr.Enabled", "Invert": True}},
                 ],
             },
             {
-                "slot": {"key": "tok_art_back", "name": "ArtBack", "position": [0.0, 0.0, 0.0024], "rotation": [0.0, 1.0, 0.0, 0.0]},
+                "slot": {"key": "tok_art_back", "name": "ArtBack", "rotation": [0.0, 1.0, 0.0, 0.0]},
                 "components": [
                     {"key": "tok_art_b_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_art", "Materials": ["$component:tok_mat_art"]}},
                     {"key": "tok_art_b_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:tok_mat_art.Texture", "Target": "$member:tok_art_b_mr.Enabled", "Invert": True}},
@@ -791,7 +1110,7 @@ def build_manifest() -> dict:
                             button_slot("tok_cfg_btn_act", "BtnActed", "行動済: 未", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_size=14.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_act_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.ToggleActed", "ExcludeDisabled": False}}]),
                         ],
                     },
-                    button_slot("tok_cfg_btn_bb", "BtnBillboard", "ビルボード: ON", "tok_sprite_sm", STYLE["Sub.Cyan"], text_size=13.0, layout={"MinHeight": 28, "PreferredHeight": 28}, extra_comps=[{"key": "tok_bb_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:tok_bb_art_vf.Value"}}]),
+                    button_slot("tok_cfg_btn_bb", "BtnBillboard", "ビルボード: OFF", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_size=13.0, layout={"MinHeight": 28, "PreferredHeight": 28}, extra_comps=[{"key": "tok_bb_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:tok_bb_art_vf.Value"}}]),
                     {
                         "slot": {"key": "tok_cfg_names1", "name": "RefNames1"},
                         "components": [rect_comp("tok_n1_rect"), layout_elem("tok_n1_le", MinHeight=28, PreferredHeight=28), {"key": "tok_n1_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True}}],
@@ -823,20 +1142,66 @@ def build_manifest() -> dict:
     settings_canvas["children"][0]["children"][0]["children"][0]["components"][2]["fields"]["Material"] = "$component:tok_mat_rear"
 
     overhead_pivot = {
-        "slot": {"key": "tok_overhead_pivot", "name": "OverheadPivot", "position": [0.0, 0.258, 0.0]},
+        "slot": {"key": "tok_overhead_pivot", "name": "OverheadPivot"},
         "components": [
+            {
+                "key": "tok_ov_pos_drv",
+                "type": T_VAL_MULTI_F3,
+                "initialFields": {"Value": [0.0, 0.2562, 0.0]},
+                "fields": {"Drives": ["$slot-member:tok_overhead_pivot.Position"]},
+            },
             {
                 "key": "tok_overhead_look",
                 "type": T_LOOK_AT,
                 "fields": {"TargetAtLocalUser": True, "Invert": True, "AroundAxis": True, "Axis": [0.0, 1.0, 0.0], "PositionSource": "View"},
-            }
+            },
         ],
         "children": [hud_canvas, settings_canvas],
     }
 
+    # Offscreen micro-booth hidden inside the base (LocalUser-only active for a few frames during alpha capture)
+    probe_booth = {
+        "slot": {"key": "tok_probe_booth", "name": "ProbeBooth", "position": [0.0, 0.006, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+        "children": [
+            {
+                "slot": {"key": "tok_probe_quad", "name": "ProbeQuad", "position": [0.0, 0.0, 0.05], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {
+                        "key": "tok_probe_quad_mr",
+                        "type": T_MESH_RENDERER,
+                        "fields": {"Mesh": "$component:tok_mesh_probe", "Materials": ["$component:tok_mat_probe"], "ShadowCastMode": "Off"},
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "tok_probe_cam_slot", "name": "ProbeCamera", "position": [0.0, 0.0, -0.05], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {
+                        "key": "tok_probe_cam",
+                        "type": T_CAMERA,
+                        "fields": {
+                            "Projection": "Orthographic",
+                            "OrthographicSize": 0.002,
+                            "NearClipping": 0.0001,
+                            "FarClipping": 100.0,
+                            "UseTransformScale": True,
+                            "Clear": "Color",
+                            "ClearColor": [0.0, 0.0, 0.0, 0.0],
+                            "Postprocessing": False,
+                            "ScreenSpaceReflections": False,
+                            "MotionBlur": False,
+                            "RenderShadows": False,
+                            "SelectiveRender": ["$slot:tok_probe_quad"],
+                        },
+                    },
+                ],
+            },
+        ],
+    }
+
     visual_slot = {
         "slot": {"key": "tok_visual", "name": "Visual"},
-        "children": [base_group, standee_look_ref, standee_pivot, overhead_pivot],
+        "children": [base_group, standee_look_ref, standee_pivot, overhead_pivot, probe_booth],
     }
 
     return {
