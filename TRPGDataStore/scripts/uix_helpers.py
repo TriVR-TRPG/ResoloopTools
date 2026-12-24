@@ -5,6 +5,22 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+WORKSPACE_NAME = "TRPGTools"
+WORKSPACE_CONTAINERS = {
+    "store": "Store",
+    "player_config": "PlayerConfig",
+    "panel": "CharacterPanel",
+    "character_sheet": "CharacterSheet",
+    "initiative": "InitiativeTracker",
+    "token": "CharacterToken",
+    "tokens": "Tokens",
+}
+
+
+def workspace_parent(slug: str) -> str:
+    return f"Root/{WORKSPACE_NAME}/{WORKSPACE_CONTAINERS[slug]}"
+
+
 # Standard sRGB dark-navy palette for TRPG tools
 STYLE = {
     "Neutrals.Dark": [0.07, 0.08, 0.11, 1.0],
@@ -49,6 +65,7 @@ TOPBAR_ICON_ASSETS = {
     "icon_lock_closed": {"kind": "texture", "source": "../assets/icons/lock_closed.png"},
     "icon_grab_on": {"kind": "texture", "source": "../assets/icons/grab_on.png"},
     "icon_grab_off": {"kind": "texture", "source": "../assets/icons/grab_off.png"},
+    "icon_token": {"kind": "texture", "source": "../assets/icons/token.png"},
 }
 
 # Component type constants

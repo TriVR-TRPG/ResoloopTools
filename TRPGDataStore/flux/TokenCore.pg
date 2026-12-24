@@ -1,0 +1,353 @@
+module TokenCore
+
+in TokenRoot: Slot element
+in WorldRev: int
+in WorldListRev: int
+in PLRev: int
+in RefreshReq: int mutable
+in IsTemplate: bool
+in ChrId: string
+in ChrSlot: Slot mutable
+in GroupId: string mutable
+in NullSlot: Slot
+in LocalAllowed: bool mutable
+in DelTime: double mutable
+
+in Stat1Name: string
+in Stat1Id: string mutable
+in Stat1SgId: string mutable
+in Stat1Slot: Slot mutable
+in Stat1Has: bool
+in Stat1CanView: bool
+in Stat1IsFloat: bool mutable
+in Stat1IntVal: int
+in Stat1IntMax: int
+in Stat1FltVal: float
+in Stat1FltMax: float
+in Stat1ShowMax: bool
+
+in Stat2Name: string
+in Stat2Id: string mutable
+in Stat2SgId: string mutable
+in Stat2Slot: Slot mutable
+in Stat2CanView: bool
+in Stat2IsFloat: bool mutable
+in Stat2IntVal: int
+in Stat2IntMax: int
+in Stat2FltVal: float
+in Stat2FltMax: float
+in Stat2ShowMax: bool
+
+in ActedName: string
+in ActedId: string mutable
+in ActedSgId: string mutable
+in ActedSlot: Slot mutable
+in ActedCanView: bool
+in ActedVal: bool
+
+in CondName: string
+in CondId: string mutable
+in CondSgId: string mutable
+in CondCanView: bool
+in CondNorm: string
+
+in ChrColor: colorX
+in GroupColor: colorX
+in IsHidden: bool
+
+out Bar1AnchorMax: float2
+out Bar1Color: colorX
+out Bar2AnchorMax: float2
+out CondRowActive: bool
+out ArtTint: colorX
+out FrameColor: colorX
+out BaseRingColor: colorX
+
+where {
+    local _sgList: Slot;
+    local _sgSlot: Slot;
+    local _sgId: string;
+    local _stList: Slot;
+    local _stSlot: Slot;
+    local _stName: string;
+    local _stId: string;
+    local _stType: int;
+    local _grpId: string;
+    local _s1Id: string;
+    local _s1SgId: string;
+    local _s1Sl: Slot;
+    local _s1Flt: bool;
+    local _s2Id: string;
+    local _s2SgId: string;
+    local _s2Sl: Slot;
+    local _s2Flt: bool;
+    local _actId: string;
+    local _actSgId: string;
+    local _actSl: Slot;
+    local _cndId: string;
+    local _cndSgId: string;
+    local _allowHit: bool;
+    local _shiftSlot: Slot;
+    local _shiftDelta: int;
+    local _iVal: int;
+    local _iMin: int;
+    local _iMax: int;
+    local _fVal: float;
+    local _fMin: float;
+    local _fMax: float;
+    local _minStop: bool;
+    local _maxStop: bool;
+
+    _byIdMap = TokenRoot->~read<FrooxEngine.SyncRefDictionary<string, Slot>>("World/TRPG.Chr.Map.ById").Value;
+
+    // --- Continuous reactive visual outputs (pure, client-local, 0-RTT) ---
+    // Flux-SDK lexer rejects lowercase field access (ColorProfile.sRGB), so shift 1 from Linear -> sRGB
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+
+    _s1Cur = if Stat1IsFloat then Stat1FltVal else Cast_int_To_float(Stat1IntVal);
+    _s1Max = if Stat1IsFloat then Stat1FltMax else Cast_int_To_float(Stat1IntMax);
+    _hasHpFx = Stat1Has and Stat1ShowMax and (_s1Max > 0.0);
+    _s1Ratio = if _hasHpFx then Clamp01_Float(N=_s1Cur / _s1Max) else 1.0;
+    Bar1AnchorMax = Pack_Float2(X=_s1Ratio, Y=1.0);
+    Bar1Color = if (not _hasHpFx) or (_s1Ratio > 0.5) then Pack_ColorX(R=0.14, G=0.42, B=0.20, A=1.0, Profile=_srgb)
+        else if _s1Ratio > 0.25 then Pack_ColorX(R=0.50, G=0.42, B=0.12, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.52, G=0.16, B=0.18, A=1.0, Profile=_srgb);
+
+    _s2Cur = if Stat2IsFloat then Stat2FltVal else Cast_int_To_float(Stat2IntVal);
+    _s2Max = if Stat2IsFloat then Stat2FltMax else Cast_int_To_float(Stat2IntMax);
+    _s2Ratio = if Stat2ShowMax and (_s2Max > 0.0) then Clamp01_Float(N=_s2Cur / _s2Max) else 1.0;
+    Bar2AnchorMax = Pack_Float2(X=_s2Ratio, Y=1.0);
+
+    // Condition text row visibility (neutral styling; no warning color effect)
+    CondRowActive = CondCanView and (StringLength(A=CondNorm) > 0);
+
+    // HP (Stat1) ratio visual effects (active whenever Max is shown, even if Stat1 is GMOnly)
+    // Independent of Acted dimming; composes cleanly at <=25% critical red + Acted dim
+    _hpZero = _hasHpFx and (_s1Cur <= 0.0);
+    _hpCrit = _hasHpFx and (not _hpZero) and (_s1Ratio <= 0.25);
+    _hpWarn = _hasHpFx and (not _hpZero) and (not _hpCrit) and (_s1Ratio <= 0.50);
+
+    _isActed = ActedCanView and ActedVal;
+    _alpha = if IsHidden then 0.55 else 1.0;
+
+    _artR = if _hpZero then 0.32
+        else if _hpCrit then (if _isActed then 0.52 else 1.0)
+        else if _isActed then 0.42 else 1.0;
+    _artG = if _hpZero then 0.32
+        else if _hpCrit then (if _isActed then 0.28 else 0.56)
+        else if _isActed then 0.42 else 1.0;
+    _artB = if _hpZero then 0.36
+        else if _hpCrit then (if _isActed then 0.30 else 0.56)
+        else if _isActed then 0.46 else 1.0;
+    ArtTint = Pack_ColorX(R=_artR, G=_artG, B=_artB, A=_alpha, Profile=_srgb);
+
+    _cU = Unpack_ColorX(V=ChrColor);
+    FrameColor = if _hpZero
+        then Pack_ColorX(R=0.24, G=0.25, B=0.30, A=_alpha, Profile=_srgb)
+        else if _hpCrit
+        then Pack_ColorX(R=0.95, G=0.22, B=0.24, A=_alpha, Profile=_srgb)
+        else if _hpWarn
+        then Pack_ColorX(R=0.98, G=0.80, B=0.22, A=_alpha, Profile=_srgb)
+        else Pack_ColorX(R=_cU.R, G=_cU.G, B=_cU.B, A=_alpha, Profile=_cU.Profile);
+
+    // Base outer torus ring synced to character's Group color
+    _gU = Unpack_ColorX(V=GroupColor);
+    BaseRingColor = Pack_ColorX(R=_gU.R, G=_gU.G, B=_gU.B, A=_alpha, Profile=_gU.Profile);
+
+    // --- Helper: resolve ChrSlot, GroupId, and target Stat slots by name (HostUser only) ---
+    _resolveTarget = impulse {
+        _found = if (StringLength(A=ChrId) > 0) and not IsNull<FrooxEngine.SyncRefDictionary<string, Slot>>(_byIdMap)
+            then GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_byIdMap, Key=ChrId)
+            else NullSlot;
+        bind _wrChr = (ChrSlot <- _found).OnWritten;
+        _grpId <- "";
+        _s1Id <- "";
+        _s1SgId <- "";
+        _s1Sl <- NullSlot;
+        _s1Flt <- false;
+        _s2Id <- "";
+        _s2SgId <- "";
+        _s2Sl <- NullSlot;
+        _s2Flt <- false;
+        _actId <- "";
+        _actSgId <- "";
+        _actSl <- NullSlot;
+        _cndId <- "";
+        _cndSgId <- "";
+
+        if not IsNull<Slot>(ChrSlot) then impulse {
+            _chrParentList = ChrSlot->GetParentSlot;
+            if not IsNull<Slot>(_chrParentList) then impulse {
+                _grpSlot = _chrParentList->GetParentSlot;
+                if not IsNull<Slot>(_grpSlot) then impulse {
+                    _grpId <- _grpSlot->~read<string>("TRPGChrGroup/Id").Value;
+                };
+            };
+
+            _sgList <- ChrSlot->~read<Slot>("TRPGChr/List").Value;
+            if not IsNull<Slot>(_sgList) then impulse {
+                switch For(Count=_sgList->ChildrenCount, Reverse=false)
+                | LoopIteration Fsg |> impulse {
+                    _sgSlot <- _sgList->GetChild(Fsg.Iteration);
+                    if not IsNull<Slot>(_sgSlot) then impulse {
+                        _sgId <- _sgSlot->~read<string>("TRPGChrStatGroup/Id").Value;
+                        _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                        if not IsNull<Slot>(_stList) then impulse {
+                            switch For(Count=_stList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fst |> impulse {
+                                _stSlot <- _stList->GetChild(Fst.Iteration);
+                                if not IsNull<Slot>(_stSlot) then impulse {
+                                    _stName <- _stSlot->~read<string>("TRPGChrStat/Name").Value;
+                                    _stId <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
+                                    _stType <- _stSlot->~read<int>("TRPGChrStat/Type").Value;
+                                    if StringLength(A=_stId) > 0 then impulse {
+                                        if (StringLength(A=_s1Id) == 0) and (StringLength(A=Stat1Name) > 0) and (_stName == Stat1Name) and ((_stType == 0) or (_stType == 4)) then impulse {
+                                            _s1Id <- _stId;
+                                            _s1SgId <- _sgId;
+                                            _s1Sl <- _stSlot;
+                                            _s1Flt <- (_stType == 4);
+                                        };
+                                        if (StringLength(A=_s2Id) == 0) and (StringLength(A=Stat2Name) > 0) and (_stName == Stat2Name) and ((_stType == 0) or (_stType == 4)) then impulse {
+                                            _s2Id <- _stId;
+                                            _s2SgId <- _sgId;
+                                            _s2Sl <- _stSlot;
+                                            _s2Flt <- (_stType == 4);
+                                        };
+                                        if (StringLength(A=_actId) == 0) and (StringLength(A=ActedName) > 0) and (_stName == ActedName) and (_stType == 3) then impulse {
+                                            _actId <- _stId;
+                                            _actSgId <- _sgId;
+                                            _actSl <- _stSlot;
+                                        };
+                                        if (StringLength(A=_cndId) == 0) and (StringLength(A=CondName) > 0) and (_stName == CondName) and ((_stType == 1) or (_stType == 2)) then impulse {
+                                            _cndId <- _stId;
+                                            _cndSgId <- _sgId;
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+
+        if GroupId != _grpId then impulse { GroupId <- _grpId; };
+        if Stat1Id != _s1Id then impulse { Stat1Id <- _s1Id; };
+        if Stat1SgId != _s1SgId then impulse { Stat1SgId <- _s1SgId; };
+        if Stat1Slot != _s1Sl then impulse { Stat1Slot <- _s1Sl; };
+        if Stat1IsFloat != _s1Flt then impulse { Stat1IsFloat <- _s1Flt; };
+        if Stat2Id != _s2Id then impulse { Stat2Id <- _s2Id; };
+        if Stat2SgId != _s2SgId then impulse { Stat2SgId <- _s2SgId; };
+        if Stat2Slot != _s2Sl then impulse { Stat2Slot <- _s2Sl; };
+        if Stat2IsFloat != _s2Flt then impulse { Stat2IsFloat <- _s2Flt; };
+        if ActedId != _actId then impulse { ActedId <- _actId; };
+        if ActedSgId != _actSgId then impulse { ActedSgId <- _actSgId; };
+        if ActedSlot != _actSl then impulse { ActedSlot <- _actSl; };
+        if CondId != _cndId then impulse { CondId <- _cndId; };
+        if CondSgId != _cndSgId then impulse { CondSgId <- _cndSgId; };
+    };
+
+    // --- Client-local Restricted visibility (AllowedPLs) evaluation ---
+    _isChrMatch = (not IsNull<Slot>(ChrSlot)) and (StringLength(A=ChrId) > 0)
+        and (ChrSlot->~read<string>("TRPGChr/Id").Value == ChrId);
+
+    _syncLocalAllowed = impulse {
+        _allowHit <- false;
+        if _isChrMatch then impulse {
+            _apls = ChrSlot->~read<FrooxEngine.SyncFieldList<int>>("TRPGChr/AllowedPLs").Value;
+            if not IsNull<FrooxEngine.SyncFieldList<int>>(_apls) then impulse {
+                switch For(Count=Count<FrooxEngine.SyncFieldList<int>, int>(_apls), Reverse=false)
+                | LoopIteration Fap |> impulse {
+                    _pl = GetAtValue<FrooxEngine.SyncFieldList<int>, int>(Collection=_apls, Index=Fap.Iteration);
+                    if TokenRoot->~read<bool>(ConcatenateString("World/TRPG.IsPL.", ToString_Int(V=_pl))).Value then impulse {
+                        _allowHit <- true;
+                    };
+                };
+            };
+        };
+        LocalAllowed <- _allowHit;
+    };
+
+    // --- Helper: shift numeric stat slot (_shiftSlot) by _shiftDelta respecting Min/Max stop & float rounding ---
+    _doShiftStat = impulse {
+        if _isChrMatch and not IsNull<Slot>(_shiftSlot) then impulse {
+            _stType <- _shiftSlot->~read<int>("TRPGChrStat/Type").Value;
+            _minStop <- _shiftSlot->~read<bool>("TRPGChrStat/IsMinStop").Value;
+            _maxStop <- _shiftSlot->~read<bool>("TRPGChrStat/IsMaxStop").Value;
+            if _stType == 0 then impulse {
+                _iVal <- _shiftSlot->~read<int>("TRPGChrStat/Value").Value;
+                _iMin <- _shiftSlot->~read<int>("TRPGChrStat/Min").Value;
+                _iMax <- _shiftSlot->~read<int>("TRPGChrStat/Max").Value;
+                _iNext = _iVal + _shiftDelta;
+                _iC1 = if _minStop and (_iNext < _iMin) then _iMin else _iNext;
+                _iC2 = if _maxStop and (_iC1 > _iMax) then _iMax else _iC1;
+                _shiftSlot->~write("TRPGChrStat/Value", _iC2);
+            } else if _stType == 4 then impulse {
+                _fVal <- _shiftSlot->~read<float>("TRPGChrStat/Value").Value;
+                _fMin <- _shiftSlot->~read<float>("TRPGChrStat/Min").Value;
+                _fMax <- _shiftSlot->~read<float>("TRPGChrStat/Max").Value;
+                _dSum = Cast_float_To_double(Input=_fVal) + Cast_float_To_double(Input=Cast_int_To_float(_shiftDelta));
+                _fNext = Cast_double_To_float(Input=Round_Double(N=_dSum * 1000.0d) / 1000.0d);
+                _fC1 = if _minStop and (_fNext < _fMin) then _fMin else _fNext;
+                _fC2 = if _maxStop and (_fC1 > _fMax) then _fMax else _fC1;
+                _shiftSlot->~write("TRPGChrStat/Value", _fC2);
+            };
+        };
+    };
+
+    // --- Unified startup (serializes Host resolve before local AllowedPLs check for non-Headless Hosts) ---
+    OnStart(OnlyHost=false, Trigger=impulse {
+        if LocalUser == HostUser then _resolveTarget;
+        _syncLocalAllowed;
+    });
+
+    // --- Host triggers ---
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldRev, OnChanged=_resolveTarget);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=RefreshReq, OnChanged=_resolveTarget);
+    FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=ChrId, OnChanged=_resolveTarget);
+    FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=Stat1Name, OnChanged=_resolveTarget);
+    FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=Stat2Name, OnChanged=_resolveTarget);
+    FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=ActedName, OnChanged=_resolveTarget);
+    FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=CondName, OnChanged=_resolveTarget);
+
+    // --- Client-local triggers ---
+    FireOnLocalObjectChange<string>(Value=ChrId, OnChange=_syncLocalAllowed);
+    FireOnLocalObjectChange<Slot>(Value=ChrSlot, OnChange=_syncLocalAllowed);
+    FireOnLocalValueChange<int>(Value=PLRev, OnChange=_syncLocalAllowed);
+    FireOnLocalValueChange<int>(Value=WorldListRev, OnChange=_syncLocalAllowed);
+
+    // --- Interactive Controls on Token (GM-only stats gated by *CanView) ---
+    switch ~receive("Token/Cmd.Refresh")
+    | OnTriggered |> impulse { RefreshReq <- RefreshReq + 1; };
+
+    switch ~receive("Token/Cmd.Stat1Dec")
+    | OnTriggered |> impulse { if Stat1CanView then impulse { _shiftSlot <- Stat1Slot; _shiftDelta <- -1; _doShiftStat; }; };
+    switch ~receive("Token/Cmd.Stat1Inc")
+    | OnTriggered |> impulse { if Stat1CanView then impulse { _shiftSlot <- Stat1Slot; _shiftDelta <- 1; _doShiftStat; }; };
+    switch ~receive("Token/Cmd.Stat2Dec")
+    | OnTriggered |> impulse { if Stat2CanView then impulse { _shiftSlot <- Stat2Slot; _shiftDelta <- -1; _doShiftStat; }; };
+    switch ~receive("Token/Cmd.Stat2Inc")
+    | OnTriggered |> impulse { if Stat2CanView then impulse { _shiftSlot <- Stat2Slot; _shiftDelta <- 1; _doShiftStat; }; };
+
+    switch ~receive("Token/Cmd.ToggleActed")
+    | OnTriggered |> impulse {
+        if ActedCanView and _isChrMatch and not IsNull<Slot>(ActedSlot) then impulse {
+            _curA = ActedSlot->~read<bool>("TRPGChrStat/Value").Value;
+            ActedSlot->~write("TRPGChrStat/Value", not _curA);
+        };
+    };
+
+    // 0.5s double-click protected self-delete (never deletes the template itself)
+    switch ~receive("Token/Cmd.DeleteSelf")
+    | OnTriggered |> impulse {
+        if not IsTemplate then impulse {
+            _now = WorldTimeDouble;
+            if (_now - DelTime) <= 0.5d then impulse {
+                DelTime <- 0.0d;
+                DestroySlot(Instance=TokenRoot, PreserveAssets=false);
+            } else impulse {
+                DelTime <- _now;
+            };
+        };
+    };
+}

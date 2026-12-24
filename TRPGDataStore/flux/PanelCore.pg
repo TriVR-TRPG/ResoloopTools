@@ -612,6 +612,29 @@ where {
         if (not IsLocked) and IsEditMode and _isSelMatch then impulse { _actTarget <- SelectedChrSlot; _doSafeDelete; };
     };
 
+    switch ~receive("Panel/Sel.SpawnToken")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and _isSelMatch then impulse {
+            _selVis = SelectedChrSlot->~read<int>("TRPGChr/Visibility").Value;
+            if (_selVis == 0) or LocalIsGM or ((_selVis == 2) and SelLocalAllowed) then impulse {
+                _tokTpl = PanelRoot->~read<Slot>("World/TRPG.Token.Template").Value;
+                if not IsNull<Slot>(_tokTpl) then impulse {
+                    _spParent = PanelRoot->~read<Slot>("World/TRPG.Token.SpawnRoot").Value;
+                    _dstParent = if not IsNull<Slot>(_spParent) then _spParent else RootSlot;
+                    bind _dt = DuplicateSlot(Template=_tokTpl, OverrideParent=_dstParent).Next;
+                    _newTok = _dt.Duplicate;
+                    if not IsNull<Slot>(_newTok) then impulse {
+                        bind _act = SetSlotActiveSelf(Instance=_newTok, Active=true).Next;
+                        _pos = LocalPointToGlobal(Instance=PanelRoot, LocalPoint=Pack_Float3(X=0.0, Y=-0.12, Z=-0.35));
+                        bind _sp = SetGlobalPosition(Instance=_newTok, Position=_pos).Next;
+                        _newTok->~write("Token/IsTemplate", false);
+                        _newTok->~write("Token/ChrId", SelectedChrId);
+                    };
+                };
+            };
+        };
+    };
+
     switch ~receive("Panel/Cmd.SetSelPL")
     | OnTriggered |> impulse {
         if (not IsLocked) and IsEditMode and _isSelMatch then impulse {

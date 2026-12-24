@@ -37,6 +37,7 @@ from uix_helpers import (
     t_vuo,
     text_input_slot,
     text_slot,
+    workspace_parent,
     write_manifest,
 )
 
@@ -69,8 +70,34 @@ def build_tpl_init_row() -> dict:
         {"key": f"{p}_col_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Color", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_col_drv.VariableName"}, "identityFields": ["Format"]},
         {"key": f"{p}_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": f"$member:{p}_icon_raw.Texture"}},
         {"key": f"{p}_img_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Image", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_img_drv.VariableName"}, "identityFields": ["Format"]},
-        {"key": f"{p}_name_drv", "type": t_dvv_drv("string"), "fields": {"Target": f"$member:{p}_name_txt.Content", "DefaultValue": "Character"}},
+        {"key": f"{p}_raw_name_vf", "type": t_vf("string"), "initialFields": {"Value": "Character"}},
+        {"key": f"{p}_name_drv", "type": t_dvv_drv("string"), "fields": {"Target": f"$member:{p}_raw_name_vf.Value", "DefaultValue": "Character"}},
         {"key": f"{p}_name_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Name", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_name_drv.VariableName"}, "identityFields": ["Format"]},
+        {"key": f"{p}_hn_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": f"{p}_hn_drv", "type": t_dvv_drv("bool"), "fields": {"Target": f"$member:{p}_hn_vf.Value", "DefaultValue": False}},
+        {"key": f"{p}_hn_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.HideName", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_hn_drv.VariableName"}, "identityFields": ["Format"]},
+        {"key": f"{p}_mask_name_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {
+            "key": f"{p}_mask_name_cond",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": f"$member:{p}_mask_name_vf.Value",
+                "Conditions": [{"Field": f"$member:{p}_hn_vf.Value"}, {"Field": f"$member:{is_gm_vf}.Value", "Invert": True}],
+            },
+        },
+        {"key": f"{p}_name_mask_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "???", "FalseValue": "Character", "TargetField": f"$member:{p}_name_txt.Content"}},
+        {"key": f"{p}_name_mask_fv", "type": t_val_copy("string"), "fields": {"Source": f"$member:{p}_raw_name_vf.Value", "Target": f"$member:{p}_name_mask_drv.FalseValue", "WriteBack": False}},
+        {"key": f"{p}_name_mask_st", "type": t_val_copy("bool"), "fields": {"Source": f"$member:{p}_mask_name_vf.Value", "Target": f"$member:{p}_name_mask_drv.State", "WriteBack": False}},
+        {
+            "key": f"{p}_badge_hn_cond",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": f"$slot-member:{p}_badge_hn.IsActive",
+                "Conditions": [{"Field": f"$member:{p}_hn_vf.Value"}, {"Field": f"$member:{is_gm_vf}.Value"}],
+            },
+        },
         # Local visibility (fail-closed): Public (0) || World/TRPG.IsGM || (Restricted (2) && Row/LocalAllowed)
         {"key": vis_vf, "type": t_vf("int"), "initialFields": {"Value": -1}},
         {"key": f"{p}_vis_drv", "type": t_dvv_drv("int"), "fields": {"Target": f"$member:{vis_vf}.Value", "DefaultValue": -1}},
@@ -150,6 +177,11 @@ def build_tpl_init_row() -> dict:
                 ],
             },
             text_slot(f"{p}_name", "Name", content="Character", size=17.0, layout={"MinWidth": 100, "FlexibleWidth": 1.0}),
+            {
+                "slot": {"key": f"{p}_badge_hn", "name": "BadgeHideName"},
+                "components": [rect_comp(f"{p}_bhn_rect"), layout_elem(f"{p}_bhn_le", MinWidth=34, PreferredWidth=34), {"key": f"{p}_bhn_img", "type": T_IMAGE, "fields": {"Sprite": "$component:ini_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}}],
+                "children": [text_slot(f"{p}_bhn_lbl", "Label", content="???", size=12.0, color=STYLE["Hero.Purple"], h_align="Center")],
+            },
             {
                 "slot": {"key": f"{p}_badge_gm", "name": "BadgeGM"},
                 "components": [rect_comp(f"{p}_bgm_rect"), layout_elem(f"{p}_bgm_le", MinWidth=42, PreferredWidth=42), {"key": f"{p}_bgm_img", "type": T_IMAGE, "fields": {"Sprite": "$component:ini_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}}],
@@ -245,11 +277,10 @@ def build_manifest() -> dict:
         "slot": {
             "key": "ini_root",
             "name": "TRPGInitiativeTracker",
-            "parent": "Root",
+            "parent": workspace_parent("initiative"),
             "position": [0.88, 1.35, 4.6],
             "rotation": [0.0, 0.0, 0.0, 1.0],
             "scale": [1.0, 1.0, 1.0],
-            "runtimeRelocatable": True,
         },
         "components": [
             {"key": "ini_obj_root", "type": T_OBJ_ROOT},

@@ -30,6 +30,7 @@ from uix_helpers import (
     t_ruo,
     t_val_copy,
     t_vf,
+    workspace_parent,
     write_manifest,
 )
 
@@ -506,9 +507,10 @@ def build_chr_template() -> dict:
         }
     )
 
-    # Visibility & AllowedPLs
+    # Visibility, HideName & AllowedPLs
     vis_ref = b.add_field("Visibility", "int", 0)
     isgmonly_ref = b.add_field("IsGMOnly", "bool", driven=True)
+    b.add_field("HideName", "bool", False)
     b.dv.append(
         {
             "key": "tpl_chr_isgmonly_eq",
@@ -652,11 +654,10 @@ def build_manifest() -> dict:
         "slot": {
             "key": "store_root",
             "name": "TRPGDataStore",
-            "parent": "Root",
+            "parent": workspace_parent("store"),
             "position": [-2.75, 1.35, 4.6],
             "rotation": [0, 0, 0, 1],
             "scale": [1, 1, 1],
-            "runtimeRelocatable": True,
         },
         "components": [
             {"key": "store_obj_root", "type": T_OBJ_ROOT},

@@ -6,7 +6,7 @@
   "slot": {
     "key": "store_root",
     "name": "TRPGDataStore",
-    "parent": "Root",
+    "parent": "Root/TRPGTools/Store",
     "position": [
       -2.75,
       1.35,
@@ -22,8 +22,7 @@
       1,
       1,
       1
-    ],
-    "runtimeRelocatable": true
+    ]
   },
   "components": [
     {
@@ -1511,6 +1510,20 @@
                   ]
                 },
                 {
+                  "key": "tpl_chr_dv_hidename",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                  "fields": {
+                    "VariableName": "TRPGChr/HideName",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
                   "key": "tpl_chr_isgmonly_eq",
                   "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<int>",
                   "fields": {
@@ -2359,6 +2372,43 @@
                   }
                 },
                 {
+                  "key": "tpl_chr_bi_hidename",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_hidename.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hidename_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_hidename.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hidename_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.HideName",
+                    "TargetField": "$member:tpl_chr_bi_hidename_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hidename_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_hidename_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
                   "key": "tpl_chr_robi_allowedpls",
                   "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<int>>",
                   "fields": {
@@ -3029,6 +3079,43 @@
                   "fields": {
                     "Source": "$member:tpl_chr_has_id.Value",
                     "Target": "$member:tpl_chr_bn_isgmonly_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_hidename",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_hidename.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_hidename_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_path.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bn_hidename.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_hidename_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "{0}.HideName",
+                    "TargetField": "$member:tpl_chr_bn_hidename_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bn_hidename_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bn_hidename_gate.State",
                     "WriteBack": false
                   }
                 }

@@ -686,6 +686,9 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
             {"key": uname_vf, "type": t_vf("string"), "initialFields": {"Value": ""}},
             {"key": f"{p}_is_npc_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
             {"key": f"{p}_is_gmchr_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": f"{p}_raw_name_vf", "type": t_vf("string"), "initialFields": {"Value": "Character"}},
+            {"key": f"{p}_hn_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": f"{p}_mask_name_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
             {"key": f"{p}_plnum_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
             {"key": f"{p}_non_npc_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
             {"key": f"{p}_role_str_vf", "type": t_vf("string"), "initialFields": {"Value": "NPC"}},
@@ -694,12 +697,35 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
     _byid_bind(row_dv["components"], f"{p}_vis_drv", "int", px_ref, "Visibility", f"$member:{vis_vf}.Value", read_only=True, default_val=-1)
     _byid_bind(row_dv["components"], f"{p}_col_drv", "colorX", px_ref, "Color", f"$member:{p}_accent_img.Tint", read_only=True, default_val=STYLE["Hero.Green"])
     _byid_bind(row_dv["components"], f"{p}_img_drv", TEX_PROVIDER_T, px_ref, "Image", f"$member:{p}_icon_raw.Texture", is_ref=True, read_only=True)
-    _byid_bind(row_dv["components"], f"{p}_name_drv", "string", px_ref, "Name", f"$member:{p}_name_txt.Content", read_only=True, default_val="Character")
+    _byid_bind(row_dv["components"], f"{p}_name_drv", "string", px_ref, "Name", f"$member:{p}_raw_name_vf.Value", read_only=True, default_val="Character")
+    _byid_bind(row_dv["components"], f"{p}_hn_drv", "bool", px_ref, "HideName", f"$member:{p}_hn_vf.Value", read_only=True, default_val=False)
     _byid_bind(row_dv["components"], f"{p}_plnum_drv", "int", px_ref, "PLNumber", f"$member:{plnum_vf}.Value", read_only=True, default_val=-1)
     _byid_bind(row_dv["components"], f"{p}_uname_drv", "string", px_ref, "UserName", f"$member:{uname_vf}.Value", read_only=True, default_val="")
 
     row_dv["components"].extend(
         [
+            # HideName masking: PL sees "???", GM sees real name + purple "???" badge
+            {
+                "key": f"{p}_mask_name_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": f"$member:{p}_mask_name_vf.Value",
+                    "Conditions": [{"Field": f"$member:{p}_hn_vf.Value"}, {"Field": f"$member:{is_gm_vf}.Value", "Invert": True}],
+                },
+            },
+            {"key": f"{p}_name_mask_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "???", "FalseValue": "Character", "TargetField": f"$member:{p}_name_txt.Content"}},
+            {"key": f"{p}_name_mask_fv", "type": t_val_copy("string"), "fields": {"Source": f"$member:{p}_raw_name_vf.Value", "Target": f"$member:{p}_name_mask_drv.FalseValue", "WriteBack": False}},
+            {"key": f"{p}_name_mask_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{p}_mask_name_vf.Value", "Target": f"$member:{p}_name_mask_drv.State", "WriteBack": False}},
+            {
+                "key": f"{p}_badge_hn_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": f"$slot-member:{p}_badge_hn.IsActive",
+                    "Conditions": [{"Field": f"$member:{p}_hn_vf.Value"}, {"Field": f"$member:{is_gm_vf}.Value"}],
+                },
+            },
             # Visibility == 0 (Public), == 1 (GMOnly), == 2 (Restricted)
             {"key": f"{p}_eq_pub", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{vis_vf}.Value", "Reference": 0, "Target": f"$member:{is_pub_vf}.Value"}},
             {"key": f"{p}_eq_gmo", "type": t_eq_drv("int"), "fields": {"TargetValue": f"$member:{vis_vf}.Value", "Reference": 1, "Target": f"$slot-member:{p}_badge_gm.IsActive"}},
@@ -853,7 +879,7 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
                 "PaddingBottom": 4,
                 "PaddingLeft": 4,
                 "PaddingRight": 6,
-                "Spacing": 6,
+                "Spacing": 4,
                 "ForceExpandWidth": False,
                 "ForceExpandHeight": True,
             },
@@ -897,13 +923,22 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
             "slot": {"key": f"{p}_info", "name": "Info"},
             "components": [
                 rect_comp(f"{p}_info_rect"),
-                layout_elem(f"{p}_info_le", MinWidth=80, FlexibleWidth=1.0),
+                layout_elem(f"{p}_info_le", MinWidth=50, FlexibleWidth=1.0),
                 {"key": f"{p}_info_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 2, "ForceExpandWidth": True, "ForceExpandHeight": False}},
             ],
             "children": [
                 text_slot(f"{p}_name", "Name", content="Character", size=16.0, layout={"MinHeight": 22, "PreferredHeight": 22}, clip=True),
                 text_slot(f"{p}_sub", "Sub", content="", size=12.0, color=STYLE["Neutrals.Sub"], layout={"MinHeight": 16, "PreferredHeight": 16}, clip=True),
             ],
+        },
+        {
+            "slot": {"key": f"{p}_badge_hn", "name": "BadgeHideName"},
+            "components": [
+                rect_comp(f"{p}_bhn_rect"),
+                layout_elem(f"{p}_bhn_le", MinWidth=34, PreferredWidth=34),
+                {"key": f"{p}_bhn_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}},
+            ],
+            "children": [text_slot(f"{p}_bhn_lbl", "Label", content="???", size=12.0, color=STYLE["Hero.Purple"], h_align="Center")],
         },
         {
             "slot": {"key": f"{p}_badge_gm", "name": "BadgeGM"},
@@ -1088,8 +1123,29 @@ def build_tpl_stat_group_row() -> dict:
 
 
 def _stat_common_edit_controls(p: str, gmo_vf: str) -> list[dict]:
-    """Return EditMode controls shared by all 5 stat row types (GM button restricted to GM only)."""
+    """Return GM badge (normal mode) + EditMode controls shared by all 5 stat row types."""
     return [
+        {
+            "slot": {"key": f"{p}_badge_gm", "name": "BadgeGM"},
+            "components": [
+                rect_comp(f"{p}_bgm_rect"),
+                layout_elem(f"{p}_bgm_le", MinWidth=52, PreferredWidth=52),
+                {"key": f"{p}_bgm_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}},
+                {
+                    "key": f"{p}_bgm_vis",
+                    "type": T_MULTI_BOOL,
+                    "fields": {
+                        "Mode": "All",
+                        "Target": f"$slot-member:{p}_badge_gm.IsActive",
+                        "Conditions": [
+                            {"Field": f"$member:{gmo_vf}.Value"},
+                            {"Field": f"$member:{p}_btn_gmo_vis_edit_vf.Value", "Invert": True},
+                        ],
+                    },
+                },
+            ],
+            "children": [text_slot(f"{p}_bgm_lbl", "Label", content="GM限定", size=12.0, color=STYLE["Hero.Purple"], h_align="Center")],
+        },
         button_slot(
             f"{p}_btn_gmo",
             "BtnGMOnly",
@@ -1705,9 +1761,12 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
         {"key": "rp_plchips_dv", "type": t_drv(SLOT_T), "fields": {"VariableName": "Row/PLChipsSlot", "Reference": "$slot:rp_pl_chips_box", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
         {"key": "rp_aplchips_dv", "type": t_drv(SLOT_T), "fields": {"VariableName": "Row/AplChipsSlot", "Reference": "$slot:rp_apl_chips_box", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
         {"key": "rp_vis_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
+        {"key": "rp_hidename_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_mask_name_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
         {"key": "rp_color_vf", "type": t_vf("colorX"), "initialFields": {"Value": STYLE["Hero.Green"]}},
         {"key": "rp_hdr_uname_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
         {"key": "rp_hdr_edit_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_hdr_ul_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
         {"key": "rp_hdr_plnum_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
         {"key": "rp_hdr_non_npc_str_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
         {"key": "rp_icon_isnull_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
@@ -1717,6 +1776,7 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
     _byid_bind(bind_comps, "rp_bi_kana", "string", px_ref, "NameKana", "$member:rp_kana_in_txt.Content")
     _byid_bind(bind_comps, "rp_bi_plnum", "int", px_ref, "PLNumber", "$member:rp_plnum_vf.Value")
     _byid_bind(bind_comps, "rp_bi_vis", "int", px_ref, "Visibility", "$member:rp_vis_vf.Value")
+    _byid_bind(bind_comps, "rp_bi_hidename", "bool", px_ref, "HideName", "$member:rp_hidename_vf.Value")
     _byid_bind(bind_comps, "rp_bi_color", "colorX", px_ref, "Color", "$member:rp_color_vf.Value")
     _byid_bind(bind_comps, "rp_bi_img", TEX_PROVIDER_T, px_ref, "Image", "$member:rp_icon_raw.Texture", is_ref=True)
     _byid_bind(bind_comps, "rp_hdr_ro_uname", "string", px_ref, "UserName", "$member:rp_hdr_uname_vf.Value", read_only=True, default_val="")
@@ -1728,8 +1788,9 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
             {"key": "rp_hdr_bgm_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_vis_1_eq_vf.Value", "Target": "$slot-member:rp_hdr_badge_gm.IsActive", "WriteBack": False}},
             {"key": "rp_hdr_bres_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_vis_2_eq_vf.Value", "Target": "$slot-member:rp_hdr_badge_res.IsActive", "WriteBack": False}},
             {"key": "rp_vis_is_res", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_vis_2_eq_vf.Value", "Target": "$slot-member:rp_allowed_pls_row.IsActive", "WriteBack": False}},
-            # EditMode gating for header controls, icon D&D, compact height, and read-only role badge
+            # EditMode & Unlocked gating for header controls, icon D&D, compact height, and read-only role badge
             {"key": "rp_hdr_edit_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$member:rp_hdr_edit_vf.Value", "DefaultValue": False}, "identityFields": ["VariableName"]},
+            {"key": "rp_hdr_ul_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "Target": "$member:rp_hdr_ul_vf.Value", "DefaultValue": True}, "identityFields": ["VariableName"]},
             {"key": "rp_role_ro_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$slot-member:rp_role_badge.IsActive"}},
             {"key": "rp_role_ro_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_role_ro_drv.State", "WriteBack": False}},
             {"key": "rp_icon_recv_en", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$member:rp_icon_recv.Enabled", "WriteBack": False}},
@@ -1792,6 +1853,47 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                     "Conditions": [{"Field": "$member:rp_hdr_edit_vf.Value"}, {"Field": "$member:rp_row3_vis_gm_vf.Value"}],
                 },
             },
+            # HideName (session state): PL sees static "???" (and Kana hidden); GM can toggle in normal/edit mode while unlocked (static badge when locked)
+            {
+                "key": "rp_mask_name_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$member:rp_mask_name_vf.Value",
+                    "Conditions": [{"Field": "$member:rp_hidename_vf.Value"}, {"Field": "$member:rp_row3_vis_gm_vf.Value", "Invert": True}],
+                },
+            },
+            {"key": "rp_name_real_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$slot-member:rp_name_in.IsActive"}},
+            {"key": "rp_name_real_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_mask_name_vf.Value", "Target": "$member:rp_name_real_drv.State", "WriteBack": False}},
+            {"key": "rp_name_mask_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_mask_name_vf.Value", "Target": "$slot-member:rp_name_masked.IsActive", "WriteBack": False}},
+            {"key": "rp_kana_real_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$slot-member:rp_kana_in.IsActive"}},
+            {"key": "rp_kana_real_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_mask_name_vf.Value", "Target": "$member:rp_kana_real_drv.State", "WriteBack": False}},
+            {
+                "key": "rp_hn_btn_vis_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$slot-member:rp_btn_hidename.IsActive",
+                    "Conditions": [{"Field": "$member:rp_row3_vis_gm_vf.Value"}, {"Field": "$member:rp_hdr_ul_vf.Value"}],
+                },
+            },
+            {
+                "key": "rp_hdr_bhn_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$slot-member:rp_hdr_badge_hn.IsActive",
+                    "Conditions": [
+                        {"Field": "$member:rp_hidename_vf.Value"},
+                        {"Field": "$member:rp_row3_vis_gm_vf.Value"},
+                        {"Field": "$member:rp_hdr_ul_vf.Value", "Invert": True},
+                    ],
+                },
+            },
+            {"key": "rp_hn_btn_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Purple"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": "$member:rp_btn_hidename_btn.BaseColor"}},
+            {"key": "rp_hn_btn_tcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hidename_vf.Value", "Target": "$member:rp_hn_btn_tint.State", "WriteBack": False}},
+            {"key": "rp_hn_btn_tcol", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Hero.Purple"], "FalseValue": STYLE["Neutrals.Sub"], "TargetField": "$member:rp_btn_hidename_lbl_txt.Color"}},
+            {"key": "rp_hn_btn_tccp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hidename_vf.Value", "Target": "$member:rp_hn_btn_tcol.State", "WriteBack": False}},
         ]
     )
 
@@ -1987,6 +2089,36 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                             *_input_gate_comps("rp_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
                                         ],
                                     ),
+                                    text_slot(
+                                        "rp_name_masked",
+                                        "NameMasked",
+                                        content="???",
+                                        size=19.0,
+                                        color=STYLE["Neutrals.Light"],
+                                        layout={"MinWidth": 140, "FlexibleWidth": 1.0},
+                                        rect_fields={"OffsetMin": [8, 2], "OffsetMax": [-8, -2]},
+                                        clip=True,
+                                    ),
+                                    {
+                                        "slot": {"key": "rp_hdr_badge_hn", "name": "BadgeHideName"},
+                                        "components": [
+                                            rect_comp("rp_hbhn_rect"),
+                                            layout_elem("rp_hbhn_le", MinWidth=36, PreferredWidth=36),
+                                            {"key": "rp_hbhn_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Sub.Purple"], "InteractionTarget": False}},
+                                        ],
+                                        "children": [text_slot("rp_hbhn_lbl", "Label", content="???", size=12.0, color=STYLE["Hero.Purple"], h_align="Center")],
+                                    },
+                                    button_slot(
+                                        "rp_btn_hidename",
+                                        "BtnHideName",
+                                        "???",
+                                        "pnl_sprite_sm",
+                                        STYLE["Neutrals.Mid"],
+                                        text_color=STYLE["Neutrals.Sub"],
+                                        text_size=12.5,
+                                        layout={"MinWidth": 44, "PreferredWidth": 44},
+                                        extra_comps=[{"key": "rp_btn_hn_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:rp_hidename_vf.Value"}}],
+                                    ),
                                     {
                                         "slot": {"key": "rp_hdr_badge_gm", "name": "BadgeGM"},
                                         "components": [
@@ -2005,6 +2137,20 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                         ],
                                         "children": [text_slot("rp_hbres_lbl", "Label", content="PL限定", size=12.0, color=STYLE["Hero.Orange"], h_align="Center")],
                                     },
+                                    icon_button_slot(
+                                        "rp_btn_tok",
+                                        "BtnSpawnToken",
+                                        "pnl_sprite_sm",
+                                        STYLE["Sub.Cyan"],
+                                        icon_tex_key="pnl_tex_icon_token",
+                                        icon_tint=STYLE["Hero.Cyan"],
+                                        icon_pad=5.0,
+                                        layout={"MinWidth": 34, "PreferredWidth": 34},
+                                        extra_comps=[
+                                            {"key": "rp_btn_tok_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Sel.SpawnToken", "ExcludeDisabled": False}},
+                                            {"key": "rp_btn_tok_vis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "Target": "$slot-member:rp_btn_tok.IsActive", "DefaultValue": True}, "identityFields": ["VariableName"]},
+                                        ],
+                                    ),
                                     *(
                                         [
                                             _sel_action_btn("rp_btn_dup", "BtnDuplicate", "複製", "TRPGChr/Cmd.DuplicateChr", STYLE["Sub.Cyan"], w=56, text_col=STYLE["Hero.Cyan"], edit_only=True),
@@ -2080,7 +2226,7 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                     *vis_chips,
                                     {
                                         "slot": {"key": "rp_allowed_pls_row", "name": "AllowedPLsRow"},
-                                        "components": [rect_comp("rp_apl_rect"), layout_elem("rp_apl_le", MinWidth=220, FlexibleWidth=1.0), {"key": "rp_apl_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 3, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}}],
+                                        "components": [rect_comp("rp_apl_rect"), layout_elem("rp_apl_le", MinWidth=200, FlexibleWidth=1.0), {"key": "rp_apl_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 3, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}}],
                                         "children": apl_chips,
                                     },
                                 ],
@@ -2148,17 +2294,38 @@ def build_right_pane(
         {"key": "rp_uname_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
         {"key": "rp_safename_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
         {"key": "rp_path_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_dv_hn_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_dv_mask_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_dv_sname_disp_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+        {"key": "rp_dv_path_disp_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
     ]
     _byid_bind(bind_comps, "rp_ro_plnum", "int", sel_px_ref, "PLNumber", "$member:rp_ro_plnum_vf.Value", read_only=True, default_val=-1)
     _byid_bind(bind_comps, "rp_ro_uid", "string", sel_px_ref, "UserId", "$member:rp_uid_vf.Value", read_only=True, default_val="")
     _byid_bind(bind_comps, "rp_ro_uname", "string", sel_px_ref, "UserName", "$member:rp_uname_vf.Value", read_only=True, default_val="")
     _byid_bind(bind_comps, "rp_ro_sname", "string", sel_px_ref, "SafeName", "$member:rp_safename_vf.Value", read_only=True, default_val="")
     _byid_bind(bind_comps, "rp_ro_path", "string", sel_px_ref, "Path", "$member:rp_path_vf.Value", read_only=True, default_val="")
+    _byid_bind(bind_comps, "rp_ro_hn", "bool", sel_px_ref, "HideName", "$member:rp_dv_hn_vf.Value", read_only=True, default_val=False)
 
     bind_comps.extend(
         [
-            {"key": "rp_dv_id_fmt", "type": T_FMT, "fields": {"Format": "ID: {0}   SafeName: {1}", "Sources": ["$member:vf_sel_chr_id.Value", "$member:rp_safename_vf.Value"], "Text": "$member:rp_dv_id_txt.Content"}, "identityFields": ["Format"]},
-            {"key": "rp_dv_path_fmt", "type": T_FMT, "fields": {"Format": "名前パス:\n{0}.*", "Sources": ["$member:rp_path_vf.Value"], "Text": "$member:rp_dv_path_txt.Content"}, "identityFields": ["Format"]},
+            # Mask SafeName and name-based Path in DV tab when HideName=true for non-GM clients
+            {
+                "key": "rp_dv_mask_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$member:rp_dv_mask_vf.Value",
+                    "Conditions": [{"Field": "$member:rp_dv_hn_vf.Value"}, {"Field": "$member:vf_local_isgm.Value", "Invert": True}],
+                },
+            },
+            {"key": "rp_dv_sname_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "???", "FalseValue": "", "TargetField": "$member:rp_dv_sname_disp_vf.Value"}},
+            {"key": "rp_dv_sname_fv", "type": t_val_copy("string"), "fields": {"Source": "$member:rp_safename_vf.Value", "Target": "$member:rp_dv_sname_drv.FalseValue", "WriteBack": False}},
+            {"key": "rp_dv_sname_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_dv_mask_vf.Value", "Target": "$member:rp_dv_sname_drv.State", "WriteBack": False}},
+            {"key": "rp_dv_path_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "???", "FalseValue": "", "TargetField": "$member:rp_dv_path_disp_vf.Value"}},
+            {"key": "rp_dv_path_fv", "type": t_val_copy("string"), "fields": {"Source": "$member:rp_path_vf.Value", "Target": "$member:rp_dv_path_drv.FalseValue", "WriteBack": False}},
+            {"key": "rp_dv_path_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_dv_mask_vf.Value", "Target": "$member:rp_dv_path_drv.State", "WriteBack": False}},
+            {"key": "rp_dv_id_fmt", "type": T_FMT, "fields": {"Format": "ID: {0}   SafeName: {1}", "Sources": ["$member:vf_sel_chr_id.Value", "$member:rp_dv_sname_disp_vf.Value"], "Text": "$member:rp_dv_id_txt.Content"}, "identityFields": ["Format"]},
+            {"key": "rp_dv_path_fmt", "type": T_FMT, "fields": {"Format": "名前パス:\n{0}.*", "Sources": ["$member:rp_dv_path_disp_vf.Value"], "Text": "$member:rp_dv_path_txt.Content"}, "identityFields": ["Format"]},
             {"key": "rp_dv_byid_fmt", "type": T_FMT, "fields": {"Format": "不変IDパス:\n{0}.*", "Sources": [sel_px_ref], "Text": "$member:rp_dv_byid_txt.Content"}, "identityFields": ["Format"]},
             {"key": "rp_dv_user_fmt", "type": T_FMT, "fields": {"Format": "PlayerConfig連携: PLNumber={0} / UserName={1} / UserId={2}", "Sources": ["$member:rp_ro_plnum_vf.Value", "$member:rp_uname_vf.Value", "$member:rp_uid_vf.Value"], "Text": "$member:rp_dv_user_txt.Content"}, "identityFields": ["Format"]},
             # Match HeaderHost height to compact (92px) vs edit (158px) TplChrHeader

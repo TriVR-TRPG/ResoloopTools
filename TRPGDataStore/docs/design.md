@@ -70,6 +70,7 @@
   - `User : User`, `UserId : string`, `UserName : string`, `UserIconUrl : Uri`（`PLNumber >= 0` のときのみ `World/TRPG.GM.*` / `World/TRPG.PL.{n}.*` と自動連動。`-1` 時は未接続で `World/TRPG.PL.-1.*` を作らない）
   - `Visibility : int`（`0: Public`, `1: GMOnly`, `2: Restricted`）
   - `IsGMOnly : bool`（`Visibility == 1` の派生フラグ）
+  - `HideName : bool`（`true` 時、非 GM ユーザーへキャラ名を `???` 表示しカナも隠蔽。GM には本名＋`???` バッジを表示）
   - `AllowedPLs : SyncFieldList<int>`（`ValueList<int>.Values` 参照、`Restricted` 時に閲覧を許可する PL 番号リスト。GM は常に閲覧可）
 - **`ChrCmd`**（チャットパレット行、ローカル空間 `TRPGChrCmd` + `ById` 公開のみ）:
   - `Slot : Slot`, `Id : string`（`cm1`, `cm2`, ...）, `Order : long`（`OrderOffset` 駆動）
@@ -125,11 +126,11 @@
 ## 4. View アイテム群
 
 1. **`TRPGCharacterPanel`（全体共有 2 ペイン管理パネル）**
-   - **TopBar アイコンボタン（両パネル共通）**: `Grabbable` ON/OFF（手／斜線付き手、ロック中も操作可）・編集モード（鉛筆）・ロック（開いた鍵／閉じた鍵）の正方形アイコンボタン（`assets/icons/*.png` をマニフェスト `assets` 経由でインポート）を配置。右ペインの 4 つ目のタブはコンパクトな固定幅 `DV` タブとし、主要 3 タブ（`ステータス`・`メモ`・`チャットパレット`）の操作領域を広げている。
+   - **TopBar アイコンボタン（両パネル共通）**: `Grabbable` ON/OFF（手／斜線付き手、ロック中も操作可）・編集モード（鉛筆）・ロック（開いた鍵／閉じた鍵）の正方形アイコンボタン（`assets/icons/*.png` をマニフェスト `assets` 経由でインポート）を配置。右ペインのキャラヘッダにはコマ呼び出しアイコンボタン（`BtnSpawnToken` → `Panel/Sel.SpawnToken`、ロック時は非表示）を配置し、4 つ目のタブはコンパクトな固定幅 `DV` タブとしている。
    - **3 段階モード（全員共有）**:
      - **ロック中（ロックボタン ON / `Panel/IsUnlocked = false`）**: 値変更・編集系をすべて停止・非表示にし、キャラ選択・タブ切替・スクロール・グループ折りたたみ・メモ閲覧のみ許可（編集モードは自動で OFF に戻る）。
-     - **通常運用 (`IsLocked = false, IsEditMode = false`)**: セッション中の値操作（数値 `±1`/`±10`・現在値および最大値の直接入力・テキスト値・Bool `ON/OFF`・メモ編集）と閲覧操作のみに絞り込み、構造編集系 UI を非表示・読み取り専用化。キャラヘッダもコンパクト表示（`92px`）になる。
-     - **編集モード (`IsLocked = false, IsEditMode = true`)**: グループ・キャラ・ステータスグループ・ステータスの追加／並べ替え／クライアント別 0.5 秒ダブルクリック保護付き削除／名称変更（入力変更で自動サニタイズ）／色パレット／アイコン D&D／PL 割当（7 枠以上は水平スクロール対応）／GM 限定の公開設定（`公開` / `GM限定` / `PL限定` + `許可PL` 点灯チップ）／チャットパレット（コマンドと `【ラベル】` の 2 分割データ追加・インライン直接編集・並べ替え・0.5 秒保護削除）が可能。通常モードでは空ラベルの `【】` を自動で非表示化する。
+     - **通常運用 (`IsLocked = false, IsEditMode = false`)**: セッション中の値操作（数値 `±1`/`±10`・現在値および最大値の直接入力・テキスト値・Bool `ON/OFF`・メモ編集・GM 限定のキャラ名 `???` トグル）と閲覧操作のみに絞り込み、構造編集系 UI を非表示・読み取り専用化。キャラヘッダもコンパクト表示（`92px`）になる。
+     - **編集モード (`IsLocked = false, IsEditMode = true`)**: グループ・キャラ・ステータスグループ・ステータスの追加／並べ替え／クライアント別 0.5 秒ダブルクリック保護付き削除／名称変更（入力変更で自動サニタイズ）／色パレット／アイコン D&D／PL 割当（7 枠以上は水平スクロール対応）／GM 限定の公開設定（`公開` / `GM限定` / `PL限定` + `許可PL` 点灯チップ、個別ステータス／ステータスグループの `GM` 限定トグル。通常モードでも GM には `GM限定` バッジ、ロック中は `???` バッジを表示）／チャットパレット（コマンドと `【ラベル】` の 2 分割データ追加・インライン直接編集・並べ替え・0.5 秒保護削除）が可能。通常モードでは空ラベルの `【】` を自動で非表示化する。
    - **左リスト＋右ペインの可視性ガード**:
      - `GM限定` / `PL限定` の閲覧制限は左キャラリストだけでなく右ペイン（`DetailRoot`）にも fail-closed 既定値で適用され、キャラ切替時は即座に `SelLocalAllowed` をクリアし権限外クライアントには非公開プレースホルダ（`HiddenPlaceholder`）を表示する。
      - Host の左リスト同期完了後に `LeftViewRev` を進め、`TRPGPlayerConfig` のローカルロール同期完了後に `World/TRPG.LocalRolesRev` を進めることで、`WorldRev` / `PLRev` の順序レースを解消している。
@@ -145,6 +146,20 @@
      - ピッカー内の `自分` ボタン (`Panel/Cmd.SelectMyChr`): 押したクライアント自身の `World/TRPG.IsPL.{n}` / `World/TRPG.IsGM` と `TRPGChr/PLNumber` および閲覧権限（`Visibility` / `AllowedPLs`）を照合し、担当キャラへ自動接続してピッカーを閉じる（PC 担当優先、無ければ GM 担当へフォールバック、複数該当時は押すたびにサイクル）。
    - **シート単位の独立共有状態**: 各シートが `DynamicVariableSpace("Panel", OnlyDirectBinding=true)` で隔離されているため、ワールド内に複数枚配置しても互いに干渉せず、かつ 1 枚のシート内では選択中キャラ・タブ・ロック・編集モード・ピッカー開閉が共有される（他プレイヤーへ手渡して見せる用途に対応）。ロック ON 時は 0-RTT でピッカーと編集 UI を閉じ、Host 側でも `IsEditMode` と `IsPickerOpen` を自動解除して `キャラ選択` ボタンを非表示化する（`Grabbable` アイコンはロック中も操作可能）。
    - 削除されたキャラ ID を参照していた場合は他キャラへ勝手に切り替えず未選択状態へ戻す。
-3. **`TRPGInitiativeTracker`（イニシアチブ表・サンプル）**
-   - `World/TRPG.Chr.List` を走査して各キャラの指定ステータス名（既定 `イニシアチブ`、空入力時は自動フォールバック）を読み出し、降順ソート表示＋ラウンド／現在手番の「次へ」送りができる軽量トラッカー。`GM限定` に加え `PL限定`（`AllowedPLs`）のローカル可視性フィルタにも対応。
+3. **`TRPGCharacterToken`（連携コマ・アクリルスタンド風）**
+   - **配置・生成方式（`World/TRPG.Token.Template` / `World/TRPG.Token.SpawnRoot`）**:
+     - `TRPGTools/CharacterToken/TRPGCharacterToken` は `Token/IsTemplate = true` のテンプレートとして `World/TRPG.Token.Template` を公開する（複製後の実体では `Token/IsTemplate = false` となり WorldDV 名を自動で空にして衝突を防止）。
+     - `TRPGCharacterPanel` / `TRPGCharacterSheet` のキャラヘッダにあるコマ呼び出しボタン（`Panel/Sel.SpawnToken`、閲覧権限・ロック解除チェック付き）を押すと、`World/TRPG.Token.Template` を `World/TRPG.Token.SpawnRoot`（`Root/TRPGTools/Tokens`、未設定時は `RootSlot`）へ複製して `SetSlotActiveSelf(true)` で有効化し、パネル正面（ローカル `(0, -0.12, -0.35)`）へ配置して `Token/IsTemplate = false`・`Token/ChrId = SelectedChrId` を書き込む。
+   - **3D 形状**: 円形ベース（径 `0.19m`）＋**所属グループ色（`ChrGroup/Color`）連動トーラスリング**＋差込溝スロット（`StandeePivot` 内に配置しビルボード回転に追従）＋厚さ `4mm` アクリルフレーム（`0.164×0.164×0.004m`、キャラ色／HP エフェクト連動）＋表裏キャラクター画像クワッド（`0.152×0.152m`、片面描画・Z-fighting 回避オフセット）。`Grabbable(Scalable=true)` により盤面上で掴んで移動・リサイズ可能。
+   - **頭上 HUD（常時ビルボード・動的カード高）**: `LookAtUser(TargetAtLocalUser=true, Invert=true, AroundAxis=true, Axis=[0,1,0], PositionSource="View")` で常時ローカルユーザー正対。`ContentSizeFitter` により表示行（キャラ名／`HideName` 時 PL へ `???`＆GM へ本名＋`???` バッジ・`済`/`GM`/`PL` バッジ・`⚙` ボタン・中立色の状態ピル・主要 2 数値ゲージ `HP`/`MP` 等）に合わせて下端基準で自動伸縮する。
+   - **個別ステータス／グループ `GM限定` 同期**: `Stat1`/`Stat2`/`行動済`/`状態` それぞれについて、自身または親 StatGroup の `IsGMOnly` を 0-RTT ライブ購読し、GM 限定時は PL 側のバー／状態行／行動済表示／クイック操作をすべて非表示＆ガードしつつ、GM には紫の `GM` 印付きで表示する。
+   - **4 大ギミック**:
+     1. **可視性同期（`Public` / `GM限定` / `PL限定`）**: 権限外ユーザーには `Visual.IsActive = false` で完全非表示（fail-closed）。GM や許可 PL に見えている非公開コマは、台座を**半透明グリーン**（`BaseHidden`）へ切り替え、アクスタ本体（立ち絵・背面パネル・フレーム）も半透明＋`GM`/`PL` バッジを表示して視覚的に識別できる。
+     2. **ビルボード切替**: 頭上 HUD は常時ビルボード、アクスタ本体（`StandeePivot`）のビルボードは `StandeeLookRef`＋`BooleanValueDriver<floatQ>` により設定パネルの `ビルボード: ON/OFF`（`Token/BillboardArt`）で切替可能（OFF 時は全クライアントで確実に基準向き `[0,0,0,1]` へリセット）。
+     3. **コマ上クイック操作・設定ポップオーバー（`⚙`）**: `ValueUserOverride<bool>` でユーザーローカル開閉。主要 2 数値の `-1`/`+1`（`int`/`float` 両対応・`Min`/`Max` クランプ＋小数第 3 位倍精度丸め、`GM限定` 時は PL 非表示＆ガード）、`行動済` トグル、参照ステータス名 4 枠（`1:`/`2:`/`済:`/`態:`）の直接編集、ステータス名変更後の手動再同期（`更新` → `Token/Cmd.Refresh`）、およびテンプレートでは非表示かつ 0.5 秒ダブルクリック保護付きの `コマを削除` を備える（公開／GM限定／名前 `???` の切替は管理パネル／手元キャラシ側へ集約）。
+     4. **HP 残量割合エフェクト＆行動済エフェクト**:
+        - **HP (`1:`) 残量割合エフェクト**（最大値表示 ON かつ `Max > 0` のときのみ有効。HP が `GM限定` でも PL にエフェクトのみ表示し、数値は秘匿しつつ負傷・瀕死を視覚伝達）: 50% 超＝キャラ色通常、50% 以下＝黄枠、25% 以下＝赤枠＋立ち絵赤み、0%＝暗転グレー枠＋立ち絵暗転。
+        - **行動済エフェクト**（HP エフェクトと独立して合成）: `行動済 == true`（閲覧可能時）で立ち絵をグレイアウト＋`済` バッジ点灯。
+4. **`TRPGInitiativeTracker`（イニシアチブ表・サンプル）**
+   - `World/TRPG.Chr.List` を走査して各キャラの指定ステータス名（既定 `イニシアチブ`、空入力時は自動フォールバック）を読み出し、降順ソート表示＋ラウンド／現在手番の「次へ」送りができる軽量トラッカー。`GM限定`・`PL限定`（`AllowedPLs`）のローカル可視性フィルタおよび `HideName`（PL へ `???`、GM へ本名＋`???` バッジ）にも対応。
    - コマンド（`ini_root` 宛 `DynamicImpulse`）: `Init/Cmd.Rebuild`（Host 集約再構築）、`Init/Cmd.Reset`（Round 1 / Turn 0 へリセット＋再構築）、`Init/Cmd.NextTurn`（手番送り）。
