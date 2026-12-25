@@ -17,6 +17,7 @@ from uix_helpers import (
     T_MULTI_BOOL,
     T_OBJ_ROOT,
     T_REF_DICT_STR_SLOT,
+    T_STATIC_TEX,
     TEX_PROVIDER_T,
     t_bool_drv,
     t_df,
@@ -339,6 +340,64 @@ def build_chr_template() -> dict:
     b.add_field("StandingImageBack", TEX_PROVIDER_T, None, is_ref=True)
     b.add_field("StandingImageLeft", TEX_PROVIDER_T, None, is_ref=True)
     b.add_field("StandingImageRight", TEX_PROVIDER_T, None, is_ref=True)
+    # External isolated 3D avatar figure master reference, preview texture & normalized bounds
+    b.add_field("FigureSlot", SLOT_T, None, is_ref=True, expose_byname=False)
+    b.add_field("FigurePreview", TEX_PROVIDER_T, None, is_ref=True, expose_byname=False)
+    b.add_field("FigureRev", "int", 0, expose_byname=False)
+    b.add_field("FigureHeight", "float", 0.28, expose_byname=False)
+    b.add_field("FigureBoxSize", "float3", [0.16, 0.28, 0.16], expose_byname=False)
+    b.add_field("FigureBoxCenter", "float3", [0.0, 0.14, 0.0], expose_byname=False)
+    b.add_field("FigureOffset", "float3", [0.0, 0.0, 0.0], expose_byname=False)
+
+    # Built-in 2D StaticTexture2D slots for rendered figure preview, icon & 4-view standing images (pure 2D PNG, CanSave-safe)
+    gen_tex_children = []
+    for slug, slot_nm, dv_px in [
+        ("prev", "TexPreview", "GenPreview"),
+        ("icon", "TexIcon", "GenIcon"),
+        ("front", "TexFront", "GenFront"),
+        ("back", "TexBack", "GenBack"),
+        ("left", "TexLeft", "GenLeft"),
+        ("right", "TexRight", "GenRight"),
+    ]:
+        tk = f"tpl_chr_gtex_{slug}"
+        gen_tex_children.append(
+            {
+                "slot": {"key": f"{tk}_slot", "name": slot_nm},
+                "components": [
+                    {
+                        "key": tk,
+                        "type": T_STATIC_TEX,
+                        "fields": {
+                            "PreferredProfile": "sRGB",
+                            "MipMaps": True,
+                            "WrapModeU": "Clamp",
+                            "WrapModeV": "Clamp",
+                        },
+                    },
+                    {
+                        "key": f"{tk}_url_df",
+                        "type": t_df("Uri"),
+                        "fields": {
+                            "VariableName": f"TRPGChr/{dv_px}Url",
+                            "TargetField": f"$member:{tk}.URL",
+                            "OverrideOnLink": False,
+                        },
+                        "identityFields": ["VariableName"],
+                    },
+                    {
+                        "key": f"{tk}_ref_drv",
+                        "type": t_drv(TEX_PROVIDER_T),
+                        "fields": {
+                            "VariableName": f"TRPGChr/{dv_px}Tex",
+                            "Reference": f"$component:{tk}",
+                            "OverrideOnLink": False,
+                        },
+                        "identityFields": ["VariableName"],
+                    },
+                ],
+            }
+        )
+    b.extra_children.append({"slot": {"key": "tpl_chr_gen_tex", "name": "GeneratedTex"}, "children": gen_tex_children})
 
     # CommandList: child Slot container of TRPGChrCmd entities (split Command + Label)
     b.extra_children.append({"slot": {"key": "tpl_chr_cmd_list", "name": "CommandList"}})

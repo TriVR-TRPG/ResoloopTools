@@ -60,6 +60,8 @@
         "GroupColor": { "mode": "source", "target": "$member:tok_grp_col_vf.Value" },
         "IsHidden": { "mode": "source", "target": "$member:tok_is_hidden_vf.Value" },
         "UseStanding": { "mode": "source", "target": "$member:tok_use_std_vf.Value" },
+        "HasFigure": { "mode": "source", "target": "$member:tok_fig_has_vf.Value" },
+        "FigureHeight": { "mode": "source", "target": "$member:tok_fig_h_vf.Value" },
         "StandingSize": { "mode": "source", "target": "$member:tok_std_size_vf.Value" },
         "ViewSize": { "mode": "source", "target": "$member:tok_view_size_vf.Value" },
         "BillboardArt": { "mode": "source", "target": "$member:tok_bb_art_vf.Value" },
@@ -92,6 +94,7 @@
       "module": "TokenShapeCollider",
       "bindings": {
         "UseStanding": { "mode": "source", "target": "$member:tok_use_std_vf.Value" },
+        "HasFigure": { "mode": "source", "target": "$member:tok_fig_has_vf.Value" },
         "VisualActive": { "mode": "source", "target": "$member:tok_vis_active_vf.Value" },
         "IsTemplate": { "mode": "source", "target": "$member:tok_is_tpl_vf.Value" },
         "StandingTex": { "mode": "source", "target": "$member:tok_tex_sel_drv.TrueTarget" },
@@ -114,6 +117,26 @@
         "ShapeColScale": { "mode": "drive", "target": "$member:tok_shape_scale_drv.Value" },
         "UseShapeCol": { "mode": "drive", "target": "$member:tok_art_shape_col.Enabled" },
         "UseBoxCol": { "mode": "drive", "target": "$member:tok_art_col.Enabled" }
+      }
+    },
+    {
+      "name": "token-figure-sync",
+      "source": "TokenFigureSync.pg",
+      "module": "TokenFigureSync",
+      "bindings": {
+        "IsTemplate": { "mode": "source", "target": "$member:tok_is_tpl_vf.Value" },
+        "FigureMount": { "mode": "source", "target": "$slot:tok_fig_off_pivot" },
+        "FigureIsolatorTpl": { "mode": "source", "target": "$slot:tok_fig_iso_tpl" },
+        "MasterFigureSlot": { "mode": "source", "target": "$member:tok_fig_master_rf.Reference" },
+        "MasterFigureRev": { "mode": "source", "target": "$member:tok_fig_mrev_vf.Value" },
+        "SyncedFigure": { "mode": "source", "target": "$member:tok_fig_slot_rf.Reference" },
+        "SyncedIsolator": { "mode": "source", "target": "$member:tok_fig_iso_rf.Reference" },
+        "SyncedMaster": { "mode": "source", "target": "$member:tok_fig_smaster_rf.Reference" },
+        "SyncedRev": { "mode": "source", "target": "$member:tok_fig_srev_vf.Value" },
+        "NullSlot": { "mode": "source", "target": "$member:tok_null_slot_rf.Reference" },
+        "HasFigure": { "mode": "drive", "target": "$member:tok_fig_has_vf.Value" },
+        "StandeeActive": { "mode": "drive", "target": "$member:tok_fig_standee_md.Value" },
+        "FigureColEnabled": { "mode": "drive", "target": "$member:tok_fig_col.Enabled" }
       }
     }
   ]

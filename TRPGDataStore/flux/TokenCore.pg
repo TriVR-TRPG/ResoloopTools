@@ -55,6 +55,8 @@ in ChrColor: colorX
 in GroupColor: colorX
 in IsHidden: bool
 in UseStanding: bool
+in HasFigure: bool
+in FigureHeight: float
 in StandingSize: float2
 in ViewSize: float2
 in BillboardArt: bool
@@ -235,7 +237,8 @@ where {
     _artH = if UseStanding then _stdH else 0.152;
     ArtSize = Pack_Float2(X=_artW, Y=_artH);
 
-    _visH = if UseStanding then _stdH else 0.164;
+    _figH = if FigureHeight > 0.05 then FigureHeight else 0.28;
+    _visH = if HasFigure then _figH else if UseStanding then _stdH else 0.164;
     _colW = if UseStanding then (if _stdW > 0.08 then _stdW else 0.08) else 0.164;
     _colH = if UseStanding then (if _stdH > 0.08 then _stdH else 0.08) else 0.164;
     ArtColliderSize = Pack_Float3(X=_colW, Y=_colH, Z=0.012);

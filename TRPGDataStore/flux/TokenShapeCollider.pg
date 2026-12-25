@@ -1,6 +1,7 @@
 module TokenShapeCollider
 
 in UseStanding: bool
+in HasFigure: bool
 in VisualActive: bool
 in IsTemplate: bool
 in StandingTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
@@ -49,15 +50,15 @@ where {
     ShapeColScale = Pack_Float3(X=_stdW, Y=_stdH, Z=1.0);
 
     _hasStdTex = not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(StandingTex);
-    _shapeValid = UseStanding and ShapeReady and _hasStdTex and (BuiltTex == StandingTex);
+    _shapeValid = UseStanding and (not HasFigure) and ShapeReady and _hasStdTex and (BuiltTex == StandingTex);
     UseShapeCol = _shapeValid;
-    UseBoxCol = not _shapeValid;
+    UseBoxCol = (not _shapeValid) and (not HasFigure);
 
     // --- Real-client detection (Headless cannot render Camera.RenderToAsset) ---
     _isRealClient = UserHeadOutputDevice(User=LocalUser) != HeadOutputDevice.Headless;
     _metaSz = Unpack_Int2(V=StandingMetaSize);
     _metaReady = (_metaSz.X > 0) and (_metaSz.Y > 0);
-    _needsBuild = (not IsTemplate) and UseStanding and VisualActive and _hasStdTex and _metaReady
+    _needsBuild = (not IsTemplate) and UseStanding and (not HasFigure) and VisualActive and _hasStdTex and _metaReady
         and (LocalFailTex != StandingTex)
         and ((not ShapeReady) or (BuiltTex != StandingTex));
     _lockFree = IsNull<User>(BuilderUser) or ((WorldTimeDouble - LockTime) > 8.0d);
@@ -226,6 +227,7 @@ where {
     FireOnValueChange<bool>(OnlyForUser=HostUser, Value=UseStanding, OnChanged=_clearShapeIfUnused);
     FireOnLocalObjectChange<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(Value=StandingTex, OnChange=_tryBuildShape);
     FireOnLocalValueChange<bool>(Value=UseStanding, OnChange=_tryBuildShape);
+    FireOnLocalValueChange<bool>(Value=HasFigure, OnChange=_tryBuildShape);
     FireOnLocalValueChange<bool>(Value=VisualActive, OnChange=_tryBuildShape);
     FireOnLocalValueChange<int2>(Value=StandingMetaSize, OnChange=_tryBuildShape);
     // Resume / handoff when a standing-tex swap aborted an in-flight build or another client failed/left

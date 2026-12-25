@@ -56,6 +56,46 @@
         "IsLocked": { "mode": "source", "target": "$member:vf_is_locked.Value" },
         "IsEditMode": { "mode": "source", "target": "$member:vf_edit_mode.Value" }
       }
+    },
+    {
+      "name": "figure-capture",
+      "source": "FigureCapture.pg",
+      "module": "FigureCapture",
+      "bindings": {
+        "PanelRoot": { "mode": "source", "target": "$slot:pnl_root" },
+        "IsUnlocked": { "mode": "source", "target": "$member:vf_is_unlocked.Value" },
+        "SelCanView": { "mode": "source", "target": "$member:vf_sel_can_view.Value" },
+        "SelectedChrSlot": { "mode": "source", "target": "$member:rf_sel_chr_slot.Reference" },
+        "FigureIsolatorTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_iso" },
+        "BakeStagingTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_stage" },
+        "CaptureMirrorTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_mirror" },
+        "PhotoBoothTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_booth" },
+        "CaptureState": { "mode": "source", "target": "$member:vf_fig_cap_st.Value" },
+        "CaptureSeq": { "mode": "source", "target": "$member:vf_fig_cap_seq.Value" },
+        "NullSlot": { "mode": "source", "target": "$member:rf_null_slot.Reference" },
+        "CaptureBtnLabel": { "mode": "drive", "target": "$member:dv_fig_cap_lbl.Value" },
+        "CaptureBtnColor": { "mode": "drive", "target": "$member:dv_fig_cap_col.Value" },
+        "PanelCanvasActive": { "mode": "drive", "target": "$member:pnl_fig_canvas_vis_md.Value" }
+      }
+    },
+    {
+      "name": "figure-offset-editor",
+      "source": "FigureOffsetEditor.pg",
+      "module": "FigureOffsetEditor",
+      "bindings": {
+        "PanelRoot": { "mode": "source", "target": "$slot:pnl_root" },
+        "IsUnlocked": { "mode": "source", "target": "$member:vf_is_unlocked.Value" },
+        "SelCanView": { "mode": "source", "target": "$member:vf_sel_can_view.Value" },
+        "SelectedChrSlot": { "mode": "source", "target": "$member:rf_sel_chr_slot.Reference" },
+        "OffsetEditorTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_off_ed" },
+        "FigureIsolatorTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_iso" },
+        "OpenEditorSlot": { "mode": "source", "target": "$member:rf_fig_off_ed.Reference" },
+        "OpenEditorChr": { "mode": "source", "target": "$member:rf_fig_off_ed_chr.Reference" },
+        "EditorReqSeq": { "mode": "source", "target": "$member:vf_fig_off_req.Value" },
+        "EditorReqAction": { "mode": "source", "target": "$member:vf_fig_off_act.Value" },
+        "NullSlot": { "mode": "source", "target": "$member:rf_null_slot.Reference" },
+        "PosBtnColor": { "mode": "drive", "target": "$member:dv_fig_pos_col.Value" }
+      }
     }
   ]
 }
