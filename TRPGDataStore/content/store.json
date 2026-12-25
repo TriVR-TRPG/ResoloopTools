@@ -274,14 +274,6 @@
               ]
             },
             {
-              "key": "rf_dup_req_slot",
-              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
-            },
-            {
-              "key": "rf_dup_req_parent",
-              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
-            },
-            {
               "key": "rf_store_null_slot",
               "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
             },
@@ -12981,6 +12973,47 @@
               ]
             }
           ]
+        },
+        {
+          "slot": {
+            "key": "tpl_dup_req",
+            "name": "TplDupReq"
+          },
+          "components": [
+            {
+              "key": "tpl_dr_space",
+              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+              "fields": {
+                "SpaceName": "DupReq",
+                "OnlyDirectBinding": true
+              },
+              "identityFields": [
+                "SpaceName"
+              ]
+            },
+            {
+              "key": "tpl_dr_src",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "DupReq/Src",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
+              "key": "tpl_dr_par",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "DupReq/Parent",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -13002,6 +13035,12 @@
           ]
         }
       ]
+    },
+    {
+      "slot": {
+        "key": "store_dup_queue",
+        "name": "DupQueue"
+      }
     },
     {
       "slot": {

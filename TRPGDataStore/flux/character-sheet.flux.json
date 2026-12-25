@@ -119,7 +119,6 @@
         "StandingHost": { "mode": "source", "target": "$slot:pnl_standing_host" },
         "TplVariantChip": { "mode": "source", "target": "$slot:pnl_tpl_var_chip" },
         "TplChrStanding": { "mode": "source", "target": "$slot:pnl_tpl_chr_standing" },
-        "ActionSlot": { "mode": "source", "target": "$member:rf_act_slot.Reference" },
         "DelTarget": { "mode": "source", "target": "$member:rf_del_target.Reference" },
         "DelTime": { "mode": "source", "target": "$member:vf_del_time.Value" },
         "NullSlot": { "mode": "source", "target": "$member:rf_null_slot.Reference" },

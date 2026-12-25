@@ -61,10 +61,12 @@ where {
                         if not IsNull<Slot>(_vSlot) then impulse {
                             _vId <- _vSlot->~read<string>("TRPGChrVar/Id").Value;
                             if StringLength(A=_vId) > 0 then impulse {
-                                _vName <- _vSlot->~read<string>("TRPGChrVar/Name").Value;
+                                _vNameRaw = _vSlot->~read<string>("TRPGChrVar/Name").Value;
+                                _vName <- if IsNull<string>(_vNameRaw) then "" else _vNameRaw;
                                 _condStatName <- _vSlot->~read<string>("TRPGChrVar/CondStatName").Value;
                                 _condOp <- _vSlot->~read<int>("TRPGChrVar/CondOp").Value;
-                                _condVal <- _vSlot->~read<string>("TRPGChrVar/CondValue").Value;
+                                _condValRaw = _vSlot->~read<string>("TRPGChrVar/CondValue").Value;
+                                _condVal <- if IsNull<string>(_condValRaw) then "" else _condValRaw;
 
                                 // Resolve target Stat by Name or SafeName
                                 _foundStat <- NullSlot;
@@ -101,7 +103,8 @@ where {
                                 // 0:= 1:!= 2:>= 3:<= 4:> 5:< 6:%<= 7:%< 8:%>= 9:%> 10:Contains 11:!Contains 12:NonEmpty 13:Empty 14:ON 15:OFF
                                 _matched <- false;
                                 if not IsNull<Slot>(_foundStat) then impulse {
-                                    _strVal <- _foundStat->~read<string>("TRPGChrStat/ValueText").Value;
+                                    _strValRaw = _foundStat->~read<string>("TRPGChrStat/ValueText").Value;
+                                    _strVal <- if IsNull<string>(_strValRaw) then "" else _strValRaw;
                                     _isNum = (_stType == 0) or (_stType == 4);
                                     _isBool = (_stType == 3);
 
@@ -118,31 +121,38 @@ where {
                                     };
 
                                     _pNum = Parse_Double(Str=_condVal);
+                                    _numValid = _pNum.IsParsed and (not IsNaN_Double(Value=_pNum.Value)) and (not IsInfinity_Double(Value=_pNum.Value));
                                     _pBool = Parse_Bool(Str=_condVal);
                                     _bTgt = if _pBool.IsParsed then _pBool.Value
-                                        else ((_condVal == "1") or (_condVal == "ON") or (_condVal == "on"));
+                                        else ((_condVal == "1") or (_condVal == "ON") or (_condVal == "on") or (_condVal == "On"));
                                     _bValid = _pBool.IsParsed or (_condVal == "1") or (_condVal == "0")
-                                        or (_condVal == "ON") or (_condVal == "on") or (_condVal == "OFF") or (_condVal == "off");
+                                        or (_condVal == "ON") or (_condVal == "on") or (_condVal == "On")
+                                        or (_condVal == "OFF") or (_condVal == "off") or (_condVal == "Off");
 
+                                    _eps = 0.00001d;
                                     _diff = _numVal - _pNum.Value;
                                     _absDiff = if _diff < 0.0d then (0.0d - _diff) else _diff;
-                                    _pct = if _numMax > 0.0d then ((_numVal / _numMax) * 100.0d) else 0.0d;
-                                    _hasPct = _isNum and (_numMax > 0.0d) and _pNum.IsParsed;
+                                    _pct = if _numMax > 0.0d then ((_numVal * 100.0d) / _numMax) else 0.0d;
+                                    _hasPct = _isNum and (_numMax > 0.0d) and _numValid;
 
-                                    _eqHit = if _isNum then (_pNum.IsParsed and (_absDiff <= 0.00001d))
+                                    _eqHit = if _isNum then (_numValid and (_absDiff <= _eps))
                                         else if _isBool then (_bValid and (_boolVal == _bTgt))
                                         else (_strVal == _condVal);
 
+                                    _neqHit = if _isNum then (_numValid and (_absDiff > _eps))
+                                        else if _isBool then (_bValid and (_boolVal != _bTgt))
+                                        else (_strVal != _condVal);
+
                                     _matched <- if _condOp == 0 then _eqHit
-                                        else if _condOp == 1 then (not _eqHit)
-                                        else if _condOp == 2 then (_isNum and _pNum.IsParsed and (_numVal >= _pNum.Value))
-                                        else if _condOp == 3 then (_isNum and _pNum.IsParsed and (_numVal <= _pNum.Value))
-                                        else if _condOp == 4 then (_isNum and _pNum.IsParsed and (_numVal > _pNum.Value))
-                                        else if _condOp == 5 then (_isNum and _pNum.IsParsed and (_numVal < _pNum.Value))
-                                        else if _condOp == 6 then (_hasPct and (_pct <= _pNum.Value))
-                                        else if _condOp == 7 then (_hasPct and (_pct < _pNum.Value))
-                                        else if _condOp == 8 then (_hasPct and (_pct >= _pNum.Value))
-                                        else if _condOp == 9 then (_hasPct and (_pct > _pNum.Value))
+                                        else if _condOp == 1 then _neqHit
+                                        else if _condOp == 2 then (_isNum and _numValid and (_numVal >= (_pNum.Value - _eps)))
+                                        else if _condOp == 3 then (_isNum and _numValid and (_numVal <= (_pNum.Value + _eps)))
+                                        else if _condOp == 4 then (_isNum and _numValid and (_numVal > (_pNum.Value + _eps)))
+                                        else if _condOp == 5 then (_isNum and _numValid and (_numVal < (_pNum.Value - _eps)))
+                                        else if _condOp == 6 then (_hasPct and (_pct <= (_pNum.Value + _eps)))
+                                        else if _condOp == 7 then (_hasPct and (_pct < (_pNum.Value - _eps)))
+                                        else if _condOp == 8 then (_hasPct and (_pct >= (_pNum.Value - _eps)))
+                                        else if _condOp == 9 then (_hasPct and (_pct > (_pNum.Value + _eps)))
                                         else if _condOp == 10 then ((StringLength(A=_condVal) > 0) and Contains(Str=_strVal, Substring=_condVal))
                                         else if _condOp == 11 then ((StringLength(A=_condVal) > 0) and (not Contains(Str=_strVal, Substring=_condVal)))
                                         else if _condOp == 12 then (StringLength(A=_strVal) > 0)
@@ -174,11 +184,7 @@ where {
                                         };
                                     };
                                     if StringLength(A=_effStd) == 0 then impulse {
-                                        _hasAnyStd = (not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_vSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>("TRPGChrVar/StandingImage").Value))
-                                            or (not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_vSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>("TRPGChrVar/StandingImageBack").Value))
-                                            or (not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_vSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>("TRPGChrVar/StandingImageLeft").Value))
-                                            or (not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_vSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>("TRPGChrVar/StandingImageRight").Value));
-                                        if _hasAnyStd then impulse {
+                                        if not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_vSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>("TRPGChrVar/StandingImage").Value) then impulse {
                                             _effStd <- _vId;
                                         };
                                     };

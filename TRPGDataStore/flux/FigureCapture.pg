@@ -507,7 +507,7 @@ where {
                     _boothCamSlot <- FindChildByName(Instance=_booth, Name="BoothCam", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
                     _boothCam <- _booth->~read<FrooxEngine.Camera>("CapBooth/Cam").Value;
 
-                    _pPx <- if _photoChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+                    _pPx <- if _photoChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
                     _fhRaw = _photoChr->~read<float>(ConcatenateString(_pPx, "/FigureHeight")).Value;
                     _fh = if _fhRaw > 0.02 then _fhRaw else 0.28;
                     _fbs = Unpack_Float3(V=_photoChr->~read<float3>(ConcatenateString(_pPx, "/FigureBoxSize")).Value);
@@ -666,6 +666,12 @@ where {
                                         _photoChr->~write(ConcatenateString(_pPx, "/Image"), _genTex);
                                     };
                                 };
+                                _destroyPhotoBooth;
+                                if CaptureSeq == _mySeq then impulse {
+                                    CaptureState <- 0;
+                                };
+                            }
+                            | OnFailed |> impulse {
                                 _destroyPhotoBooth;
                                 if CaptureSeq == _mySeq then impulse {
                                     CaptureState <- 0;
@@ -896,7 +902,7 @@ where {
                                                                         _colH = if _figH > 0.08 then _figH else 0.08;
                                                                         _colD = if _figD > 0.08 then _figD else 0.08;
 
-                                                                        _aPx <- if _targetChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+                                                                        _aPx <- if _targetChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
                                                                         _oldMaster <- _targetChr->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
                                                                         _curRev <- _targetChr->~read<int>(ConcatenateString(_aPx, "/FigureRev")).Value;
 
@@ -983,6 +989,8 @@ where {
                             } else impulse {
                                 _showFail;
                             };
+                        } else if CaptureSeq == _mySeq then impulse {
+                            CaptureState <- 0;
                         };
                     };
                 });
@@ -994,7 +1002,7 @@ where {
     switch ~receive("Panel/Cmd.GenStandingFromFigure")
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and _isRealClient and (CaptureState == 0) and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
-            _aPx <- if SelectedChrSlot->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _aPx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
             _oldMaster <- SelectedChrSlot->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
             if not IsNull<Slot>(_oldMaster) then impulse {
                 _mySeq <- CaptureSeq + 1;
@@ -1017,7 +1025,7 @@ where {
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
             PanelRoot->~trigger("Panel/Cmd.OffsetClose");
-            _aPx <- if SelectedChrSlot->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _aPx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
             _oldMaster <- SelectedChrSlot->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
             _curRev <- SelectedChrSlot->~read<int>(ConcatenateString(_aPx, "/FigureRev")).Value;
             SelectedChrSlot->~write(ConcatenateString(_aPx, "/FigureSlot"), NullSlot);

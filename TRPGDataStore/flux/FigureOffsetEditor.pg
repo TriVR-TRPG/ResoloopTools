@@ -54,7 +54,7 @@ where {
         if (EditorReqAction == 2) or (not IsNull<Slot>(OpenEditorSlot)) then impulse {
             _closeEditorHost;
         } else if (EditorReqAction == 1) and IsUnlocked and (not IsNull<Slot>(SelectedChrSlot)) and (not IsNull<Slot>(OffsetEditorTpl)) and (not IsNull<Slot>(FigureIsolatorTpl)) then impulse {
-            _ePx <- if SelectedChrSlot->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _ePx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
             _masterFig <- SelectedChrSlot->~read<Slot>(ConcatenateString(_ePx, "/FigureSlot")).Value;
             _chrId <- SelectedChrSlot->~read<string>(ConcatenateString(_ePx, "/Id")).Value;
             if (not IsNull<Slot>(_masterFig)) and (_chrId != "") then impulse {
@@ -123,7 +123,7 @@ where {
     // Shared fine-tune nudge helper (5mm step, XZ clamped to [-0.20, +0.20], Y strictly 0)
     _applyNudge = impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(OpenEditorChr)) then impulse {
-            _ePx <- if OpenEditorChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _ePx <- if OpenEditorChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
             _cur = Unpack_Float3(V=OpenEditorChr->~read<float3>(ConcatenateString(_ePx, "/FigureOffset")).Value);
             _nxRaw = Cast_double_To_float(Input=Round_Double(N=(Cast_float_To_double(Input=_cur.X + _dx) * 1000.0d)) / 1000.0d);
             _nzRaw = Cast_double_To_float(Input=Round_Double(N=(Cast_float_To_double(Input=_cur.Z + _dz) * 1000.0d)) / 1000.0d);
@@ -167,7 +167,7 @@ where {
     switch ~receive("Panel/Cmd.OffsetReset")
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(OpenEditorChr)) then impulse {
-            _ePx <- if OpenEditorChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _ePx <- if OpenEditorChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
             OpenEditorChr->~write(ConcatenateString(_ePx, "/FigureOffset"), Pack_Float3(X=0.0, Y=0.0, Z=0.0));
         };
     };

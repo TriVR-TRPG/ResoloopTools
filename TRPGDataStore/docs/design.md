@@ -66,7 +66,7 @@
   - `NameKana : string`, `Url : Uri`, `Memo : string`
   - **デフォルト外見セット**: `Image : IAssetProvider<ITexture2D>`（正方形アイコン画像）, `StandingImage` / `StandingImageBack` / `StandingImageLeft` / `StandingImageRight : IAssetProvider<ITexture2D>`（4 面図立ち絵）, `FigureSlot : Slot`, `FigurePreview : IAssetProvider<ITexture2D>`, `FigureRev : int`, `FigureHeight : float`, `FigureBoxSize : float3`, `FigureBoxCenter : float3`, `FigureOffset : float3`, `HasStateColor : bool`（既定 `false`）, `StateColor : colorX`
   - **差分セット＆手番管理**:
-    - `VariantList : Slot`（子 `ChrVariant` 群の親、`Order` 昇順＝左ほど高優先度）
+    - `VariantList : Slot`（子 `ChrVariant` 群の親、`Order` 昇順＝上ほど高優先度）
     - `TurnState : int`（`0: なし(空・デフォルト・手番円非表示)`, `1: 未行動 [青]`, `2: 手番 [緑]`, `3: 行動済み [黒]`、`TRPGCharacterPanel` / `TRPGCharacterSheet` / `TRPGCharacterToken` / `TRPGInitiativeTracker` で同期）
     - **解決済み有効出力（`VariantEvaluator.pg` が Host で計算・変化時のみ書き出し）**: `EffIconId : string`, `EffStandingId : string`, `EffFigureId : string`（ID ルーティング方式：未設定ならデフォルト `Chr.Id` へフォールバック。各 View は `World/TRPG.Chr.ById.{Eff*Id}.*` を 0-RTT 直結）, `EffHasStateColor : bool`, `EffStateColor : colorX`, `EffVariantId : string`, `EffVariantName : string`
   - `CommandList : Slot`（子 `ChrCmd` 群の親、チャットパレット）
@@ -79,9 +79,9 @@
   - `HideTokenHud : bool`（`true` 時、連携コマ `TRPGCharacterToken` の頭上パネル `OverheadPivot` を非表示にする。既定 `false`）
   - `AllowedPLs : SyncFieldList<int>`（`ValueList<int>.Values` 参照、`Restricted` 時に閲覧を許可する PL 番号リスト。GM は常に閲覧可）
 - **`ChrVariant`**（見た目差分セット、ローカル空間 `TRPGChrVar` + `ById` 公開のみ、`Chr` と共通の `GeneratedTex` 6 枠を持つ）:
-  - `Slot : Slot`, `Id : string`（`v1`, `v2`, ...）, `Name : string`, `Order : long`（優先度順、`OrderOffset` 駆動）
+  - `Slot : Slot`, `Id : string`（`v<n>_<8hex>` 形式の衝突防止 ID）, `Name : string`, `Order : long`（優先度順、`OrderOffset` 駆動）
   - **単一自動切替条件**: `CondStatName : string`（対象ステータス名、`Name` または `SafeName` で照合）, `CondOp : int`（全 16 演算子: `0:=`, `1:≠`, `2:>=`, `3:<=`, `4:>`, `5:<`, `6:%<=`, `7:%<`, `8:%>=`, `9:%>`, `10:含む`, `11:!含む`, `12:非空`, `13:空`, `14:ON`, `15:OFF`）, `CondValue : string`（比較値 A）, `CondMatched : bool`（Host 評価結果）, `ResolvedStatType : int`（`-1` 未検出 / `0..4` ステータス型）
-  - **上書き外見要素（`null` / `HasStateColor=false` は未設定扱いとなり、次に優先度の高い条件一致セット → 最終的にデフォルトセットへ要素単位でカスケードフォールバック。立ち絵は 4 面まとめて 1 ユニット扱い）**: `Image`, `StandingImage` / `StandingImageBack` / `StandingImageLeft` / `StandingImageRight`, `FigureSlot`, `FigurePreview`, `FigureRev`, `FigureHeight`, `FigureBoxSize`, `FigureBoxCenter`, `FigureOffset`, `HasStateColor`, `StateColor`
+  - **上書き外見要素（`null` / `HasStateColor=false` は未設定扱いとなり、次に優先度の高い条件一致セット → 最終的にデフォルトセットへ要素単位でカスケードフォールバック。立ち絵は正面 `StandingImage != null` を基準に 4 面まとめて 1 ユニット扱い）**: `Image`, `StandingImage` / `StandingImageBack` / `StandingImageLeft` / `StandingImageRight`, `FigureSlot`, `FigurePreview`, `FigureRev`, `FigureHeight`, `FigureBoxSize`, `FigureBoxCenter`, `FigureOffset`, `HasStateColor`, `StateColor`
   - **作成時自動プリセット**: 新規キャラ作成（`AddChr`）時に HP プリセット 3 セットを優先度順で自動付与する（優先度 1 `戦闘不能`: `HP <= 0` 暗灰、優先度 2 `瀕死`: `HP %<= 25` 赤、優先度 3 `負傷`: `HP %<= 50` 黄）。
   - **評価エンジン（`VariantEvaluator.pg`）**: `HostUser` 専任で `AsyncWhile`（0.25 秒周期）＋`Revision` 変更＋`TRPGChr/Cmd.EvalVariants` による即時評価を行い、GM 限定ステータス参照も秘匿せず全員同期する。変化があった出力フィールドのみ書き出し、待機時のネットワーク負荷を抑える。
 - **`ChrCmd`**（チャットパレット行、ローカル空間 `TRPGChrCmd` + `ById` 公開のみ）:
@@ -100,7 +100,7 @@
 | --- | --- | --- |
 | `TRPGChr/Cmd.AddGroup` | *(なし)* | `ChrGroup` テンプレートを複製・ID 採番・`ById` 登録・`Revision++` |
 | `TRPGChr/Cmd.AddChr` | `groupSlot` | 対象グループへ `Chr` 追加（通常作成時は HP プリセット差分 3 種を自動付与、`Template` 設定時はそれを複製し配下 ID も再帰採番）・`Revision++` |
-| `TRPGChr/Cmd.DuplicateChr` | `chrSlot` | 既存 `Chr` を丸ごと複製し全子要素（`ChrVariant` 含む）の ID を再採番（ビジーガード付き）・`Revision++` |
+| `TRPGChr/Cmd.DuplicateChr` | `chrSlot` | 既存 `Chr` を丸ごと複製し全子要素（`ChrVariant` 含む）の ID を再採番、`TurnState` を `0` へ初期化（Host 側 `DupQueue` による順次直列消化）・`Revision++` |
 | `TRPGChr/Cmd.AddStatGroup` | `chrSlot` | 対象キャラへ `StatGroup` 追加・`Revision++` |
 | `TRPGChr/Cmd.AddCommand` | `chrSlot` | 対象キャラの `CommandList` へ `ChrCmd` 追加・`ById` 登録・クライアント別 `TRPGChrStore/LastCreated` へ返却・`Revision++` |
 | `TRPGChr/Cmd.AddVariant` | `chrSlot` | 対象キャラの `VariantList` へ `ChrVariant` 追加・`ById` 登録・`Revision++` |
@@ -177,17 +177,17 @@
        - 立ち絵の透過余白で誤って掴んだりクリックしたりしないよう、独立 ProtoFlux モジュール `TokenShapeCollider` により画像の不透明シルエットに合わせた `BoxArrayMesh` + `MeshCollider`（`ArtShapeCollider`、スケールを `[ArtW, ArtH, 1.0]` に 0-RTT 追従・厚さ `0.012m`）を自動生成する。
        - 実クライアント（`UserHeadOutputDevice != Headless`）1 名が分散先着ロック（`BuilderUser` + 8 秒タイムアウト）を取得し、台座内部の不可視マイクロブース（`ProbeBooth`、`ValueUserOverride<bool>` で撮影クライアントのみ数フレーム有効・`SelectiveRender`・`Orthographic`・`ClearColor=(0,0,0,0)`）で `32×32` 透過 PNG（`Cutout`, `AlphaCutoff=0.08`）を撮影→`StaticTexture2D(Readable=true)` + `AssetLoader<Texture2D>` で読み込み→水平スキャンライン RLE 圧縮で連続不透明スパンを `BoxArrayMesh` の `Points`/`Sizes` へ格納して全クライアントに同期する（完了後に一時 URL・ブース・ロックを即時解放）。
        - 生成完了まで、または立ち絵クリア／未ロード／ヘッドレスのみ／全透明画像時は 0-RTT で通常の `BoxCollider`（`ArtCollider`）へ自動フォールバックし、立ち絵解除・テンプレート時は Host 側で配列を自動クリアして常に掴める状態を保証する（設定パネルの `更新` ボタンで手動再スキャンも可能）。
-     - **立ち絵なし（アイコンフォールバック）**: 従来通り厚さ `4mm` アクリルフレーム（`0.164×0.164×0.004m`、キャラ色／HP エフェクト連動）＋暗背景パネル＋正方形アイコン画像（`0.152×0.152m`、表裏 Z 間隔 `±2.4mm`）および `BoxCollider` を表示する。
-     - **3D アバターフィギュア同期表示（`TokenFigureSync.pg` / 撮影はパネル＆キャラシの立ち絵タブ）**:
-       - **外部隔離＋キャラデータ同期（`World/TRPG.Figure.Root`）**: 撮影・位置調整・削除・4 面図生成 UI はコマには持たせず、`TRPGCharacterPanel` / `TRPGCharacterSheet` 共通の「立ち絵」タブ下部（`Figure3DBar`、ロック解除中かつ閲覧可能時に操作可）へ集約し、共通 ProtoFlux モジュール `FigureCapture.pg` / `FigureOffsetEditor.pg` で処理する。撮影した 3D フィギュア原本（非アクティブ・使い捨て `ObjectRoot` 隔離）は `TRPGDataStore` 外の専用コンテナ（`Root/TRPGTools/Figures` = `World/TRPG.Figure.Root`、未設定時は `RootSlot`）に格納し、`TRPGDataStore` 側の `Chr` には参照と正規化メタ情報（`FigureSlot`, `FigurePreview`, `FigureRev`, `FigureHeight`, `FigureBoxSize`, `FigureBoxCenter`, `FigureOffset`）および純粋 2D PNG 格納用の `GeneratedTex`（`TexPreview`, `TexIcon`, `TexFront`, `TexBack`, `TexLeft`, `TexRight`）を保持・同期する。これにより、他人の `SimpleAvatarProtection` が `TRPGDataStore` のインベントリ保存（`ItemHelper.CanSave`）を阻害せず、生成されたアイコン・4 面図立ち絵は 2D 画像として次回セッションへそのまま持ち越せる。
+     - **立ち絵なし（アイコンフォールバック）**: 従来通り厚さ `4mm` アクリルフレーム（`0.164×0.164×0.004m`、キャラ色／状態カラー連動）＋暗背景パネル＋正方形アイコン画像（`0.152×0.152m`、表裏 Z 間隔 `±2.4mm`）および `BoxCollider` を表示する。
+     - **3D アバターフィギュア同期表示（`TokenFigureSync.pg` / 撮影はパネル＆キャラシの「外見」タブ）**:
+       - **外部隔離＋セット別キャラデータ同期（`World/TRPG.Figure.Root`）**: 撮影・位置調整・削除・4 面図生成 UI はコマには持たせず、`TRPGCharacterPanel` / `TRPGCharacterSheet` 共通の「外見」タブ下部（`Figure3DBar`、ロック解除中かつ閲覧可能時に操作可）へ集約し、共通 ProtoFlux モジュール `FigureCapture.pg` / `FigureOffsetEditor.pg` で選択中セット（デフォルト `Chr` または差分 `ChrVariant`）に対して処理する。撮影した 3D フィギュア原本（非アクティブ・使い捨て `ObjectRoot` 隔離）は `TRPGDataStore` 外の専用コンテナ（`Root/TRPGTools/Figures` = `World/TRPG.Figure.Root`、未設定時は `RootSlot`）に格納し、`TRPGDataStore` 側の対象セットには参照と正規化メタ情報（`FigureSlot`, `FigurePreview`, `FigureRev`, `FigureHeight`, `FigureBoxSize`, `FigureBoxCenter`, `FigureOffset`）および純粋 2D PNG 格納用の `GeneratedTex`（`TexPreview`, `TexIcon`, `TexFront`, `TexBack`, `TexLeft`, `TexRight`）を保持・同期する。これにより、他人の `SimpleAvatarProtection` が `TRPGDataStore` のインベントリ保存（`ItemHelper.CanSave`）を阻害せず、生成されたアイコン・4 面図立ち絵は 2D 画像として次回セッションへそのまま持ち越せる。
        - **パネル起動の専用 3D 位置調整エディタ（XZ 水平前後左右専用・上下 Y ロック）**:
-         - コマには調整 UI を内蔵せず、管理パネル／手元キャラシの立ち絵タブ下部にある「`位置調整`」ボタン（`Panel/Cmd.ToggleOffsetEditor`、3D フィギュア設定済かつロック解除時のみ表示）から、パネル手前に独立した専用エディタ（`OffsetEditorTemplate` → `Root/TRPGTools/Figures` 配下に展開、`Grabbable` で自由に持ち運び・拡大可能）をポップアップ表示する。
+         - コマには調整 UI を内蔵せず、管理パネル／手元キャラシの「外見」タブ下部にある「`位置調整`」ボタン（`Panel/Cmd.ToggleOffsetEditor`、3D フィギュア設定済かつロック解除時のみ表示）から、パネル手前に独立した専用エディタ（`OffsetEditorTemplate` → `Root/TRPGTools/Figures` 配下に展開、`Grabbable` で自由に持ち運び・拡大可能）をポップアップ表示する。
          - エディタ上段にはコマと同デザインのプレビュー台座（中心十字ガイド＋正面 `-Z` マーカー＋キャラ色リング）と 3D フィギュア複製が載り、モデル自体に `Slider(Range=[0.40, 0.0, 0.40], DontDrive=true)` を付与して**VR／デスクトップから直接掴んで前後左右（XZ 平面のみ、上下 Y は完全ロック）へドラッグ**できる。下段の操作パネルでは現在オフセット値（`Float3ToFloat2SwizzleDriver` によるリアルタイム表示）・十字微調整ボタン（`↑ 奥` / `↓ 手前` / `← 左` / `→ 右`、5mm 刻み）・`中央 (0)` リセット・`×` 閉じるを提供する。
-         - 調整結果は `DynamicField<float3>` 経由で `World/TRPG.Chr.ById.<id>.FigureOffset` へリアルタイム同期され、盤面上の同一キャラの全コマ（`FigureOffsetPivot` および `FigureCollider`）へ 0-RTT で即時反映される。新規撮影・3D 削除時は自動で `(0, 0, 0)` へリセットされ、キャラ切替・ロック・撮影開始・削除・セッション起動時にはエディタを自動クローズする。
+         - 調整結果は `DynamicField<float3>` 経由で対象セットの `World/TRPG.Chr.ById.<id>.FigureOffset` へリアルタイム同期され、盤面上の同一キャラの全コマ（`FigureOffsetPivot` および `FigureCollider`）へ 0-RTT で即時反映される。新規撮影・3D 削除時は自動で `(0, 0, 0)` へリセットされ、キャラ／セット切替・ロック・撮影開始・削除・セッション起動時にはエディタを自動クローズする。
        - **3D フィギュアプレビュー写真＆アイコン／4 面図立ち絵の自動・手動生成**:
-         - 3D フィギュア撮影完了直後、地下オフスクリーン撮影ブース（`PhotoBoothTemplate`、平行投影透過 `Camera` + `SelectiveRender` + 3 灯ローカル `PointLight`）で `512×512` 透過 PNG の正面プレビュー写真を自動撮影し、立ち絵タブ下部の `84×84` サムネイル枠（`FigurePreview`）に表示する。
-         - 撮影時点でそのキャラの立ち絵 4 面（`正面`/`背面`/`左`/`右`）がすべて未設定の場合は、続けて背面・左・右も自動撮影して 4 面図立ち絵へ自動登録する（1 面でも既存の立ち絵がある場合は上書きせずプレビューのみ更新）。
-         - 撮影時点でそのキャラのアイコン画像（`TRPGChr/Image`）も未設定の場合は、`256×256` 透過 PNG のアイコンを自動撮影して登録する（縦長ヒューマノイド形状では胸〜頭頂のバストアップ顔寄り構図、横長・コンパクト形状では全体正面構図へ自動切替。既にアイコンが設定されている場合は上書きしない）。
+         - 3D フィギュア撮影完了直後、地下オフスクリーン撮影ブース（`PhotoBoothTemplate`、平行投影透過 `Camera` + `SelectiveRender` + 3 灯ローカル `PointLight`）で `512×512` 透過 PNG の正面プレビュー写真を自動撮影し、「外見」タブ下部の `84×84` サムネイル枠（`FigurePreview`）に表示する。
+         - 撮影時点で対象セットの立ち絵 4 面（`正面`/`背面`/`左`/`右`）がすべて未設定の場合は、続けて背面・左・右も自動撮影して 4 面図立ち絵へ自動登録する（1 面でも既存の立ち絵がある場合は上書きせずプレビューのみ更新）。
+         - 撮影時点で対象セットのアイコン画像（`Image`）も未設定の場合は、`256×256` 透過 PNG のアイコンを自動撮影して登録する（縦長ヒューマノイド形状では胸〜頭頂のバストアップ顔寄り構図、横長・コンパクト形状では全体正面構図へ自動切替。既にアイコンが設定されている場合は上書きしない）。
          - 3D フィギュア設定済の状態で「`4面図生成`」（`Panel/Cmd.GenStandingFromFigure`）ボタンを押すと、保存済み 3D フィギュアから 4 面図立ち絵を手動で生成・上書きできる（アイコンは維持）。これにより、`3D削除` や保護付きアバター所有者の退室時にもコマが自動生成された 4 面図立ち絵の 2D アクスタへシームレスにフォールバックする。
        - **5 秒カウントダウン＆全身プレビューミラー・水平視点ガイド・撮影中パネル一時非表示**: 「`3D撮影 (5秒)`」を押すと、撮影者ローカルのみに表示される全身ミラー（`CameraPortal(Mode=Mirror)` + `RenderTextureProvider` + `ReflectionMaterial`、身長に合わせてサイズ・距離を自動調整）と、目線の高さにリアルタイム追従する半透明の水平視点・正面ガイドライン（黄色ライン＋中央レティクル）およびカウントダウンバナーがユーザー正面に 5 秒間出現する。また、ボタンを押したパネル自身の `pnl_canvas` をカウントダウン〜ベイク完了まで撮影者ローカルのみ自動で一時非表示（`PanelCanvasActive` → `ValueMultiDriver<bool>`）にし、ミラーが UIX パネルの向こう側へ隠れるのを防ぐ（完了後に自動再表示）。
        - **2 パス静止ベイクによるポーズ保持＋マテリアル独立化**:
@@ -205,5 +205,5 @@
         - **手番状態 (`TRPGChr/TurnState`)**: 既定 `0: なし` では非表示とし、`1〜3` のとき台座最内周の 50% 透過**手番サークル (`TurnCircle`)** に 青(`1: 未行動`) / 緑(`2: 手番`) / 黒(`3: 行動済`) を表示し、頭上 HUD に `番`（緑）/ `済`（暗灰）バッジを表示する。
 4. **`TRPGInitiativeTracker`（イニシアチブ表・サンプル）**
    - `World/TRPG.Chr.List` を走査して各キャラの指定ステータス名（既定 `イニシアチブ`、空入力時は自動フォールバック）を読み出し、降順ソート表示＋ラウンド／現在手番の「次へ」送りができる軽量トラッカー。`GM限定`・`PL限定`（`AllowedPLs`）のローカル可視性フィルタおよび `HideName`（PL へ `???`、GM へ本名＋`???` バッジ）にも対応。
-   - **手番状態 (`TRPGChr/TurnState`) 自動連動**: `Init/Cmd.Reset` 時に先頭キャラを `2: 手番 [緑]`・それ以外を `1: 未行動 [青]` へ一括設定し、`Init/Cmd.NextTurn` 時に前手番キャラを `3: 行動済 [黒]`・次手番キャラを `2: 手番 [緑]` へ自動更新する（ラウンド折り返し時は先頭を `2: 手番 [緑]`・それ以外を `1: 未行動 [青]` へリセット）。
+   - **手番状態 (`TRPGChr/TurnState`) 自動連動**: `Init/Cmd.Reset` 時に先頭キャラを `2: 手番 [緑]`・それ以外を `1: 未行動 [青]` へ一括設定し、`Init/Cmd.NextTurn` 時に前手番キャラを `3: 行動済 [黒]`・次手番キャラを `2: 手番 [緑]` へ自動更新する（ラウンド折り返し時は先頭を `2: 手番 [緑]`・それ以外を `1: 未行動 [青]` へリセット）。リスト再構築時は手番キャラ `ActiveChrId` へ `TurnIdx` を自動追従し、手番キャラ自身が削除された場合のみ新たな手番キャラへ `TurnState` を同期する。
    - コマンド（`ini_root` 宛 `DynamicImpulse`）: `Init/Cmd.Rebuild`（Host 集約再構築）、`Init/Cmd.Reset`（Round 1 / Turn 0 へリセット＋再構築＋`TurnState` 初期化）、`Init/Cmd.NextTurn`（手番送り＋`TurnState` 自動更新）。

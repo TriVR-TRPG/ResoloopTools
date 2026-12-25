@@ -147,7 +147,7 @@ where {
     // Condition text row visibility (neutral styling; no warning color effect)
     CondRowActive = CondCanView and (StringLength(A=CondNorm) > 0);
 
-    // StateColor tint on 2D art & FrameColor + 50%-alpha StatusRing + 50%-alpha TurnCircle (0:Blue / 1:Green / 2:Black)
+    // StateColor tint on 2D art & FrameColor + 50%-alpha StatusRing + 50%-alpha TurnCircle (0:None / 1:Blue / 2:Green / 3:Black)
     _alpha = if IsHidden then 0.55 else 1.0;
     _scU = Unpack_ColorX(V=StateColor);
     _scLum = (_scU.R * 0.299) + (_scU.G * 0.587) + (_scU.B * 0.114);
@@ -160,7 +160,7 @@ where {
     _artB = if not HasStateColor then 1.0
         else if _scLum < 0.40 then _scU.B
         else (1.0 + ((_scU.B - 1.0) * 0.52));
-    ArtTint = Pack_ColorX(R=_artR, G=_artG, B=_artB, A=_alpha, Profile=_srgb);
+    ArtTint = Pack_ColorX(R=_artR, G=_artG, B=_artB, A=_alpha, Profile=if HasStateColor then _scU.Profile else _srgb);
 
     _cU = Unpack_ColorX(V=ChrColor);
     FrameColor = if HasStateColor

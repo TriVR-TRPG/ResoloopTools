@@ -1615,7 +1615,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/TurnBtnLabel",
-                "Value": "手番:未",
+                "Value": "手番:-",
                 "OverrideOnLink": false
               },
               "identityFields": [
@@ -1628,9 +1628,9 @@
               "fields": {
                 "VariableName": "Panel/TurnBtnBg",
                 "Value": [
-                  0.14,
-                  0.3,
-                  0.48,
+                  0.18,
+                  0.2,
+                  0.25,
                   1.0
                 ],
                 "OverrideOnLink": false
@@ -1645,9 +1645,9 @@
               "fields": {
                 "VariableName": "Panel/TurnBtnFg",
                 "Value": [
-                  0.55,
-                  0.84,
-                  1.0,
+                  0.64,
+                  0.68,
+                  0.75,
                   1.0
                 ],
                 "OverrideOnLink": false
@@ -6298,21 +6298,6 @@
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
               "fields": {
                 "FlexibleHeight": 1.0
-              }
-            },
-            {
-              "key": "cs_pv_bg",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-              "fields": {
-                "Sprite": "$component:pnl_sprite_sm",
-                "NineSliceSizing": "FixedSize",
-                "Tint": [
-                  0.09,
-                  0.1,
-                  0.14,
-                  1.0
-                ],
-                "InteractionTarget": false
               }
             },
             {
@@ -26227,7 +26212,7 @@
                         "Field": "$member:rp_hdr_edit_vf.Value"
                       },
                       {
-                        "Field": "$member:rp_icon_isnull_vf.Value",
+                        "Field": "$member:rp_def_icon_isnull_vf.Value",
                         "Invert": true
                       }
                     ]
@@ -26914,6 +26899,30 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "slot": {
+                        "key": "rp_hdr_def_icon_chk",
+                        "name": "DefaultIconCheck"
+                      },
+                      "components": [
+                        {
+                          "key": "rp_def_icon_isnull_vf",
+                          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                          "initialFields": {
+                            "Value": true
+                          }
+                        },
+                        {
+                          "key": "rp_def_icon_isnull_eq",
+                          "type": "[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                          "fields": {
+                            "TargetReference": "$member:rp_def_icon_rf.AssetReference",
+                            "Target": "$member:rp_def_icon_isnull_vf.Value",
+                            "Invert": false
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -26929,7 +26938,7 @@
                       "fields": {
                         "VariableName": "Panel/TurnBtnLabel",
                         "Target": "$member:rp_btn_turn_lbl_txt.Content",
-                        "DefaultValue": "手番:未"
+                        "DefaultValue": "手番:-"
                       },
                       "identityFields": [
                         "VariableName"
@@ -26942,9 +26951,9 @@
                         "VariableName": "Panel/TurnBtnBg",
                         "Target": "$member:rp_btn_turn_btn.BaseColor",
                         "DefaultValue": [
-                          0.14,
-                          0.3,
-                          0.48,
+                          0.18,
+                          0.2,
+                          0.25,
                           1.0
                         ]
                       },
@@ -26959,9 +26968,9 @@
                         "VariableName": "Panel/TurnBtnFg",
                         "Target": "$member:rp_btn_turn_lbl_txt.Color",
                         "DefaultValue": [
-                          0.55,
-                          0.84,
-                          1.0,
+                          0.64,
+                          0.68,
+                          0.75,
                           1.0
                         ]
                       },
@@ -28438,9 +28447,9 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
                                 "BaseColor": [
-                                  0.14,
-                                  0.3,
-                                  0.48,
+                                  0.18,
+                                  0.2,
+                                  0.25,
                                   1.0
                                 ],
                                 "ColorDrivers": [
@@ -28466,9 +28475,9 @@
                                       0.0
                                     ],
                                     "DisabledColor": [
-                                      0.14,
-                                      0.3,
-                                      0.48,
+                                      0.18,
+                                      0.2,
+                                      0.25,
                                       1.0
                                     ]
                                   }
@@ -28529,9 +28538,9 @@
                                   "fields": {
                                     "Size": 11.5,
                                     "Color": [
-                                      0.55,
-                                      0.84,
-                                      1.0,
+                                      0.64,
+                                      0.68,
+                                      0.75,
                                       1.0
                                     ],
                                     "HorizontalAlign": "Center",
@@ -28542,7 +28551,7 @@
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
                                     "AutoSizeMax": 11.5,
-                                    "Content": "手番:未"
+                                    "Content": "手番:-"
                                   }
                                 }
                               ]
@@ -31566,6 +31575,13 @@
               }
             },
             {
+              "key": "tvc_mask",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
+              "fields": {
+                "ShowMaskGraphic": true
+              }
+            },
+            {
               "key": "tvc_hlay",
               "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
               "fields": {
@@ -31712,6 +31728,36 @@
               "children": [
                 {
                   "slot": {
+                    "key": "tvc_ord_dv",
+                    "name": "BindOrder"
+                  },
+                  "components": [
+                    {
+                      "key": "tvc_ord_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<long>",
+                      "fields": {
+                        "Target": "$slot-member:pnl_tpl_var_chip.OrderOffset",
+                        "DefaultValue": 0
+                      }
+                    },
+                    {
+                      "key": "tvc_ord_fmt",
+                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                      "fields": {
+                        "Format": "World/TRPG.Chr.ById.{0}.Order",
+                        "Sources": [
+                          "$member:tvc_id_dv.Value"
+                        ],
+                        "Text": "$member:tvc_ord_drv.VariableName"
+                      },
+                      "identityFields": [
+                        "Format"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
                     "key": "tvc_name_dv",
                     "name": "BindName"
                   },
@@ -31848,23 +31894,25 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
                 },
                 {
-                  "key": "tvc_lbl_clip_img",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "key": "tvc_lbl_txt",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                   "fields": {
-                    "Tint": [
-                      1.0,
-                      1.0,
-                      1.0,
+                    "Size": 12.5,
+                    "Color": [
+                      0.88,
+                      0.88,
+                      0.88,
                       1.0
                     ],
-                    "InteractionTarget": false
-                  }
-                },
-                {
-                  "key": "tvc_lbl_clip_mask",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
-                  "fields": {
-                    "ShowMaskGraphic": false
+                    "HorizontalAlign": "Left",
+                    "VerticalAlign": "Middle",
+                    "ParseRichText": true,
+                    "InteractionTarget": false,
+                    "HorizontalAutoSize": true,
+                    "VerticalAutoSize": true,
+                    "AutoSizeMin": 6.0,
+                    "AutoSizeMax": 12.5,
+                    "Content": "1: 差分"
                   }
                 },
                 {
@@ -31874,42 +31922,6 @@
                     "MinWidth": 56,
                     "FlexibleWidth": 1.0
                   }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "tvc_lbl_txt_slot",
-                    "name": "Text"
-                  },
-                  "components": [
-                    {
-                      "key": "tvc_lbl_txt_rect",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
-                    },
-                    {
-                      "key": "tvc_lbl_txt",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                      "fields": {
-                        "Size": 12.5,
-                        "Color": [
-                          0.88,
-                          0.88,
-                          0.88,
-                          1.0
-                        ],
-                        "HorizontalAlign": "Left",
-                        "VerticalAlign": "Middle",
-                        "ParseRichText": true,
-                        "InteractionTarget": false,
-                        "HorizontalAutoSize": true,
-                        "VerticalAutoSize": true,
-                        "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 12.5,
-                        "Content": "1: 差分"
-                      }
-                    }
-                  ]
                 }
               ]
             }
@@ -32000,6 +32012,29 @@
                   "identityFields": [
                     "VariableName"
                   ]
+                },
+                {
+                  "key": "rp_std_has_var_id",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "rp_std_has_var_cond",
+                  "type": "[FrooxEngine]FrooxEngine.MultiBoolConditionDriver",
+                  "fields": {
+                    "Mode": "All",
+                    "Target": "$member:rp_std_has_var_id.Value",
+                    "Conditions": [
+                      {
+                        "Field": "$member:rp_std_has_id.Value"
+                      },
+                      {
+                        "Field": "$member:rp_std_isvar_dv.Value"
+                      }
+                    ]
+                  }
                 },
                 {
                   "key": "rp_std_edit_vf",
@@ -32125,7 +32160,7 @@
                       "key": "rp_vnm_bi_vn_gate_cp",
                       "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
                       "fields": {
-                        "Source": "$member:rp_std_has_id.Value",
+                        "Source": "$member:rp_std_has_var_id.Value",
                         "Target": "$member:rp_vnm_bi_vn_gate.State",
                         "WriteBack": false
                       }
@@ -32170,7 +32205,7 @@
                       "key": "rp_vst_bi_vn_gate_cp",
                       "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
                       "fields": {
-                        "Source": "$member:rp_std_has_id.Value",
+                        "Source": "$member:rp_std_has_var_id.Value",
                         "Target": "$member:rp_vst_bi_vn_gate.State",
                         "WriteBack": false
                       }
@@ -32215,7 +32250,7 @@
                       "key": "rp_vvl_bi_vn_gate_cp",
                       "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
                       "fields": {
-                        "Source": "$member:rp_std_has_id.Value",
+                        "Source": "$member:rp_std_has_var_id.Value",
                         "Target": "$member:rp_vvl_bi_vn_gate.State",
                         "WriteBack": false
                       }

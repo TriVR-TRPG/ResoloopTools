@@ -1869,14 +1869,14 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                     "Conditions": [{"Field": "$member:rp_hdr_edit_vf.Value"}, {"Field": "$member:rp_icon_isnull_vf.Value"}],
                 },
             },
-            # Show top-right clear button only in EditMode AND when an icon texture is assigned
+            # Show top-right clear button only in EditMode AND when default icon texture is assigned (clears default set)
             {
                 "key": "rp_icon_clr_vis_cond",
                 "type": T_MULTI_BOOL,
                 "fields": {
                     "Mode": "All",
                     "Target": "$slot-member:rp_icon_btn_clr.IsActive",
-                    "Conditions": [{"Field": "$member:rp_hdr_edit_vf.Value"}, {"Field": "$member:rp_icon_isnull_vf.Value", "Invert": True}],
+                    "Conditions": [{"Field": "$member:rp_hdr_edit_vf.Value"}, {"Field": "$member:rp_def_icon_isnull_vf.Value", "Invert": True}],
                 },
             },
             {"key": "rp_pl_edit_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_edit_vf.Value", "Target": "$slot-member:rp_pl_edit_wrap.IsActive", "WriteBack": False}},
@@ -2091,14 +2091,21 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                     {"key": "rp_hdr_eff_img_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_eff_has_vf.Value", "Target": "$member:rp_hdr_eff_img_gate.State", "WriteBack": False}},
                                 ],
                             },
+                            {
+                                "slot": {"key": "rp_hdr_def_icon_chk", "name": "DefaultIconCheck"},
+                                "components": [
+                                    {"key": "rp_def_icon_isnull_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
+                                    {"key": "rp_def_icon_isnull_eq", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_def_icon_rf.AssetReference", "Target": "$member:rp_def_icon_isnull_vf.Value", "Invert": False}},
+                                ],
+                            },
                         ],
                     },
                     {
                         "slot": {"key": "rp_hdr_turn_dv", "name": "TurnBtnStyle"},
                         "components": [
-                            {"key": "rp_turn_lbl_drv", "type": t_dvv_drv("string"), "fields": {"VariableName": "Panel/TurnBtnLabel", "Target": "$member:rp_btn_turn_lbl_txt.Content", "DefaultValue": "手番:未"}, "identityFields": ["VariableName"]},
-                            {"key": "rp_turn_bg_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/TurnBtnBg", "Target": "$member:rp_btn_turn_btn.BaseColor", "DefaultValue": [0.14, 0.30, 0.48, 1.0]}, "identityFields": ["VariableName"]},
-                            {"key": "rp_turn_fg_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/TurnBtnFg", "Target": "$member:rp_btn_turn_lbl_txt.Color", "DefaultValue": [0.55, 0.84, 1.0, 1.0]}, "identityFields": ["VariableName"]},
+                            {"key": "rp_turn_lbl_drv", "type": t_dvv_drv("string"), "fields": {"VariableName": "Panel/TurnBtnLabel", "Target": "$member:rp_btn_turn_lbl_txt.Content", "DefaultValue": "手番:-"}, "identityFields": ["VariableName"]},
+                            {"key": "rp_turn_bg_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/TurnBtnBg", "Target": "$member:rp_btn_turn_btn.BaseColor", "DefaultValue": [0.18, 0.20, 0.25, 1.0]}, "identityFields": ["VariableName"]},
+                            {"key": "rp_turn_fg_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/TurnBtnFg", "Target": "$member:rp_btn_turn_lbl_txt.Color", "DefaultValue": [0.64, 0.68, 0.75, 1.0]}, "identityFields": ["VariableName"]},
                             {"key": "rp_turn_vis_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "Target": "$slot-member:rp_btn_turn.IsActive", "DefaultValue": True}, "identityFields": ["VariableName"]},
                         ],
                     },
@@ -2294,10 +2301,10 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                     button_slot(
                                         "rp_btn_turn",
                                         "BtnTurnState",
-                                        "手番:未",
+                                        "手番:-",
                                         "pnl_sprite_sm",
-                                        [0.14, 0.30, 0.48, 1.0],
-                                        text_color=[0.55, 0.84, 1.0, 1.0],
+                                        [0.18, 0.20, 0.25, 1.0],
+                                        text_color=[0.64, 0.68, 0.75, 1.0],
                                         text_size=11.5,
                                         layout={"MinWidth": 56, "PreferredWidth": 56},
                                         extra_comps=[
@@ -2450,6 +2457,7 @@ def build_tpl_variant_chip() -> dict:
                 },
             },
             {"key": f"{p}_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": True}},
+            {"key": f"{p}_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
             {"key": f"{p}_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 6, "PaddingRight": 6, "PaddingTop": 3, "PaddingBottom": 3, "Spacing": 5, "ForceExpandWidth": False, "ForceExpandHeight": True}},
             {"key": f"{p}_act_set", "type": T_BTN_REF_SET_SLOT, "fields": {"TargetReference": "$member:rf_sel_asset_slot.Reference"}},
         ],
@@ -2470,6 +2478,13 @@ def build_tpl_variant_chip() -> dict:
                     {"key": f"{p}_bg_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{p}_isel_vf.Value", "Target": f"$member:{p}_bg_drv.State", "WriteBack": False}},
                 ],
                 "children": [
+                    {
+                        "slot": {"key": f"{p}_ord_dv", "name": "BindOrder"},
+                        "components": [
+                            {"key": f"{p}_ord_drv", "type": t_dvv_drv("long"), "fields": {"Target": f"$slot-member:{root_k}.OrderOffset", "DefaultValue": 0}},
+                            {"key": f"{p}_ord_fmt", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Order", "Sources": [f"$member:{p}_id_dv.Value"], "Text": f"$member:{p}_ord_drv.VariableName"}, "identityFields": ["Format"]},
+                        ],
+                    },
                     {
                         "slot": {"key": f"{p}_name_dv", "name": "BindName"},
                         "components": [
@@ -2501,7 +2516,7 @@ def build_tpl_variant_chip() -> dict:
                     {"key": f"{p}_dot_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Hero.Green"], "InteractionTarget": False}},
                 ],
             },
-            text_slot(f"{p}_lbl", "Label", content="1: 差分", size=12.5, color=STYLE["Neutrals.Light"], h_align="Left", layout={"MinWidth": 56, "FlexibleWidth": 1.0}, clip=True),
+            text_slot(f"{p}_lbl", "Label", content="1: 差分", size=12.5, color=STYLE["Neutrals.Light"], h_align="Left", layout={"MinWidth": 56, "FlexibleWidth": 1.0}, clip=False),
         ],
     }
 
@@ -2509,23 +2524,34 @@ def build_tpl_variant_chip() -> dict:
 def build_tpl_chr_standing() -> dict:
     """Per-set isolated Appearance ('外見') editor: Variant condition + Icon + StateColor + 4-view Standing + 3D Figure."""
     px_ref = ("$member:rp_std_id_dv.Value", "$member:rp_std_has_id.Value")
+    var_px_ref = ("$member:rp_std_id_dv.Value", "$member:rp_std_has_var_id.Value")
     shared_comps: list[dict] = [
         {"key": "rp_std_id_dv", "type": t_dvv("string"), "fields": {"VariableName": "Row/Id", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
         {"key": "rp_std_has_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
         {"key": "rp_std_has_id_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:rp_std_id_dv.Value", "Reference": "", "Invert": True, "Target": "$member:rp_std_has_id.Value"}},
         {"key": "rp_std_isvar_dv", "type": t_dvv("bool"), "fields": {"VariableName": "Row/IsVariant", "Value": False, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        {"key": "rp_std_has_var_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {
+            "key": "rp_std_has_var_cond",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": "$member:rp_std_has_var_id.Value",
+                "Conditions": [{"Field": "$member:rp_std_has_id.Value"}, {"Field": "$member:rp_std_isvar_dv.Value"}],
+            },
+        },
         {"key": "rp_std_edit_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
         {"key": "rp_std_edit_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$member:rp_std_edit_vf.Value", "DefaultValue": False}, "identityFields": ["VariableName"]},
         {"key": "rp_var_cond_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_isvar_dv.Value", "Target": "$slot-member:rp_var_cond_wrap.IsActive", "WriteBack": False}},
     ]
 
-    # Variant condition bar bindings (isolated sub-slots to uphold 1-slot-1-type)
+    # Variant condition bar bindings (gated by HasId && IsVariant so Default set never links non-existent World Cond* vars)
     var_name_bind: list[dict] = []
-    _byid_bind(var_name_bind, "rp_vnm_bi", "string", px_ref, "Name", "$member:rp_var_name_in_txt.Content")
+    _byid_bind(var_name_bind, "rp_vnm_bi", "string", var_px_ref, "Name", "$member:rp_var_name_in_txt.Content")
     var_stat_bind: list[dict] = []
-    _byid_bind(var_stat_bind, "rp_vst_bi", "string", px_ref, "CondStatName", "$member:rp_var_stat_in_txt.Content")
+    _byid_bind(var_stat_bind, "rp_vst_bi", "string", var_px_ref, "CondStatName", "$member:rp_var_stat_in_txt.Content")
     var_val_bind: list[dict] = []
-    _byid_bind(var_val_bind, "rp_vvl_bi", "string", px_ref, "CondValue", "$member:rp_var_val_in_txt.Content")
+    _byid_bind(var_val_bind, "rp_vvl_bi", "string", var_px_ref, "CondValue", "$member:rp_var_val_in_txt.Content")
 
     var_cond_wrap = {
         "slot": {"key": "rp_var_cond_wrap", "name": "VariantCondWrap"},
@@ -3747,9 +3773,9 @@ def build_state_slot(
                     {"key": "dv_var_val_vis", "type": t_dvv("bool"), "fields": {"VariableName": "Panel/VarValVis", "Value": True, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "dv_var_st_txt", "type": t_dvv("string"), "fields": {"VariableName": "Panel/VarStatText", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "dv_var_st_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/VarStatColor", "Value": STYLE["Neutrals.Sub"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
-                    {"key": "dv_turn_lbl", "type": t_dvv("string"), "fields": {"VariableName": "Panel/TurnBtnLabel", "Value": "手番:未", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
-                    {"key": "dv_turn_bg", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/TurnBtnBg", "Value": [0.14, 0.30, 0.48, 1.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
-                    {"key": "dv_turn_fg", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/TurnBtnFg", "Value": [0.55, 0.84, 1.0, 1.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_turn_lbl", "type": t_dvv("string"), "fields": {"VariableName": "Panel/TurnBtnLabel", "Value": "手番:-", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_turn_bg", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/TurnBtnBg", "Value": [0.18, 0.20, 0.25, 1.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_turn_fg", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/TurnBtnFg", "Value": [0.64, 0.68, 0.75, 1.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                 ],
                 "children": [
                     {

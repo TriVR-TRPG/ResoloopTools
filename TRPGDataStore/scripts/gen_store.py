@@ -407,7 +407,7 @@ def build_chr_template() -> dict:
     # Default appearance set (Icon, 4-view Standing, 3D Figure, StateColor) + GeneratedTex
     _add_appearance_fields(b, expose_byname=True)
 
-    # Turn state (0: Unacted/Blue, 1: ActiveTurn/Green, 2: Acted/Black)
+    # Turn state (0: None/Hidden, 1: Unacted/Blue, 2: ActiveTurn/Green, 3: Acted/Black)
     b.add_field("TurnState", "int", 0, expose_byname=False)
 
     # VariantList: priority-ordered child Slot container of TRPGChrVar entities (ascending Order = higher priority)
@@ -930,9 +930,7 @@ def build_manifest() -> dict:
                                 },
                                 "identityFields": ["VariableName"],
                             },
-                            # Host-serialized clone request fields (DuplicateChr & custom ChrGroup/Template AddChr)
-                            {"key": "rf_dup_req_slot", "type": t_rf(SLOT_T)},
-                            {"key": "rf_dup_req_parent", "type": t_rf(SLOT_T)},
+                            # Host-serialized clone queue trigger & null slot ref (DuplicateChr & custom ChrGroup/Template AddChr)
                             {"key": "rf_store_null_slot", "type": t_rf(SLOT_T)},
                             {"key": "vf_dup_req_cnt", "type": t_vf("int"), "initialFields": {"Value": 0}},
                             # Keep Templates & Staging inactive declaratively
@@ -1020,6 +1018,14 @@ def build_manifest() -> dict:
                     build_stat_template("text", 2, "string", None, numeric=False),
                     build_stat_template("bool", 3, "bool", False, numeric=False),
                     build_stat_template("float", 4, "float", 0.0, numeric=True),
+                    {
+                        "slot": {"key": "tpl_dup_req", "name": "TplDupReq"},
+                        "components": [
+                            {"key": "tpl_dr_space", "type": T_DV_SPACE, "fields": {"SpaceName": "DupReq", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+                            {"key": "tpl_dr_src", "type": t_drv(SLOT_T), "fields": {"VariableName": "DupReq/Src", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                            {"key": "tpl_dr_par", "type": t_drv(SLOT_T), "fields": {"VariableName": "DupReq/Parent", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                        ],
+                    },
                 ],
             },
             {
@@ -1033,6 +1039,7 @@ def build_manifest() -> dict:
                     }
                 ],
             },
+            {"slot": {"key": "store_dup_queue", "name": "DupQueue"}},
             {"slot": {"key": "store_flux", "name": "Flux"}},
         ],
         "tests": [

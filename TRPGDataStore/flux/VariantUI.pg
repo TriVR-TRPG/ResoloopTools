@@ -15,7 +15,6 @@ in VariantChipBox: Slot element
 in StandingHost: Slot element
 in TplVariantChip: Slot element
 in TplChrStanding: Slot element
-in ActionSlot: Slot
 in DelTarget: Slot mutable
 in DelTime: double mutable
 in NullSlot: Slot
@@ -47,9 +46,15 @@ where {
     local _bestVar: Slot;
     local _bestOrd: long;
     local _curOrd: long;
+    local _myOrd: long;
+    local _othSlot: Slot;
+    local _othOrd: long;
+    local _rank: int;
 
     _storeRoot = PanelRoot->~read<Slot>("World/TRPG.Chr.Root").Value;
     _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+    _isSelMatch = (not IsNull<Slot>(SelectedChrSlot)) and (StringLength(A=SelectedChrId) > 0)
+        and (SelectedChrSlot->~read<string>("TRPGChr/Id").Value == SelectedChrId);
 
     // Single Source of Truth derived from SelectedAssetSlot (eliminates multi-field sync races)
     _isVarSel = (not IsNull<Slot>(SelectedAssetSlot)) and (not IsNull<Slot>(SelectedChrSlot)) and (SelectedAssetSlot != SelectedChrSlot);
@@ -117,11 +122,14 @@ where {
         then Pack_ColorX(R=0.68, G=0.72, B=0.78, A=1.0, Profile=_srgb)
         else Pack_ColorX(R=0.64, G=0.68, B=0.75, A=1.0, Profile=_srgb);
 
-    // --- Host helper: mount TplChrStanding for SelectedAssetSlot ---
+    // --- Host helper: mount TplChrStanding for SelectedAssetSlot (with cross-character ownership guard) ---
     _syncStandingHost = impulse {
         if IsNull<Slot>(SelectedAssetSlot) or (StringLength(A=_curAssetId) == 0) then impulse {
             DestroySlotChildren(Instance=StandingHost, PreserveAssets=false);
             _renderedAssetId <- "";
+        } else if _isVarSel and (SelectedAssetSlot->GetParentSlot != SelectedChrSlot->~read<Slot>("TRPGChr/VariantList").Value) then impulse {
+            // Reject stale variant chip clicks from a previously selected character
+            SelectedAssetSlot <- SelectedChrSlot;
         } else impulse {
             if (_renderedAssetId != _curAssetId) or (StandingHost->ChildrenCount == 0) then impulse {
                 DestroySlotChildren(Instance=StandingHost, PreserveAssets=false);
@@ -149,7 +157,8 @@ where {
                 bind _wa = (SelectedAssetSlot <- SelectedChrSlot).OnWritten;
             };
 
-            // Rebuild priority-ordered chips from VariantList
+            // Rebuild priority-ordered chips from VariantList (compute rank directly from TRPGChrVar/Order,
+            // immune to 1-frame Slot.OrderOffset sync lag right after AddVariant / MoveUp / MoveDown)
             DestroySlotChildren(Instance=VariantChipBox, PreserveAssets=false);
             _foundValid <- (SelectedAssetSlot == SelectedChrSlot);
             _varList <- SelectedChrSlot->~read<Slot>("TRPGChr/VariantList").Value;
@@ -163,11 +172,23 @@ where {
                             if SelectedAssetSlot == _vSlot then impulse {
                                 _foundValid <- true;
                             };
+                            _myOrd <- _vSlot->~read<long>("TRPGChrVar/Order").Value;
+                            _rank <- 1;
+                            switch For(Count=_varList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fk |> impulse {
+                                _othSlot <- _varList->GetChild(Fk.Iteration);
+                                if (not IsNull<Slot>(_othSlot)) and (_othSlot != _vSlot) then impulse {
+                                    _othOrd <- _othSlot->~read<long>("TRPGChrVar/Order").Value;
+                                    if (_othOrd < _myOrd) or ((_othOrd == _myOrd) and (Fk.Iteration < Fv.Iteration)) then impulse {
+                                        _rank <- _rank + 1;
+                                    };
+                                };
+                            };
                             bind _dc = DuplicateSlot(Template=TplVariantChip, OverrideParent=VariantChipBox).Next;
                             _chip <- _dc.Duplicate;
                             _chip->~write("Chip/Id", _vId);
                             _chip->~write("Chip/DataSlot", _vSlot);
-                            _chip->~write("Chip/Priority", ToString_Int(V=Fv.Iteration + 1));
+                            _chip->~write("Chip/Priority", ToString_Int(V=_rank));
                         };
                     };
                 };
@@ -190,24 +211,14 @@ where {
     // --- UI Commands ---
     switch ~receive("Panel/Cmd.SelectDefaultSet")
     | OnTriggered |> impulse {
-        if (not IsNull<Slot>(SelectedChrSlot)) and (StringLength(A=SelectedChrId) > 0) then impulse {
+        if _isSelMatch then impulse {
             SelectedAssetSlot <- SelectedChrSlot;
-        };
-    };
-
-    switch ~receive("Panel/Cmd.SelectVariantSet")
-    | OnTriggered |> impulse {
-        if not IsNull<Slot>(ActionSlot) then impulse {
-            _vId <- ActionSlot->~read<string>("TRPGChrVar/Id").Value;
-            if StringLength(A=_vId) > 0 then impulse {
-                SelectedAssetSlot <- ActionSlot;
-            };
         };
     };
 
     switch ~receive("Panel/Cmd.AddVariant")
     | OnTriggered |> impulse {
-        if (not IsLocked) and IsEditMode and (not IsNull<Slot>(SelectedChrSlot)) and (not IsNull<Slot>(_storeRoot)) then impulse {
+        if (not IsLocked) and IsEditMode and _isSelMatch and (not IsNull<Slot>(_storeRoot)) then impulse {
             _storeRoot->~trigger<Slot>("TRPGChr/Cmd.AddVariant", SelectedChrSlot);
             _varList <- SelectedChrSlot->~read<Slot>("TRPGChr/VariantList").Value;
             if (not IsNull<Slot>(_varList)) and (_varList->ChildrenCount > 0) then impulse {
@@ -281,7 +292,7 @@ where {
 
     switch ~receive("Panel/Cmd.CycleTurnState")
     | OnTriggered |> impulse {
-        if (not IsLocked) and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
+        if (not IsLocked) and _isSelMatch then impulse {
             _curTurn <- SelectedChrSlot->~read<int>("TRPGChr/TurnState").Value;
             _nextTurn = if (_curTurn + 1) >= 4 then 0 else (_curTurn + 1);
             SelectedChrSlot->~write("TRPGChr/TurnState", _nextTurn);

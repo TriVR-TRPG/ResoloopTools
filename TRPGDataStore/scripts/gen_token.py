@@ -1045,9 +1045,9 @@ def build_manifest() -> dict:
                 "slot": {
                     "key": "tok_front_marker",
                     "name": "FrontMarker",
-                    "position": [0.0, 0.0124, -0.070],
+                    "position": [0.0, 0.0136, -0.070],
                     "rotation": [-0.7071068, 0.0, 0.0, 0.7071068],
-                    "scale": [1.0, 1.0, 0.12],
+                    "scale": [1.0, 1.0, 0.07],
                 },
                 "components": [
                     {"key": "tok_front_marker_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_front_marker", "Materials": ["$component:tok_mat_front_marker"]}},
@@ -1282,7 +1282,12 @@ def build_manifest() -> dict:
                     _cfg_stat_row("tok_s2", "Stat2QuickRow", "Token/Cmd.Stat2Dec", "Token/Cmd.Stat2Inc"),
                     {
                         "slot": {"key": "tok_turn_cfg_row", "name": "TurnStateRow"},
-                        "components": [rect_comp("tok_tr_rect"), layout_elem("tok_tr_le", MinHeight=30, PreferredHeight=30), {"key": "tok_tr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": True}}],
+                        "components": [
+                            rect_comp("tok_tr_rect"),
+                            layout_elem("tok_tr_le", MinHeight=30, PreferredHeight=30),
+                            {"key": "tok_tr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+                            {"key": "tok_tr_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$slot-member:tok_turn_cfg_row.IsActive", "WriteBack": False}},
+                        ],
                         "children": [
                             button_slot("tok_cfg_btn_t0", "BtnTurnNone", "なし", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_color=STYLE["Neutrals.Light"], text_size=12.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_t0_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.TurnNone", "ExcludeDisabled": False}}]),
                             button_slot("tok_cfg_btn_t1", "BtnTurnUnacted", "未行動", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_color=STYLE["Neutrals.Light"], text_size=12.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_t1_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.TurnUnacted", "ExcludeDisabled": False}}]),
@@ -1379,7 +1384,7 @@ def build_manifest() -> dict:
 
     # --- 3D Baked Avatar Figure Mount (per-token isolated with disposable ObjectRoot so SimpleAvatarProtection never harms the token) ---
     figure_mount = {
-        "slot": {"key": "tok_fig_mount", "name": "FigureMount", "position": [0.0, 0.0122, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+        "slot": {"key": "tok_fig_mount", "name": "FigureMount", "position": [0.0, 0.0124, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
         "children": [
             {
                 "slot": {"key": "tok_fig_off_pivot", "name": "FigureOffsetPivot", "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},

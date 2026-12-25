@@ -98,8 +98,17 @@ where {
                         DestroySlot(Instance=_oldFig, PreserveAssets=false, SendDestroyingEvent=false);
                     };
                 } else impulse {
+                    bind _f1 = (SyncedFigure <- NullSlot).OnWritten;
+                    bind _f2 = (SyncedIsolator <- NullSlot).OnWritten;
+                    bind _f3 = (SyncedMaster <- NullSlot).OnWritten;
+                    bind _f4 = (SyncedRev <- 0).OnWritten;
                     if not IsNull<Slot>(_newIso) then impulse {
                         DestroySlot(Instance=_newIso, PreserveAssets=false, SendDestroyingEvent=false);
+                    };
+                    if (not IsNull<Slot>(_oldIso)) and (_oldIso != _newIso) then impulse {
+                        DestroySlot(Instance=_oldIso, PreserveAssets=false, SendDestroyingEvent=false);
+                    } else if not IsNull<Slot>(_oldFig) then impulse {
+                        DestroySlot(Instance=_oldFig, PreserveAssets=false, SendDestroyingEvent=false);
                     };
                 };
             };
