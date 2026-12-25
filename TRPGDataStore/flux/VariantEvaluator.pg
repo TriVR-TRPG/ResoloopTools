@@ -1,0 +1,287 @@
+module VariantEvaluator
+
+in GroupsSlot: Slot element
+in Revision: int
+in NullSlot: Slot
+
+where {
+    store _loopRunning: bool;
+
+    local _gSlot: Slot;
+    local _cList: Slot;
+    local _cSlot: Slot;
+    local _cId: string;
+    local _varList: Slot;
+    local _vSlot: Slot;
+    local _vId: string;
+    local _vName: string;
+    local _sgList: Slot;
+    local _sgSlot: Slot;
+    local _stList: Slot;
+    local _stSlot: Slot;
+    local _foundStat: Slot;
+    local _condStatName: string;
+    local _condOp: int;
+    local _condVal: string;
+    local _stType: int;
+    local _matched: bool;
+    local _numVal: double;
+    local _numMax: double;
+    local _strVal: string;
+    local _boolVal: bool;
+    local _effIcon: string;
+    local _effStd: string;
+    local _effFig: string;
+    local _effHasCol: bool;
+    local _effCol: colorX;
+    local _effVarId: string;
+    local _effVarName: string;
+
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+
+    // Evaluate all variants for _cSlot (Host only) with priority cascade fallback to default Chr set
+    _evalChr = impulse {
+        if not IsNull<Slot>(_cSlot) then impulse {
+            _cId <- _cSlot->~read<string>("TRPGChr/Id").Value;
+            if StringLength(A=_cId) > 0 then impulse {
+                _effIcon <- "";
+                _effStd <- "";
+                _effFig <- "";
+                _effHasCol <- false;
+                _effCol <- Pack_ColorX(R=1.0, G=1.0, B=1.0, A=1.0, Profile=_srgb);
+                _effVarId <- "";
+                _effVarName <- "";
+
+                _varList <- _cSlot->~read<Slot>("TRPGChr/VariantList").Value;
+                if (not IsNull<Slot>(_varList)) and (_varList->ChildrenCount > 0) then impulse {
+                    _sgList <- _cSlot->~read<Slot>("TRPGChr/List").Value;
+                    switch For(Count=_varList->ChildrenCount, Reverse=false)
+                    | LoopIteration Fv |> impulse {
+                        _vSlot <- _varList->GetChild(Fv.Iteration);
+                        if not IsNull<Slot>(_vSlot) then impulse {
+                            _vId <- _vSlot->~read<string>("TRPGChrVar/Id").Value;
+                            if StringLength(A=_vId) > 0 then impulse {
+                                _vNameRaw = _vSlot->~read<string>("TRPGChrVar/Name").Value;
+                                _vName <- if IsNull<string>(_vNameRaw) then "" else _vNameRaw;
+                                _condStatName <- _vSlot->~read<string>("TRPGChrVar/CondStatName").Value;
+                                _condOp <- _vSlot->~read<int>("TRPGChrVar/CondOp").Value;
+                                _condValRaw = _vSlot->~read<string>("TRPGChrVar/CondValue").Value;
+                                _condVal <- if IsNull<string>(_condValRaw) then "" else _condValRaw;
+
+                                // Resolve target Stat by Name or SafeName
+                                _foundStat <- NullSlot;
+                                _stType <- -1;
+                                if (StringLength(A=_condStatName) > 0) and (not IsNull<Slot>(_sgList)) then impulse {
+                                    switch For(Count=_sgList->ChildrenCount, Reverse=false)
+                                    | LoopIteration Fsg |> impulse {
+                                        if IsNull<Slot>(_foundStat) then impulse {
+                                            _sgSlot <- _sgList->GetChild(Fsg.Iteration);
+                                            if not IsNull<Slot>(_sgSlot) then impulse {
+                                                _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                                                if not IsNull<Slot>(_stList) then impulse {
+                                                    switch For(Count=_stList->ChildrenCount, Reverse=false)
+                                                    | LoopIteration Fst |> impulse {
+                                                        if IsNull<Slot>(_foundStat) then impulse {
+                                                            _stSlot <- _stList->GetChild(Fst.Iteration);
+                                                            if not IsNull<Slot>(_stSlot) then impulse {
+                                                                _sn = _stSlot->~read<string>("TRPGChrStat/Name").Value;
+                                                                _ss = _stSlot->~read<string>("TRPGChrStat/SafeName").Value;
+                                                                if (_sn == _condStatName) or (_ss == _condStatName) then impulse {
+                                                                    _foundStat <- _stSlot;
+                                                                    _stType <- _stSlot->~read<int>("TRPGChrStat/Type").Value;
+                                                                };
+                                                            };
+                                                        };
+                                                    };
+                                                };
+                                            };
+                                        };
+                                    };
+                                };
+
+                                // Evaluate single condition across all 16 operators:
+                                // 0:= 1:!= 2:>= 3:<= 4:> 5:< 6:%<= 7:%< 8:%>= 9:%> 10:Contains 11:!Contains 12:NonEmpty 13:Empty 14:ON 15:OFF
+                                _matched <- false;
+                                if not IsNull<Slot>(_foundStat) then impulse {
+                                    _strValRaw = _foundStat->~read<string>("TRPGChrStat/ValueText").Value;
+                                    _strVal <- if IsNull<string>(_strValRaw) then "" else _strValRaw;
+                                    _isNum = (_stType == 0) or (_stType == 4);
+                                    _isBool = (_stType == 3);
+
+                                    if _isNum then impulse {
+                                        _numVal <- if _stType == 0
+                                            then Cast_int_To_double(_foundStat->~read<int>("TRPGChrStat/Value").Value)
+                                            else Cast_float_To_double(Input=_foundStat->~read<float>("TRPGChrStat/Value").Value);
+                                        _numMax <- if _stType == 0
+                                            then Cast_int_To_double(_foundStat->~read<int>("TRPGChrStat/Max").Value)
+                                            else Cast_float_To_double(Input=_foundStat->~read<float>("TRPGChrStat/Max").Value);
+                                    };
+                                    if _isBool then impulse {
+                                        _boolVal <- _foundStat->~read<bool>("TRPGChrStat/Value").Value;
+                                    };
+
+                                    _pNum = Parse_Double(Str=_condVal);
+                                    _numValid = _pNum.IsParsed and (not IsNaN_Double(Value=_pNum.Value)) and (not IsInfinity_Double(Value=_pNum.Value));
+                                    _pBool = Parse_Bool(Str=_condVal);
+                                    _bTgt = if _pBool.IsParsed then _pBool.Value
+                                        else ((_condVal == "1") or (_condVal == "ON") or (_condVal == "on") or (_condVal == "On"));
+                                    _bValid = _pBool.IsParsed or (_condVal == "1") or (_condVal == "0")
+                                        or (_condVal == "ON") or (_condVal == "on") or (_condVal == "On")
+                                        or (_condVal == "OFF") or (_condVal == "off") or (_condVal == "Off");
+
+                                    _eps = 0.00001d;
+                                    _diff = _numVal - _pNum.Value;
+                                    _absDiff = if _diff < 0.0d then (0.0d - _diff) else _diff;
+                                    _pct = if _numMax > 0.0d then ((_numVal * 100.0d) / _numMax) else 0.0d;
+                                    _hasPct = _isNum and (_numMax > 0.0d) and _numValid;
+
+                                    _eqHit = if _isNum then (_numValid and (_absDiff <= _eps))
+                                        else if _isBool then (_bValid and (_boolVal == _bTgt))
+                                        else (_strVal == _condVal);
+
+                                    _neqHit = if _isNum then (_numValid and (_absDiff > _eps))
+                                        else if _isBool then (_bValid and (_boolVal != _bTgt))
+                                        else (_strVal != _condVal);
+
+                                    _matched <- if _condOp == 0 then _eqHit
+                                        else if _condOp == 1 then _neqHit
+                                        else if _condOp == 2 then (_isNum and _numValid and (_numVal >= (_pNum.Value - _eps)))
+                                        else if _condOp == 3 then (_isNum and _numValid and (_numVal <= (_pNum.Value + _eps)))
+                                        else if _condOp == 4 then (_isNum and _numValid and (_numVal > (_pNum.Value + _eps)))
+                                        else if _condOp == 5 then (_isNum and _numValid and (_numVal < (_pNum.Value - _eps)))
+                                        else if _condOp == 6 then (_hasPct and (_pct <= (_pNum.Value + _eps)))
+                                        else if _condOp == 7 then (_hasPct and (_pct < (_pNum.Value - _eps)))
+                                        else if _condOp == 8 then (_hasPct and (_pct >= (_pNum.Value - _eps)))
+                                        else if _condOp == 9 then (_hasPct and (_pct > (_pNum.Value + _eps)))
+                                        else if _condOp == 10 then ((StringLength(A=_condVal) > 0) and Contains(Str=_strVal, Substring=_condVal))
+                                        else if _condOp == 11 then ((StringLength(A=_condVal) > 0) and (not Contains(Str=_strVal, Substring=_condVal)))
+                                        else if _condOp == 12 then (StringLength(A=_strVal) > 0)
+                                        else if _condOp == 13 then (StringLength(A=_strVal) == 0)
+                                        else if _condOp == 14 then (_isBool and _boolVal)
+                                        else if _condOp == 15 then (_isBool and (not _boolVal))
+                                        else false;
+                                };
+
+                                // Write per-variant diagnostic fields only on change
+                                _prevM = _vSlot->~read<bool>("TRPGChrVar/CondMatched").Value;
+                                if _prevM != _matched then impulse {
+                                    _vSlot->~write("TRPGChrVar/CondMatched", _matched);
+                                };
+                                _prevT = _vSlot->~read<int>("TRPGChrVar/ResolvedStatType").Value;
+                                if _prevT != _stType then impulse {
+                                    _vSlot->~write("TRPGChrVar/ResolvedStatType", _stType);
+                                };
+
+                                // Priority cascade: first matching variant with non-null element wins per slot
+                                if _matched then impulse {
+                                    if StringLength(A=_effVarId) == 0 then impulse {
+                                        _effVarId <- _vId;
+                                        _effVarName <- _vName;
+                                    };
+                                    if StringLength(A=_effIcon) == 0 then impulse {
+                                        if not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_vSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>("TRPGChrVar/Image").Value) then impulse {
+                                            _effIcon <- _vId;
+                                        };
+                                    };
+                                    if StringLength(A=_effStd) == 0 then impulse {
+                                        if not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_vSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>("TRPGChrVar/StandingImage").Value) then impulse {
+                                            _effStd <- _vId;
+                                        };
+                                    };
+                                    if StringLength(A=_effFig) == 0 then impulse {
+                                        if not IsNull<Slot>(_vSlot->~read<Slot>("TRPGChrVar/FigureSlot").Value) then impulse {
+                                            _effFig <- _vId;
+                                        };
+                                    };
+                                    if not _effHasCol then impulse {
+                                        if _vSlot->~read<bool>("TRPGChrVar/HasStateColor").Value then impulse {
+                                            _effHasCol <- true;
+                                            _effCol <- _vSlot->~read<colorX>("TRPGChrVar/StateColor").Value;
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+
+                // Fallback unset slots to default Chr set
+                _finalIcon = if StringLength(A=_effIcon) > 0 then _effIcon else _cId;
+                _finalStd = if StringLength(A=_effStd) > 0 then _effStd else _cId;
+                _finalFig = if StringLength(A=_effFig) > 0 then _effFig else _cId;
+                if not _effHasCol then impulse {
+                    if _cSlot->~read<bool>("TRPGChr/HasStateColor").Value then impulse {
+                        _effHasCol <- true;
+                        _effCol <- _cSlot->~read<colorX>("TRPGChr/StateColor").Value;
+                    };
+                };
+
+                // Write effective outputs only when changed (zero idle network traffic)
+                if _cSlot->~read<string>("TRPGChr/EffIconId").Value != _finalIcon then impulse {
+                    _cSlot->~write("TRPGChr/EffIconId", _finalIcon);
+                };
+                if _cSlot->~read<string>("TRPGChr/EffStandingId").Value != _finalStd then impulse {
+                    _cSlot->~write("TRPGChr/EffStandingId", _finalStd);
+                };
+                if _cSlot->~read<string>("TRPGChr/EffFigureId").Value != _finalFig then impulse {
+                    _cSlot->~write("TRPGChr/EffFigureId", _finalFig);
+                };
+                if _cSlot->~read<bool>("TRPGChr/EffHasStateColor").Value != _effHasCol then impulse {
+                    _cSlot->~write("TRPGChr/EffHasStateColor", _effHasCol);
+                };
+                _curColU = Unpack_ColorX(V=_cSlot->~read<colorX>("TRPGChr/EffStateColor").Value);
+                _newColU = Unpack_ColorX(V=_effCol);
+                if (_curColU.R != _newColU.R) or (_curColU.G != _newColU.G) or (_curColU.B != _newColU.B) or (_curColU.A != _newColU.A) then impulse {
+                    _cSlot->~write("TRPGChr/EffStateColor", _effCol);
+                };
+                if _cSlot->~read<string>("TRPGChr/EffVariantId").Value != _effVarId then impulse {
+                    _cSlot->~write("TRPGChr/EffVariantId", _effVarId);
+                };
+                if _cSlot->~read<string>("TRPGChr/EffVariantName").Value != _effVarName then impulse {
+                    _cSlot->~write("TRPGChr/EffVariantName", _effVarName);
+                };
+            };
+        };
+    };
+
+    _evalAll = impulse {
+        if not IsNull<Slot>(GroupsSlot) then impulse {
+            switch For(Count=GroupsSlot->ChildrenCount, Reverse=false)
+            | LoopIteration Fg |> impulse {
+                _gSlot <- GroupsSlot->GetChild(Fg.Iteration);
+                if not IsNull<Slot>(_gSlot) then impulse {
+                    _cList <- _gSlot->~read<Slot>("TRPGChrGroup/List").Value;
+                    if not IsNull<Slot>(_cList) then impulse {
+                        switch For(Count=_cList->ChildrenCount, Reverse=false)
+                        | LoopIteration Fc |> impulse {
+                            _cSlot <- _cList->GetChild(Fc.Iteration);
+                            _evalChr;
+                        };
+                    };
+                };
+            };
+        };
+    };
+
+    OnStart(OnlyHost=true, Trigger=impulse {
+        _loopRunning <- false;
+        _evalAll;
+        if not _loopRunning then impulse {
+            _loopRunning <- true;
+            StartAsyncTask(TaskStart=impulse {
+                switch AsyncWhile(Condition=_loopRunning)
+                | LoopIteration |> impulse {
+                    bind _dl = DelaySecondsFloat(Duration=0.25).Next;
+                    _evalAll;
+                };
+            });
+        };
+    });
+
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=Revision, OnChanged=_evalAll);
+
+    switch ~receive("TRPGChr/Cmd.EvalVariants")
+    | OnTriggered |> impulse {
+        if LocalUser == HostUser then _evalAll;
+    };
+}

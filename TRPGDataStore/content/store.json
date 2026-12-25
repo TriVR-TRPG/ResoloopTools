@@ -274,14 +274,6 @@
               ]
             },
             {
-              "key": "rf_dup_req_slot",
-              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
-            },
-            {
-              "key": "rf_dup_req_parent",
-              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
-            },
-            {
               "key": "rf_store_null_slot",
               "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
             },
@@ -1497,6 +1489,168 @@
                   }
                 },
                 {
+                  "key": "tpl_chr_dv_hasstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                  "fields": {
+                    "VariableName": "TRPGChr/HasStateColor",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_statecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+                  "fields": {
+                    "VariableName": "TRPGChr/StateColor",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_turnstate",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+                  "fields": {
+                    "VariableName": "TRPGChr/TurnState",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": 0
+                  }
+                },
+                {
+                  "key": "tpl_chr_ro_variantlist",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "VariableName": "TRPGChr/VariantList",
+                    "Reference": "$slot:tpl_chr_var_list",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_chr_dv_efficonid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChr/EffIconId",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_effstandingid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChr/EffStandingId",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_efffigureid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChr/EffFigureId",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_effhasstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                  "fields": {
+                    "VariableName": "TRPGChr/EffHasStateColor",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_effstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+                  "fields": {
+                    "VariableName": "TRPGChr/EffStateColor",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_effvariantid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChr/EffVariantId",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "tpl_chr_dv_effvariantname",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChr/EffVariantName",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
                   "key": "tpl_chr_ro_commandlist",
                   "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                   "fields": {
@@ -2560,6 +2714,413 @@
                   "fields": {
                     "Source": "$member:tpl_chr_has_id.Value",
                     "Target": "$member:tpl_chr_bi_figureoffset_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hasstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_hasstatecolor.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hasstatecolor_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_hasstatecolor.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hasstatecolor_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.HasStateColor",
+                    "TargetField": "$member:tpl_chr_bi_hasstatecolor_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_hasstatecolor_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_hasstatecolor_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_statecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<colorX>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_statecolor.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_statecolor_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_statecolor.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_statecolor_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StateColor",
+                    "TargetField": "$member:tpl_chr_bi_statecolor_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_statecolor_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_statecolor_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_turnstate",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<int>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_turnstate.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_turnstate_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_turnstate.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_turnstate_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.TurnState",
+                    "TargetField": "$member:tpl_chr_bi_turnstate_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_turnstate_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_turnstate_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_robi_variantlist",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Reference": "$slot:tpl_chr_var_list",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_robi_variantlist_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_robi_variantlist.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_robi_variantlist_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.VariantList",
+                    "TargetField": "$member:tpl_chr_robi_variantlist_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_robi_variantlist_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_robi_variantlist_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efficonid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_efficonid.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efficonid_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_efficonid.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efficonid_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.EffIconId",
+                    "TargetField": "$member:tpl_chr_bi_efficonid_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efficonid_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_efficonid_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstandingid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_effstandingid.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstandingid_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_effstandingid.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstandingid_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.EffStandingId",
+                    "TargetField": "$member:tpl_chr_bi_effstandingid_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstandingid_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_effstandingid_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efffigureid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_efffigureid.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efffigureid_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_efffigureid.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efffigureid_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.EffFigureId",
+                    "TargetField": "$member:tpl_chr_bi_efffigureid_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_efffigureid_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_efffigureid_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effhasstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_effhasstatecolor.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effhasstatecolor_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_effhasstatecolor.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effhasstatecolor_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.EffHasStateColor",
+                    "TargetField": "$member:tpl_chr_bi_effhasstatecolor_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effhasstatecolor_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_effhasstatecolor_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<colorX>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_effstatecolor.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstatecolor_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_effstatecolor.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstatecolor_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.EffStateColor",
+                    "TargetField": "$member:tpl_chr_bi_effstatecolor_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effstatecolor_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_effstatecolor_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantid",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_effvariantid.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantid_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_effvariantid.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantid_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.EffVariantId",
+                    "TargetField": "$member:tpl_chr_bi_effvariantid_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantid_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_effvariantid_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantname",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_chr_dv_effvariantname.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantname_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_chr_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_chr_bi_effvariantname.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantname_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.EffVariantName",
+                    "TargetField": "$member:tpl_chr_bi_effvariantname_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_chr_bi_effvariantname_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_chr_has_id.Value",
+                    "Target": "$member:tpl_chr_bi_effvariantname_gate.State",
                     "WriteBack": false
                   }
                 },
@@ -4167,6 +4728,12 @@
             },
             {
               "slot": {
+                "key": "tpl_chr_var_list",
+                "name": "VariantList"
+              }
+            },
+            {
+              "slot": {
                 "key": "tpl_chr_cmd_list",
                 "name": "CommandList"
               }
@@ -4675,6 +5242,1496 @@
                     "Target": "$member:tpl_cmd_robi_slot_gate.State",
                     "WriteBack": false
                   }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "tpl_chr_variant",
+            "name": "ChrVariant"
+          },
+          "components": [
+            {
+              "key": "tpl_var_space",
+              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+              "fields": {
+                "SpaceName": "TRPGChrVar",
+                "OnlyDirectBinding": true
+              },
+              "identityFields": [
+                "SpaceName"
+              ]
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "tpl_var_dv",
+                "name": "DV"
+              },
+              "components": [
+                {
+                  "key": "tpl_var_has_id",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "tpl_var_has_id_eq",
+                  "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                  "fields": {
+                    "TargetValue": "$member:tpl_var_dv_id.Value",
+                    "Reference": "",
+                    "Invert": true,
+                    "Target": "$member:tpl_var_has_id.Value"
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_id",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/Id",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_name",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/Name",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": "差分"
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_order",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<long>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/Order",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": 0
+                  }
+                },
+                {
+                  "key": "tpl_var_ro_slot",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/Slot",
+                    "Reference": "$slot:tpl_chr_variant",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_order_copy",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<long>",
+                  "fields": {
+                    "Source": "$member:tpl_var_dv_order.Value",
+                    "Target": "$slot-member:tpl_chr_variant.OrderOffset",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_condstatname",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/CondStatName",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": "HP"
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_condop",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/CondOp",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": 0
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_condvalue",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/CondValue",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_condmatched",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/CondMatched",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_resolvedstattype",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/ResolvedStatType",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": -1
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_image",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/Image",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_dv_standingimage",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/StandingImage",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_dv_standingimageback",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/StandingImageBack",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_dv_standingimageleft",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/StandingImageLeft",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_dv_standingimageright",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/StandingImageRight",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_dv_figureslot",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/FigureSlot",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_dv_figurepreview",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/FigurePreview",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
+                },
+                {
+                  "key": "tpl_var_dv_figurerev",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/FigureRev",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": 0
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_figureheight",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/FigureHeight",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": 0.28
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_figureboxsize",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float3>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/FigureBoxSize",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": [
+                      0.16,
+                      0.28,
+                      0.16
+                    ]
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_figureboxcenter",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float3>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/FigureBoxCenter",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": [
+                      0.0,
+                      0.14,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_figureoffset",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float3>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/FigureOffset",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": [
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_hasstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/HasStateColor",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "tpl_var_dv_statecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+                  "fields": {
+                    "VariableName": "TRPGChrVar/StateColor",
+                    "OverrideOnLink": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ],
+                  "initialFields": {
+                    "Value": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "tpl_var_byid",
+                "name": "WorldById"
+              },
+              "components": [
+                {
+                  "key": "tpl_var_bi_id",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_id.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_id_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_id.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_id_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Id",
+                    "TargetField": "$member:tpl_var_bi_id_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_id_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_id_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_name",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_name.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_name_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_name.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_name_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Name",
+                    "TargetField": "$member:tpl_var_bi_name_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_name_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_name_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_order",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<long>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_order.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_order_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_order.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_order_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Order",
+                    "TargetField": "$member:tpl_var_bi_order_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_order_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_order_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_robi_slot",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Reference": "$slot:tpl_chr_variant",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_robi_slot_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_robi_slot.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_robi_slot_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Slot",
+                    "TargetField": "$member:tpl_var_robi_slot_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_robi_slot_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_robi_slot_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condstatname",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_condstatname.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condstatname_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_condstatname.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condstatname_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.CondStatName",
+                    "TargetField": "$member:tpl_var_bi_condstatname_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condstatname_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_condstatname_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condop",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<int>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_condop.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condop_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_condop.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condop_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.CondOp",
+                    "TargetField": "$member:tpl_var_bi_condop_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condop_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_condop_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condvalue",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_condvalue.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condvalue_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_condvalue.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condvalue_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.CondValue",
+                    "TargetField": "$member:tpl_var_bi_condvalue_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condvalue_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_condvalue_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condmatched",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_condmatched.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condmatched_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_condmatched.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condmatched_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.CondMatched",
+                    "TargetField": "$member:tpl_var_bi_condmatched_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_condmatched_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_condmatched_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_resolvedstattype",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<int>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_resolvedstattype.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_resolvedstattype_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_resolvedstattype.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_resolvedstattype_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.ResolvedStatType",
+                    "TargetField": "$member:tpl_var_bi_resolvedstattype_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_resolvedstattype_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_resolvedstattype_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_image",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_var_dv_image.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_image_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_image.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_image_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.Image",
+                    "TargetField": "$member:tpl_var_bi_image_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_image_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_image_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimage",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_var_dv_standingimage.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimage_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_standingimage.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimage_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImage",
+                    "TargetField": "$member:tpl_var_bi_standingimage_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimage_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_standingimage_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageback",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_var_dv_standingimageback.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageback_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_standingimageback.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageback_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImageBack",
+                    "TargetField": "$member:tpl_var_bi_standingimageback_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageback_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_standingimageback_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageleft",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_var_dv_standingimageleft.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageleft_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_standingimageleft.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageleft_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImageLeft",
+                    "TargetField": "$member:tpl_var_bi_standingimageleft_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageleft_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_standingimageleft_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageright",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_var_dv_standingimageright.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageright_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_standingimageright.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageright_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImageRight",
+                    "TargetField": "$member:tpl_var_bi_standingimageright_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_standingimageright_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_standingimageright_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureslot",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_var_dv_figureslot.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureslot_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_figureslot.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureslot_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.FigureSlot",
+                    "TargetField": "$member:tpl_var_bi_figureslot_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureslot_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_figureslot_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurepreview",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                  "fields": {
+                    "TargetReference": "$member:tpl_var_dv_figurepreview.Reference",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurepreview_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_figurepreview.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurepreview_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.FigurePreview",
+                    "TargetField": "$member:tpl_var_bi_figurepreview_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurepreview_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_figurepreview_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurerev",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<int>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_figurerev.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurerev_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_figurerev.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurerev_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.FigureRev",
+                    "TargetField": "$member:tpl_var_bi_figurerev_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figurerev_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_figurerev_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureheight",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_figureheight.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureheight_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_figureheight.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureheight_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.FigureHeight",
+                    "TargetField": "$member:tpl_var_bi_figureheight_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureheight_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_figureheight_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxsize",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float3>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_figureboxsize.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxsize_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_figureboxsize.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxsize_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxSize",
+                    "TargetField": "$member:tpl_var_bi_figureboxsize_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxsize_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_figureboxsize_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxcenter",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float3>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_figureboxcenter.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxcenter_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_figureboxcenter.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxcenter_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxCenter",
+                    "TargetField": "$member:tpl_var_bi_figureboxcenter_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureboxcenter_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_figureboxcenter_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureoffset",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float3>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_figureoffset.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureoffset_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_figureoffset.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureoffset_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.FigureOffset",
+                    "TargetField": "$member:tpl_var_bi_figureoffset_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_figureoffset_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_figureoffset_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_hasstatecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_hasstatecolor.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_hasstatecolor_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_hasstatecolor.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_hasstatecolor_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.HasStateColor",
+                    "TargetField": "$member:tpl_var_bi_hasstatecolor_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_hasstatecolor_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_hasstatecolor_gate.State",
+                    "WriteBack": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_statecolor",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicField<colorX>",
+                  "fields": {
+                    "TargetField": "$member:tpl_var_dv_statecolor.Value",
+                    "OverrideOnLink": false
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_statecolor_fmt",
+                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                  "fields": {
+                    "Format": "",
+                    "Sources": [
+                      "$member:tpl_var_dv_id.Value"
+                    ],
+                    "Text": "$member:tpl_var_bi_statecolor.VariableName"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_statecolor_gate",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "FalseValue": "",
+                    "TrueValue": "World/TRPG.Chr.ById.{0}.StateColor",
+                    "TargetField": "$member:tpl_var_bi_statecolor_fmt.Format"
+                  }
+                },
+                {
+                  "key": "tpl_var_bi_statecolor_gate_cp",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:tpl_var_has_id.Value",
+                    "Target": "$member:tpl_var_bi_statecolor_gate.State",
+                    "WriteBack": false
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "tpl_var_gen_tex",
+                "name": "GeneratedTex"
+              },
+              "children": [
+                {
+                  "slot": {
+                    "key": "tpl_var_gtex_prev_slot",
+                    "name": "TexPreview"
+                  },
+                  "components": [
+                    {
+                      "key": "tpl_var_gtex_prev",
+                      "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+                      "fields": {
+                        "PreferredProfile": "sRGB",
+                        "MipMaps": true,
+                        "WrapModeU": "Clamp",
+                        "WrapModeV": "Clamp"
+                      }
+                    },
+                    {
+                      "key": "tpl_var_gtex_prev_url_df",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<Uri>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenPreviewUrl",
+                        "TargetField": "$member:tpl_var_gtex_prev.URL",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "tpl_var_gtex_prev_ref_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenPreviewTex",
+                        "Reference": "$component:tpl_var_gtex_prev",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "tpl_var_gtex_icon_slot",
+                    "name": "TexIcon"
+                  },
+                  "components": [
+                    {
+                      "key": "tpl_var_gtex_icon",
+                      "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+                      "fields": {
+                        "PreferredProfile": "sRGB",
+                        "MipMaps": true,
+                        "WrapModeU": "Clamp",
+                        "WrapModeV": "Clamp"
+                      }
+                    },
+                    {
+                      "key": "tpl_var_gtex_icon_url_df",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<Uri>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenIconUrl",
+                        "TargetField": "$member:tpl_var_gtex_icon.URL",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "tpl_var_gtex_icon_ref_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenIconTex",
+                        "Reference": "$component:tpl_var_gtex_icon",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "tpl_var_gtex_front_slot",
+                    "name": "TexFront"
+                  },
+                  "components": [
+                    {
+                      "key": "tpl_var_gtex_front",
+                      "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+                      "fields": {
+                        "PreferredProfile": "sRGB",
+                        "MipMaps": true,
+                        "WrapModeU": "Clamp",
+                        "WrapModeV": "Clamp"
+                      }
+                    },
+                    {
+                      "key": "tpl_var_gtex_front_url_df",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<Uri>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenFrontUrl",
+                        "TargetField": "$member:tpl_var_gtex_front.URL",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "tpl_var_gtex_front_ref_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenFrontTex",
+                        "Reference": "$component:tpl_var_gtex_front",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "tpl_var_gtex_back_slot",
+                    "name": "TexBack"
+                  },
+                  "components": [
+                    {
+                      "key": "tpl_var_gtex_back",
+                      "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+                      "fields": {
+                        "PreferredProfile": "sRGB",
+                        "MipMaps": true,
+                        "WrapModeU": "Clamp",
+                        "WrapModeV": "Clamp"
+                      }
+                    },
+                    {
+                      "key": "tpl_var_gtex_back_url_df",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<Uri>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenBackUrl",
+                        "TargetField": "$member:tpl_var_gtex_back.URL",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "tpl_var_gtex_back_ref_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenBackTex",
+                        "Reference": "$component:tpl_var_gtex_back",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "tpl_var_gtex_left_slot",
+                    "name": "TexLeft"
+                  },
+                  "components": [
+                    {
+                      "key": "tpl_var_gtex_left",
+                      "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+                      "fields": {
+                        "PreferredProfile": "sRGB",
+                        "MipMaps": true,
+                        "WrapModeU": "Clamp",
+                        "WrapModeV": "Clamp"
+                      }
+                    },
+                    {
+                      "key": "tpl_var_gtex_left_url_df",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<Uri>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenLeftUrl",
+                        "TargetField": "$member:tpl_var_gtex_left.URL",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "tpl_var_gtex_left_ref_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenLeftTex",
+                        "Reference": "$component:tpl_var_gtex_left",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "tpl_var_gtex_right_slot",
+                    "name": "TexRight"
+                  },
+                  "components": [
+                    {
+                      "key": "tpl_var_gtex_right",
+                      "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+                      "fields": {
+                        "PreferredProfile": "sRGB",
+                        "MipMaps": true,
+                        "WrapModeU": "Clamp",
+                        "WrapModeV": "Clamp"
+                      }
+                    },
+                    {
+                      "key": "tpl_var_gtex_right_url_df",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<Uri>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenRightUrl",
+                        "TargetField": "$member:tpl_var_gtex_right.URL",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "tpl_var_gtex_right_ref_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "VariableName": "TRPGChrVar/GenRightTex",
+                        "Reference": "$component:tpl_var_gtex_right",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -10916,6 +12973,47 @@
               ]
             }
           ]
+        },
+        {
+          "slot": {
+            "key": "tpl_dup_req",
+            "name": "TplDupReq"
+          },
+          "components": [
+            {
+              "key": "tpl_dr_space",
+              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+              "fields": {
+                "SpaceName": "DupReq",
+                "OnlyDirectBinding": true
+              },
+              "identityFields": [
+                "SpaceName"
+              ]
+            },
+            {
+              "key": "tpl_dr_src",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "DupReq/Src",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
+              "key": "tpl_dr_par",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "DupReq/Parent",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -10937,6 +13035,12 @@
           ]
         }
       ]
+    },
+    {
+      "slot": {
+        "key": "store_dup_queue",
+        "name": "DupQueue"
+      }
     },
     {
       "slot": {

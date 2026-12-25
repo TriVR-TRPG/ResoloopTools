@@ -1,0 +1,301 @@
+module VariantUI
+
+in PanelRoot: Slot element
+in WorldRev: int
+in IsLocked: bool
+in IsEditMode: bool
+in SelectedChrId: string
+in SelectedChrSlot: Slot
+in SelectedAssetSlot: Slot mutable
+in SelVarOp: int
+in SelVarMatched: bool
+in SelVarStatType: int
+in SelChrTurnState: int
+in VariantChipBox: Slot element
+in StandingHost: Slot element
+in TplVariantChip: Slot element
+in TplChrStanding: Slot element
+in DelTarget: Slot mutable
+in DelTime: double mutable
+in NullSlot: Slot
+
+out SelectedAssetId: string
+out IsVariantSel: bool
+out DefChipColor: colorX
+out CondOpLabel: string
+out CondValVisible: bool
+out CondStatusText: string
+out CondStatusColor: colorX
+out TurnBtnLabel: string
+out TurnBtnBg: colorX
+out TurnBtnFg: colorX
+
+where {
+    store _renderedAssetId: string;
+    store _lastChrSlot: Slot;
+
+    local _varList: Slot;
+    local _vSlot: Slot;
+    local _vId: string;
+    local _chip: Slot;
+    local _vStd: Slot;
+    local _foundValid: bool;
+    local _curOp: int;
+    local _nextOp: int;
+    local _curTurn: int;
+    local _bestVar: Slot;
+    local _bestOrd: long;
+    local _curOrd: long;
+    local _myOrd: long;
+    local _othSlot: Slot;
+    local _othOrd: long;
+    local _rank: int;
+
+    _storeRoot = PanelRoot->~read<Slot>("World/TRPG.Chr.Root").Value;
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+    _isSelMatch = (not IsNull<Slot>(SelectedChrSlot)) and (StringLength(A=SelectedChrId) > 0)
+        and (SelectedChrSlot->~read<string>("TRPGChr/Id").Value == SelectedChrId);
+
+    // Single Source of Truth derived from SelectedAssetSlot (eliminates multi-field sync races)
+    _isVarSel = (not IsNull<Slot>(SelectedAssetSlot)) and (not IsNull<Slot>(SelectedChrSlot)) and (SelectedAssetSlot != SelectedChrSlot);
+    _curAssetId = if IsNull<Slot>(SelectedAssetSlot) then ""
+        else if _isVarSel then SelectedAssetSlot->~read<string>("TRPGChrVar/Id").Value
+        else SelectedChrId;
+
+    // --- 0-RTT reactive UI outputs ---
+    IsVariantSel = _isVarSel;
+    SelectedAssetId = _curAssetId;
+
+    DefChipColor = if not _isVarSel
+        then Pack_ColorX(R=0.14, G=0.38, B=0.48, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.22, G=0.25, B=0.31, A=1.0, Profile=_srgb);
+
+    CondOpLabel = if SelVarOp == 0 then "="
+        else if SelVarOp == 1 then "≠"
+        else if SelVarOp == 2 then ">="
+        else if SelVarOp == 3 then "<="
+        else if SelVarOp == 4 then ">"
+        else if SelVarOp == 5 then "<"
+        else if SelVarOp == 6 then "%<="
+        else if SelVarOp == 7 then "%<"
+        else if SelVarOp == 8 then "%>="
+        else if SelVarOp == 9 then "%>"
+        else if SelVarOp == 10 then "含む"
+        else if SelVarOp == 11 then "!含む"
+        else if SelVarOp == 12 then "非空"
+        else if SelVarOp == 13 then "空"
+        else if SelVarOp == 14 then "ON"
+        else if SelVarOp == 15 then "OFF"
+        else "=";
+
+    CondValVisible = (SelVarOp < 12);
+
+    CondStatusText = if SelVarStatType < 0 then "未検出"
+        else if SelVarMatched then "一致"
+        else "不一致";
+
+    CondStatusColor = if SelVarStatType < 0
+        then Pack_ColorX(R=0.95, G=0.45, B=0.28, A=1.0, Profile=_srgb)
+        else if SelVarMatched
+        then Pack_ColorX(R=0.35, G=0.92, B=0.52, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.60, G=0.65, B=0.72, A=1.0, Profile=_srgb);
+
+    // TurnState: 0=None(-), 1=Unacted(Blue), 2=Active(Green), 3=Acted(Black)
+    TurnBtnLabel = if SelChrTurnState == 1 then "手番:未"
+        else if SelChrTurnState == 2 then "手番:番"
+        else if SelChrTurnState == 3 then "手番:済"
+        else "手番:-";
+
+    TurnBtnBg = if SelChrTurnState == 1
+        then Pack_ColorX(R=0.14, G=0.30, B=0.48, A=1.0, Profile=_srgb)
+        else if SelChrTurnState == 2
+        then Pack_ColorX(R=0.14, G=0.42, B=0.20, A=1.0, Profile=_srgb)
+        else if SelChrTurnState == 3
+        then Pack_ColorX(R=0.12, G=0.13, B=0.17, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.18, G=0.20, B=0.25, A=1.0, Profile=_srgb);
+
+    TurnBtnFg = if SelChrTurnState == 1
+        then Pack_ColorX(R=0.55, G=0.84, B=1.00, A=1.0, Profile=_srgb)
+        else if SelChrTurnState == 2
+        then Pack_ColorX(R=0.45, G=0.98, B=0.58, A=1.0, Profile=_srgb)
+        else if SelChrTurnState == 3
+        then Pack_ColorX(R=0.68, G=0.72, B=0.78, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.64, G=0.68, B=0.75, A=1.0, Profile=_srgb);
+
+    // --- Host helper: mount TplChrStanding for SelectedAssetSlot (with cross-character ownership guard) ---
+    _syncStandingHost = impulse {
+        if IsNull<Slot>(SelectedAssetSlot) or (StringLength(A=_curAssetId) == 0) then impulse {
+            DestroySlotChildren(Instance=StandingHost, PreserveAssets=false);
+            _renderedAssetId <- "";
+        } else if _isVarSel and (SelectedAssetSlot->GetParentSlot != SelectedChrSlot->~read<Slot>("TRPGChr/VariantList").Value) then impulse {
+            // Reject stale variant chip clicks from a previously selected character
+            SelectedAssetSlot <- SelectedChrSlot;
+        } else impulse {
+            if (_renderedAssetId != _curAssetId) or (StandingHost->ChildrenCount == 0) then impulse {
+                DestroySlotChildren(Instance=StandingHost, PreserveAssets=false);
+                bind _ds = DuplicateSlot(Template=TplChrStanding, OverrideParent=StandingHost).Next;
+                _vStd <- _ds.Duplicate;
+                _vStd->~write("Row/Id", _curAssetId);
+                _vStd->~write("Row/IsVariant", _isVarSel);
+                _renderedAssetId <- _curAssetId;
+            };
+        };
+    };
+
+    // --- Host helper: rebuild VariantChipBox & validate SelectedAssetSlot ---
+    _syncVariants = impulse {
+        if IsNull<Slot>(SelectedChrSlot) or (StringLength(A=SelectedChrId) == 0) then impulse {
+            DestroySlotChildren(Instance=VariantChipBox, PreserveAssets=false);
+            DestroySlotChildren(Instance=StandingHost, PreserveAssets=false);
+            _lastChrSlot <- NullSlot;
+            _renderedAssetId <- "";
+            if not IsNull<Slot>(SelectedAssetSlot) then impulse { SelectedAssetSlot <- NullSlot; };
+        } else impulse {
+            // Reset to Default set when switching to a different character
+            if _lastChrSlot != SelectedChrSlot then impulse {
+                _lastChrSlot <- SelectedChrSlot;
+                bind _wa = (SelectedAssetSlot <- SelectedChrSlot).OnWritten;
+            };
+
+            // Rebuild priority-ordered chips from VariantList (compute rank directly from TRPGChrVar/Order,
+            // immune to 1-frame Slot.OrderOffset sync lag right after AddVariant / MoveUp / MoveDown)
+            DestroySlotChildren(Instance=VariantChipBox, PreserveAssets=false);
+            _foundValid <- (SelectedAssetSlot == SelectedChrSlot);
+            _varList <- SelectedChrSlot->~read<Slot>("TRPGChr/VariantList").Value;
+            if not IsNull<Slot>(_varList) then impulse {
+                switch For(Count=_varList->ChildrenCount, Reverse=false)
+                | LoopIteration Fv |> impulse {
+                    _vSlot <- _varList->GetChild(Fv.Iteration);
+                    if not IsNull<Slot>(_vSlot) then impulse {
+                        _vId <- _vSlot->~read<string>("TRPGChrVar/Id").Value;
+                        if StringLength(A=_vId) > 0 then impulse {
+                            if SelectedAssetSlot == _vSlot then impulse {
+                                _foundValid <- true;
+                            };
+                            _myOrd <- _vSlot->~read<long>("TRPGChrVar/Order").Value;
+                            _rank <- 1;
+                            switch For(Count=_varList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fk |> impulse {
+                                _othSlot <- _varList->GetChild(Fk.Iteration);
+                                if (not IsNull<Slot>(_othSlot)) and (_othSlot != _vSlot) then impulse {
+                                    _othOrd <- _othSlot->~read<long>("TRPGChrVar/Order").Value;
+                                    if (_othOrd < _myOrd) or ((_othOrd == _myOrd) and (Fk.Iteration < Fv.Iteration)) then impulse {
+                                        _rank <- _rank + 1;
+                                    };
+                                };
+                            };
+                            bind _dc = DuplicateSlot(Template=TplVariantChip, OverrideParent=VariantChipBox).Next;
+                            _chip <- _dc.Duplicate;
+                            _chip->~write("Chip/Id", _vId);
+                            _chip->~write("Chip/DataSlot", _vSlot);
+                            _chip->~write("Chip/Priority", ToString_Int(V=_rank));
+                        };
+                    };
+                };
+            };
+
+            // Fallback to Default set only if selected variant was deleted
+            if not _foundValid then impulse {
+                bind _wf = (SelectedAssetSlot <- SelectedChrSlot).OnWritten;
+            };
+            _syncStandingHost;
+        };
+    };
+
+    // --- Host triggers ---
+    OnStart(OnlyHost=true, Trigger=_syncVariants);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldRev, OnChanged=_syncVariants);
+    FireOnRefChange<Slot>(OnlyForUser=HostUser, Value=SelectedChrSlot, OnChanged=_syncVariants);
+    FireOnRefChange<Slot>(OnlyForUser=HostUser, Value=SelectedAssetSlot, OnChanged=_syncStandingHost);
+
+    // --- UI Commands ---
+    switch ~receive("Panel/Cmd.SelectDefaultSet")
+    | OnTriggered |> impulse {
+        if _isSelMatch then impulse {
+            SelectedAssetSlot <- SelectedChrSlot;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.AddVariant")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and IsEditMode and _isSelMatch and (not IsNull<Slot>(_storeRoot)) then impulse {
+            _storeRoot->~trigger<Slot>("TRPGChr/Cmd.AddVariant", SelectedChrSlot);
+            _varList <- SelectedChrSlot->~read<Slot>("TRPGChr/VariantList").Value;
+            if (not IsNull<Slot>(_varList)) and (_varList->ChildrenCount > 0) then impulse {
+                _bestVar <- NullSlot;
+                _bestOrd <- Cast_int_To_long(-1);
+                switch For(Count=_varList->ChildrenCount, Reverse=false)
+                | LoopIteration Fadd |> impulse {
+                    _vSlot <- _varList->GetChild(Fadd.Iteration);
+                    if not IsNull<Slot>(_vSlot) then impulse {
+                        _curOrd <- _vSlot->~read<long>("TRPGChrVar/Order").Value;
+                        if _curOrd > _bestOrd then impulse {
+                            _bestOrd <- _curOrd;
+                            _bestVar <- _vSlot;
+                        };
+                    };
+                };
+                if not IsNull<Slot>(_bestVar) then impulse {
+                    SelectedAssetSlot <- _bestVar;
+                };
+            };
+        };
+    };
+
+    switch ~receive("Panel/Cmd.VarMoveLeft")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and IsEditMode and _isVarSel and (not IsNull<Slot>(SelectedAssetSlot)) and (not IsNull<Slot>(_storeRoot)) then impulse {
+            _storeRoot->~trigger<Slot>("TRPGChr/Cmd.MoveUp", SelectedAssetSlot);
+        };
+    };
+
+    switch ~receive("Panel/Cmd.VarMoveRight")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and IsEditMode and _isVarSel and (not IsNull<Slot>(SelectedAssetSlot)) and (not IsNull<Slot>(_storeRoot)) then impulse {
+            _storeRoot->~trigger<Slot>("TRPGChr/Cmd.MoveDown", SelectedAssetSlot);
+        };
+    };
+
+    switch ~receive("Panel/Cmd.VarDelete")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and IsEditMode and _isVarSel and (not IsNull<Slot>(SelectedAssetSlot)) and (not IsNull<Slot>(_storeRoot)) then impulse {
+            _now = WorldTimeDouble;
+            if (DelTarget == SelectedAssetSlot) and ((_now - DelTime) <= 0.5d) then impulse {
+                DelTime <- 0.0d;
+                _storeRoot->~trigger<Slot>("TRPGChr/Cmd.Delete", SelectedAssetSlot);
+            } else impulse {
+                DelTarget <- SelectedAssetSlot;
+                DelTime <- _now;
+            };
+        };
+    };
+
+    switch ~receive("Panel/Cmd.VarNextOp")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and IsEditMode and _isVarSel and (not IsNull<Slot>(SelectedAssetSlot)) then impulse {
+            _curOp <- SelectedAssetSlot->~read<int>("TRPGChrVar/CondOp").Value;
+            _nextOp <- if (_curOp + 1) >= 16 then 0 else (_curOp + 1);
+            SelectedAssetSlot->~write("TRPGChrVar/CondOp", _nextOp);
+            if not IsNull<Slot>(_storeRoot) then _storeRoot->~trigger("TRPGChr/Cmd.EvalVariants");
+        };
+    };
+
+    switch ~receive("Panel/Cmd.VarPrevOp")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and IsEditMode and _isVarSel and (not IsNull<Slot>(SelectedAssetSlot)) then impulse {
+            _curOp <- SelectedAssetSlot->~read<int>("TRPGChrVar/CondOp").Value;
+            _nextOp <- if (_curOp - 1) < 0 then 15 else (_curOp - 1);
+            SelectedAssetSlot->~write("TRPGChrVar/CondOp", _nextOp);
+            if not IsNull<Slot>(_storeRoot) then _storeRoot->~trigger("TRPGChr/Cmd.EvalVariants");
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CycleTurnState")
+    | OnTriggered |> impulse {
+        if (not IsLocked) and _isSelMatch then impulse {
+            _curTurn <- SelectedChrSlot->~read<int>("TRPGChr/TurnState").Value;
+            _nextTurn = if (_curTurn + 1) >= 4 then 0 else (_curTurn + 1);
+            SelectedChrSlot->~write("TRPGChr/TurnState", _nextTurn);
+        };
+    };
+}

@@ -328,19 +328,13 @@ def build_chr_group_template() -> dict:
     return b.build("ChrGroup", "tpl_grp_list")
 
 
-def build_chr_template() -> dict:
-    b = EntityBuilder("tpl_chr", "TRPGChr", "tpl_chr")
-    b.add_common("TRPGChrGroup/Path", "Character", [0.35, 0.92, 0.36, 1.0], "tpl_chr_list")
-
-    b.add_field("NameKana", "string", None)
-    b.add_field("Url", "Uri", None)
-    b.add_field("Memo", "string", None)
-    b.add_field("Image", TEX_PROVIDER_T, None, is_ref=True)
-    b.add_field("StandingImage", TEX_PROVIDER_T, None, is_ref=True)
-    b.add_field("StandingImageBack", TEX_PROVIDER_T, None, is_ref=True)
-    b.add_field("StandingImageLeft", TEX_PROVIDER_T, None, is_ref=True)
-    b.add_field("StandingImageRight", TEX_PROVIDER_T, None, is_ref=True)
-    # External isolated 3D avatar figure master reference, preview texture & normalized bounds
+def _add_appearance_fields(b: EntityBuilder, expose_byname: bool = False) -> None:
+    """Attach the 4 appearance-set elements (Icon, 4-view Standing, 3D Figure, StateColor) + GeneratedTex."""
+    b.add_field("Image", TEX_PROVIDER_T, None, is_ref=True, expose_byname=expose_byname)
+    b.add_field("StandingImage", TEX_PROVIDER_T, None, is_ref=True, expose_byname=expose_byname)
+    b.add_field("StandingImageBack", TEX_PROVIDER_T, None, is_ref=True, expose_byname=expose_byname)
+    b.add_field("StandingImageLeft", TEX_PROVIDER_T, None, is_ref=True, expose_byname=expose_byname)
+    b.add_field("StandingImageRight", TEX_PROVIDER_T, None, is_ref=True, expose_byname=expose_byname)
     b.add_field("FigureSlot", SLOT_T, None, is_ref=True, expose_byname=False)
     b.add_field("FigurePreview", TEX_PROVIDER_T, None, is_ref=True, expose_byname=False)
     b.add_field("FigureRev", "int", 0, expose_byname=False)
@@ -348,6 +342,8 @@ def build_chr_template() -> dict:
     b.add_field("FigureBoxSize", "float3", [0.16, 0.28, 0.16], expose_byname=False)
     b.add_field("FigureBoxCenter", "float3", [0.0, 0.14, 0.0], expose_byname=False)
     b.add_field("FigureOffset", "float3", [0.0, 0.0, 0.0], expose_byname=False)
+    b.add_field("HasStateColor", "bool", False, expose_byname=False)
+    b.add_field("StateColor", "colorX", [1.0, 1.0, 1.0, 1.0], expose_byname=False)
 
     # Built-in 2D StaticTexture2D slots for rendered figure preview, icon & 4-view standing images (pure 2D PNG, CanSave-safe)
     gen_tex_children = []
@@ -359,7 +355,7 @@ def build_chr_template() -> dict:
         ("left", "TexLeft", "GenLeft"),
         ("right", "TexRight", "GenRight"),
     ]:
-        tk = f"tpl_chr_gtex_{slug}"
+        tk = f"{b.p}_gtex_{slug}"
         gen_tex_children.append(
             {
                 "slot": {"key": f"{tk}_slot", "name": slot_nm},
@@ -378,7 +374,7 @@ def build_chr_template() -> dict:
                         "key": f"{tk}_url_df",
                         "type": t_df("Uri"),
                         "fields": {
-                            "VariableName": f"TRPGChr/{dv_px}Url",
+                            "VariableName": f"{b.space}/{dv_px}Url",
                             "TargetField": f"$member:{tk}.URL",
                             "OverrideOnLink": False,
                         },
@@ -388,7 +384,7 @@ def build_chr_template() -> dict:
                         "key": f"{tk}_ref_drv",
                         "type": t_drv(TEX_PROVIDER_T),
                         "fields": {
-                            "VariableName": f"TRPGChr/{dv_px}Tex",
+                            "VariableName": f"{b.space}/{dv_px}Tex",
                             "Reference": f"$component:{tk}",
                             "OverrideOnLink": False,
                         },
@@ -397,7 +393,35 @@ def build_chr_template() -> dict:
                 ],
             }
         )
-    b.extra_children.append({"slot": {"key": "tpl_chr_gen_tex", "name": "GeneratedTex"}, "children": gen_tex_children})
+    b.extra_children.append({"slot": {"key": f"{b.p}_gen_tex", "name": "GeneratedTex"}, "children": gen_tex_children})
+
+
+def build_chr_template() -> dict:
+    b = EntityBuilder("tpl_chr", "TRPGChr", "tpl_chr")
+    b.add_common("TRPGChrGroup/Path", "Character", [0.35, 0.92, 0.36, 1.0], "tpl_chr_list")
+
+    b.add_field("NameKana", "string", None)
+    b.add_field("Url", "Uri", None)
+    b.add_field("Memo", "string", None)
+
+    # Default appearance set (Icon, 4-view Standing, 3D Figure, StateColor) + GeneratedTex
+    _add_appearance_fields(b, expose_byname=True)
+
+    # Turn state (0: None/Hidden, 1: Unacted/Blue, 2: ActiveTurn/Green, 3: Acted/Black)
+    b.add_field("TurnState", "int", 0, expose_byname=False)
+
+    # VariantList: priority-ordered child Slot container of TRPGChrVar entities (ascending Order = higher priority)
+    b.extra_children.append({"slot": {"key": "tpl_chr_var_list", "name": "VariantList"}})
+    b.add_readonly_ref("VariantList", SLOT_T, "$slot:tpl_chr_var_list", expose_byname=False)
+
+    # Host-resolved effective appearance routing IDs & resolved StateColor (World/TRPG.Chr.ById.<id>.Eff*)
+    b.add_field("EffIconId", "string", "", expose_byname=False)
+    b.add_field("EffStandingId", "string", "", expose_byname=False)
+    b.add_field("EffFigureId", "string", "", expose_byname=False)
+    b.add_field("EffHasStateColor", "bool", False, expose_byname=False)
+    b.add_field("EffStateColor", "colorX", [1.0, 1.0, 1.0, 1.0], expose_byname=False)
+    b.add_field("EffVariantId", "string", "", expose_byname=False)
+    b.add_field("EffVariantName", "string", "", expose_byname=False)
 
     # CommandList: child Slot container of TRPGChrCmd entities (split Command + Label)
     b.extra_children.append({"slot": {"key": "tpl_chr_cmd_list", "name": "CommandList"}})
@@ -631,6 +655,59 @@ def build_cmd_template() -> dict:
     }
 
 
+def build_variant_template() -> dict:
+    """Appearance variant set entity (Icon, 4-view Standing, 3D Figure, StateColor) with single auto-switch condition."""
+    b = EntityBuilder("tpl_var", "TRPGChrVar", "tpl_chr_variant")
+    b.dv.extend(
+        [
+            {"key": f"{b.p}_has_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {
+                "key": f"{b.p}_has_id_eq",
+                "type": T_VAL_EQ_STR,
+                "fields": {"TargetValue": b.id_ref, "Reference": "", "Invert": True, "Target": b.has_id_ref},
+            },
+        ]
+    )
+    b.add_field("Id", "string", "", expose_byname=False)
+    b.add_field("Name", "string", "差分", expose_byname=False)
+    b.add_field("Order", "long", 0, expose_byname=False)
+    b.add_readonly_ref("Slot", SLOT_T, f"$slot:{b.root_key}", expose_byname=False)
+    b.dv.append(
+        {
+            "key": f"{b.p}_order_copy",
+            "type": T_VAL_COPY_LONG,
+            "fields": {"Source": b.order_ref, "Target": f"$slot-member:{b.root_key}.OrderOffset", "WriteBack": False},
+        }
+    )
+
+    # Single condition & Host evaluation status
+    b.add_field("CondStatName", "string", "HP", expose_byname=False)
+    b.add_field("CondOp", "int", 0, expose_byname=False)
+    b.add_field("CondValue", "string", "", expose_byname=False)
+    b.add_field("CondMatched", "bool", False, expose_byname=False)
+    b.add_field("ResolvedStatType", "int", -1, expose_byname=False)
+
+    # Identical 4-element appearance set + GeneratedTex
+    _add_appearance_fields(b, expose_byname=False)
+
+    return {
+        "slot": {"key": b.root_key, "name": "ChrVariant"},
+        "components": [
+            {
+                "key": f"{b.p}_space",
+                "type": T_DV_SPACE,
+                "fields": {"SpaceName": b.space, "OnlyDirectBinding": True},
+                "identityFields": ["SpaceName"],
+            }
+        ],
+        "children": [
+            {"slot": {"key": f"{b.p}_dv", "name": "DV"}, "components": b.dv},
+            {"slot": {"key": f"{b.p}_byid", "name": "WorldById"}, "components": b.byid},
+            *b.extra_children,
+        ],
+    }
+
+
 def build_stat_group_template() -> dict:
     b = EntityBuilder("tpl_sgrp", "TRPGChrStatGroup", "tpl_stat_group")
     b.add_common("TRPGChr/Path", "Status", [0.73, 0.39, 0.95, 1.0], "tpl_sgrp_list")
@@ -853,9 +930,7 @@ def build_manifest() -> dict:
                                 },
                                 "identityFields": ["VariableName"],
                             },
-                            # Host-serialized clone request fields (DuplicateChr & custom ChrGroup/Template AddChr)
-                            {"key": "rf_dup_req_slot", "type": t_rf(SLOT_T)},
-                            {"key": "rf_dup_req_parent", "type": t_rf(SLOT_T)},
+                            # Host-serialized clone queue trigger & null slot ref (DuplicateChr & custom ChrGroup/Template AddChr)
                             {"key": "rf_store_null_slot", "type": t_rf(SLOT_T)},
                             {"key": "vf_dup_req_cnt", "type": t_vf("int"), "initialFields": {"Value": 0}},
                             # Keep Templates & Staging inactive declaratively
@@ -936,12 +1011,21 @@ def build_manifest() -> dict:
                     build_chr_group_template(),
                     build_chr_template(),
                     build_cmd_template(),
+                    build_variant_template(),
                     build_stat_group_template(),
                     build_stat_template("int", 0, "int", 0, numeric=True),
                     build_stat_template("string", 1, "string", None, numeric=False),
                     build_stat_template("text", 2, "string", None, numeric=False),
                     build_stat_template("bool", 3, "bool", False, numeric=False),
                     build_stat_template("float", 4, "float", 0.0, numeric=True),
+                    {
+                        "slot": {"key": "tpl_dup_req", "name": "TplDupReq"},
+                        "components": [
+                            {"key": "tpl_dr_space", "type": T_DV_SPACE, "fields": {"SpaceName": "DupReq", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+                            {"key": "tpl_dr_src", "type": t_drv(SLOT_T), "fields": {"VariableName": "DupReq/Src", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                            {"key": "tpl_dr_par", "type": t_drv(SLOT_T), "fields": {"VariableName": "DupReq/Parent", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                        ],
+                    },
                 ],
             },
             {
@@ -955,6 +1039,7 @@ def build_manifest() -> dict:
                     }
                 ],
             },
+            {"slot": {"key": "store_dup_queue", "name": "DupQueue"}},
             {"slot": {"key": "store_flux", "name": "Flux"}},
         ],
         "tests": [

@@ -425,17 +425,24 @@ def button_slot(
     layout: dict | None = None,
     extra_comps: list[dict] | None = None,
     explicit_bright: bool = False,
+    pass_through_v: bool = False,
+    pass_through_h: bool = False,
 ) -> dict:
     btn_base = [1.0, 1.0, 1.0, 1.0] if explicit_bright else bg_color
+    btn_fields: dict = {
+        "BaseColor": btn_base,
+        "ColorDrivers": [make_color_driver(f"{key}_img", bg_color=bg_color, explicit_bright=explicit_bright)],
+    }
+    if pass_through_v:
+        btn_fields["PassThroughVerticalMovement"] = True
+    if pass_through_h:
+        btn_fields["PassThroughHorizontalMovement"] = True
     comps: list[dict] = [
         rect_comp(f"{key}_rect"),
         {
             "key": f"{key}_btn",
             "type": T_BUTTON,
-            "fields": {
-                "BaseColor": btn_base,
-                "ColorDrivers": [make_color_driver(f"{key}_img", bg_color=bg_color, explicit_bright=explicit_bright)],
-            },
+            "fields": btn_fields,
         },
         {
             "key": f"{key}_img",
@@ -443,7 +450,6 @@ def button_slot(
             "fields": {
                 "Sprite": f"$component:{sprite_key}",
                 "NineSliceSizing": "FixedSize",
-                "Tint": bg_color,
                 "InteractionTarget": True,
             },
         },
@@ -496,7 +502,6 @@ def icon_button_slot(
             "fields": {
                 "Sprite": f"$component:{sprite_key}",
                 "NineSliceSizing": "FixedSize",
-                "Tint": bg_color,
                 "InteractionTarget": True,
             },
         },
@@ -637,7 +642,6 @@ def text_input_slot(
             "fields": {
                 "Sprite": f"$component:{sprite_key}",
                 "NineSliceSizing": "FixedSize",
-                "Tint": col,
                 "InteractionTarget": True,
             },
         },
@@ -720,7 +724,6 @@ def scrollable_text_input_slot(
             "fields": {
                 "Sprite": f"$component:{sprite_key}",
                 "NineSliceSizing": "FixedSize",
-                "Tint": col,
                 "InteractionTarget": True,
             },
         },
@@ -884,7 +887,6 @@ def numeric_input_slot(
             "fields": {
                 "Sprite": f"$component:{sprite_key}",
                 "NineSliceSizing": "FixedSize",
-                "Tint": col,
                 "InteractionTarget": True,
             },
         },

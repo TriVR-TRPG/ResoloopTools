@@ -50,6 +50,8 @@ OUT_PATH = ROOT_DIR / "content" / "token.json"
 T_CYL_MESH = "[FrooxEngine]FrooxEngine.CylinderMesh"
 T_CONE_MESH = "[FrooxEngine]FrooxEngine.ConeMesh"
 T_TORUS_MESH = "[FrooxEngine]FrooxEngine.TorusMesh"
+T_RING_MESH = "[FrooxEngine]FrooxEngine.RingMesh"
+T_CIRCLE_MESH = "[FrooxEngine]FrooxEngine.CircleMesh"
 T_BOX_MESH = "[FrooxEngine]FrooxEngine.BoxMesh"
 T_QUAD_MESH = "[FrooxEngine]FrooxEngine.QuadMesh"
 T_MESH_RENDERER = "[FrooxEngine]FrooxEngine.MeshRenderer"
@@ -141,6 +143,8 @@ def build_manifest() -> dict:
                 "components": [
                     {"key": "tok_mesh_base", "type": T_CYL_MESH, "fields": {"Radius": 0.095, "Height": 0.012, "Sides": 48, "FlatShading": False}},
                     {"key": "tok_mesh_ring", "type": T_TORUS_MESH, "fields": {"MajorRadius": 0.096, "MinorRadius": 0.0045, "MajorSegments": 48, "MinorSegments": 12}},
+                    {"key": "tok_mesh_status_ring", "type": T_RING_MESH, "fields": {"Segments": 48, "Arc": 360.0, "InnerRadius": 0.064, "OuterRadius": 0.085, "Rotation": [0.7071068, 0.0, 0.0, 0.7071068]}},
+                    {"key": "tok_mesh_turn_circle", "type": T_CIRCLE_MESH, "fields": {"Segments": 48, "Arc": 360.0, "Radius": 0.057, "Rotation": [0.7071068, 0.0, 0.0, 0.7071068]}},
                     {"key": "tok_mesh_front_marker", "type": T_CONE_MESH, "fields": {"Height": 0.022, "RadiusBase": 0.016, "RadiusTop": 0.0, "Sides": 16, "Caps": True, "FlatShading": False}},
                     {"key": "tok_mesh_frame", "type": T_BOX_MESH, "fields": {"Size": [0.164, 0.164, 0.004]}},
                     {"key": "tok_mesh_art", "type": T_QUAD_MESH, "fields": {"DualSided": False}, "initialFields": {"Size": [0.152, 0.152]}},
@@ -205,6 +209,16 @@ def build_manifest() -> dict:
                         "key": "tok_mat_ring",
                         "type": T_PBS,
                         "fields": {"AlbedoColor": [0.38, 0.82, 0.98, 0.75], "BlendMode": "Alpha", "EmissiveColor": [0.04, 0.04, 0.05, 1.0], "Smoothness": 0.80, "Metallic": 0.20, "RenderQueue": 2995},
+                    },
+                    {
+                        "key": "tok_mat_turn_circle",
+                        "type": T_UNLIT_MAT,
+                        "fields": {"TintColor": [0.24, 0.62, 1.0, 0.50], "BlendMode": "Alpha", "Sidedness": "Double", "RenderQueue": 2992},
+                    },
+                    {
+                        "key": "tok_mat_status_ring",
+                        "type": T_UNLIT_MAT,
+                        "fields": {"TintColor": [1.0, 1.0, 1.0, 0.50], "BlendMode": "Alpha", "Sidedness": "Double", "RenderQueue": 2993},
                     },
                     {
                         "key": "tok_mat_front_marker",
@@ -565,13 +579,13 @@ def build_manifest() -> dict:
                     {"key": "tok_std_msz_vf", "type": t_vf("int2"), "initialFields": {"Value": [-1, -1]}},
                     {"key": "tok_std_msz_cp", "type": t_val_copy("int2"), "fields": {"Source": "$member:tok_std_meta.Size", "Target": "$member:tok_std_msz_vf.Value", "WriteBack": False}},
                     {"key": "tok_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": "$member:tok_tex_sel_drv.FalseTarget"}},
-                    {"key": "tok_img_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_img_drv.VariableName"}},
+                    {"key": "tok_img_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_icon_id_vf.Value"], "Text": "$member:tok_img_drv.VariableName"}},
                     {"key": "tok_img_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Image", "TargetField": "$member:tok_img_fmt.Format"}},
-                    {"key": "tok_img_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_img_gate.State", "WriteBack": False}},
+                    {"key": "tok_img_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_icon_has_vf.Value", "Target": "$member:tok_img_gate.State", "WriteBack": False}},
                     {"key": "tok_std_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": "$member:tok_tex_sel_drv.TrueTarget"}},
-                    {"key": "tok_std_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_std_drv.VariableName"}},
+                    {"key": "tok_std_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_std_id_vf.Value"], "Text": "$member:tok_std_drv.VariableName"}},
                     {"key": "tok_std_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImage", "TargetField": "$member:tok_std_fmt.Format"}},
-                    {"key": "tok_std_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_std_gate.State", "WriteBack": False}},
+                    {"key": "tok_std_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_std_has_vf.Value", "Target": "$member:tok_std_gate.State", "WriteBack": False}},
                     {"key": "tok_has_std_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
                     {"key": "tok_has_std_eq", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:tok_tex_sel_drv.TrueTarget", "Target": "$member:tok_has_std_vf.Value", "Invert": True}},
                     {"key": "tok_use_std_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
@@ -630,9 +644,9 @@ def build_manifest() -> dict:
                                     "fields": {"Drives": [f"$member:tok_std_{tag}_rf.Reference", f"$member:tok_std_{tag}_meta.Texture"]},
                                 },
                                 {"key": f"tok_std_{tag}_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": f"$member:tok_std_{tag}_md.Reference"}},
-                                {"key": f"tok_std_{tag}_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": f"$member:tok_std_{tag}_drv.VariableName"}},
+                                {"key": f"tok_std_{tag}_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_std_id_vf.Value"], "Text": f"$member:tok_std_{tag}_drv.VariableName"}},
                                 {"key": f"tok_std_{tag}_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": f"World/TRPG.Chr.ById.{{0}}.StandingImage{nm}", "TargetField": f"$member:tok_std_{tag}_fmt.Format"}},
-                                {"key": f"tok_std_{tag}_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": f"$member:tok_std_{tag}_gate.State", "WriteBack": False}},
+                                {"key": f"tok_std_{tag}_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_std_has_vf.Value", "Target": f"$member:tok_std_{tag}_gate.State", "WriteBack": False}},
                             ],
                         }
                         for tag, nm in [("b", "Back"), ("l", "Left"), ("r", "Right")]
@@ -780,14 +794,95 @@ def build_manifest() -> dict:
                 ],
             },
             {
+                "slot": {"key": "tok_st_variant", "name": "VariantAndTurnState"},
+                "children": [
+                    {
+                        "slot": {"key": "tok_st_var_icon", "name": "EffIconId"},
+                        "components": [
+                            {"key": "tok_eff_icon_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": "tok_eff_icon_id_drv", "type": t_dvv_drv("string"), "fields": {"Target": "$member:tok_eff_icon_id_vf.Value", "DefaultValue": ""}},
+                            {"key": "tok_eff_icon_id_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_eff_icon_id_drv.VariableName"}},
+                            {"key": "tok_eff_icon_id_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.EffIconId", "TargetField": "$member:tok_eff_icon_id_fmt.Format"}},
+                            {"key": "tok_eff_icon_id_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_eff_icon_id_gate.State", "WriteBack": False}},
+                            {"key": "tok_eff_icon_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "tok_eff_icon_has_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:tok_eff_icon_id_vf.Value", "Reference": "", "Invert": True, "Target": "$member:tok_eff_icon_has_vf.Value"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_var_std", "name": "EffStandingId"},
+                        "components": [
+                            {"key": "tok_eff_std_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": "tok_eff_std_id_drv", "type": t_dvv_drv("string"), "fields": {"Target": "$member:tok_eff_std_id_vf.Value", "DefaultValue": ""}},
+                            {"key": "tok_eff_std_id_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_eff_std_id_drv.VariableName"}},
+                            {"key": "tok_eff_std_id_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.EffStandingId", "TargetField": "$member:tok_eff_std_id_fmt.Format"}},
+                            {"key": "tok_eff_std_id_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_eff_std_id_gate.State", "WriteBack": False}},
+                            {"key": "tok_eff_std_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "tok_eff_std_has_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:tok_eff_std_id_vf.Value", "Reference": "", "Invert": True, "Target": "$member:tok_eff_std_has_vf.Value"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_var_fig", "name": "EffFigureId"},
+                        "components": [
+                            {"key": "tok_eff_fig_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": "tok_eff_fig_id_drv", "type": t_dvv_drv("string"), "fields": {"Target": "$member:tok_eff_fig_id_vf.Value", "DefaultValue": ""}},
+                            {"key": "tok_eff_fig_id_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_eff_fig_id_drv.VariableName"}},
+                            {"key": "tok_eff_fig_id_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.EffFigureId", "TargetField": "$member:tok_eff_fig_id_fmt.Format"}},
+                            {"key": "tok_eff_fig_id_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_eff_fig_id_gate.State", "WriteBack": False}},
+                            {"key": "tok_eff_fig_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "tok_eff_fig_has_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:tok_eff_fig_id_vf.Value", "Reference": "", "Invert": True, "Target": "$member:tok_eff_fig_has_vf.Value"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_var_hsc", "name": "EffHasStateColor"},
+                        "components": [
+                            {"key": "tok_eff_has_scol_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "tok_eff_has_scol_drv", "type": t_dvv_drv("bool"), "fields": {"Target": "$member:tok_eff_has_scol_vf.Value", "DefaultValue": False}},
+                            {"key": "tok_eff_has_scol_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_eff_has_scol_drv.VariableName"}},
+                            {"key": "tok_eff_has_scol_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.EffHasStateColor", "TargetField": "$member:tok_eff_has_scol_fmt.Format"}},
+                            {"key": "tok_eff_has_scol_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_eff_has_scol_gate.State", "WriteBack": False}},
+                            {"key": "tok_sring_vis_md", "type": T_VAL_MULTI_BOOL, "fields": {"Value": False, "Drives": ["$slot-member:tok_status_ring.IsActive"]}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_var_scol", "name": "EffStateColor"},
+                        "components": [
+                            {"key": "tok_eff_scol_vf", "type": t_vf("colorX"), "initialFields": {"Value": [1.0, 1.0, 1.0, 1.0]}},
+                            {"key": "tok_eff_scol_drv", "type": t_dvv_drv("colorX"), "fields": {"Target": "$member:tok_eff_scol_vf.Value", "DefaultValue": [1.0, 1.0, 1.0, 1.0]}},
+                            {"key": "tok_eff_scol_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_eff_scol_drv.VariableName"}},
+                            {"key": "tok_eff_scol_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.EffStateColor", "TargetField": "$member:tok_eff_scol_fmt.Format"}},
+                            {"key": "tok_eff_scol_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_eff_scol_gate.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_turn", "name": "TurnState"},
+                        "components": [
+                            {"key": "tok_turn_st_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                            {"key": "tok_turn_st_drv", "type": t_dvv_drv("int"), "fields": {"Target": "$member:tok_turn_st_vf.Value", "DefaultValue": 0}},
+                            {"key": "tok_turn_st_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_turn_st_drv.VariableName"}},
+                            {"key": "tok_turn_st_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.TurnState", "TargetField": "$member:tok_turn_st_fmt.Format"}},
+                            {"key": "tok_turn_st_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_turn_st_gate.State", "WriteBack": False}},
+                            {"key": "tok_turn_badge_vis_md", "type": T_VAL_MULTI_BOOL, "fields": {"Value": False, "Drives": ["$slot-member:tok_hud_bact.IsActive"]}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "tok_st_turn_vis", "name": "TurnCircleVis"},
+                                "components": [
+                                    {"key": "tok_tcirc_vis_md", "type": T_VAL_MULTI_BOOL, "fields": {"Value": False, "Drives": ["$slot-member:tok_turn_circle.IsActive"]}},
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
                 "slot": {"key": "tok_st_fig", "name": "FigureState"},
                 "components": [
                     {"key": "tok_fig_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
                     {"key": "tok_fig_h_vf", "type": t_vf("float"), "initialFields": {"Value": 0.28}},
                     {"key": "tok_fig_h_drv", "type": t_dvv_drv("float"), "fields": {"Target": "$member:tok_fig_h_vf.Value", "DefaultValue": 0.28}},
-                    {"key": "tok_fig_h_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_h_drv.VariableName"}},
+                    {"key": "tok_fig_h_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_h_drv.VariableName"}},
                     {"key": "tok_fig_h_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureHeight", "TargetField": "$member:tok_fig_h_fmt.Format"}},
-                    {"key": "tok_fig_h_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_h_gate.State", "WriteBack": False}},
+                    {"key": "tok_fig_h_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_h_gate.State", "WriteBack": False}},
                     {
                         "key": "tok_fig_standee_md",
                         "type": T_VAL_MULTI_BOOL,
@@ -816,9 +911,9 @@ def build_manifest() -> dict:
                         "components": [
                             {"key": "tok_fig_master_rf", "type": t_rf(SLOT_T)},
                             {"key": "tok_fig_master_drv", "type": t_drv_drv(SLOT_T), "fields": {"Target": "$member:tok_fig_master_rf.Reference"}},
-                            {"key": "tok_fig_master_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_master_drv.VariableName"}},
+                            {"key": "tok_fig_master_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_master_drv.VariableName"}},
                             {"key": "tok_fig_master_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureSlot", "TargetField": "$member:tok_fig_master_fmt.Format"}},
-                            {"key": "tok_fig_master_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_master_gate.State", "WriteBack": False}},
+                            {"key": "tok_fig_master_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_master_gate.State", "WriteBack": False}},
                         ],
                     },
                     {
@@ -826,36 +921,36 @@ def build_manifest() -> dict:
                         "components": [
                             {"key": "tok_fig_mrev_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
                             {"key": "tok_fig_mrev_drv", "type": t_dvv_drv("int"), "fields": {"Target": "$member:tok_fig_mrev_vf.Value", "DefaultValue": 0}},
-                            {"key": "tok_fig_mrev_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_mrev_drv.VariableName"}},
+                            {"key": "tok_fig_mrev_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_mrev_drv.VariableName"}},
                             {"key": "tok_fig_mrev_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureRev", "TargetField": "$member:tok_fig_mrev_fmt.Format"}},
-                            {"key": "tok_fig_mrev_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_mrev_gate.State", "WriteBack": False}},
+                            {"key": "tok_fig_mrev_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_mrev_gate.State", "WriteBack": False}},
                         ],
                     },
                     {
                         "slot": {"key": "tok_st_fig_bsz", "name": "MasterFigureBoxSize"},
                         "components": [
                             {"key": "tok_fig_bsz_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$member:tok_fig_col.Size", "DefaultValue": [0.16, 0.28, 0.16]}},
-                            {"key": "tok_fig_bsz_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_bsz_drv.VariableName"}},
+                            {"key": "tok_fig_bsz_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_bsz_drv.VariableName"}},
                             {"key": "tok_fig_bsz_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxSize", "TargetField": "$member:tok_fig_bsz_fmt.Format"}},
-                            {"key": "tok_fig_bsz_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_bsz_gate.State", "WriteBack": False}},
+                            {"key": "tok_fig_bsz_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_bsz_gate.State", "WriteBack": False}},
                         ],
                     },
                     {
                         "slot": {"key": "tok_st_fig_bctr", "name": "MasterFigureBoxCenter"},
                         "components": [
                             {"key": "tok_fig_bctr_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$member:tok_fig_col.Offset", "DefaultValue": [0.0, 0.14, 0.0]}},
-                            {"key": "tok_fig_bctr_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_bctr_drv.VariableName"}},
+                            {"key": "tok_fig_bctr_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_bctr_drv.VariableName"}},
                             {"key": "tok_fig_bctr_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxCenter", "TargetField": "$member:tok_fig_bctr_fmt.Format"}},
-                            {"key": "tok_fig_bctr_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_bctr_gate.State", "WriteBack": False}},
+                            {"key": "tok_fig_bctr_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_bctr_gate.State", "WriteBack": False}},
                         ],
                     },
                     {
                         "slot": {"key": "tok_st_fig_off", "name": "MasterFigureOffset"},
                         "components": [
                             {"key": "tok_fig_off_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$slot-member:tok_fig_off_pivot.Position", "DefaultValue": [0.0, 0.0, 0.0]}},
-                            {"key": "tok_fig_off_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_off_drv.VariableName"}},
+                            {"key": "tok_fig_off_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_off_drv.VariableName"}},
                             {"key": "tok_fig_off_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureOffset", "TargetField": "$member:tok_fig_off_fmt.Format"}},
-                            {"key": "tok_fig_off_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_off_gate.State", "WriteBack": False}},
+                            {"key": "tok_fig_off_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_off_gate.State", "WriteBack": False}},
                         ],
                     },
                     {
@@ -886,38 +981,6 @@ def build_manifest() -> dict:
             },
             _stat_bind_slot("tok_st_stat1", "Stat1", "tok_s1", "HP", "tok_s1_bar"),
             _stat_bind_slot("tok_st_stat2", "Stat2", "tok_s2", "MP", "tok_s2_bar"),
-            {
-                "slot": {"key": "tok_st_acted", "name": "Acted"},
-                "components": [
-                    {"key": "tok_act_name_vf", "type": t_vf("string"), "initialFields": {"Value": "行動済"}},
-                    {"key": "tok_act_name_df", "type": t_df("string"), "fields": {"VariableName": "Token/ActedName", "TargetField": "$member:tok_act_name_vf.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
-                    {"key": "tok_act_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
-                    {"key": "tok_act_slot_rf", "type": t_rf(SLOT_T)},
-                    {"key": "tok_act_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
-                    {"key": "tok_act_has_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:tok_act_id_vf.Value", "Reference": "", "Invert": True, "Target": "$member:tok_act_has_vf.Value"}},
-                    *_stat_gm_gate_comps("tok_act"),
-                    {"key": "tok_act_val_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
-                    {"key": "tok_act_val_drv", "type": t_dvv_drv("bool"), "fields": {"Target": "$member:tok_act_val_vf.Value", "DefaultValue": False}},
-                    {"key": "tok_act_val_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_act_id_vf.Value"], "Text": "$member:tok_act_val_drv.VariableName"}},
-                    {"key": "tok_act_val_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Value", "TargetField": "$member:tok_act_val_fmt.Format"}},
-                    {"key": "tok_act_val_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_act_has_vf.Value", "Target": "$member:tok_act_val_gate.State", "WriteBack": False}},
-                    {"key": "tok_act_cfg_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_act_can_view_vf.Value", "Target": "$slot-member:tok_act_cfg_row.IsActive", "WriteBack": False}},
-                    {
-                        "key": "tok_act_badge_cond",
-                        "type": T_MULTI_BOOL,
-                        "fields": {
-                            "Mode": "All",
-                            "Target": "$slot-member:tok_hud_bact.IsActive",
-                            "Conditions": [{"Field": "$member:tok_act_can_view_vf.Value"}, {"Field": "$member:tok_act_val_vf.Value"}],
-                        },
-                    },
-                    {"key": "tok_act_btn_tint", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Green"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": "$member:tok_cfg_btn_act_btn.BaseColor"}},
-                    {"key": "tok_act_btn_tcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_act_val_vf.Value", "Target": "$member:tok_act_btn_tint.State", "WriteBack": False}},
-                    {"key": "tok_act_btn_lbl", "type": t_bool_drv("string"), "fields": {"TrueValue": "行動済: 済", "FalseValue": "行動済: 未", "TargetField": "$member:tok_cfg_btn_act_lbl_txt.Content"}},
-                    {"key": "tok_act_btn_lcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_act_val_vf.Value", "Target": "$member:tok_act_btn_lbl.State", "WriteBack": False}},
-                    {"key": "tok_act_name_cp", "type": t_val_copy("string"), "fields": {"Source": "$member:tok_act_name_vf.Value", "Target": "$member:tok_act_cfg_name_in_txt.Content", "WriteBack": True}},
-                ],
-            },
             {
                 "slot": {"key": "tok_st_cond", "name": "Condition"},
                 "components": [
@@ -967,12 +1030,24 @@ def build_manifest() -> dict:
                 ],
             },
             {
+                "slot": {"key": "tok_turn_circle", "name": "TurnCircle", "position": [0.0, 0.0122, 0.0]},
+                "components": [
+                    {"key": "tok_turn_circle_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_turn_circle", "Materials": ["$component:tok_mat_turn_circle"], "ShadowCastMode": "Off"}},
+                ],
+            },
+            {
+                "slot": {"key": "tok_status_ring", "name": "StatusRing", "position": [0.0, 0.01225, 0.0]},
+                "components": [
+                    {"key": "tok_status_ring_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_status_ring", "Materials": ["$component:tok_mat_status_ring"], "ShadowCastMode": "Off"}},
+                ],
+            },
+            {
                 "slot": {
                     "key": "tok_front_marker",
                     "name": "FrontMarker",
-                    "position": [0.0, 0.0124, -0.070],
+                    "position": [0.0, 0.0136, -0.070],
                     "rotation": [-0.7071068, 0.0, 0.0, 0.7071068],
-                    "scale": [1.0, 1.0, 0.12],
+                    "scale": [1.0, 1.0, 0.07],
                 },
                 "components": [
                     {"key": "tok_front_marker_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:tok_mesh_front_marker", "Materials": ["$component:tok_mat_front_marker"]}},
@@ -1206,10 +1281,18 @@ def build_manifest() -> dict:
                     _cfg_stat_row("tok_s1", "Stat1QuickRow", "Token/Cmd.Stat1Dec", "Token/Cmd.Stat1Inc"),
                     _cfg_stat_row("tok_s2", "Stat2QuickRow", "Token/Cmd.Stat2Dec", "Token/Cmd.Stat2Inc"),
                     {
-                        "slot": {"key": "tok_act_cfg_row", "name": "ActedRow"},
-                        "components": [rect_comp("tok_ar_rect"), layout_elem("tok_ar_le", MinHeight=30, PreferredHeight=30), {"key": "tok_ar_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": True}}],
+                        "slot": {"key": "tok_turn_cfg_row", "name": "TurnStateRow"},
+                        "components": [
+                            rect_comp("tok_tr_rect"),
+                            layout_elem("tok_tr_le", MinHeight=30, PreferredHeight=30),
+                            {"key": "tok_tr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+                            {"key": "tok_tr_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$slot-member:tok_turn_cfg_row.IsActive", "WriteBack": False}},
+                        ],
                         "children": [
-                            button_slot("tok_cfg_btn_act", "BtnActed", "行動済: 未", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_size=14.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_act_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.ToggleActed", "ExcludeDisabled": False}}]),
+                            button_slot("tok_cfg_btn_t0", "BtnTurnNone", "なし", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_color=STYLE["Neutrals.Light"], text_size=12.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_t0_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.TurnNone", "ExcludeDisabled": False}}]),
+                            button_slot("tok_cfg_btn_t1", "BtnTurnUnacted", "未行動", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_color=STYLE["Neutrals.Light"], text_size=12.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_t1_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.TurnUnacted", "ExcludeDisabled": False}}]),
+                            button_slot("tok_cfg_btn_t2", "BtnTurnActive", "手番", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_color=STYLE["Neutrals.Light"], text_size=12.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_t2_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.TurnActive", "ExcludeDisabled": False}}]),
+                            button_slot("tok_cfg_btn_t3", "BtnTurnActed", "行動済", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_color=STYLE["Neutrals.Light"], text_size=12.0, layout={"FlexibleWidth": 1.0}, extra_comps=[{"key": "tok_t3_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.TurnActed", "ExcludeDisabled": False}}]),
                         ],
                     },
                     button_slot("tok_cfg_btn_bb", "BtnBillboard", "ビルボード: OFF", "tok_sprite_sm", STYLE["Neutrals.Mid"], text_size=13.0, layout={"MinHeight": 28, "PreferredHeight": 28}, extra_comps=[{"key": "tok_bb_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:tok_bb_art_vf.Value"}}]),
@@ -1227,10 +1310,8 @@ def build_manifest() -> dict:
                         "slot": {"key": "tok_cfg_names2", "name": "RefNames2"},
                         "components": [rect_comp("tok_n2_rect"), layout_elem("tok_n2_le", MinHeight=28, PreferredHeight=28), {"key": "tok_n2_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True}}],
                         "children": [
-                            text_slot("tok_n2_l1", "L3", content="済:", size=12.0, color=STYLE["Neutrals.Sub"], layout={"MinWidth": 20, "PreferredWidth": 20}),
-                            text_input_slot("tok_act_cfg_name_in", "ActedNameIn", "tok_sprite_sm", placeholder="行動済", initial_text="行動済", text_size=13.0, bg_color=STYLE["Neutrals.Mid"], layout={"MinWidth": 76, "FlexibleWidth": 1.0}),
                             text_slot("tok_n2_l2", "L4", content="態:", size=12.0, color=STYLE["Neutrals.Sub"], layout={"MinWidth": 20, "PreferredWidth": 20}),
-                            text_input_slot("tok_cnd_cfg_name_in", "CondNameIn", "tok_sprite_sm", placeholder="状態", initial_text="状態", text_size=13.0, bg_color=STYLE["Neutrals.Mid"], layout={"MinWidth": 76, "FlexibleWidth": 1.0}),
+                            text_input_slot("tok_cnd_cfg_name_in", "CondNameIn", "tok_sprite_sm", placeholder="状態", initial_text="状態", text_size=13.0, bg_color=STYLE["Neutrals.Mid"], layout={"MinWidth": 80, "FlexibleWidth": 1.0}),
                         ],
                     },
                     button_slot("tok_cfg_btn_del", "BtnDeleteToken", "コマを削除 (2回押し)", "tok_sprite_sm", STYLE["Sub.Red"], text_color=STYLE["Hero.Red"], text_size=13.0, layout={"MinHeight": 28, "PreferredHeight": 28}, extra_comps=[{"key": "tok_del_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:tok_root", "PressedTag": "Token/Cmd.DeleteSelf", "ExcludeDisabled": False}}]),
@@ -1303,7 +1384,7 @@ def build_manifest() -> dict:
 
     # --- 3D Baked Avatar Figure Mount (per-token isolated with disposable ObjectRoot so SimpleAvatarProtection never harms the token) ---
     figure_mount = {
-        "slot": {"key": "tok_fig_mount", "name": "FigureMount", "position": [0.0, 0.0122, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+        "slot": {"key": "tok_fig_mount", "name": "FigureMount", "position": [0.0, 0.0124, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
         "children": [
             {
                 "slot": {"key": "tok_fig_off_pivot", "name": "FigureOffsetPivot", "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},

@@ -31,6 +31,10 @@ where {
     local _nextIdx: int;
     local _effStatName: string;
     local _allowHit: bool;
+    local _prevActiveId: string;
+    local _prevHadActive: bool;
+    local _foundPrev: bool;
+    local _wasWrapped: bool;
 
     _dataGroups = InitRoot->~read<Slot>("World/TRPG.Chr.List").Value;
 
@@ -78,7 +82,36 @@ where {
         };
     };
 
+    // Reset all listed characters' TurnState to 1 (Unacted / Blue)
+    _resetAllTurns = impulse {
+        switch For(Count=ListContainer->ChildrenCount, Reverse=false)
+        | LoopIteration Frt |> impulse {
+            _row <- ListContainer->GetChild(Frt.Iteration);
+            if not IsNull<Slot>(_row) then impulse {
+                _cSlot <- _row->~read<Slot>("Row/DataSlot").Value;
+                if not IsNull<Slot>(_cSlot) then impulse {
+                    _cSlot->~write("TRPGChr/TurnState", 1);
+                };
+            };
+        };
+    };
+
+    // Set TurnState of active row to 2 (Active Turn / Green)
+    _setActiveRowTurn = impulse {
+        if ListContainer->ChildrenCount > 0 then impulse {
+            _row <- ListContainer->GetChild(TurnIdx);
+            if not IsNull<Slot>(_row) then impulse {
+                _cSlot <- _row->~read<Slot>("Row/DataSlot").Value;
+                if not IsNull<Slot>(_cSlot) then impulse {
+                    _cSlot->~write("TRPGChr/TurnState", 2);
+                };
+            };
+        };
+    };
+
     _rebuild = impulse {
+        _prevActiveId <- ActiveChrId;
+        _prevHadActive <- StringLength(A=ActiveChrId) > 0;
         DestroySlotChildren(Instance=ListContainer, PreserveAssets=false);
         _effStatName <- if StringLength(A=StatName) > 0 then StatName else "イニシアチブ";
         if not IsNull<Slot>(_dataGroups) then impulse {
@@ -144,28 +177,66 @@ where {
                 };
             };
         };
+        // Keep TurnIdx tracking the previously active character across deletions/insertions/reorders
+        _cnt <- ListContainer->ChildrenCount;
+        _foundPrev <- false;
+        if _prevHadActive and (_cnt > 0) then impulse {
+            switch For(Count=_cnt, Reverse=false)
+            | LoopIteration Ftr |> impulse {
+                if not _foundPrev then impulse {
+                    _row <- ListContainer->GetChild(Ftr.Iteration);
+                    if not IsNull<Slot>(_row) then impulse {
+                        if _row->~read<string>("Row/Id").Value == _prevActiveId then impulse {
+                            if TurnIdx != Ftr.Iteration then impulse {
+                                TurnIdx <- Ftr.Iteration;
+                            };
+                            _foundPrev <- true;
+                        };
+                    };
+                };
+            };
+        };
+        _wasWrapped <- (_cnt > 0) and (TurnIdx >= _cnt);
         _updateActiveId;
+        // If the active-turn character itself was removed, sync TurnState to the newly active row
+        if _prevHadActive and (not _foundPrev) and (_cnt > 0) then impulse {
+            if _wasWrapped then _resetAllTurns;
+            _setActiveRowTurn;
+        };
         ListViewRev <- ListViewRev + 1;
     };
 
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldRev, OnChanged=_rebuild);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=RebuildReq, OnChanged=_rebuild);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=ResetReq, OnChanged=impulse {
+        bind _a0 = (ActiveChrId <- "").OnWritten;
         bind _r1 = (RoundNum <- 1).OnWritten;
         bind _t1 = (TurnIdx <- 0).OnWritten;
         _rebuild;
+        _resetAllTurns;
+        _setActiveRowTurn;
     });
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=NextTurnReq, OnChanged=impulse {
         _cnt <- ListContainer->ChildrenCount;
         if _cnt > 0 then impulse {
+            // Mark current turn character as Acted (3 / Black)
+            _row <- ListContainer->GetChild(TurnIdx);
+            if not IsNull<Slot>(_row) then impulse {
+                _cSlot <- _row->~read<Slot>("Row/DataSlot").Value;
+                if not IsNull<Slot>(_cSlot) then impulse {
+                    _cSlot->~write("TRPGChr/TurnState", 3);
+                };
+            };
             _nextIdx <- TurnIdx + 1;
             if _nextIdx >= _cnt then impulse {
                 bind _t0 = (TurnIdx <- 0).OnWritten;
                 bind _rInc = (RoundNum <- RoundNum + 1).OnWritten;
+                _resetAllTurns;
             } else impulse {
                 bind _tN = (TurnIdx <- _nextIdx).OnWritten;
             };
             _updateActiveId;
+            _setActiveRowTurn;
         };
     });
     OnStart(OnlyHost=true, Trigger=_rebuild);

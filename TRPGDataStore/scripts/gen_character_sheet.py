@@ -151,7 +151,6 @@ def build_manifest() -> dict:
         "components": [
             rect_comp("cs_pv_rect"),
             layout_elem("cs_pv_le", FlexibleHeight=1.0),
-            {"key": "cs_pv_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.09, 0.10, 0.14, 1.0], "InteractionTarget": False}},
             {"key": "cs_pv_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 8, "PaddingBottom": 8, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 8, "ForceExpandWidth": True, "ForceExpandHeight": False}},
         ],
         "children": [
