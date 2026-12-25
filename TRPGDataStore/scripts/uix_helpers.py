@@ -14,6 +14,7 @@ WORKSPACE_CONTAINERS = {
     "initiative": "InitiativeTracker",
     "token": "CharacterToken",
     "tokens": "Tokens",
+    "figures": "Figures",
 }
 
 

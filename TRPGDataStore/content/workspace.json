@@ -192,6 +192,42 @@
           ]
         }
       ]
+    },
+    {
+      "slot": {
+        "key": "ws_figures",
+        "name": "Figures",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "components": [
+        {
+          "key": "ws_figures_root_dv",
+          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "VariableName": "World/TRPG.Figure.Root",
+            "Reference": "$slot:ws_figures",
+            "OverrideOnLink": false
+          },
+          "identityFields": [
+            "VariableName"
+          ]
+        }
+      ]
     }
   ],
   "tests": [
@@ -228,6 +264,10 @@
         },
         {
           "target": "$slot:ws_tokens",
+          "exists": true
+        },
+        {
+          "target": "$slot:ws_figures",
           "exists": true
         }
       ]

@@ -1,0 +1,114 @@
+module TokenFigureSync
+
+in IsTemplate: bool
+in FigureMount: Slot element
+in FigureIsolatorTpl: Slot element
+in MasterFigureSlot: Slot
+in MasterFigureRev: int
+in SyncedFigure: Slot mutable
+in SyncedIsolator: Slot mutable
+in SyncedMaster: Slot mutable
+in SyncedRev: int mutable
+in NullSlot: Slot
+
+out HasFigure: bool
+out StandeeActive: bool
+out FigureColEnabled: bool
+
+where {
+    local _oldIso: Slot;
+    local _oldFig: Slot;
+    local _newIso: Slot;
+    local _dupFig: Slot;
+
+    // 0-RTT client-local reactive visibility & collider state
+    _hasFig = (not IsNull<Slot>(MasterFigureSlot)) and (not IsNull<Slot>(SyncedFigure));
+    HasFigure = _hasFig;
+    StandeeActive = not _hasFig;
+    FigureColEnabled = _hasFig;
+
+    // Host-serialized sync: clone the character's external self-contained BakedFigure master
+    // inside a disposable ObjectRoot isolator on this token so SimpleAvatarProtection never harms the token.
+    _syncFigure = impulse {
+        if IsTemplate or IsNull<Slot>(MasterFigureSlot) then impulse {
+            if (not IsNull<Slot>(SyncedIsolator)) or (not IsNull<Slot>(SyncedFigure)) then impulse {
+                _oldIso <- SyncedIsolator;
+                _oldFig <- SyncedFigure;
+                bind _c1 = (SyncedFigure <- NullSlot).OnWritten;
+                bind _c2 = (SyncedIsolator <- NullSlot).OnWritten;
+                bind _c3 = (SyncedMaster <- NullSlot).OnWritten;
+                bind _c4 = (SyncedRev <- 0).OnWritten;
+                if not IsNull<Slot>(_oldIso) then impulse {
+                    DestroySlot(Instance=_oldIso, PreserveAssets=false, SendDestroyingEvent=false);
+                } else if not IsNull<Slot>(_oldFig) then impulse {
+                    DestroySlot(Instance=_oldFig, PreserveAssets=false, SendDestroyingEvent=false);
+                };
+            } else if (not IsNull<Slot>(SyncedMaster)) or (SyncedRev != 0) then impulse {
+                SyncedMaster <- NullSlot;
+                SyncedRev <- 0;
+            };
+        } else impulse {
+            if (SyncedMaster != MasterFigureSlot) or (SyncedRev != MasterFigureRev) or IsNull<Slot>(SyncedFigure) then impulse {
+                _oldIso <- SyncedIsolator;
+                _oldFig <- SyncedFigure;
+                _newIso <- NullSlot;
+                _dupFig <- NullSlot;
+                if (not IsNull<Slot>(FigureMount)) and (not IsNull<Slot>(FigureIsolatorTpl)) then impulse {
+                    switch DuplicateSlot(Template=FigureIsolatorTpl, OverrideParent=FigureMount)
+                    | Next Diso |> impulse {
+                        _newIso <- Diso.Duplicate;
+                        if not IsNull<Slot>(_newIso) then impulse {
+                            SetSlotName(Instance=_newIso, Name="FigureIsolator");
+                            SetLocalTransform(
+                                Instance=_newIso,
+                                Position=Pack_Float3(X=0.0, Y=0.0, Z=0.0),
+                                Rotation=Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0),
+                                Scale=Pack_Float3(X=1.0, Y=1.0, Z=1.0)
+                            );
+                            SetSlotActiveSelf(Instance=_newIso, Active=true);
+
+                            // Copy master's normalized LocalTransform (DuplicateSlot keeps global transform by default)
+                            switch DuplicateSlot(Template=MasterFigureSlot, OverrideParent=_newIso)
+                            | Next Dfig |> impulse {
+                                _dupFig <- Dfig.Duplicate;
+                                if not IsNull<Slot>(_dupFig) then impulse {
+                                    _mt = LocalTransform(Instance=MasterFigureSlot);
+                                    SetSlotName(Instance=_dupFig, Name="SyncedFigure");
+                                    SetLocalTransform(
+                                        Instance=_dupFig,
+                                        Position=_mt.LocalPosition,
+                                        Rotation=_mt.LocalRotation,
+                                        Scale=_mt.LocalScale
+                                    );
+                                    SetSlotActiveSelf(Instance=_dupFig, Active=true);
+                                };
+                            };
+                        };
+                    };
+                };
+
+                if not IsNull<Slot>(_dupFig) then impulse {
+                    bind _w1 = (SyncedFigure <- _dupFig).OnWritten;
+                    bind _w2 = (SyncedIsolator <- _newIso).OnWritten;
+                    bind _w3 = (SyncedMaster <- MasterFigureSlot).OnWritten;
+                    bind _w4 = (SyncedRev <- MasterFigureRev).OnWritten;
+                    if (not IsNull<Slot>(_oldIso)) and (_oldIso != _newIso) then impulse {
+                        DestroySlot(Instance=_oldIso, PreserveAssets=false, SendDestroyingEvent=false);
+                    } else if (not IsNull<Slot>(_oldFig)) and (_oldFig != _dupFig) then impulse {
+                        DestroySlot(Instance=_oldFig, PreserveAssets=false, SendDestroyingEvent=false);
+                    };
+                } else impulse {
+                    if not IsNull<Slot>(_newIso) then impulse {
+                        DestroySlot(Instance=_newIso, PreserveAssets=false, SendDestroyingEvent=false);
+                    };
+                };
+            };
+        };
+    };
+
+    OnStart(OnlyHost=true, Trigger=_syncFigure);
+    FireOnRefChange<Slot>(OnlyForUser=HostUser, Value=MasterFigureSlot, OnChanged=_syncFigure);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=MasterFigureRev, OnChanged=_syncFigure);
+    FireOnValueChange<bool>(OnlyForUser=HostUser, Value=IsTemplate, OnChanged=_syncFigure);
+    FireOnRefChange<Slot>(OnlyForUser=HostUser, Value=SyncedFigure, OnChanged=_syncFigure);
+}

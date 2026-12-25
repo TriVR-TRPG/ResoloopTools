@@ -42,6 +42,8 @@ where {
     local _raw: string;
     local _clean: string;
     local _cSlot: Slot;
+    local _figSlot: Slot;
+    local _figPar: Slot;
     local _cmdSlot: Slot;
     local _sgSlot: Slot;
     local _stSlot: Slot;
@@ -153,6 +155,16 @@ where {
         if not IsNull<Slot>(_cSlot) then impulse {
             _id <- _cSlot->~read<string>("TRPGChr/Id").Value;
             RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+            _figSlot <- _cSlot->~read<Slot>("TRPGChr/FigureSlot").Value;
+            if not IsNull<Slot>(_figSlot) then impulse {
+                _cSlot->~write("TRPGChr/FigureSlot", NullSlot);
+                _figPar <- _figSlot->GetParentSlot;
+                if (not IsNull<Slot>(_figPar)) and (GetSlotName(Instance=_figPar) == "FigureMaster") then impulse {
+                    DestroySlot(Instance=_figPar, PreserveAssets=false, SendDestroyingEvent=false);
+                } else impulse {
+                    DestroySlot(Instance=_figSlot, PreserveAssets=false, SendDestroyingEvent=false);
+                };
+            };
             _sgList <- _cSlot->~read<Slot>("TRPGChr/List").Value;
             if not IsNull<Slot>(_sgList) then impulse {
                 switch For(Count=_sgList->ChildrenCount, Reverse=true)
@@ -275,6 +287,9 @@ where {
                             _dupSlot->~write("TRPGChr/Name", _name);
                             _dupSlot->~write("TRPGChr/SafeName", _clean);
                             _dupSlot->~write("TRPGChr/Order", _ordA);
+                            _dupSlot->~write("TRPGChr/FigureSlot", NullSlot);
+                            _dupSlot->~write("TRPGChr/FigureRev", 0);
+                            _dupSlot->~write("TRPGChr/FigureOffset", Pack_Float3(X=0.0, Y=0.0, Z=0.0));
                             SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
                                 Dictionary=_byIdMap, Key=_id, Value=_dupSlot
                             );

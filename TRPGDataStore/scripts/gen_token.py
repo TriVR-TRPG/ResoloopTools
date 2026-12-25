@@ -390,9 +390,6 @@ def build_manifest() -> dict:
                     {"key": "tok_bb_btn_tcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_bb_art_vf.Value", "Target": "$member:tok_bb_btn_tint.State", "WriteBack": False}},
                     {"key": "tok_bb_btn_lbl", "type": t_bool_drv("string"), "fields": {"TrueValue": "ビルボード: ON", "FalseValue": "ビルボード: OFF", "TargetField": "$member:tok_cfg_btn_bb_lbl_txt.Content"}},
                     {"key": "tok_bb_btn_lcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_bb_art_vf.Value", "Target": "$member:tok_bb_btn_lbl.State", "WriteBack": False}},
-                    # Show base front-direction marker (-Z) only when BillboardArt is OFF
-                    {"key": "tok_fmk_vis_drv", "type": t_bool_drv("bool"), "fields": {"TrueValue": False, "FalseValue": True, "TargetField": "$slot-member:tok_front_marker.IsActive"}},
-                    {"key": "tok_fmk_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_bb_art_vf.Value", "Target": "$member:tok_fmk_vis_drv.State", "WriteBack": False}},
                     {"key": "tok_cfg_open_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
                     {
                         "key": "tok_cfg_open_uov",
@@ -778,6 +775,111 @@ def build_manifest() -> dict:
                             {"key": "tok_shape_null_usr_rf", "type": t_rf(USER_T)},
                             {"key": "tok_shape_null_uri_vf", "type": t_vf("Uri")},
                             {"key": "tok_shape_null_tex_rf", "type": t_rf(TEX_PROVIDER_T)},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "tok_st_fig", "name": "FigureState"},
+                "components": [
+                    {"key": "tok_fig_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "tok_fig_h_vf", "type": t_vf("float"), "initialFields": {"Value": 0.28}},
+                    {"key": "tok_fig_h_drv", "type": t_dvv_drv("float"), "fields": {"Target": "$member:tok_fig_h_vf.Value", "DefaultValue": 0.28}},
+                    {"key": "tok_fig_h_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_h_drv.VariableName"}},
+                    {"key": "tok_fig_h_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureHeight", "TargetField": "$member:tok_fig_h_fmt.Format"}},
+                    {"key": "tok_fig_h_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_h_gate.State", "WriteBack": False}},
+                    {
+                        "key": "tok_fig_standee_md",
+                        "type": T_VAL_MULTI_BOOL,
+                        "fields": {
+                            "Value": True,
+                            "Drives": ["$slot-member:tok_standee_pivot.IsActive", "$slot-member:tok_cfg_btn_bb.IsActive"],
+                        },
+                    },
+                    # Show base front-direction marker (-Z) when BillboardArt is OFF or when 3D figure is active
+                    {
+                        "key": "tok_fmk_vis_cond",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "Any",
+                            "Target": "$slot-member:tok_front_marker.IsActive",
+                            "Conditions": [
+                                {"Field": "$member:tok_bb_art_vf.Value", "Invert": True},
+                                {"Field": "$member:tok_fig_has_vf.Value"},
+                            ],
+                        },
+                    },
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "tok_st_fig_master", "name": "MasterFigureSlot"},
+                        "components": [
+                            {"key": "tok_fig_master_rf", "type": t_rf(SLOT_T)},
+                            {"key": "tok_fig_master_drv", "type": t_drv_drv(SLOT_T), "fields": {"Target": "$member:tok_fig_master_rf.Reference"}},
+                            {"key": "tok_fig_master_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_master_drv.VariableName"}},
+                            {"key": "tok_fig_master_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureSlot", "TargetField": "$member:tok_fig_master_fmt.Format"}},
+                            {"key": "tok_fig_master_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_master_gate.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_mrev", "name": "MasterFigureRev"},
+                        "components": [
+                            {"key": "tok_fig_mrev_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                            {"key": "tok_fig_mrev_drv", "type": t_dvv_drv("int"), "fields": {"Target": "$member:tok_fig_mrev_vf.Value", "DefaultValue": 0}},
+                            {"key": "tok_fig_mrev_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_mrev_drv.VariableName"}},
+                            {"key": "tok_fig_mrev_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureRev", "TargetField": "$member:tok_fig_mrev_fmt.Format"}},
+                            {"key": "tok_fig_mrev_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_mrev_gate.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_bsz", "name": "MasterFigureBoxSize"},
+                        "components": [
+                            {"key": "tok_fig_bsz_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$member:tok_fig_col.Size", "DefaultValue": [0.16, 0.28, 0.16]}},
+                            {"key": "tok_fig_bsz_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_bsz_drv.VariableName"}},
+                            {"key": "tok_fig_bsz_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxSize", "TargetField": "$member:tok_fig_bsz_fmt.Format"}},
+                            {"key": "tok_fig_bsz_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_bsz_gate.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_bctr", "name": "MasterFigureBoxCenter"},
+                        "components": [
+                            {"key": "tok_fig_bctr_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$member:tok_fig_col.Offset", "DefaultValue": [0.0, 0.14, 0.0]}},
+                            {"key": "tok_fig_bctr_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_bctr_drv.VariableName"}},
+                            {"key": "tok_fig_bctr_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxCenter", "TargetField": "$member:tok_fig_bctr_fmt.Format"}},
+                            {"key": "tok_fig_bctr_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_bctr_gate.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_off", "name": "MasterFigureOffset"},
+                        "components": [
+                            {"key": "tok_fig_off_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$slot-member:tok_fig_off_pivot.Position", "DefaultValue": [0.0, 0.0, 0.0]}},
+                            {"key": "tok_fig_off_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_chr_id_vf.Value"], "Text": "$member:tok_fig_off_drv.VariableName"}},
+                            {"key": "tok_fig_off_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureOffset", "TargetField": "$member:tok_fig_off_fmt.Format"}},
+                            {"key": "tok_fig_off_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_has_chr_vf.Value", "Target": "$member:tok_fig_off_gate.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_synced", "name": "SyncedFigureRef"},
+                        "components": [
+                            {"key": "tok_fig_slot_rf", "type": t_rf(SLOT_T)},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_iso", "name": "SyncedIsolatorRef"},
+                        "components": [
+                            {"key": "tok_fig_iso_rf", "type": t_rf(SLOT_T)},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_smaster", "name": "SyncedMasterRef"},
+                        "components": [
+                            {"key": "tok_fig_smaster_rf", "type": t_rf(SLOT_T)},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "tok_st_fig_srev", "name": "SyncedRev"},
+                        "components": [
+                            {"key": "tok_fig_srev_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
                         ],
                     },
                 ],
@@ -1199,9 +1301,38 @@ def build_manifest() -> dict:
         ],
     }
 
+    # --- 3D Baked Avatar Figure Mount (per-token isolated with disposable ObjectRoot so SimpleAvatarProtection never harms the token) ---
+    figure_mount = {
+        "slot": {"key": "tok_fig_mount", "name": "FigureMount", "position": [0.0, 0.0122, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+        "children": [
+            {
+                "slot": {"key": "tok_fig_off_pivot", "name": "FigureOffsetPivot", "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "children": [
+                    {
+                        "slot": {"key": "tok_fig_col_slot", "name": "FigureCollider", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                        "components": [
+                            {
+                                "key": "tok_fig_col",
+                                "type": T_BOX_COL,
+                                "initialFields": {"Size": [0.16, 0.28, 0.16], "Offset": [0.0, 0.14, 0.0], "Enabled": False},
+                                "fields": {"Type": "NoCollision", "CharacterCollider": False},
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "tok_fig_iso_tpl", "name": "FigureIsolatorTemplate", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "tok_fig_iso_tpl_or", "type": T_OBJ_ROOT},
+                ],
+            },
+        ],
+    }
+
     visual_slot = {
         "slot": {"key": "tok_visual", "name": "Visual"},
-        "children": [base_group, standee_look_ref, standee_pivot, overhead_pivot, probe_booth],
+        "children": [base_group, standee_look_ref, standee_pivot, figure_mount, overhead_pivot, probe_booth],
     }
 
     return {
@@ -1235,6 +1366,8 @@ def build_manifest() -> dict:
                     {"target": "$slot:tok_visual", "exists": True},
                     {"target": "$slot:tok_hud_canvas", "exists": True},
                     {"target": "$slot:tok_cfg_canvas", "exists": True},
+                    {"target": "$slot:tok_fig_mount", "exists": True},
+                    {"target": "$slot:tok_fig_iso_tpl", "exists": True},
                     {"target": "$member:tok_mat_front.ZWrite", "expected": "On"},
                     {"target": "$member:tok_mat_rear.Sidedness", "expected": "Back"},
                 ],

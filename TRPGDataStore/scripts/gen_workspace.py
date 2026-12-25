@@ -34,6 +34,19 @@ def build_manifest() -> dict:
                     "identityFields": ["VariableName"],
                 }
             ]
+        elif slug == "figures":
+            node["components"] = [
+                {
+                    "key": "ws_figures_root_dv",
+                    "type": t_drv(SLOT_T),
+                    "fields": {
+                        "VariableName": "World/TRPG.Figure.Root",
+                        "Reference": "$slot:ws_figures",
+                        "OverrideOnLink": False,
+                    },
+                    "identityFields": ["VariableName"],
+                }
+            ]
         children.append(node)
 
     return {

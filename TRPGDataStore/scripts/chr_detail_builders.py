@@ -10,9 +10,11 @@ from uix_helpers import (
     T_BTN_TOGGLE,
     T_BTN_TRIG,
     T_BUTTON,
+    T_CANVAS,
     T_DV_SPACE,
     T_FITTER,
     T_FMT,
+    T_GRABBABLE,
     T_HLAYOUT,
     T_IMAGE,
     T_MASK,
@@ -23,6 +25,8 @@ from uix_helpers import (
     T_SCROLL,
     T_VLAYOUT,
     TEX_PROVIDER_T,
+    build_backdrop_nodes,
+    build_shared_assets,
     button_slot,
     icon_button_slot,
     layout_elem,
@@ -53,7 +57,30 @@ from uix_helpers import (
 
 T_BTN_REF_SET_SLOT = "[FrooxEngine]FrooxEngine.ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>"
 T_BTN_REF_SET_TEX = f"[FrooxEngine]FrooxEngine.ButtonReferenceSet<{TEX_PROVIDER_T}>"
+T_REF_EQ_SLOT = f"[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<{SLOT_T}>"
 T_VAL_COPY_BOOL = t_val_copy("bool")
+T_VAL_MULTI_BOOL = "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>"
+T_OBJ_ROOT = "[FrooxEngine]FrooxEngine.ObjectRoot"
+T_MESH_RENDERER = "[FrooxEngine]FrooxEngine.MeshRenderer"
+T_QUAD_MESH = "[FrooxEngine]FrooxEngine.QuadMesh"
+T_FRAME_MESH = "[FrooxEngine]FrooxEngine.FrameMesh"
+T_UNLIT_MAT = "[FrooxEngine]FrooxEngine.UnlitMaterial"
+T_REFL_MAT = "[FrooxEngine]FrooxEngine.ReflectionMaterial"
+T_RTEX_PROV = "[FrooxEngine]FrooxEngine.RenderTextureProvider"
+T_CAM_PORTAL = "[FrooxEngine]FrooxEngine.CameraPortal"
+T_CAMERA = "[FrooxEngine]FrooxEngine.Camera"
+T_LIGHT = "[FrooxEngine]FrooxEngine.Light"
+T_TEXT_RENDERER = "[FrooxEngine]FrooxEngine.TextRenderer"
+T_TEXT_UNLIT_MAT = "[FrooxEngine]FrooxEngine.TextUnlitMaterial"
+T_SLIDER = "[FrooxEngine]FrooxEngine.Slider"
+T_BOX_COL = "[FrooxEngine]FrooxEngine.BoxCollider"
+T_CYL_COL = "[FrooxEngine]FrooxEngine.CylinderCollider"
+T_CYL_MESH = "[FrooxEngine]FrooxEngine.CylinderMesh"
+T_TORUS_MESH = "[FrooxEngine]FrooxEngine.TorusMesh"
+T_CONE_MESH = "[FrooxEngine]FrooxEngine.ConeMesh"
+T_PBS = "[FrooxEngine]FrooxEngine.PBS_Metallic"
+T_REF_MULTI_SLOT = f"[FrooxEngine]FrooxEngine.ReferenceMultiDriver<{SLOT_T}>"
+T_F3_TO_F2 = "[FrooxEngine]FrooxEngine.Float3ToFloat2SwizzleDriver"
 APL_ON_BG = [0.56, 0.34, 0.14, 1.0]
 APL_ON_TXT = [1.0, 0.92, 0.72, 1.0]
 
@@ -2324,7 +2351,7 @@ def build_tpl_chr_memo() -> dict:
 
 
 def build_tpl_chr_standing() -> dict:
-    """Per-character isolated 4-view StandingImage preview & EditMode D&D drop zones (Front/Back/Left/Right)."""
+    """Per-character isolated 4-view StandingImage preview & EditMode D&D drop zones + 3D Avatar Figure capture bar."""
     px_ref = ("$member:rp_std_id_dv.Value", "$member:rp_std_has_id.Value")
     shared_comps: list[dict] = [
         {"key": "rp_std_id_dv", "type": t_dvv("string"), "fields": {"VariableName": "Row/Id", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
@@ -2333,6 +2360,184 @@ def build_tpl_chr_standing() -> dict:
         {"key": "rp_std_edit_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
         {"key": "rp_std_edit_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$member:rp_std_edit_vf.Value", "DefaultValue": False}, "identityFields": ["VariableName"]},
     ]
+
+    # Per-character 3D Figure state bindings & preview thumbnail (dedicated sub-slots to uphold 1-slot-1-type)
+    fig_bar_bind_comps: list[dict] = [
+        {"key": "rp_fig_slot_rf", "type": t_rf(SLOT_T)},
+        {"key": "rp_fig_slot_drv", "type": t_drv_drv(SLOT_T), "fields": {"Target": "$member:rp_fig_slot_rf.Reference"}},
+        {"key": "rp_fig_slot_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:rp_std_id_dv.Value"], "Text": "$member:rp_fig_slot_drv.VariableName"}},
+        {"key": "rp_fig_slot_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureSlot", "TargetField": "$member:rp_fig_slot_fmt.Format"}},
+        {"key": "rp_fig_slot_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_has_id.Value", "Target": "$member:rp_fig_slot_gate.State", "WriteBack": False}},
+        {"key": "rp_fig_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_fig_has_eq", "type": T_REF_EQ_SLOT, "fields": {"TargetReference": "$member:rp_fig_slot_rf.Reference", "Target": "$member:rp_fig_has_vf.Value", "Invert": True}},
+        {"key": "rp_fig_st_txt_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "3Dフィギュア: 設定済", "FalseValue": "3Dフィギュア: 未設定", "TargetField": "$member:rp_fig_status_txt.Content"}},
+        {"key": "rp_fig_st_txt_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_fig_has_vf.Value", "Target": "$member:rp_fig_st_txt_drv.State", "WriteBack": False}},
+        {"key": "rp_fig_st_col_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Hero.Cyan"], "FalseValue": STYLE["Neutrals.Sub"], "TargetField": "$member:rp_fig_status_txt.Color"}},
+        {"key": "rp_fig_st_col_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_fig_has_vf.Value", "Target": "$member:rp_fig_st_col_drv.State", "WriteBack": False}},
+        {"key": "rp_fig_cap_lbl_drv", "type": t_dvv_drv("string"), "fields": {"VariableName": "Panel/FigCapLabel", "Target": "$member:rp_fig_btn_cap_lbl_txt.Content", "DefaultValue": "3D撮影 (5秒)"}, "identityFields": ["VariableName"]},
+        {"key": "rp_fig_cap_col_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/FigCapColor", "Target": "$member:rp_fig_btn_cap_btn.BaseColor", "DefaultValue": STYLE["Neutrals.Mid"]}, "identityFields": ["VariableName"]},
+    ]
+    fig_prev_bind_comps: list[dict] = []
+    _byid_bind(fig_prev_bind_comps, "rp_fig_prev_bi", TEX_PROVIDER_T, px_ref, "FigurePreview", "$member:rp_fig_prev_raw.Texture", is_ref=True)
+    fig_prev_bind_comps.extend(
+        [
+            {"key": "rp_fig_prev_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {"key": "rp_fig_prev_has_eq", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_fig_prev_raw.Texture", "Target": "$member:rp_fig_prev_has_vf.Value", "Invert": True}},
+            {
+                "key": "rp_fig_prev_show_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "All",
+                    "Target": "$member:rp_fig_prev_raw.Enabled",
+                    "Conditions": [{"Field": "$member:rp_fig_has_vf.Value"}, {"Field": "$member:rp_fig_prev_has_vf.Value"}],
+                },
+            },
+            {
+                "key": "rp_fig_prev_hint_cond",
+                "type": T_MULTI_BOOL,
+                "fields": {
+                    "Mode": "Any",
+                    "Target": "$slot-member:rp_fig_prev_hint.IsActive",
+                    "Conditions": [{"Field": "$member:rp_fig_has_vf.Value", "Invert": True}, {"Field": "$member:rp_fig_prev_has_vf.Value", "Invert": True}],
+                },
+            },
+        ]
+    )
+    fig_bar_gate_comps: list[dict] = [
+        {"key": "rp_fig_unlk_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
+        {"key": "rp_fig_unlk_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "Target": "$member:rp_fig_unlk_vf.Value", "DefaultValue": True}, "identityFields": ["VariableName"]},
+        {"key": "rp_fig_cap_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_fig_unlk_vf.Value", "Target": "$slot-member:rp_fig_btn_cap.IsActive", "WriteBack": False}},
+        {
+            "key": "rp_fig_clr_vis",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": "$slot-member:rp_fig_btn_clr.IsActive",
+                "Conditions": [{"Field": "$member:rp_fig_unlk_vf.Value"}, {"Field": "$member:rp_fig_has_vf.Value"}],
+            },
+        },
+        {
+            "key": "rp_fig_gen_vis",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": "$slot-member:rp_fig_btn_gen.IsActive",
+                "Conditions": [{"Field": "$member:rp_fig_unlk_vf.Value"}, {"Field": "$member:rp_fig_has_vf.Value"}],
+            },
+        },
+    ]
+
+    fig_pos_gate_comps: list[dict] = [
+        {"key": "rp_fig_pos_col_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/FigPosColor", "Target": "$member:rp_fig_btn_pos_btn.BaseColor", "DefaultValue": STYLE["Neutrals.Mid"]}, "identityFields": ["VariableName"]},
+        {
+            "key": "rp_fig_pos_vis",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": "$slot-member:rp_fig_btn_pos.IsActive",
+                "Conditions": [{"Field": "$member:rp_fig_unlk_vf.Value"}, {"Field": "$member:rp_fig_has_vf.Value"}],
+            },
+        },
+    ]
+
+    fig_bar_slot = {
+        "slot": {"key": "rp_fig_bar", "name": "Figure3DBar"},
+        "components": [
+            rect_comp("rp_fig_bar_rect"),
+            layout_elem("rp_fig_bar_le", MinHeight=96, PreferredHeight=96, FlexibleHeight=0.0),
+            {"key": "rp_fig_bar_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.11, 0.13, 0.18, 1.0], "InteractionTarget": False}},
+            {"key": "rp_fig_bar_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 8, "PaddingRight": 8, "PaddingTop": 6, "PaddingBottom": 6, "Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            {"slot": {"key": "rp_fig_bind_dv", "name": "FigureBindDV"}, "components": fig_bar_bind_comps},
+            {"slot": {"key": "rp_fig_prev_dv", "name": "FigurePrevDV"}, "components": fig_prev_bind_comps},
+            {"slot": {"key": "rp_fig_gate_dv", "name": "FigureGateDV"}, "components": fig_bar_gate_comps},
+            {"slot": {"key": "rp_fig_pos_gate_dv", "name": "FigurePosGateDV"}, "components": fig_pos_gate_comps},
+            {
+                "slot": {"key": "rp_fig_thumb", "name": "FigureThumbBox"},
+                "components": [
+                    rect_comp("rp_fig_thumb_rect"),
+                    layout_elem("rp_fig_thumb_le", MinWidth=84, PreferredWidth=84),
+                    {"key": "rp_fig_thumb_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.07, 0.08, 0.11, 1.0], "InteractionTarget": False}},
+                    {"key": "rp_fig_thumb_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+                ],
+                "children": [
+                    text_slot("rp_fig_prev_hint", "Hint", content="3D\nなし", size=12.0, color=STYLE["Neutrals.Sub"], h_align="Center", v_align="Middle", rect_fields={"OffsetMin": [4, 4], "OffsetMax": [-4, -4]}),
+                    {
+                        "slot": {"key": "rp_fig_prev_slot", "name": "FigurePreviewTex"},
+                        "components": [
+                            rect_comp("rp_fig_prev_rect", OffsetMin=[4, 4], OffsetMax=[-4, -4]),
+                            {"key": "rp_fig_prev_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": True, "InteractionTarget": False, "Enabled": False}},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "rp_fig_ctrl_col", "name": "FigureCtrlCol"},
+                "components": [
+                    rect_comp("rp_fig_ctrl_rect"),
+                    layout_elem("rp_fig_ctrl_le", MinWidth=180, FlexibleWidth=1.0),
+                    {"key": "rp_fig_ctrl_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 4, "PaddingBottom": 4, "Spacing": 8, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                ],
+                "children": [
+                    text_slot("rp_fig_status", "StatusLabel", content="3Dフィギュア: 未設定", size=14.5, color=STYLE["Neutrals.Sub"], h_align="Left", layout={"MinHeight": 24, "PreferredHeight": 24}, clip=True),
+                    {
+                        "slot": {"key": "rp_fig_btn_row", "name": "FigureBtnRow"},
+                        "components": [
+                            rect_comp("rp_fig_brow_rect"),
+                            layout_elem("rp_fig_brow_le", MinHeight=36, PreferredHeight=36),
+                            {"key": "rp_fig_brow_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": [
+                            button_slot(
+                                "rp_fig_btn_cap",
+                                "BtnCaptureFigure",
+                                "3D撮影 (5秒)",
+                                "pnl_sprite_sm",
+                                STYLE["Neutrals.Mid"],
+                                text_size=13.0,
+                                layout={"MinWidth": 116, "PreferredWidth": 124, "FlexibleWidth": 1.0},
+                                extra_comps=[{"key": "rp_fig_cap_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CaptureFigure", "ExcludeDisabled": False}}],
+                            ),
+                            button_slot(
+                                "rp_fig_btn_pos",
+                                "BtnOffsetFigure",
+                                "位置調整",
+                                "pnl_sprite_sm",
+                                STYLE["Neutrals.Mid"],
+                                text_color=STYLE["Neutrals.Light"],
+                                text_size=13.0,
+                                layout={"MinWidth": 78, "PreferredWidth": 78},
+                                extra_comps=[{"key": "rp_fig_pos_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.ToggleOffsetEditor", "ExcludeDisabled": False}}],
+                            ),
+                            button_slot(
+                                "rp_fig_btn_gen",
+                                "BtnGen4View",
+                                "4面図生成",
+                                "pnl_sprite_sm",
+                                STYLE["Sub.Cyan"],
+                                text_color=STYLE["Hero.Cyan"],
+                                text_size=13.0,
+                                layout={"MinWidth": 86, "PreferredWidth": 86},
+                                extra_comps=[{"key": "rp_fig_gen_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.GenStandingFromFigure", "ExcludeDisabled": False}}],
+                            ),
+                            button_slot(
+                                "rp_fig_btn_clr",
+                                "BtnClearFigure",
+                                "3D削除",
+                                "pnl_sprite_sm",
+                                STYLE["Sub.Red"],
+                                text_color=STYLE["Hero.Red"],
+                                text_size=13.0,
+                                layout={"MinWidth": 66, "PreferredWidth": 66},
+                                extra_comps=[{"key": "rp_fig_clr_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.ClearFigure", "ExcludeDisabled": False}}],
+                            ),
+                        ],
+                    },
+                ],
+            },
+        ],
+    }
 
     def _standing_cell(p: str, slot_name: str, label: str, dv_field: str) -> dict:
         bind_c: list[dict] = []
@@ -2492,6 +2697,7 @@ def build_tpl_chr_standing() -> dict:
                     _standing_cell("rp_std_r", "DropRight", "右", "StandingImageRight"),
                 ],
             },
+            fig_bar_slot,
         ],
     }
 
@@ -2940,6 +3146,55 @@ def build_state_slot(
                 "components": [{"key": "vf_null_str", "type": t_vf("string")}],
             },
             {
+                "slot": {"key": "pnl_st_fig_cap", "name": "FigureCaptureState"},
+                "components": [
+                    {"key": "dv_fig_cap_lbl", "type": t_dvv("string"), "fields": {"VariableName": "Panel/FigCapLabel", "Value": "3D撮影 (5秒)", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_fig_cap_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/FigCapColor", "Value": STYLE["Neutrals.Mid"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_fig_pos_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/FigPosColor", "Value": STYLE["Neutrals.Mid"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {
+                        "key": "pnl_fig_canvas_vis_md",
+                        "type": T_VAL_MULTI_BOOL,
+                        "fields": {
+                            "Value": True,
+                            "Drives": ["$slot-member:pnl_canvas.IsActive"],
+                        },
+                    },
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "pnl_st_fig_cap_st", "name": "CapState"},
+                        "components": [
+                            {"key": "vf_fig_cap_st", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                            {
+                                "key": "uov_fig_cap_st",
+                                "type": t_vuo("int"),
+                                "fields": {"Default": 0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_fig_cap_st.Value"},
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_st_fig_cap_seq", "name": "CapSeq"},
+                        "components": [
+                            {"key": "vf_fig_cap_seq", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                            {
+                                "key": "uov_fig_cap_seq",
+                                "type": t_vuo("int"),
+                                "fields": {"Default": 0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_fig_cap_seq.Value"},
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_st_fig_off_ed", "name": "OffsetEditorState"},
+                        "children": [
+                            {"slot": {"key": "pnl_st_fig_off_ed_s", "name": "OpenEditorSlot"}, "components": [{"key": "rf_fig_off_ed", "type": t_rf(SLOT_T)}]},
+                            {"slot": {"key": "pnl_st_fig_off_ed_c", "name": "OpenEditorChr"}, "components": [{"key": "rf_fig_off_ed_chr", "type": t_rf(SLOT_T)}]},
+                            {"slot": {"key": "pnl_st_fig_off_req_s", "name": "ReqSeq"}, "components": [{"key": "vf_fig_off_req", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                            {"slot": {"key": "pnl_st_fig_off_act_s", "name": "ReqAction"}, "components": [{"key": "vf_fig_off_act", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                        ],
+                    },
+                ],
+            },
+            {
                 "slot": {"key": "pnl_view_maps", "name": "ViewMaps"},
                 "children": [
                     {
@@ -3025,6 +3280,500 @@ def build_topbar_icon_buttons() -> list[dict]:
     ]
 
 
+def build_tpl_fig_isolator() -> dict:
+    """Disposable ObjectRoot isolator template for externally stored character 3D figure masters."""
+    return {
+        "slot": {"key": "pnl_tpl_fig_iso", "name": "FigureIsolatorTemplate"},
+        "components": [{"key": "pnl_tpl_fig_iso_or", "type": T_OBJ_ROOT}],
+        "children": [
+            {"slot": {"key": "pnl_tpl_fig_iso_assets", "name": "Assets"}},
+        ],
+    }
+
+
+def build_tpl_fig_staging() -> dict:
+    """Micro-scaled 0.001x staging template for zero-visual-flash 2-pass avatar figure baking."""
+    return {
+        "slot": {"key": "pnl_tpl_fig_stage", "name": "BakeStagingTemplate", "scale": [0.001, 0.001, 0.001]},
+        "components": [{"key": "pnl_tpl_fig_stage_or", "type": T_OBJ_ROOT}],
+        "children": [
+            {"slot": {"key": "pnl_tpl_fig_stage_assets", "name": "TmpAssets"}},
+        ],
+    }
+
+
+def build_tpl_fig_mirror() -> dict:
+    """Self-contained full-body preview mirror with horizontal eye-level & center alignment guide + 5s countdown."""
+    return {
+        "slot": {"key": "pnl_tpl_fig_mirror", "name": "CaptureMirrorTemplate"},
+        "components": [
+            {"key": "pnl_mir_or", "type": T_OBJ_ROOT},
+            {"key": "pnl_mir_space", "type": T_DV_SPACE, "fields": {"SpaceName": "CapMir", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            {"key": "pnl_mir_act_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+            {
+                "key": "pnl_mir_act_uov",
+                "type": t_vuo("bool"),
+                "fields": {"Default": False, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:pnl_mir_act_vf.Value"},
+            },
+            {"key": "pnl_mir_act_df", "type": t_df("bool"), "fields": {"VariableName": "CapMir/Active", "TargetField": "$member:pnl_mir_act_vf.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": "pnl_mir_act_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:pnl_mir_act_vf.Value", "Target": "$slot-member:pnl_mir_vis.IsActive", "WriteBack": False}},
+            {"key": "pnl_mir_cd_dv", "type": t_dvv("string"), "fields": {"VariableName": "CapMir/Countdown", "Value": "5", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": "pnl_mir_cd_cp", "type": t_val_copy("string"), "fields": {"Source": "$member:pnl_mir_cd_dv.Value", "Target": "$member:pnl_mir_cd_num_tr.Text", "WriteBack": False}},
+        ],
+        "children": [
+            {
+                "slot": {"key": "pnl_mir_vis", "name": "MirrorVisual"},
+                "children": [
+                    {
+                        "slot": {"key": "pnl_mir_surface", "name": "MirrorSurface", "position": [0.0, 0.0, 0.0]},
+                        "components": [
+                            {"key": "pnl_mir_rtex", "type": T_RTEX_PROV, "fields": {"Size": [1024, 1536]}},
+                            {"key": "pnl_mir_quad", "type": T_QUAD_MESH, "fields": {"Size": [1.40, 2.10], "DualSided": False}},
+                            {"key": "pnl_mir_mat", "type": T_REFL_MAT, "fields": {"ReflectionTexture": "$component:pnl_mir_rtex", "Sidedness": "Front"}},
+                            {"key": "pnl_mir_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_quad", "Materials": ["$component:pnl_mir_mat"], "ShadowCastMode": "Off"}},
+                            {
+                                "key": "pnl_mir_portal",
+                                "type": T_CAM_PORTAL,
+                                "fields": {
+                                    "Renderer": "$component:pnl_mir_mr",
+                                    "ReflectionTexture": "$component:pnl_mir_rtex",
+                                    "RenderMode": "Mirror",
+                                    "PlaneNormal": [0.0, 0.0, -1.0],
+                                    "PlaneOffset": 0.001,
+                                    "DisableShadows": True,
+                                },
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_mir_back", "name": "MirrorBack", "position": [0.0, 0.0, 0.005], "rotation": [0.0, 1.0, 0.0, 0.0]},
+                        "components": [
+                            {"key": "pnl_mir_back_quad", "type": T_QUAD_MESH, "fields": {"Size": [1.45, 2.15], "DualSided": False}},
+                            {"key": "pnl_mir_back_mat", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.07, 0.08, 0.11, 0.95], "BlendMode": "Alpha", "Sidedness": "Front"}},
+                            {"key": "pnl_mir_back_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_back_quad", "Materials": ["$component:pnl_mir_back_mat"], "ShadowCastMode": "Off"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_mir_frame", "name": "MirrorFrame", "position": [0.0, 0.0, -0.004]},
+                        "components": [
+                            {"key": "pnl_mir_frame_mesh", "type": T_FRAME_MESH, "fields": {"ContentSize": [1.40, 2.10], "Thickness": 0.025}},
+                            {"key": "pnl_mir_frame_mat", "type": T_UNLIT_MAT, "fields": {"TintColor": STYLE["Hero.Cyan"], "BlendMode": "Opaque", "Sidedness": "Front"}},
+                            {"key": "pnl_mir_frame_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_frame_mesh", "Materials": ["$component:pnl_mir_frame_mat"], "ShadowCastMode": "Off"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_mir_vline", "name": "CenterVerticalGuide", "position": [0.0, 0.0, -0.006]},
+                        "components": [
+                            {"key": "pnl_mir_vline_quad", "type": T_QUAD_MESH, "fields": {"Size": [0.006, 2.06], "DualSided": False}},
+                            {"key": "pnl_mir_vline_mat", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.38, 0.82, 0.98, 0.26], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3010}},
+                            {"key": "pnl_mir_vline_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_vline_quad", "Materials": ["$component:pnl_mir_vline_mat"], "ShadowCastMode": "Off"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_mir_eye", "name": "EyeGuide", "position": [0.0, 0.35, -0.008]},
+                        "components": [
+                            {"key": "pnl_mir_eye_line_quad", "type": T_QUAD_MESH, "fields": {"Size": [1.38, 0.012], "DualSided": False}},
+                            {"key": "pnl_mir_eye_mat", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.97, 0.97, 0.44, 0.42], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3012}},
+                            {"key": "pnl_mir_eye_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_eye_line_quad", "Materials": ["$component:pnl_mir_eye_mat"], "ShadowCastMode": "Off"}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "pnl_mir_eye_ret", "name": "EyeReticle", "position": [0.0, 0.0, -0.001]},
+                                "components": [
+                                    {"key": "pnl_mir_eye_ret_mesh", "type": T_FRAME_MESH, "fields": {"ContentSize": [0.09, 0.09], "Thickness": 0.010}},
+                                    {"key": "pnl_mir_eye_ret_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_eye_ret_mesh", "Materials": ["$component:pnl_mir_eye_mat"], "ShadowCastMode": "Off"}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "pnl_mir_eye_tab_l", "name": "TabLeft", "position": [-0.645, 0.0, -0.001]},
+                                "components": [
+                                    {"key": "pnl_mir_eye_tab_mesh", "type": T_QUAD_MESH, "fields": {"Size": [0.09, 0.032], "DualSided": False}},
+                                    {"key": "pnl_mir_eye_tab_l_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_eye_tab_mesh", "Materials": ["$component:pnl_mir_eye_mat"], "ShadowCastMode": "Off"}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "pnl_mir_eye_tab_r", "name": "TabRight", "position": [0.645, 0.0, -0.001]},
+                                "components": [
+                                    {"key": "pnl_mir_eye_tab_r_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_eye_tab_mesh", "Materials": ["$component:pnl_mir_eye_mat"], "ShadowCastMode": "Off"}},
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_mir_cd_panel", "name": "CountdownPanel", "position": [0.0, 0.84, -0.012]},
+                        "components": [
+                            {"key": "pnl_mir_cd_bg_q", "type": T_QUAD_MESH, "fields": {"Size": [1.10, 0.34], "DualSided": False}},
+                            {"key": "pnl_mir_cd_bg_m", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.07, 0.08, 0.11, 0.88], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3015}},
+                            {"key": "pnl_mir_cd_bg_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:pnl_mir_cd_bg_q", "Materials": ["$component:pnl_mir_cd_bg_m"], "ShadowCastMode": "Off"}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "pnl_mir_cd_num_slot", "name": "CountdownNum", "position": [0.0, 0.045, -0.002]},
+                                "components": [
+                                    {"key": "pnl_mir_txt_mat", "type": T_TEXT_UNLIT_MAT, "fields": {"Sidedness": "Front", "RenderQueue": 3020}},
+                                    {"key": "pnl_mir_cd_num_tr", "type": T_TEXT_RENDERER, "fields": {"Text": "5", "Size": 1.85, "Color": STYLE["Hero.Cyan"], "HorizontalAlign": "Center", "VerticalAlign": "Middle", "Materials": ["$component:pnl_mir_txt_mat"]}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "pnl_mir_cd_sub_slot", "name": "CountdownSub", "position": [0.0, -0.10, -0.002]},
+                                "components": [
+                                    {"key": "pnl_mir_cd_sub_tr", "type": T_TEXT_RENDERER, "fields": {"Text": "正面を見てポーズを取ってください", "Size": 0.54, "Color": STYLE["Neutrals.Light"], "HorizontalAlign": "Center", "VerticalAlign": "Middle", "Materials": ["$component:pnl_mir_txt_mat"]}},
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    }
+
+
+def build_tpl_fig_booth() -> dict:
+    """Offscreen studio photo booth template (transparent PNG Orthographic camera + 3-point local studio lighting)."""
+    return {
+        "slot": {"key": "pnl_tpl_fig_booth", "name": "PhotoBoothTemplate"},
+        "components": [
+            {"key": "pnl_booth_or", "type": T_OBJ_ROOT},
+            {"key": "pnl_booth_space", "type": T_DV_SPACE, "fields": {"SpaceName": "CapBooth", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            {"key": "pnl_booth_cam_drv", "type": t_drv(T_CAMERA), "fields": {"VariableName": "CapBooth/Cam", "Reference": "$component:pnl_booth_cam", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": "pnl_booth_ortho_df", "type": t_df("float"), "fields": {"VariableName": "CapBooth/OrthoSize", "TargetField": "$member:pnl_booth_cam.OrthographicSize", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        ],
+        "children": [
+            {
+                "slot": {"key": "pnl_booth_subj", "name": "SubjectMount", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [{"key": "pnl_booth_subj_or", "type": T_OBJ_ROOT}],
+            },
+            {
+                "slot": {"key": "pnl_booth_cam_slot", "name": "BoothCam", "position": [0.0, 0.14, -0.8], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {
+                        "key": "pnl_booth_cam",
+                        "type": T_CAMERA,
+                        "fields": {
+                            "Projection": "Orthographic",
+                            "OrthographicSize": 0.18,
+                            "NearClipping": 0.01,
+                            "FarClipping": 3.0,
+                            "UseTransformScale": True,
+                            "Clear": "Color",
+                            "ClearColor": [0.0, 0.0, 0.0, 0.0],
+                            "Postprocessing": False,
+                            "ScreenSpaceReflections": False,
+                            "MotionBlur": False,
+                            "RenderShadows": False,
+                            "SelectiveRender": ["$slot:pnl_booth_subj"],
+                        },
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "pnl_booth_l1", "name": "LightFront", "position": [0.35, 0.45, -0.65]},
+                "components": [
+                    {"key": "pnl_booth_l1_c", "type": T_LIGHT, "fields": {"LightType": "Point", "Intensity": 1.35, "Color": [1.0, 1.0, 1.0, 1.0], "ShadowType": "None", "Range": 2.2}},
+                ],
+            },
+            {
+                "slot": {"key": "pnl_booth_l2", "name": "LightBackLeft", "position": [-0.55, 0.40, 0.55]},
+                "components": [
+                    {"key": "pnl_booth_l2_c", "type": T_LIGHT, "fields": {"LightType": "Point", "Intensity": 1.05, "Color": [1.0, 1.0, 1.0, 1.0], "ShadowType": "None", "Range": 2.2}},
+                ],
+            },
+            {
+                "slot": {"key": "pnl_booth_l3", "name": "LightBackRight", "position": [0.55, 0.40, 0.55]},
+                "components": [
+                    {"key": "pnl_booth_l3_c", "type": T_LIGHT, "fields": {"LightType": "Point", "Intensity": 1.05, "Color": [1.0, 1.0, 1.0, 1.0], "ShadowType": "None", "Range": 2.2}},
+                ],
+            },
+        ],
+    }
+
+
+def build_tpl_fig_offset_editor() -> dict:
+    """Dedicated popup 3D XZ-offset editor spawned in front of the panel (live synced to Chr/FigureOffset, Y locked)."""
+    def _ed_byid_drv(slot_k: str, nm: str, p: str, ty: str, field_name: str, target_ref: str, default_val) -> dict:
+        return {
+            "slot": {"key": slot_k, "name": nm},
+            "components": [
+                {"key": f"{p}_drv", "type": t_dvv_drv(ty), "fields": {"Target": target_ref, "DefaultValue": default_val}},
+                {"key": f"{p}_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:ed_chrid_dv.Value"], "Text": f"$member:{p}_drv.VariableName"}},
+                {"key": f"{p}_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": f"World/TRPG.Chr.ById.{{0}}.{field_name}", "TargetField": f"$member:{p}_fmt.Format"}},
+                {"key": f"{p}_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:ed_has_id_vf.Value", "Target": f"$member:{p}_gate.State", "WriteBack": False}},
+            ],
+        }
+
+    def _dpad_btn(key: str, name: str, label: str, tag: str, bg_col: list[float], txt_col: list[float]) -> dict:
+        return button_slot(
+            key,
+            name,
+            label,
+            "figed_sprite_sm",
+            bg_col,
+            text_color=txt_col,
+            text_size=12.5,
+            layout={"MinWidth": 72, "FlexibleWidth": 1.0},
+            extra_comps=[{"key": f"{key}_trig", "type": T_BTN_TRIG, "fields": {"PressedTag": tag, "ExcludeDisabled": False}}],
+        )
+
+    def _dpad_spacer(key: str, name: str) -> dict:
+        return {
+            "slot": {"key": key, "name": name},
+            "components": [rect_comp(f"{key}_rect"), layout_elem(f"{key}_le", MinWidth=72, FlexibleWidth=1.0)],
+        }
+
+    ed_assets = build_shared_assets("figed")
+    ed_assets["children"].extend(
+        [
+            {
+                "slot": {"key": "ed_3d_meshes", "name": "Meshes"},
+                "components": [
+                    {"key": "ed_mesh_base", "type": T_CYL_MESH, "fields": {"Radius": 0.095, "Height": 0.012, "Sides": 48, "FlatShading": False}},
+                    {"key": "ed_mesh_ring", "type": T_TORUS_MESH, "fields": {"MajorRadius": 0.096, "MinorRadius": 0.0045, "MajorSegments": 48, "MinorSegments": 12}},
+                    {"key": "ed_mesh_front_mk", "type": T_CONE_MESH, "fields": {"Height": 0.022, "RadiusBase": 0.016, "RadiusTop": 0.0, "Sides": 16, "Caps": True, "FlatShading": False}},
+                    {"key": "ed_mesh_cross_x", "type": T_QUAD_MESH, "fields": {"Size": [0.184, 0.004], "DualSided": False}},
+                    {"key": "ed_mesh_cross_z", "type": T_QUAD_MESH, "fields": {"Size": [0.004, 0.184], "DualSided": False}},
+                    {"key": "ed_mesh_dot", "type": T_CYL_MESH, "fields": {"Radius": 0.007, "Height": 0.0016, "Sides": 16, "FlatShading": False}},
+                ],
+            },
+            {
+                "slot": {"key": "ed_3d_mats", "name": "Materials"},
+                "components": [
+                    {"key": "ed_mat_base", "type": T_PBS, "fields": {"AlbedoColor": [0.10, 0.13, 0.20, 0.55], "BlendMode": "Alpha", "Smoothness": 0.72, "Metallic": 0.20, "RenderQueue": 2990}},
+                    {"key": "ed_mat_ring", "type": T_PBS, "fields": {"AlbedoColor": [0.38, 0.82, 0.98, 0.85], "BlendMode": "Alpha", "EmissiveColor": [0.04, 0.04, 0.05, 1.0], "Smoothness": 0.80, "Metallic": 0.20, "RenderQueue": 2995}},
+                    {"key": "ed_mat_cross", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.97, 0.97, 0.44, 0.45], "BlendMode": "Alpha", "Sidedness": "Double", "RenderQueue": 2996}},
+                    {"key": "ed_mat_front_mk", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.38, 0.82, 0.98, 0.92], "BlendMode": "Alpha", "Sidedness": "Front", "ZWrite": "On", "RenderQueue": 2997}},
+                    {"key": "ed_mat_dot", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.38, 0.82, 0.98, 0.88], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 2998}},
+                ],
+            },
+        ]
+    )
+
+    return {
+        "slot": {"key": "pnl_tpl_fig_off_ed", "name": "OffsetEditorTemplate"},
+        "components": [
+            {"key": "ed_or", "type": T_OBJ_ROOT},
+            {"key": "ed_grab", "type": T_GRABBABLE, "fields": {"Scalable": True}},
+            {"key": "ed_space", "type": T_DV_SPACE, "fields": {"SpaceName": "FigEd", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+        ],
+        "children": [
+            ed_assets,
+            {
+                "slot": {"key": "ed_state", "name": "State"},
+                "components": [
+                    {"key": "ed_chrid_dv", "type": t_dvv("string"), "fields": {"VariableName": "FigEd/ChrId", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "ed_has_id_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "ed_has_id_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:ed_chrid_dv.Value", "Reference": "", "Invert": True, "Target": "$member:ed_has_id_vf.Value"}},
+                    {
+                        "key": "ed_pnl_ref_md",
+                        "type": T_REF_MULTI_SLOT,
+                        "fields": {
+                            "Drives": [
+                                "$member:ed_btn_close_trig.Target",
+                                "$member:ed_btn_rst_trig.Target",
+                                "$member:ed_btn_bk_trig.Target",
+                                "$member:ed_btn_fr_trig.Target",
+                                "$member:ed_btn_lt_trig.Target",
+                                "$member:ed_btn_rt_trig.Target",
+                            ]
+                        },
+                    },
+                    {"key": "ed_pnl_ref_dr", "type": t_dr(SLOT_T), "fields": {"VariableName": "FigEd/PanelRoot", "TargetReference": "$member:ed_pnl_ref_md.Reference", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "ed_off_xz_vf", "type": t_vf("float2"), "initialFields": {"Value": [0.0, 0.0]}},
+                    {"key": "ed_off_swiz", "type": T_F3_TO_F2, "fields": {"Source": "$slot-member:ed_fig_handle.Position", "Target": "$member:ed_off_xz_vf.Value", "X": 0, "Y": 2}},
+                    {"key": "ed_readout_fmt", "type": T_FMT, "fields": {"Format": "左右(X) ; 前後(Z) : {0:F3} m", "Sources": ["$member:ed_off_xz_vf.Value"], "Text": "$member:ed_readout_lbl_txt.Content"}, "identityFields": ["Format"]},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "ed_bind_off", "name": "BindOffset"},
+                        "components": [
+                            {"key": "ed_off_df", "type": t_df("float3"), "fields": {"TargetField": "$slot-member:ed_fig_handle.Position", "OverrideOnLink": False}},
+                            {"key": "ed_off_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:ed_chrid_dv.Value"], "Text": "$member:ed_off_df.VariableName"}},
+                            {"key": "ed_off_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureOffset", "TargetField": "$member:ed_off_fmt.Format"}},
+                            {"key": "ed_off_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:ed_has_id_vf.Value", "Target": "$member:ed_off_gate.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ed_bind_name", "name": "BindName"},
+                        "components": [
+                            {"key": "ed_cname_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": "ed_cname_drv", "type": t_dvv_drv("string"), "fields": {"Target": "$member:ed_cname_vf.Value", "DefaultValue": ""}},
+                            {"key": "ed_cname_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:ed_chrid_dv.Value"], "Text": "$member:ed_cname_drv.VariableName"}},
+                            {"key": "ed_cname_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Name", "TargetField": "$member:ed_cname_fmt.Format"}},
+                            {"key": "ed_cname_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:ed_has_id_vf.Value", "Target": "$member:ed_cname_gate.State", "WriteBack": False}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "ed_bind_title", "name": "TitleFormat"},
+                                "components": [
+                                    {"key": "ed_title_fmt", "type": T_FMT, "fields": {"Format": "3D位置調整 — {0}", "Sources": ["$member:ed_cname_vf.Value"], "Text": "$member:ed_title_lbl_txt.Content"}, "identityFields": ["Format"]},
+                                ],
+                            }
+                        ],
+                    },
+                    _ed_byid_drv("ed_bind_bsz", "BindBoxSize", "ed_bsz", "float3", "FigureBoxSize", "$member:ed_fig_col.Size", [0.16, 0.28, 0.16]),
+                    _ed_byid_drv("ed_bind_bctr", "BindBoxCenter", "ed_bctr", "float3", "FigureBoxCenter", "$member:ed_fig_col.Offset", [0.0, 0.14, 0.0]),
+                    _ed_byid_drv("ed_bind_col", "BindColor", "ed_col", "colorX", "Color", "$member:ed_mat_ring.AlbedoColor", [0.38, 0.82, 0.98, 0.85]),
+                ],
+            },
+            {
+                "slot": {"key": "ed_stage", "name": "PreviewStage", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "children": [
+                    {
+                        "slot": {"key": "ed_base_slot", "name": "PreviewBase", "position": [0.0, 0.006, 0.0]},
+                        "components": [
+                            {"key": "ed_base_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:ed_mesh_base", "Materials": ["$component:ed_mat_base"]}},
+                            {"key": "ed_base_col", "type": T_CYL_COL, "fields": {"Radius": 0.10, "Height": 0.024, "Type": "NoCollision", "CharacterCollider": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ed_ring_slot", "name": "PreviewRing", "position": [0.0, 0.008, 0.0]},
+                        "components": [
+                            {"key": "ed_ring_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:ed_mesh_ring", "Materials": ["$component:ed_mat_ring"]}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ed_cross_x", "name": "CenterCrossX", "position": [0.0, 0.0124, 0.0], "rotation": [0.7071068, 0.0, 0.0, 0.7071068]},
+                        "components": [
+                            {"key": "ed_cross_x_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:ed_mesh_cross_x", "Materials": ["$component:ed_mat_cross"], "ShadowCastMode": "Off"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ed_cross_z", "name": "CenterCrossZ", "position": [0.0, 0.0124, 0.0], "rotation": [0.7071068, 0.0, 0.0, 0.7071068]},
+                        "components": [
+                            {"key": "ed_cross_z_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:ed_mesh_cross_z", "Materials": ["$component:ed_mat_cross"], "ShadowCastMode": "Off"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ed_front_mk", "name": "FrontMarker", "position": [0.0, 0.0124, -0.070], "rotation": [-0.7071068, 0.0, 0.0, 0.7071068], "scale": [1.0, 1.0, 0.12]},
+                        "components": [
+                            {"key": "ed_front_mk_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:ed_mesh_front_mk", "Materials": ["$component:ed_mat_front_mk"], "ShadowCastMode": "Off"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ed_fig_mount", "name": "PreviewMount", "position": [0.0, 0.0122, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                        "children": [
+                            {
+                                "slot": {"key": "ed_fig_handle", "name": "FigureHandle", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                                "components": [
+                                    {
+                                        "key": "ed_fig_slider",
+                                        "type": T_SLIDER,
+                                        "fields": {
+                                            "Origin": [0.0, 0.0, 0.0],
+                                            "Range": [0.40, 0.0, 0.40],
+                                            "Rotatable": False,
+                                            "Scalable": False,
+                                            "DontDrive": True,
+                                            "GrabPriority": 10,
+                                        },
+                                    },
+                                    {
+                                        "key": "ed_fig_col",
+                                        "type": T_BOX_COL,
+                                        "initialFields": {"Size": [0.16, 0.28, 0.16], "Offset": [0.0, 0.14, 0.0]},
+                                        "fields": {"Type": "NoCollision", "CharacterCollider": False},
+                                    },
+                                ],
+                                "children": [
+                                    {
+                                        "slot": {"key": "ed_fig_dot", "name": "OriginDot", "position": [0.0, 0.0008, 0.0]},
+                                        "components": [
+                                            {"key": "ed_fig_dot_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:ed_mesh_dot", "Materials": ["$component:ed_mat_dot"], "ShadowCastMode": "Off"}},
+                                        ],
+                                    },
+                                    {
+                                        "slot": {"key": "ed_fig_host", "name": "FigureHost", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "ed_ui_canvas", "name": "ControlPanel", "position": [0.0, -0.122, -0.078], "rotation": [0.156434, 0.0, 0.0, 0.987688], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "ed_ui_canvas_c", "type": T_CANVAS, "fields": {"Size": [0.25, 0.178], "UnitScale": 1000.0, "PixelScale": 1.0, "AcceptRemoteTouch": True, "IgnoreTouchesFromBehind": True}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "ed_ui_root", "name": "Root"},
+                        "components": [
+                            rect_comp("ed_ui_root_rect"),
+                            {"key": "ed_ui_root_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 8, "PaddingBottom": 8, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                        ],
+                        "children": [
+                            *build_backdrop_nodes("figed", "figed_sprite_lg", [0.07, 0.08, 0.11, 0.96]),
+                            {
+                                "slot": {"key": "ed_ui_top", "name": "TopBar"},
+                                "components": [
+                                    rect_comp("ed_ui_top_rect"),
+                                    layout_elem("ed_ui_top_le", MinHeight=26, PreferredHeight=26),
+                                    {"key": "ed_ui_top_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                                ],
+                                "children": [
+                                    text_slot("ed_title_lbl", "Title", content="3D位置調整", size=13.5, color=STYLE["Hero.Cyan"], layout={"MinWidth": 120, "FlexibleWidth": 1.0}, clip=True),
+                                    button_slot(
+                                        "ed_btn_close",
+                                        "BtnClose",
+                                        "×",
+                                        "figed_sprite_sm",
+                                        STYLE["Sub.Red"],
+                                        text_color=STYLE["Hero.Red"],
+                                        text_size=15.0,
+                                        layout={"MinWidth": 28, "PreferredWidth": 28},
+                                        extra_comps=[{"key": "ed_btn_close_trig", "type": T_BTN_TRIG, "fields": {"PressedTag": "Panel/Cmd.OffsetClose", "ExcludeDisabled": False}}],
+                                    ),
+                                ],
+                            },
+                            text_slot("ed_hint_lbl", "Hint", content="モデルを掴んで前後左右へドラッグ / ボタン微調整", size=10.5, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinHeight": 16, "PreferredHeight": 16}, clip=True),
+                            text_slot("ed_readout_lbl", "Readout", content="左右(X) ; 前後(Z) : [0.000; 0.000] m", size=11.5, color=STYLE["Neutrals.Light"], h_align="Center", layout={"MinHeight": 18, "PreferredHeight": 18}, clip=True),
+                            {
+                                "slot": {"key": "ed_dpad_r1", "name": "RowBack"},
+                                "components": [
+                                    rect_comp("ed_dp1_rect"),
+                                    layout_elem("ed_dp1_le", MinHeight=27, PreferredHeight=27),
+                                    {"key": "ed_dp1_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+                                ],
+                                "children": [
+                                    _dpad_spacer("ed_sp_tl", "SpTL"),
+                                    _dpad_btn("ed_btn_bk", "BtnBack", "↑ 奥", "Panel/Cmd.OffsetBack", STYLE["Neutrals.Mid"], STYLE["Neutrals.Light"]),
+                                    _dpad_spacer("ed_sp_tr", "SpTR"),
+                                ],
+                            },
+                            {
+                                "slot": {"key": "ed_dpad_r2", "name": "RowMid"},
+                                "components": [
+                                    rect_comp("ed_dp2_rect"),
+                                    layout_elem("ed_dp2_le", MinHeight=27, PreferredHeight=27),
+                                    {"key": "ed_dp2_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+                                ],
+                                "children": [
+                                    _dpad_btn("ed_btn_lt", "BtnLeft", "← 左", "Panel/Cmd.OffsetLeft", STYLE["Neutrals.Mid"], STYLE["Neutrals.Light"]),
+                                    _dpad_btn("ed_btn_rst", "BtnReset", "中央 (0)", "Panel/Cmd.OffsetReset", STYLE["Sub.Cyan"], STYLE["Hero.Cyan"]),
+                                    _dpad_btn("ed_btn_rt", "BtnRight", "→ 右", "Panel/Cmd.OffsetRight", STYLE["Neutrals.Mid"], STYLE["Neutrals.Light"]),
+                                ],
+                            },
+                            {
+                                "slot": {"key": "ed_dpad_r3", "name": "RowFront"},
+                                "components": [
+                                    rect_comp("ed_dp3_rect"),
+                                    layout_elem("ed_dp3_le", MinHeight=27, PreferredHeight=27),
+                                    {"key": "ed_dp3_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": True}},
+                                ],
+                                "children": [
+                                    _dpad_spacer("ed_sp_bl", "SpBL"),
+                                    _dpad_btn("ed_btn_fr", "BtnFront", "↓ 手前", "Panel/Cmd.OffsetFront", STYLE["Neutrals.Mid"], STYLE["Neutrals.Light"]),
+                                    _dpad_spacer("ed_sp_br", "SpBR"),
+                                ],
+                            },
+                        ],
+                    }
+                ],
+            },
+        ],
+    }
+
+
 def build_templates_slot(
     group_editable: bool = True,
     chr_editable: bool = True,
@@ -3052,5 +3801,10 @@ def build_templates_slot(
             build_tpl_chr_standing(),
             build_tpl_hdr_pl_chip(),
             build_tpl_hdr_apl_chip(),
+            build_tpl_fig_isolator(),
+            build_tpl_fig_staging(),
+            build_tpl_fig_mirror(),
+            build_tpl_fig_booth(),
+            build_tpl_fig_offset_editor(),
         ],
     }
