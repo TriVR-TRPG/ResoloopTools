@@ -5,6 +5,7 @@ in StagingSlot: Slot element
 in TplGroup: Slot element
 in TplChr: Slot element
 in TplChrCmd: Slot element
+in TplChrVariant: Slot element
 in TplStatGroup: Slot element
 in TplStatInt: Slot element
 in TplStatStr: Slot element
@@ -45,10 +46,12 @@ where {
     local _figSlot: Slot;
     local _figPar: Slot;
     local _cmdSlot: Slot;
+    local _varSlot: Slot;
     local _sgSlot: Slot;
     local _stSlot: Slot;
     local _cList: Slot;
     local _cmdList: Slot;
+    local _varList: Slot;
     local _sgList: Slot;
     local _stList: Slot;
     local _statTarget: Slot;
@@ -61,6 +64,17 @@ where {
     local _crIdPx: string;
     local _crNamePx: string;
     local _moveDir: int;
+    local _vParent: Slot;
+    local _vName: string;
+    local _vStat: string;
+    local _vOp: int;
+    local _vVal: string;
+    local _vHasCol: bool;
+    local _vCol: colorX;
+    local _newChrSlot: Slot;
+    local _newChrId: string;
+
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
 
     // Resolve ByIdMap from local TRPGChrStore space (works even without a World DV space)
     _byIdMap = ByIdMapSlot->~read<FrooxEngine.SyncRefDictionary<string, Slot>>("TRPGChrStore/Map.ById").Value;
@@ -70,9 +84,52 @@ where {
         if _target->~read<string>("TRPGChrStat/Id").FoundValue then "TRPGChrStat"
         else if _target->~read<string>("TRPGChrStatGroup/Id").FoundValue then "TRPGChrStatGroup"
         else if _target->~read<string>("TRPGChrCmd/Id").FoundValue then "TRPGChrCmd"
+        else if _target->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar"
         else if _target->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr"
         else if _target->~read<string>("TRPGChrGroup/Id").FoundValue then "TRPGChrGroup"
         else "";
+
+    // Shared helper: spawn a configured ChrVariant into _vParent (caller bumps Revision)
+    _spawnVariant = impulse {
+        if not IsNull<Slot>(_vParent) then impulse {
+            _n <- NextId;
+            bind _incV = (NextId <- _n + 1).OnWritten;
+            _id <- ConcatenateString("v", ToString_Int(V=_n));
+            _ordA <- Cast_int_To_long(_n);
+            bind _dV = DuplicateSlot(Template=TplChrVariant, OverrideParent=StagingSlot).Next;
+            _newSlot <- _dV.Duplicate;
+            _newSlot->~write("TRPGChrVar/Id", _id);
+            _newSlot->~write("TRPGChrVar/Name", _vName);
+            _newSlot->~write("TRPGChrVar/Order", _ordA);
+            _newSlot->~write("TRPGChrVar/CondStatName", _vStat);
+            _newSlot->~write("TRPGChrVar/CondOp", _vOp);
+            _newSlot->~write("TRPGChrVar/CondValue", _vVal);
+            _newSlot->~write("TRPGChrVar/HasStateColor", _vHasCol);
+            _newSlot->~write("TRPGChrVar/StateColor", _vCol);
+            bind _mvV = SetParent(Instance=_newSlot, NewParent=_vParent, PreserveGlobalPosition=false).Next;
+            SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                Dictionary=_byIdMap, Key=_id, Value=_newSlot
+            );
+        };
+    };
+
+    // Shared helper: clean up _varSlot external FigureMaster & ByIdMap key
+    _removeVariantKeys = impulse {
+        if not IsNull<Slot>(_varSlot) then impulse {
+            _id <- _varSlot->~read<string>("TRPGChrVar/Id").Value;
+            RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+            _figSlot <- _varSlot->~read<Slot>("TRPGChrVar/FigureSlot").Value;
+            if not IsNull<Slot>(_figSlot) then impulse {
+                _varSlot->~write("TRPGChrVar/FigureSlot", NullSlot);
+                _figPar <- _figSlot->GetParentSlot;
+                if (not IsNull<Slot>(_figPar)) and (GetSlotName(Instance=_figPar) == "FigureMaster") then impulse {
+                    DestroySlot(Instance=_figPar, PreserveAssets=false, SendDestroyingEvent=false);
+                } else impulse {
+                    DestroySlot(Instance=_figSlot, PreserveAssets=false, SendDestroyingEvent=false);
+                };
+            };
+        };
+    };
 
     // Shared helper: bump Revision
     _bumpRev = impulse {
@@ -125,6 +182,25 @@ where {
                     _cmdSlot->~write("TRPGChrCmd/Id", _id);
                     SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
                         Dictionary=_byIdMap, Key=_id, Value=_cmdSlot
+                    );
+                };
+            };
+        };
+        _varList <- _dupSlot->~read<Slot>("TRPGChr/VariantList").Value;
+        if not IsNull<Slot>(_varList) then impulse {
+            switch For(Count=_varList->ChildrenCount, Reverse=false)
+            | LoopIteration Fvar |> impulse {
+                _varSlot <- _varList->GetChild(Fvar.Iteration);
+                if not IsNull<Slot>(_varSlot) then impulse {
+                    _n <- NextId;
+                    bind _incVar = (NextId <- _n + 1).OnWritten;
+                    _id <- ConcatenateString("v", ToString_Int(V=_n));
+                    _varSlot->~write("TRPGChrVar/Id", _id);
+                    _varSlot->~write("TRPGChrVar/FigureSlot", NullSlot);
+                    _varSlot->~write("TRPGChrVar/FigureRev", 0);
+                    _varSlot->~write("TRPGChrVar/FigureOffset", Pack_Float3(X=0.0, Y=0.0, Z=0.0));
+                    SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
+                        Dictionary=_byIdMap, Key=_id, Value=_varSlot
                     );
                 };
             };
@@ -182,6 +258,14 @@ where {
                         _id <- _cmdSlot->~read<string>("TRPGChrCmd/Id").Value;
                         RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
                     };
+                };
+            };
+            _varList <- _cSlot->~read<Slot>("TRPGChr/VariantList").Value;
+            if not IsNull<Slot>(_varList) then impulse {
+                switch For(Count=_varList->ChildrenCount, Reverse=true)
+                | LoopIteration Frvar |> impulse {
+                    _varSlot <- _varList->GetChild(Frvar.Iteration);
+                    _removeVariantKeys;
                 };
             };
         };
@@ -252,6 +336,27 @@ where {
                     _crIdPx <- "c";
                     _crNamePx <- "Chr";
                     _createEntity;
+                    // Initialize effective routing IDs & auto-populate default HP preset variants (priority 1..3)
+                    _newChrSlot <- _newSlot;
+                    _newChrId <- _id;
+                    if not IsNull<Slot>(_newChrSlot) then impulse {
+                        _newChrSlot->~write("TRPGChr/EffIconId", _newChrId);
+                        _newChrSlot->~write("TRPGChr/EffStandingId", _newChrId);
+                        _newChrSlot->~write("TRPGChr/EffFigureId", _newChrId);
+                        _vParent <- _newChrSlot->~read<Slot>("TRPGChr/VariantList").Value;
+                        if not IsNull<Slot>(_vParent) then impulse {
+                            _vName <- "戦闘不能"; _vStat <- "HP"; _vOp <- 3; _vVal <- "0"; _vHasCol <- true;
+                            _vCol <- Pack_ColorX(R=0.30, G=0.31, B=0.36, A=1.0, Profile=_srgb);
+                            _spawnVariant;
+                            _vName <- "瀕死"; _vStat <- "HP"; _vOp <- 6; _vVal <- "25"; _vHasCol <- true;
+                            _vCol <- Pack_ColorX(R=0.95, G=0.24, B=0.26, A=1.0, Profile=_srgb);
+                            _spawnVariant;
+                            _vName <- "負傷"; _vStat <- "HP"; _vOp <- 6; _vVal <- "50"; _vHasCol <- true;
+                            _vCol <- Pack_ColorX(R=0.98, G=0.82, B=0.24, A=1.0, Profile=_srgb);
+                            _spawnVariant;
+                            _bumpRev;
+                        };
+                    };
                 };
             };
         };
@@ -290,6 +395,12 @@ where {
                             _dupSlot->~write("TRPGChr/FigureSlot", NullSlot);
                             _dupSlot->~write("TRPGChr/FigureRev", 0);
                             _dupSlot->~write("TRPGChr/FigureOffset", Pack_Float3(X=0.0, Y=0.0, Z=0.0));
+                            _dupSlot->~write("TRPGChr/EffIconId", _id);
+                            _dupSlot->~write("TRPGChr/EffStandingId", _id);
+                            _dupSlot->~write("TRPGChr/EffFigureId", _id);
+                            _dupSlot->~write("TRPGChr/EffHasStateColor", false);
+                            _dupSlot->~write("TRPGChr/EffVariantId", "");
+                            _dupSlot->~write("TRPGChr/EffVariantName", "");
                             SetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(
                                 Dictionary=_byIdMap, Key=_id, Value=_dupSlot
                             );
@@ -368,6 +479,27 @@ where {
                     Dictionary=_byIdMap, Key=_id, Value=_newSlot
                 );
                 bind _wrLc = (LastCreated <- _newSlot).OnWritten;
+                _bumpRev;
+            };
+        };
+    };
+
+    // --- 4c. AddVariant(chrSlot) -> creates TRPGChrVar under VariantList and returns via per-client LastCreated ---
+    switch ~receive<Slot>("TRPGChr/Cmd.AddVariant")
+    | OnTriggered RxAddVar |> impulse {
+        LastCreated <- NullSlot;
+        _target <- RxAddVar.Value;
+        if not IsNull<Slot>(_target) then impulse {
+            _vParent <- _target->~read<Slot>("TRPGChr/VariantList").Value;
+            if not IsNull<Slot>(_vParent) then impulse {
+                _vName <- ConcatenateString("差分", ToString_Int(V=_vParent->ChildrenCount + 1));
+                _vStat <- "HP";
+                _vOp <- 0;
+                _vVal <- "";
+                _vHasCol <- false;
+                _vCol <- Pack_ColorX(R=0.98, G=0.82, B=0.24, A=1.0, Profile=_srgb);
+                _spawnVariant;
+                bind _wrLv = (LastCreated <- _newSlot).OnWritten;
                 _bumpRev;
             };
         };
@@ -473,6 +605,9 @@ where {
                 } else if _space == "TRPGChrCmd" then impulse {
                     _id <- _target->~read<string>("TRPGChrCmd/Id").Value;
                     RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
+                } else if _space == "TRPGChrVar" then impulse {
+                    _varSlot <- _target;
+                    _removeVariantKeys;
                 } else impulse {
                     _id <- _target->~read<string>("TRPGChrStat/Id").Value;
                     RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_byIdMap, Key=_id);
@@ -489,7 +624,7 @@ where {
         _target <- RxSanitize.Value;
         if not IsNull<Slot>(_target) then impulse {
             _space <- _detectedSpace;
-            if (StringLength(A=_space) > 0) and (_space != "TRPGChrCmd") then impulse {
+            if (StringLength(A=_space) > 0) and (_space != "TRPGChrCmd") and (_space != "TRPGChrVar") then impulse {
                 _safeKey = ConcatenateString(_space, "/SafeName");
                 _id <- _target->~read<string>(ConcatenateString(_space, "/Id")).Value;
                 _curSafe <- _target->~read<string>(_safeKey).Value;

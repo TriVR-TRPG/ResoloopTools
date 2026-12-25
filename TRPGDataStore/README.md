@@ -9,12 +9,12 @@ Resonite 内の TRPG セッション向け汎用データ保持・同期シス�
 
 | アイテム | マニフェスト / Flux | 役割 |
 | --- | --- | --- |
-| `TRPGDataStore` | `content/store.json` + `flux/StoreCore.pg` (`flux/store.flux.json`) | **Data Store (Model)**。ワールドに 1 つ配置。4 階層データ（`ChrGroup → Chr → StatGroup → Stat`）および分割チャットパレット（`Chr → ChrCmd`）、二重パス WorldDV（不変 `ById` + 名前パス）、`ByIdMap` 逆引き辞書、CRUD コマンド受付を担当。UIX ゼロ。 |
+| `TRPGDataStore` | `content/store.json` + `flux/StoreCore.pg`, `flux/VariantEvaluator.pg` (`flux/store.flux.json`) | **Data Store (Model)**。ワールドに 1 つ配置。4 階層データ（`ChrGroup → Chr → StatGroup → Stat`）、分割チャットパレット（`Chr → ChrCmd`）、**見た目差分セット（`Chr → ChrVariant`、全 16 演算子による Host 一括自動評価＋優先度カスケード解決＋新規キャラ作成時の HP プリセット 3 種自動付与）**、手番状態（`TurnState`）、二重パス WorldDV（不変 `ById` + 名前パス）、`ByIdMap` 逆引き辞書、CRUD コマンド受付を担当。UIX ゼロ。 |
 | `TRPGPlayerConfig` | `content/player-config.json` + `flux/PlayerConfigCore.pg` (`flux/player-config.flux.json`) | **プレイヤー設定パネル**。複数人同時参加対応の GM / 動的 PL 枠管理、セッション内ユーザーピッカー、クライアントローカル編集モード、上端固定の動的縦幅伸縮、`World/TRPG.*` 公開（既存テンプレートワールド規約と後方互換）。 |
-| `TRPGCharacterPanel` | `content/panel.json` + `flux/PanelCore.pg`, `flux/FigureCapture.pg`, `flux/FigureOffsetEditor.pg` (`flux/panel.flux.json`) | **全体共有 2 ペインキャラクター管理パネル (View)**。TopBar アイコンボタン（`Grabbable` ON/OFF・編集モード・ロック）による 3 段階切替、キャラヘッダのコマ呼び出しボタン（`Panel/Sel.SpawnToken`、既定でビルボード OFF 生成）＆コマ頭上 HUD 表示切替ボタン（`HUD:ON`/`HUD:OFF`、`HideTokenHud` 同期）、5 型ステータス（数値・小数・1行・複数行・真偽）、個別ステータス／グループ単位の GM 限定設定＆バッジ、GM 限定のキャラ名 `???` マスク（`HideName`）、スクロール対応メモ、チャットパレット、4 面図対応（`正面`/`背面`/`左`/`右` 2×2 グリッド・任意アス比）＋**3D アバターフィギュア撮影・プレビュー表示・専用 3D 位置調整エディタ（前後左右 XZ 専用ドラッグ＆十字ボタン、全コマ 0-RTT 同期）・アイコン／4 面図自動生成・手動 4 面図生成・削除（5 秒カウントダウン、撮影者ローカル全身プレビューミラー＆半透明水平視点ガイド、撮影中のボタン押下パネル一時非表示、正面自動合わせ、元アバター着替え・削除耐性、外部隔離 `World/TRPG.Figure.Root` 格納、立ち絵／アイコン未設定時の自動撮影）**の「立ち絵」タブ、コンパクト `DV` タブ、GM 限定・PL 限定可視性制御。 |
-| `TRPGCharacterSheet` | `content/character-sheet.json` + `flux/CharacterSheetCore.pg`, `flux/FigureCapture.pg`, `flux/FigureOffsetEditor.pg` (`flux/character-sheet.flux.json`) | **手元キャラシ (1 キャラ専用 View)**。`TRPGCharacterPanel` の右ペイン相当（`Grabbable`・編集・ロックアイコン、コマ呼び出し＆コマ頭上 HUD 表示切替ボタン、5 型ステータス、個別ステータス GM 限定＆名前 `???` 同期、アイコン D&D・クリア、メモ、チャットパレット、4 面図＋3D アバターフィギュア撮影・専用 3D 位置調整エディタ対応の「立ち絵」タブ、`DV` タブ。キャラ複製・削除は除外）を単体パネル化。ヘッダに所属グループ名・色を表示し、`キャラ選択` ピッカー（内に `自分` 自動接続ボタンを搭載）でキャラを切り替え可能。 |
-| `TRPGCharacterToken` | `content/token.json` + `flux/TokenCore.pg`, `flux/TokenShapeCollider.pg`, `flux/TokenFigureSync.pg` (`flux/token.flux.json`) | **連携コマ（アクリルスタンド風＋3Dフィギュア自動同期対応）**。ワールドに配置したテンプレート（`World/TRPG.Token.Template`）をパネル／手元キャラシから複製生成（配置先 `World/TRPG.Token.SpawnRoot` = `Root/TRPGTools/Tokens`）。半透明ダークネイビー円形台座＆所属グループ色連動の 75% 半透明外枠リング・4 面図立ち絵優先（任意アス比・枠なし透過・ビルボード OFF 時 90° スナップ切替・キャラ視点左右＆片方のみ自動左右反転・頭上 HUD 自動追従・透過シルエット合わせ `BoxArrayMesh`+`MeshCollider` 自動生成＆`BoxCollider` 自動フォールバック）＆アイコンフォールバック（正方形フレーム）・**キャラデータ同期 3D フィギュア表示**（`World/TRPG.Chr.ById.<id>.Figure*` を購読して同一キャラの全コマへ自動複製同期、削除・保護退室時はコマ無傷で 2D 自動復帰）・頭上 HUD（キャラ名／`???` マスク・主要 2 数値ゲージ・中立状態ピル・GM 限定ステータス表示・シートの `HUD:ON`/`HUD:OFF` でパネル自体の表示切替対応）・GM/PL 限定可視性同期（非公開時は半透明グリーン台座＋半透明アクスタ＋バッジ）・ビルボード切替（既定 OFF、OFF 時および 3D フィギュア時は台座正面マーカー表示）・コマ上クイック操作ポップオーバー（`⚙`）・HP 残量割合エフェクト（50%/25%/0%）＆行動済グレイアウトを搭載。 |
-| `TRPGInitiativeTracker` | `content/initiative.json` + `flux/InitiativeCore.pg` (`flux/initiative.flux.json`) | **イニシアチブ表 (サンプル View)**。`World/TRPG.Chr.List` を走査して指定ステータス名（既定 `イニシアチブ`）で降順ソート表示し、ラウンド／手番送りを行うトラッカー。 |
+| `TRPGCharacterPanel` | `content/panel.json` + `flux/PanelCore.pg`, `flux/FigureCapture.pg`, `flux/FigureOffsetEditor.pg`, `flux/VariantUI.pg` (`flux/panel.flux.json`) | **全体共有 2 ペインキャラクター管理パネル (View)**。TopBar アイコンボタン（`Grabbable` ON/OFF・編集モード・ロック）による 3 段階切替、左リスト＆ヘッダへのアクティブ差分アイコン自動反映、キャラヘッダのコマ呼び出しボタン・コマ頭上 HUD 表示切替ボタン（`HUD:ON`/`HUD:OFF`）・**手番サイクルボタン**（`手番:未/番/済`）、5 型ステータス、個別ステータス／グループ単位の GM 限定設定＆バッジ、GM 限定のキャラ名 `???` マスク（`HideName`）、スクロール対応メモ、チャットパレット、**「外見」タブ（デフォルト＋優先度順の見た目差分セット選択・16 演算子単一条件編集・セット別アイコン＆10 色状態カラーパレット・4 面図立ち絵 2×2・セット別 3D アバターフィギュア撮影／プレビュー／専用 XZ 位置調整エディタ／4 面図生成／削除）**、コンパクト `DV` タブ、GM 限定・PL 限定可視性制御。 |
+| `TRPGCharacterSheet` | `content/character-sheet.json` + `flux/CharacterSheetCore.pg`, `flux/FigureCapture.pg`, `flux/FigureOffsetEditor.pg`, `flux/VariantUI.pg` (`flux/character-sheet.flux.json`) | **手元キャラシ (1 キャラ専用 View)**。`TRPGCharacterPanel` の右ペイン相当（`Grabbable`・編集・ロックアイコン、アクティブアイコン表示、コマ呼び出し・HUD 切替・手番サイクルボタン、5 型ステータス、メモ、チャットパレット、差分セット＋4 面図＋3D フィギュア撮影・位置調整対応の「外見」タブ、`DV` タブ。キャラ複製・削除は除外）を単体パネル化。ヘッダに所属グループ名・色を表示し、`キャラ選択` ピッカー（内に `自分` 自動接続ボタンを搭載）でキャラを切り替え可能。 |
+| `TRPGCharacterToken` | `content/token.json` + `flux/TokenCore.pg`, `flux/TokenShapeCollider.pg`, `flux/TokenFigureSync.pg` (`flux/token.flux.json`) | **連携コマ（アクリルスタンド風＋3Dフィギュア＆差分セット自動同期対応）**。ワールドに配置したテンプレート（`World/TRPG.Token.Template`）をパネル／手元キャラシから複製生成（配置先 `World/TRPG.Token.SpawnRoot` = `Root/TRPGTools/Tokens`）。**3 層同心円台座**（グループ色外枠リング＋透過 50% **状態リング**＋透過 50% **手番サークル**[未行動:青 / 手番:緑 / 行動済:黒]）を備え、`EffIconId` / `EffStandingId` / `EffFigureId` の ID ルーティングでアクティブな差分セットを 0-RTT 表示。4 面図立ち絵優先（任意アス比・透過シルエット形状コライダー自動生成・90° スナップ・状態カラー乗算ティント）＆アイコンフォールバック・3D フィギュア自動複製同期・頭上 HUD（手番 `番`/`済` バッジ・主要 2 数値ゲージ・中立状態ピル・シート側 `HUD:ON/OFF` 切替）・GM/PL 限定可視性同期・コマ上クイック操作ポップオーバー（`⚙`、手番 3 ボタン含む）を搭載。 |
+| `TRPGInitiativeTracker` | `content/initiative.json` + `flux/InitiativeCore.pg` (`flux/initiative.flux.json`) | **イニシアチブ表 (サンプル View)**。`World/TRPG.Chr.List` を走査して指定ステータス名（既定 `イニシアチブ`）で降順ソート表示し、ラウンド／手番送りに連動して各キャラの `TRPGChr/TurnState`（未行動[青]・手番[緑]・行動済[黒]）を自動更新するトラッカー。 |
 
 ## ディレクトリ構成
 
@@ -72,11 +72,13 @@ python3 scripts/gen_token.py
 python3 scripts/gen_initiative.py
 
 resoloop flux check flux/StoreCore.pg --project flux
+resoloop flux check flux/VariantEvaluator.pg --project flux
 resoloop flux check flux/PlayerConfigCore.pg --project flux
 resoloop flux check flux/PanelCore.pg --project flux
 resoloop flux check flux/CharacterSheetCore.pg --project flux
 resoloop flux check flux/FigureCapture.pg --project flux
 resoloop flux check flux/FigureOffsetEditor.pg --project flux
+resoloop flux check flux/VariantUI.pg --project flux
 resoloop flux check flux/TokenCore.pg --project flux
 resoloop flux check flux/TokenShapeCollider.pg --project flux
 resoloop flux check flux/TokenFigureSync.pg --project flux

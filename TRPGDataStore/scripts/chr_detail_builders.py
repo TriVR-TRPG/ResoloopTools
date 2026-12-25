@@ -81,8 +81,22 @@ T_CONE_MESH = "[FrooxEngine]FrooxEngine.ConeMesh"
 T_PBS = "[FrooxEngine]FrooxEngine.PBS_Metallic"
 T_REF_MULTI_SLOT = f"[FrooxEngine]FrooxEngine.ReferenceMultiDriver<{SLOT_T}>"
 T_F3_TO_F2 = "[FrooxEngine]FrooxEngine.Float3ToFloat2SwizzleDriver"
+T_ASSET_PROXY_TEX = "[FrooxEngine]FrooxEngine.AssetProxy<[FrooxEngine]FrooxEngine.ITexture2D>"
 APL_ON_BG = [0.56, 0.34, 0.14, 1.0]
 APL_ON_TXT = [1.0, 0.92, 0.72, 1.0]
+
+STATE_COLOR_PALETTE: list[tuple[str, list[float]]] = [
+    ("Warn", [0.98, 0.82, 0.24, 1.0]),
+    ("Crit", [0.95, 0.24, 0.26, 1.0]),
+    ("Down", [0.30, 0.31, 0.36, 1.0]),
+    ("Poison", [0.72, 0.34, 0.96, 1.0]),
+    ("Freeze", [0.30, 0.72, 0.98, 1.0]),
+    ("Buff", [0.32, 0.88, 0.46, 1.0]),
+    ("Burn", [0.98, 0.54, 0.20, 1.0]),
+    ("Charm", [0.96, 0.42, 0.72, 1.0]),
+    ("Light", [0.96, 0.97, 1.00, 1.0]),
+    ("Shadow", [0.07, 0.08, 0.11, 1.0]),
+]
 
 
 def _name_autosan_comps(key: str, id_member_ref: str) -> list[dict]:
@@ -723,7 +737,6 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
     )
     _byid_bind(row_dv["components"], f"{p}_vis_drv", "int", px_ref, "Visibility", f"$member:{vis_vf}.Value", read_only=True, default_val=-1)
     _byid_bind(row_dv["components"], f"{p}_col_drv", "colorX", px_ref, "Color", f"$member:{p}_accent_img.Tint", read_only=True, default_val=STYLE["Hero.Green"])
-    _byid_bind(row_dv["components"], f"{p}_img_drv", TEX_PROVIDER_T, px_ref, "Image", f"$member:{p}_icon_raw.Texture", is_ref=True, read_only=True)
     _byid_bind(row_dv["components"], f"{p}_name_drv", "string", px_ref, "Name", f"$member:{p}_raw_name_vf.Value", read_only=True, default_val="Character")
     _byid_bind(row_dv["components"], f"{p}_hn_drv", "bool", px_ref, "HideName", f"$member:{p}_hn_vf.Value", read_only=True, default_val=False)
     _byid_bind(row_dv["components"], f"{p}_plnum_drv", "int", px_ref, "PLNumber", f"$member:{plnum_vf}.Value", read_only=True, default_val=-1)
@@ -859,6 +872,29 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
             },
         ]
     )
+    row_dv["children"] = [
+        {
+            "slot": {"key": f"{p}_eff_ic_dv", "name": "EffIconBind"},
+            "components": [
+                {"key": f"{p}_eff_ic_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                {"key": f"{p}_eff_ic_drv", "type": t_dvv_drv("string"), "fields": {"Target": f"$member:{p}_eff_ic_id_vf.Value", "DefaultValue": ""}},
+                {"key": f"{p}_eff_ic_drv_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.EffIconId", "Sources": [f"$member:{p}_row_id.Value"], "Text": f"$member:{p}_eff_ic_drv.VariableName"}, "identityFields": ["Format"]},
+                {"key": f"{p}_eff_ic_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                {"key": f"{p}_eff_ic_has_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": f"$member:{p}_eff_ic_id_vf.Value", "Reference": "", "Invert": True, "Target": f"$member:{p}_eff_ic_has_vf.Value"}},
+            ],
+            "children": [
+                {
+                    "slot": {"key": f"{p}_eff_img_dv", "name": "EffIconTex"},
+                    "components": [
+                        {"key": f"{p}_eff_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": f"$member:{p}_icon_raw.Texture"}},
+                        {"key": f"{p}_eff_img_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": [f"$member:{p}_eff_ic_id_vf.Value"], "Text": f"$member:{p}_eff_img_drv.VariableName"}},
+                        {"key": f"{p}_eff_img_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Image", "TargetField": f"$member:{p}_eff_img_fmt.Format"}},
+                        {"key": f"{p}_eff_img_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{p}_eff_ic_has_vf.Value", "Target": f"$member:{p}_eff_img_gate.State", "WriteBack": False}},
+                    ],
+                }
+            ],
+        }
+    ]
 
     root_comps: list[dict] = [
         {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
@@ -870,6 +906,7 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
             "fields": {
                 "BaseColor": STYLE["Neutrals.Mid"],
                 "ColorDrivers": [make_color_driver(f"{p}_bg_img")],
+                "PassThroughVerticalMovement": True,
             },
         },
         {
@@ -878,7 +915,6 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
             "fields": {
                 "Sprite": "$component:pnl_sprite_sm",
                 "NineSliceSizing": "FixedSize",
-                "Tint": STYLE["Neutrals.Mid"],
                 "InteractionTarget": True,
             },
         },
@@ -1805,7 +1841,7 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
     _byid_bind(bind_comps, "rp_bi_vis", "int", px_ref, "Visibility", "$member:rp_vis_vf.Value")
     _byid_bind(bind_comps, "rp_bi_hidename", "bool", px_ref, "HideName", "$member:rp_hidename_vf.Value")
     _byid_bind(bind_comps, "rp_bi_color", "colorX", px_ref, "Color", "$member:rp_color_vf.Value")
-    _byid_bind(bind_comps, "rp_bi_img", TEX_PROVIDER_T, px_ref, "Image", "$member:rp_icon_raw.Texture", is_ref=True)
+    _byid_bind(bind_comps, "rp_bi_img", TEX_PROVIDER_T, px_ref, "Image", "$member:rp_def_icon_rf.AssetReference", is_ref=True)
     _byid_bind(bind_comps, "rp_hdr_ro_uname", "string", px_ref, "UserName", "$member:rp_hdr_uname_vf.Value", read_only=True, default_val="")
     bind_comps.extend(
         [
@@ -2035,6 +2071,37 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                 "slot": {"key": "rp_hdr_dv", "name": "RowDV"},
                 "components": bind_comps,
                 "children": [
+                    {
+                        "slot": {"key": "rp_hdr_eff_icon_dv", "name": "ActiveIconBind"},
+                        "components": [
+                            {"key": "rp_def_icon_rf", "type": T_ASSET_PROXY_TEX},
+                            {"key": "rp_hdr_eff_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": "rp_hdr_eff_id_drv", "type": t_dvv_drv("string"), "fields": {"Target": "$member:rp_hdr_eff_id_vf.Value", "DefaultValue": ""}},
+                            {"key": "rp_hdr_eff_id_fmt", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.EffIconId", "Sources": ["$member:rp_hdr_id_dv.Value"], "Text": "$member:rp_hdr_eff_id_drv.VariableName"}, "identityFields": ["Format"]},
+                            {"key": "rp_hdr_eff_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "rp_hdr_eff_has_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:rp_hdr_eff_id_vf.Value", "Reference": "", "Invert": True, "Target": "$member:rp_hdr_eff_has_vf.Value"}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "rp_hdr_eff_img_dv", "name": "ActiveIconTex"},
+                                "components": [
+                                    {"key": "rp_hdr_eff_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": "$member:rp_icon_raw.Texture"}},
+                                    {"key": "rp_hdr_eff_img_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:rp_hdr_eff_id_vf.Value"], "Text": "$member:rp_hdr_eff_img_drv.VariableName"}},
+                                    {"key": "rp_hdr_eff_img_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Image", "TargetField": "$member:rp_hdr_eff_img_fmt.Format"}},
+                                    {"key": "rp_hdr_eff_img_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_hdr_eff_has_vf.Value", "Target": "$member:rp_hdr_eff_img_gate.State", "WriteBack": False}},
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_hdr_turn_dv", "name": "TurnBtnStyle"},
+                        "components": [
+                            {"key": "rp_turn_lbl_drv", "type": t_dvv_drv("string"), "fields": {"VariableName": "Panel/TurnBtnLabel", "Target": "$member:rp_btn_turn_lbl_txt.Content", "DefaultValue": "手番:未"}, "identityFields": ["VariableName"]},
+                            {"key": "rp_turn_bg_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/TurnBtnBg", "Target": "$member:rp_btn_turn_btn.BaseColor", "DefaultValue": [0.14, 0.30, 0.48, 1.0]}, "identityFields": ["VariableName"]},
+                            {"key": "rp_turn_fg_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/TurnBtnFg", "Target": "$member:rp_btn_turn_lbl_txt.Color", "DefaultValue": [0.55, 0.84, 1.0, 1.0]}, "identityFields": ["VariableName"]},
+                            {"key": "rp_turn_vis_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "Target": "$slot-member:rp_btn_turn.IsActive", "DefaultValue": True}, "identityFields": ["VariableName"]},
+                        ],
+                    },
                     {"slot": {"key": "rp_hdr_hud_dv", "name": "TokenHudBind"}, "components": hud_bind_comps},
                     {
                         "slot": {"key": "rp_hdr_hud_lbl", "name": "TokenHudLabelStyle"},
@@ -2080,9 +2147,9 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                     "ColorDrivers": [make_color_driver("rp_icon_box_img", bg_color=STYLE["Neutrals.Mid"])],
                                 },
                             },
-                            {"key": "rp_icon_box_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Neutrals.Mid"], "InteractionTarget": True}},
+                            {"key": "rp_icon_box_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": True}},
                             {"key": "rp_icon_box_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
-                            {"key": "rp_icon_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": "$member:rp_icon_raw.Texture", "Undoable": True}},
+                            {"key": "rp_icon_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": "$member:rp_def_icon_rf.AssetReference", "Undoable": True}},
                         ],
                         "children": [
                             text_slot("rp_icon_hint", "DropHint", content="アイコン画像", size=12.0, color=STYLE["Neutrals.Sub"], h_align="Center"),
@@ -2109,12 +2176,12 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                     {
                                         "key": "rp_icon_btn_clr_img",
                                         "type": T_IMAGE,
-                                        "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.36, 0.16, 0.20, 0.88], "InteractionTarget": True},
+                                        "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": True},
                                     },
                                     {
                                         "key": "rp_icon_btn_clr_set",
                                         "type": T_BTN_REF_SET_TEX,
-                                        "fields": {"TargetReference": "$member:rp_icon_raw.Texture"},
+                                        "fields": {"TargetReference": "$member:rp_def_icon_rf.AssetReference"},
                                     },
                                 ],
                                 "children": [
@@ -2218,10 +2285,23 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                         STYLE["Sub.Cyan"],
                                         text_color=STYLE["Hero.Cyan"],
                                         text_size=12.0,
-                                        layout={"MinWidth": 62, "PreferredWidth": 62},
+                                        layout={"MinWidth": 60, "PreferredWidth": 60},
                                         extra_comps=[
                                             {"key": "rp_btn_tok_hud_tog", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:rp_hidehud_vf.Value"}},
                                             {"key": "rp_btn_tok_hud_vis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "Target": "$slot-member:rp_btn_tok_hud.IsActive", "DefaultValue": True}, "identityFields": ["VariableName"]},
+                                        ],
+                                    ),
+                                    button_slot(
+                                        "rp_btn_turn",
+                                        "BtnTurnState",
+                                        "手番:未",
+                                        "pnl_sprite_sm",
+                                        [0.14, 0.30, 0.48, 1.0],
+                                        text_color=[0.55, 0.84, 1.0, 1.0],
+                                        text_size=11.5,
+                                        layout={"MinWidth": 56, "PreferredWidth": 56},
+                                        extra_comps=[
+                                            {"key": "rp_btn_turn_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CycleTurnState", "ExcludeDisabled": False}},
                                         ],
                                     ),
                                     *(
@@ -2350,16 +2430,414 @@ def build_tpl_chr_memo() -> dict:
     }
 
 
+def build_tpl_variant_chip() -> dict:
+    """Dynamic priority-ordered vertical variant row for the Appearance ('外見') left sidebar."""
+    p = "tvc"
+    root_k = "pnl_tpl_var_chip"
+    return {
+        "slot": {"key": root_k, "name": "TplVariantChip"},
+        "components": [
+            {"key": f"{p}_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Chip", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            rect_comp(f"{p}_rect"),
+            layout_elem(f"{p}_le", MinHeight=32, PreferredHeight=32),
+            {
+                "key": f"{p}_btn",
+                "type": T_BUTTON,
+                "fields": {
+                    "BaseColor": STYLE["Neutrals.Mid"],
+                    "ColorDrivers": [make_color_driver(f"{p}_bg", bg_color=STYLE["Neutrals.Mid"])],
+                    "PassThroughVerticalMovement": True,
+                },
+            },
+            {"key": f"{p}_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": True}},
+            {"key": f"{p}_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 6, "PaddingRight": 6, "PaddingTop": 3, "PaddingBottom": 3, "Spacing": 5, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+            {"key": f"{p}_act_set", "type": T_BTN_REF_SET_SLOT, "fields": {"TargetReference": "$member:rf_sel_asset_slot.Reference"}},
+        ],
+        "children": [
+            {
+                "slot": {"key": f"{p}_dv", "name": "ChipDV"},
+                "components": [
+                    {"key": f"{p}_id_dv", "type": t_dvv("string"), "fields": {"VariableName": "Chip/Id", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": f"{p}_ds_dv", "type": t_drv(SLOT_T), "fields": {"VariableName": "Chip/DataSlot", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": f"{p}_pri_dv", "type": t_dvv("string"), "fields": {"VariableName": "Chip/Priority", "Value": "1", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": f"{p}_ds_cp", "type": f"[FrooxEngine]FrooxEngine.ReferenceCopy<{SLOT_T}>", "fields": {"Source": f"$member:{p}_ds_dv.Reference", "Target": f"$member:{p}_act_set.SetReference", "WriteBack": False}},
+                    {"key": f"{p}_sel_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                    {"key": f"{p}_sel_drv", "type": t_dvv_drv("string"), "fields": {"VariableName": "Panel/SelAssetId", "Target": f"$member:{p}_sel_vf.Value", "DefaultValue": ""}, "identityFields": ["VariableName"]},
+                    {"key": f"{p}_isel_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": f"{p}_isel_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": f"$member:{p}_sel_vf.Value", "Target": f"$member:{p}_isel_vf.Value"}},
+                    {"key": f"{p}_isel_ref_cp", "type": t_val_copy("string"), "fields": {"Source": f"$member:{p}_id_dv.Value", "Target": f"$member:{p}_isel_eq.Reference", "WriteBack": False}},
+                    {"key": f"{p}_bg_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": f"$member:{p}_btn.BaseColor"}},
+                    {"key": f"{p}_bg_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": f"$member:{p}_isel_vf.Value", "Target": f"$member:{p}_bg_drv.State", "WriteBack": False}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": f"{p}_name_dv", "name": "BindName"},
+                        "components": [
+                            {"key": f"{p}_nm_vf", "type": t_vf("string"), "initialFields": {"Value": "差分"}},
+                            {"key": f"{p}_nm_drv", "type": t_dvv_drv("string"), "fields": {"Target": f"$member:{p}_nm_vf.Value", "DefaultValue": "差分"}},
+                            {"key": f"{p}_nm_fmt", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Name", "Sources": [f"$member:{p}_id_dv.Value"], "Text": f"$member:{p}_nm_drv.VariableName"}, "identityFields": ["Format"]},
+                        ],
+                    },
+                    {
+                        "slot": {"key": f"{p}_lbl_dv", "name": "FormatLabel"},
+                        "components": [
+                            {"key": f"{p}_lbl_fmt", "type": T_FMT, "fields": {"Format": "{0}: {1}", "Sources": [f"$member:{p}_pri_dv.Value", f"$member:{p}_nm_vf.Value"], "Text": f"$member:{p}_lbl_txt.Content"}, "identityFields": ["Format"]},
+                        ],
+                    },
+                    {
+                        "slot": {"key": f"{p}_mat_dv", "name": "BindMatched"},
+                        "components": [
+                            {"key": f"{p}_mat_drv", "type": t_dvv_drv("bool"), "fields": {"Target": f"$slot-member:{p}_dot.IsActive", "DefaultValue": False}},
+                            {"key": f"{p}_mat_fmt", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.CondMatched", "Sources": [f"$member:{p}_id_dv.Value"], "Text": f"$member:{p}_mat_drv.VariableName"}, "identityFields": ["Format"]},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": f"{p}_dot", "name": "MatchDot"},
+                "components": [
+                    rect_comp(f"{p}_dot_rect"),
+                    layout_elem(f"{p}_dot_le", MinWidth=6, PreferredWidth=6),
+                    {"key": f"{p}_dot_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Hero.Green"], "InteractionTarget": False}},
+                ],
+            },
+            text_slot(f"{p}_lbl", "Label", content="1: 差分", size=12.5, color=STYLE["Neutrals.Light"], h_align="Left", layout={"MinWidth": 56, "FlexibleWidth": 1.0}, clip=True),
+        ],
+    }
+
+
 def build_tpl_chr_standing() -> dict:
-    """Per-character isolated 4-view StandingImage preview & EditMode D&D drop zones + 3D Avatar Figure capture bar."""
+    """Per-set isolated Appearance ('外見') editor: Variant condition + Icon + StateColor + 4-view Standing + 3D Figure."""
     px_ref = ("$member:rp_std_id_dv.Value", "$member:rp_std_has_id.Value")
     shared_comps: list[dict] = [
         {"key": "rp_std_id_dv", "type": t_dvv("string"), "fields": {"VariableName": "Row/Id", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
         {"key": "rp_std_has_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
         {"key": "rp_std_has_id_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:rp_std_id_dv.Value", "Reference": "", "Invert": True, "Target": "$member:rp_std_has_id.Value"}},
+        {"key": "rp_std_isvar_dv", "type": t_dvv("bool"), "fields": {"VariableName": "Row/IsVariant", "Value": False, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
         {"key": "rp_std_edit_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
         {"key": "rp_std_edit_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$member:rp_std_edit_vf.Value", "DefaultValue": False}, "identityFields": ["VariableName"]},
+        {"key": "rp_var_cond_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_isvar_dv.Value", "Target": "$slot-member:rp_var_cond_wrap.IsActive", "WriteBack": False}},
     ]
+
+    # Variant condition bar bindings (isolated sub-slots to uphold 1-slot-1-type)
+    var_name_bind: list[dict] = []
+    _byid_bind(var_name_bind, "rp_vnm_bi", "string", px_ref, "Name", "$member:rp_var_name_in_txt.Content")
+    var_stat_bind: list[dict] = []
+    _byid_bind(var_stat_bind, "rp_vst_bi", "string", px_ref, "CondStatName", "$member:rp_var_stat_in_txt.Content")
+    var_val_bind: list[dict] = []
+    _byid_bind(var_val_bind, "rp_vvl_bi", "string", px_ref, "CondValue", "$member:rp_var_val_in_txt.Content")
+
+    var_cond_wrap = {
+        "slot": {"key": "rp_var_cond_wrap", "name": "VariantCondWrap"},
+        "components": [
+            rect_comp("rp_vcw_rect"),
+            layout_elem("rp_vcw_le", MinHeight=28, FlexibleHeight=0.0),
+            {"key": "rp_vcw_fit", "type": T_FITTER, "fields": {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}},
+            {"key": "rp_vcw_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.11, 0.13, 0.18, 1.0], "InteractionTarget": False}},
+            {"key": "rp_vcw_vlay", "type": T_VLAYOUT, "fields": {"PaddingLeft": 8, "PaddingRight": 8, "PaddingTop": 4, "PaddingBottom": 4, "Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+        ],
+        "children": [
+            {"slot": {"key": "rp_vc_nm_dv", "name": "BindVarName"}, "components": var_name_bind},
+            {"slot": {"key": "rp_vc_st_dv", "name": "BindVarStat"}, "components": var_stat_bind},
+            {"slot": {"key": "rp_vc_vl_dv", "name": "BindVarVal"}, "components": var_val_bind},
+            {
+                "slot": {"key": "rp_vc_ui_dv", "name": "CondUIState"},
+                "components": [
+                    {"key": "rp_vc_meta_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$slot-member:rp_var_meta_btns.IsActive", "WriteBack": False}},
+                    {"key": "rp_vc_op_drv", "type": t_dvv_drv("string"), "fields": {"VariableName": "Panel/VarOpLabel", "Target": "$member:rp_var_btn_op_lbl_txt.Content", "DefaultValue": "="}, "identityFields": ["VariableName"]},
+                    {"key": "rp_vc_vvis_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/VarValVis", "Target": "$slot-member:rp_var_val_in.IsActive", "DefaultValue": True}, "identityFields": ["VariableName"]},
+                    {"key": "rp_vc_st_drv", "type": t_dvv_drv("string"), "fields": {"VariableName": "Panel/VarStatText", "Target": "$member:rp_var_st_lbl_txt.Content", "DefaultValue": ""}, "identityFields": ["VariableName"]},
+                    {"key": "rp_vc_sc_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/VarStatColor", "Target": "$member:rp_var_st_lbl_txt.Color", "DefaultValue": STYLE["Neutrals.Sub"]}, "identityFields": ["VariableName"]},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "rp_vc_op_it_dv", "name": "CondOpGate"},
+                        "components": [
+                            {"key": "rp_vc_op_it_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$member:rp_var_btn_op_img.InteractionTarget", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_vc_opp_vis_dv", "name": "CondOpPrevVis"},
+                        "components": [
+                            {"key": "rp_vc_opp_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$slot-member:rp_var_btn_opp.IsActive", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_vc_opn_vis_dv", "name": "CondOpNextVis"},
+                        "components": [
+                            {"key": "rp_vc_opn_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$slot-member:rp_var_btn_opn.IsActive", "WriteBack": False}},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "rp_var_meta_row", "name": "VarMetaRow"},
+                "components": [
+                    rect_comp("rp_vmr_rect"),
+                    layout_elem("rp_vmr_le", MinHeight=26, PreferredHeight=26),
+                    {"key": "rp_vmr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 5, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                ],
+                "children": [
+                    text_slot("rp_vmr_lbl", "Lbl", content="差分名:", size=12.0, color=STYLE["Neutrals.Sub"], layout={"MinWidth": 44, "PreferredWidth": 44}),
+                    text_input_slot(
+                        "rp_var_name_in",
+                        "VarNameInput",
+                        "pnl_sprite_sm",
+                        placeholder="差分名",
+                        text_size=13.5,
+                        bg_color=STYLE["Neutrals.Dark"],
+                        layout={"MinWidth": 100, "FlexibleWidth": 1.0},
+                        extra_comps=_input_gate_comps("rp_var_name_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
+                    ),
+                    {
+                        "slot": {"key": "rp_var_meta_btns", "name": "VarMetaBtns"},
+                        "components": [
+                            rect_comp("rp_vmb_rect"),
+                            layout_elem("rp_vmb_le", MinWidth=112, PreferredWidth=112),
+                            {"key": "rp_vmb_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": [
+                            button_slot("rp_var_btn_ml", "BtnPriUp", "▲", "pnl_sprite_sm", STYLE["Sub.Green"], text_color=STYLE["Hero.Green"], text_size=12.0, layout={"MinWidth": 28, "PreferredWidth": 28}, extra_comps=[{"key": "rp_vml_tr", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.VarMoveLeft", "ExcludeDisabled": False}}]),
+                            button_slot("rp_var_btn_mr", "BtnPriDn", "▼", "pnl_sprite_sm", STYLE["Sub.Green"], text_color=STYLE["Hero.Green"], text_size=12.0, layout={"MinWidth": 28, "PreferredWidth": 28}, extra_comps=[{"key": "rp_vmr_tr", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.VarMoveRight", "ExcludeDisabled": False}}]),
+                            button_slot("rp_var_btn_del", "BtnVarDel", "削除", "pnl_sprite_sm", STYLE["Sub.Red"], text_color=STYLE["Hero.Red"], text_size=12.0, layout={"MinWidth": 48, "PreferredWidth": 48}, extra_comps=[{"key": "rp_vdel_tr", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.VarDelete", "ExcludeDisabled": False}}]),
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "rp_var_cond_row", "name": "VarCondRow"},
+                "components": [
+                    rect_comp("rp_vcr_rect"),
+                    layout_elem("rp_vcr_le", MinHeight=26, PreferredHeight=26),
+                    {"key": "rp_vcr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                ],
+                "children": [
+                    text_slot("rp_vcr_lbl", "Lbl", content="条件:", size=12.0, color=STYLE["Neutrals.Sub"], layout={"MinWidth": 32, "PreferredWidth": 32}),
+                    text_input_slot(
+                        "rp_var_stat_in",
+                        "CondStatInput",
+                        "pnl_sprite_sm",
+                        placeholder="ステータス名",
+                        text_size=12.5,
+                        bg_color=STYLE["Neutrals.Dark"],
+                        layout={"MinWidth": 88, "PreferredWidth": 102},
+                        extra_comps=_input_gate_comps("rp_var_stat_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
+                    ),
+                    button_slot("rp_var_btn_opp", "BtnCondOpPrev", "◀", "pnl_sprite_sm", STYLE["Sub.Cyan"], text_color=STYLE["Hero.Cyan"], text_size=11.0, layout={"MinWidth": 22, "PreferredWidth": 22}, extra_comps=[{"key": "rp_vopp_tr", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.VarPrevOp", "ExcludeDisabled": False}}]),
+                    button_slot("rp_var_btn_op", "BtnCondOp", "=", "pnl_sprite_sm", STYLE["Sub.Cyan"], text_color=STYLE["Hero.Cyan"], text_size=12.5, layout={"MinWidth": 48, "PreferredWidth": 50}, extra_comps=[{"key": "rp_vop_tr", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.VarNextOp", "ExcludeDisabled": False}}]),
+                    button_slot("rp_var_btn_opn", "BtnCondOpNext", "▶", "pnl_sprite_sm", STYLE["Sub.Cyan"], text_color=STYLE["Hero.Cyan"], text_size=11.0, layout={"MinWidth": 22, "PreferredWidth": 22}, extra_comps=[{"key": "rp_vopn_tr", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.VarNextOp", "ExcludeDisabled": False}}]),
+                    text_input_slot(
+                        "rp_var_val_in",
+                        "CondValInput",
+                        "pnl_sprite_sm",
+                        placeholder="値 A",
+                        text_size=12.5,
+                        bg_color=STYLE["Neutrals.Dark"],
+                        layout={"MinWidth": 52, "FlexibleWidth": 1.0},
+                        extra_comps=_input_gate_comps("rp_var_val_in", "Panel/IsEditActive", bg_pair=(STYLE["Neutrals.Mid"], STYLE["Neutrals.Dark"])),
+                    ),
+                    {
+                        "slot": {"key": "rp_var_st_badge", "name": "CondStatusBadge"},
+                        "components": [
+                            rect_comp("rp_vsb_rect"),
+                            layout_elem("rp_vsb_le", MinWidth=48, PreferredWidth=48),
+                            {"key": "rp_vsb_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.07, 0.08, 0.11, 0.90], "InteractionTarget": False}},
+                        ],
+                        "children": [text_slot("rp_var_st_lbl", "Label", content="不一致", size=11.0, color=STYLE["Neutrals.Sub"], h_align="Center")],
+                    },
+                ],
+            },
+        ],
+    }
+
+    # Set Icon + StateColor compact bar (64px)
+    set_icon_bind: list[dict] = []
+    _byid_bind(set_icon_bind, "rp_sic_bi", TEX_PROVIDER_T, px_ref, "Image", "$member:rp_set_icon_raw.Texture", is_ref=True)
+    scol_has_bind: list[dict] = [{"key": "rp_scol_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}}]
+    _byid_bind(scol_has_bind, "rp_scol_has_bi", "bool", px_ref, "HasStateColor", "$member:rp_scol_has_vf.Value")
+    scol_val_bind: list[dict] = [{"key": "rp_scol_val_vf", "type": t_vf("colorX"), "initialFields": {"Value": [1.0, 1.0, 1.0, 1.0]}}]
+    _byid_bind(scol_val_bind, "rp_scol_val_bi", "colorX", px_ref, "StateColor", "$member:rp_scol_val_vf.Value")
+
+    scol_swatches = []
+    for cname, cval in STATE_COLOR_PALETTE:
+        ck = f"rp_scsw_{cname.lower()}"
+        scol_swatches.append(
+            button_slot(
+                ck,
+                f"StateSwatch_{cname}",
+                "",
+                "pnl_sprite_sm",
+                cval,
+                layout={"MinWidth": 24, "PreferredWidth": 24, "MinHeight": 22, "PreferredHeight": 22},
+                extra_comps=[
+                    {"key": f"{ck}_setc", "type": t_btn_set("colorX"), "fields": {"TargetValue": "$member:rp_scol_val_vf.Value", "SetValue": cval}},
+                    {"key": f"{ck}_setb", "type": t_btn_set("bool"), "fields": {"TargetValue": "$member:rp_scol_has_vf.Value", "SetValue": True}},
+                ],
+                explicit_bright=True,
+            )
+        )
+
+    set_ic_bar = {
+        "slot": {"key": "rp_set_ic_bar", "name": "SetIconAndColorBar"},
+        "components": [
+            rect_comp("rp_sicb_rect"),
+            layout_elem("rp_sicb_le", MinHeight=64, PreferredHeight=64, FlexibleHeight=0.0),
+            {"key": "rp_sicb_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.16, 0.19, 0.25, 1.0], "InteractionTarget": False}},
+            {"key": "rp_sicb_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 8, "PaddingRight": 8, "PaddingTop": 4, "PaddingBottom": 4, "Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
+        "children": [
+            {"slot": {"key": "rp_sic_bind_dv", "name": "BindSetIcon"}, "components": set_icon_bind},
+            {"slot": {"key": "rp_sch_bind_dv", "name": "BindHasStateCol"}, "components": scol_has_bind},
+            {"slot": {"key": "rp_scv_bind_dv", "name": "BindStateCol"}, "components": scol_val_bind},
+            {
+                "slot": {"key": "rp_sic_st_dv", "name": "SetIconState"},
+                "components": [
+                    {"key": "rp_sic_isnull_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
+                    {"key": "rp_sic_isnull_eq", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_set_icon_raw.Texture", "Target": "$member:rp_sic_isnull_vf.Value", "Invert": False}},
+                    {"key": "rp_sic_recv_en", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$member:rp_set_icon_recv.Enabled", "WriteBack": False}},
+                    {
+                        "key": "rp_sic_clr_vis",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "All",
+                            "Target": "$slot-member:rp_set_icon_clr.IsActive",
+                            "Conditions": [{"Field": "$member:rp_std_edit_vf.Value"}, {"Field": "$member:rp_sic_isnull_vf.Value", "Invert": True}],
+                        },
+                    },
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "rp_sic_it_dv", "name": "SetIconInteract"},
+                        "components": [
+                            {"key": "rp_sic_it_en", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$member:rp_set_icon_bg.InteractionTarget", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_sic_hint_dv", "name": "SetIconHintVis"},
+                        "components": [
+                            {"key": "rp_sic_hint_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_sic_isnull_vf.Value", "Target": "$slot-member:rp_set_icon_hint.IsActive", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_scol_ui_dv", "name": "StateColorUI"},
+                        "components": [
+                            {"key": "rp_scol_lbl_drv", "type": t_bool_drv("string"), "fields": {"TrueValue": "ON", "FalseValue": "OFF (未設定)", "TargetField": "$member:rp_scol_tog_lbl_txt.Content"}},
+                            {"key": "rp_scol_lbl_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_scol_has_vf.Value", "Target": "$member:rp_scol_lbl_drv.State", "WriteBack": False}},
+                            {"key": "rp_scol_prev_cp", "type": t_val_copy("colorX"), "fields": {"Source": "$member:rp_scol_val_vf.Value", "Target": "$member:rp_scol_prev_img.Tint", "WriteBack": False}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "rp_scol_vis_dv", "name": "StateColorVis"},
+                                "components": [
+                                    {"key": "rp_scol_prev_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_scol_has_vf.Value", "Target": "$slot-member:rp_scol_prev.IsActive", "WriteBack": False}},
+                                    {"key": "rp_scol_tog_en", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$member:rp_scol_tog_img.InteractionTarget", "WriteBack": False}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "rp_scol_pal_dv", "name": "StateColorPalVis"},
+                                "components": [
+                                    {"key": "rp_scol_pal_vis", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$slot-member:rp_scol_pal_row.IsActive", "WriteBack": False}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "rp_scol_togen_dv", "name": "StateColorTogEnable"},
+                                "components": [
+                                    {"key": "rp_scol_togen_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_std_edit_vf.Value", "Target": "$member:rp_scol_tog_t.Enabled", "WriteBack": False}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "rp_scol_bg_dv", "name": "StateColorBtnBg"},
+                                "components": [
+                                    {"key": "rp_scol_bg_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Sub.Cyan"], "FalseValue": STYLE["Neutrals.Mid"], "TargetField": "$member:rp_scol_tog_btn.BaseColor"}},
+                                    {"key": "rp_scol_bg_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_scol_has_vf.Value", "Target": "$member:rp_scol_bg_drv.State", "WriteBack": False}},
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "rp_set_icon_box", "name": "SetIconBox"},
+                "components": [
+                    rect_comp("rp_sib_rect"),
+                    layout_elem("rp_sib_le", MinWidth=56, PreferredWidth=56),
+                    {"key": "rp_set_icon_btn", "type": T_BUTTON, "fields": {"BaseColor": [0.07, 0.08, 0.11, 1.0], "ColorDrivers": [make_color_driver("rp_set_icon_bg", bg_color=[0.07, 0.08, 0.11, 1.0])]}},
+                    {"key": "rp_set_icon_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": False}},
+                    {"key": "rp_set_icon_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
+                    {"key": "rp_set_icon_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": "$member:rp_set_icon_raw.Texture", "Undoable": True}},
+                ],
+                "children": [
+                    text_slot("rp_set_icon_hint", "Hint", content="アイコン", size=10.5, color=STYLE["Neutrals.Sub"], h_align="Center", v_align="Middle"),
+                    {
+                        "slot": {"key": "rp_set_icon_raw_s", "name": "IconTex"},
+                        "components": [
+                            rect_comp("rp_sir_rect"),
+                            {"key": "rp_set_icon_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": True, "InteractionTarget": False}},
+                            {"key": "rp_set_icon_raw_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_set_icon_raw.Texture", "Target": "$member:rp_set_icon_raw.Enabled", "Invert": True}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_set_icon_clr", "name": "BtnClearSetIcon"},
+                        "components": [
+                            rect_comp("rp_siclr_rect", AnchorMin=[0.62, 0.62], AnchorMax=[0.96, 0.96]),
+                            {"key": "rp_siclr_btn", "type": T_BUTTON, "fields": {"BaseColor": [0.36, 0.16, 0.20, 0.90], "ColorDrivers": [make_color_driver("rp_siclr_img", bg_color=[0.36, 0.16, 0.20, 0.90])]}},
+                            {"key": "rp_siclr_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": True}},
+                            {"key": "rp_siclr_set", "type": T_BTN_REF_SET_TEX, "fields": {"TargetReference": "$member:rp_set_icon_raw.Texture"}},
+                        ],
+                        "children": [text_slot("rp_siclr_lbl", "Label", content="×", size=12.0, color=STYLE["Neutrals.Light"], h_align="Center")],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "rp_scol_col", "name": "StateColorCol"},
+                "components": [
+                    rect_comp("rp_scc_rect"),
+                    layout_elem("rp_scc_le", MinWidth=180, FlexibleWidth=1.0),
+                    {"key": "rp_scc_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 2, "PaddingBottom": 2, "Spacing": 4, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "rp_scol_top", "name": "StateColorTop"},
+                        "components": [
+                            rect_comp("rp_sct_rect"),
+                            layout_elem("rp_sct_le", MinHeight=24, PreferredHeight=24),
+                            {"key": "rp_sct_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": [
+                            text_slot("rp_scol_lbl", "Lbl", content="状態カラー:", size=12.5, color=STYLE["Neutrals.Sub"], layout={"MinWidth": 72, "PreferredWidth": 72}),
+                            button_slot(
+                                "rp_scol_tog",
+                                "BtnStateColorToggle",
+                                "OFF (未設定)",
+                                "pnl_sprite_sm",
+                                STYLE["Neutrals.Mid"],
+                                text_size=12.0,
+                                layout={"MinWidth": 88, "PreferredWidth": 88},
+                                extra_comps=[{"key": "rp_scol_tog_t", "type": T_BTN_TOGGLE, "fields": {"TargetValue": "$member:rp_scol_has_vf.Value"}}],
+                            ),
+                            {
+                                "slot": {"key": "rp_scol_prev", "name": "ColorPreview"},
+                                "components": [
+                                    rect_comp("rp_scp_rect"),
+                                    layout_elem("rp_scp_le", MinWidth=44, PreferredWidth=44),
+                                    {"key": "rp_scol_prev_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [1.0, 1.0, 1.0, 1.0], "InteractionTarget": False}},
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "rp_scol_pal_row", "name": "StateColorPaletteRow"},
+                        "components": [
+                            rect_comp("rp_scpr_rect"),
+                            layout_elem("rp_scpr_le", MinHeight=24, PreferredHeight=24),
+                            {"key": "rp_scpr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 5, "HorizontalAlign": "Left", "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": scol_swatches,
+                    },
+                ],
+            },
+        ],
+    }
 
     # Per-character 3D Figure state bindings & preview thumbnail (dedicated sub-slots to uphold 1-slot-1-type)
     fig_bar_bind_comps: list[dict] = [
@@ -2444,9 +2922,9 @@ def build_tpl_chr_standing() -> dict:
         "slot": {"key": "rp_fig_bar", "name": "Figure3DBar"},
         "components": [
             rect_comp("rp_fig_bar_rect"),
-            layout_elem("rp_fig_bar_le", MinHeight=96, PreferredHeight=96, FlexibleHeight=0.0),
+            layout_elem("rp_fig_bar_le", MinHeight=82, PreferredHeight=82, FlexibleHeight=0.0),
             {"key": "rp_fig_bar_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.11, 0.13, 0.18, 1.0], "InteractionTarget": False}},
-            {"key": "rp_fig_bar_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 8, "PaddingRight": 8, "PaddingTop": 6, "PaddingBottom": 6, "Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+            {"key": "rp_fig_bar_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 8, "PaddingRight": 8, "PaddingTop": 5, "PaddingBottom": 5, "Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
         ],
         "children": [
             {"slot": {"key": "rp_fig_bind_dv", "name": "FigureBindDV"}, "components": fig_bar_bind_comps},
@@ -2457,7 +2935,7 @@ def build_tpl_chr_standing() -> dict:
                 "slot": {"key": "rp_fig_thumb", "name": "FigureThumbBox"},
                 "components": [
                     rect_comp("rp_fig_thumb_rect"),
-                    layout_elem("rp_fig_thumb_le", MinWidth=84, PreferredWidth=84),
+                    layout_elem("rp_fig_thumb_le", MinWidth=72, PreferredWidth=72),
                     {"key": "rp_fig_thumb_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.07, 0.08, 0.11, 1.0], "InteractionTarget": False}},
                     {"key": "rp_fig_thumb_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
                 ],
@@ -2555,7 +3033,7 @@ def build_tpl_chr_standing() -> dict:
                         "ColorDrivers": [make_color_driver(f"{p}_box_img", bg_color=[0.11, 0.12, 0.16, 1.0])],
                     },
                 },
-                {"key": f"{p}_box_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.11, 0.12, 0.16, 1.0], "InteractionTarget": False}},
+                {"key": f"{p}_box_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": False}},
                 {"key": f"{p}_box_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
                 {"key": f"{p}_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": f"$member:{p}_raw.Texture", "Undoable": True}},
             ],
@@ -2648,7 +3126,7 @@ def build_tpl_chr_standing() -> dict:
                         {
                             "key": f"{p}_btn_clr_img",
                             "type": T_IMAGE,
-                            "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.36, 0.16, 0.20, 0.90], "InteractionTarget": True},
+                            "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": True},
                         },
                         {
                             "key": f"{p}_btn_clr_set",
@@ -2673,6 +3151,8 @@ def build_tpl_chr_standing() -> dict:
         ],
         "children": [
             {"slot": {"key": "rp_std_dv", "name": "RowDV"}, "components": shared_comps},
+            var_cond_wrap,
+            set_ic_bar,
             {
                 "slot": {"key": "rp_std_row_fb", "name": "RowFrontBack"},
                 "components": [
@@ -2770,13 +3250,13 @@ def build_right_pane(
         ],
     }
 
-    # Tabs (0:ステータス, 1:メモ, 2:チャットパレット, 3:立ち絵 [equal width], 4:DV compact)
+    # Tabs (0:ステータス, 1:メモ, 2:チャットパレット, 3:外見 [equal width], 4:DV compact)
     tab_btns = []
     tab_specs = [
         (0, "ステータス", "rp_tab_stats", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
         (1, "メモ", "rp_tab_memo", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
         (2, "チャットパレット", "rp_tab_cmds", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
-        (3, "立ち絵", "rp_tab_standing", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
+        (3, "外見", "rp_tab_standing", 15.0, {"MinWidth": 72, "FlexibleWidth": 1.0}),
         (4, "DV", "rp_tab_dv", 14.0, {"MinWidth": 46, "PreferredWidth": 46, "FlexibleWidth": 0.0}),
     ]
     for tidx, tlbl, tpage_k, tsize, tlay in tab_specs:
@@ -2882,16 +3362,77 @@ def build_right_pane(
         ],
     }
 
-    # Tab 3: Standing Image (per-character isolated StandingHost)
+    # Tab 3: Appearance ('外見' — Left vertical scrollable set list + Right per-set StandingHost)
     tab_standing = {
         "slot": {"key": "rp_tab_standing", "name": "TabStanding"},
-        "components": [rect_comp("rp_tstd_rect"), layout_elem("rp_tstd_le", FlexibleHeight=1.0), {"key": "rp_tstd_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": True, "ForceExpandHeight": False}}],
+        "components": [
+            rect_comp("rp_tstd_rect"),
+            layout_elem("rp_tstd_le", FlexibleHeight=1.0),
+            {"key": "rp_tstd_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 8, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+        ],
         "children": [
+            {
+                "slot": {"key": "rp_var_side", "name": "VariantSideCol"},
+                "components": [
+                    rect_comp("rp_vside_rect"),
+                    layout_elem("rp_vside_le", MinWidth=162, PreferredWidth=162, FlexibleWidth=0.0),
+                    {"key": "rp_vside_vlay", "type": T_VLAYOUT, "fields": {"PaddingLeft": 5, "PaddingRight": 5, "PaddingTop": 5, "PaddingBottom": 5, "Spacing": 5, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                ],
+                "children": [
+                    button_slot(
+                        "rp_btn_var_def",
+                        "BtnDefaultSet",
+                        "デフォルト",
+                        "pnl_sprite_sm",
+                        STYLE["Sub.Cyan"],
+                        text_color=STYLE["Neutrals.Light"],
+                        text_size=13.0,
+                        layout={"MinHeight": 32, "PreferredHeight": 32},
+                        extra_comps=[
+                            {"key": "rp_btn_vdef_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.SelectDefaultSet", "ExcludeDisabled": False}},
+                            {"key": "rp_btn_vdef_col", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/VarDefColor", "Target": "$member:rp_btn_var_def_btn.BaseColor", "DefaultValue": STYLE["Sub.Cyan"]}, "identityFields": ["VariableName"]},
+                        ],
+                    ),
+                    text_slot(
+                        "rp_var_side_hdr",
+                        "VariantListHeader",
+                        content="差分 (上が高優先)",
+                        size=10.5,
+                        color=STYLE["Neutrals.Sub"],
+                        h_align="Center",
+                        layout={"MinHeight": 16, "PreferredHeight": 16},
+                    ),
+                    scroll_box(
+                        "rp_var_scroll",
+                        "VariantListScroll",
+                        "pnl_var_chip_box",
+                        spacing=4.0,
+                        padding=3.0,
+                        layout={"FlexibleHeight": 1.0},
+                        bg_color=[0.06, 0.07, 0.10, 0.95],
+                        sprite_key="pnl_sprite_sm",
+                    ),
+                    button_slot(
+                        "rp_btn_add_var",
+                        "BtnAddVariant",
+                        "+ 差分を追加",
+                        "pnl_sprite_sm",
+                        STYLE["Sub.Purple"],
+                        text_color=STYLE["Hero.Purple"],
+                        text_size=12.5,
+                        layout={"MinHeight": 30, "PreferredHeight": 30},
+                        extra_comps=[
+                            {"key": "rp_btn_addv_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.AddVariant", "ExcludeDisabled": False}},
+                            {"key": "rp_btn_addv_vis", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$slot-member:rp_btn_add_var.IsActive", "DefaultValue": False}, "identityFields": ["VariableName"]},
+                        ],
+                    ),
+                ],
+            },
             {
                 "slot": {"key": "pnl_standing_host", "name": "StandingHost"},
                 "components": [
                     rect_comp("rp_std_host_rect"),
-                    layout_elem("rp_std_host_le", FlexibleHeight=1.0),
+                    layout_elem("rp_std_host_le", MinWidth=320, FlexibleWidth=1.0),
                     {"key": "rp_std_host_vlay", "type": T_VLAYOUT, "fields": {"ForceExpandWidth": True, "ForceExpandHeight": True}},
                 ],
             },
@@ -3190,6 +3731,65 @@ def build_state_slot(
                             {"slot": {"key": "pnl_st_fig_off_ed_c", "name": "OpenEditorChr"}, "components": [{"key": "rf_fig_off_ed_chr", "type": t_rf(SLOT_T)}]},
                             {"slot": {"key": "pnl_st_fig_off_req_s", "name": "ReqSeq"}, "components": [{"key": "vf_fig_off_req", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
                             {"slot": {"key": "pnl_st_fig_off_act_s", "name": "ReqAction"}, "components": [{"key": "vf_fig_off_act", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "pnl_st_var_ui", "name": "VariantUIState"},
+                "components": [
+                    {"key": "vf_sel_asset_id", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                    {"key": "df_sel_asset_id", "type": t_df("string"), "fields": {"VariableName": "Panel/SelAssetId", "TargetField": "$member:vf_sel_asset_id.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "rf_sel_asset_slot", "type": t_rf(SLOT_T)},
+                    {"key": "vf_sel_is_var", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "dv_var_def_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/VarDefColor", "Value": STYLE["Sub.Cyan"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_var_op_lbl", "type": t_dvv("string"), "fields": {"VariableName": "Panel/VarOpLabel", "Value": "=", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_var_val_vis", "type": t_dvv("bool"), "fields": {"VariableName": "Panel/VarValVis", "Value": True, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_var_st_txt", "type": t_dvv("string"), "fields": {"VariableName": "Panel/VarStatText", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_var_st_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/VarStatColor", "Value": STYLE["Neutrals.Sub"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_turn_lbl", "type": t_dvv("string"), "fields": {"VariableName": "Panel/TurnBtnLabel", "Value": "手番:未", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_turn_bg", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/TurnBtnBg", "Value": [0.14, 0.30, 0.48, 1.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_turn_fg", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/TurnBtnFg", "Value": [0.55, 0.84, 1.0, 1.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "pnl_st_var_op", "name": "SelVarOp"},
+                        "components": [
+                            {"key": "vf_sel_var_op", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                            {"key": "drv_sel_var_op", "type": t_dvv_drv("int"), "fields": {"Target": "$member:vf_sel_var_op.Value", "DefaultValue": 0}},
+                            {"key": "fmt_sel_var_op", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:vf_sel_asset_id.Value"], "Text": "$member:drv_sel_var_op.VariableName"}},
+                            {"key": "gate_sel_var_op", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.CondOp", "TargetField": "$member:fmt_sel_var_op.Format"}},
+                            {"key": "gcp_sel_var_op", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_sel_is_var.Value", "Target": "$member:gate_sel_var_op.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_st_var_mat", "name": "SelVarMatched"},
+                        "components": [
+                            {"key": "vf_sel_var_mat", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "drv_sel_var_mat", "type": t_dvv_drv("bool"), "fields": {"Target": "$member:vf_sel_var_mat.Value", "DefaultValue": False}},
+                            {"key": "fmt_sel_var_mat", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:vf_sel_asset_id.Value"], "Text": "$member:drv_sel_var_mat.VariableName"}},
+                            {"key": "gate_sel_var_mat", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.CondMatched", "TargetField": "$member:fmt_sel_var_mat.Format"}},
+                            {"key": "gcp_sel_var_mat", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_sel_is_var.Value", "Target": "$member:gate_sel_var_mat.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_st_var_sty", "name": "SelVarStatType"},
+                        "components": [
+                            {"key": "vf_sel_var_sty", "type": t_vf("int"), "initialFields": {"Value": -1}},
+                            {"key": "drv_sel_var_sty", "type": t_dvv_drv("int"), "fields": {"Target": "$member:vf_sel_var_sty.Value", "DefaultValue": -1}},
+                            {"key": "fmt_sel_var_sty", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:vf_sel_asset_id.Value"], "Text": "$member:drv_sel_var_sty.VariableName"}},
+                            {"key": "gate_sel_var_sty", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.ResolvedStatType", "TargetField": "$member:fmt_sel_var_sty.Format"}},
+                            {"key": "gcp_sel_var_sty", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_sel_is_var.Value", "Target": "$member:gate_sel_var_sty.State", "WriteBack": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_st_chr_turn", "name": "SelChrTurnState"},
+                        "components": [
+                            {"key": "vf_sel_chr_turn", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                            {"key": "drv_sel_chr_turn", "type": t_dvv_drv("int"), "fields": {"Target": "$member:vf_sel_chr_turn.Value", "DefaultValue": 0}},
+                            {"key": "fmt_sel_chr_turn", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:vf_sel_chr_id.Value"], "Text": "$member:drv_sel_chr_turn.VariableName"}},
+                            {"key": "gate_sel_chr_turn", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.TurnState", "TargetField": "$member:fmt_sel_chr_turn.Format"}},
+                            {"key": "gcp_sel_chr_turn", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_sel_nonempty.Value", "Target": "$member:gate_sel_chr_turn.State", "WriteBack": False}},
                         ],
                     },
                 ],
@@ -3798,6 +4398,7 @@ def build_templates_slot(
             build_tpl_cmd_row(),
             build_tpl_chr_header(include_chr_actions=include_chr_actions),
             build_tpl_chr_memo(),
+            build_tpl_variant_chip(),
             build_tpl_chr_standing(),
             build_tpl_hdr_pl_chip(),
             build_tpl_hdr_apl_chip(),

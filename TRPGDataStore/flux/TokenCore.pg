@@ -6,6 +6,7 @@ in WorldListRev: int
 in PLRev: int
 in RefreshReq: int mutable
 in IsTemplate: bool
+in HasChr: bool
 in ChrId: string
 in ChrSlot: Slot mutable
 in GroupId: string mutable
@@ -38,13 +39,6 @@ in Stat2FltVal: float
 in Stat2FltMax: float
 in Stat2ShowMax: bool
 
-in ActedName: string
-in ActedId: string mutable
-in ActedSgId: string mutable
-in ActedSlot: Slot mutable
-in ActedCanView: bool
-in ActedVal: bool
-
 in CondName: string
 in CondId: string mutable
 in CondSgId: string mutable
@@ -53,6 +47,9 @@ in CondNorm: string
 
 in ChrColor: colorX
 in GroupColor: colorX
+in HasStateColor: bool
+in StateColor: colorX
+in TurnState: int
 in IsHidden: bool
 in UseStanding: bool
 in HasFigure: bool
@@ -74,6 +71,18 @@ out CondRowActive: bool
 out ArtTint: colorX
 out FrameColor: colorX
 out BaseRingColor: colorX
+out StatusRingActive: bool
+out StatusRingColor: colorX
+out TurnCircleActive: bool
+out TurnCircleColor: colorX
+out TurnBadgeActive: bool
+out TurnBadgeText: string
+out TurnBadgeBg: colorX
+out TurnBadgeFg: colorX
+out TurnBtn0Color: colorX
+out TurnBtn1Color: colorX
+out TurnBtn2Color: colorX
+out TurnBtn3Color: colorX
 out StandeeRot: floatQ
 out ActiveViewTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
 out ArtTexScale: float2
@@ -101,9 +110,6 @@ where {
     local _s2SgId: string;
     local _s2Sl: Slot;
     local _s2Flt: bool;
-    local _actId: string;
-    local _actSgId: string;
-    local _actSl: Slot;
     local _cndId: string;
     local _cndSgId: string;
     local _allowHit: bool;
@@ -141,37 +147,58 @@ where {
     // Condition text row visibility (neutral styling; no warning color effect)
     CondRowActive = CondCanView and (StringLength(A=CondNorm) > 0);
 
-    // HP (Stat1) ratio visual effects (active whenever Max is shown, even if Stat1 is GMOnly)
-    // Independent of Acted dimming; composes cleanly at <=25% critical red + Acted dim
-    _hpZero = _hasHpFx and (_s1Cur <= 0.0);
-    _hpCrit = _hasHpFx and (not _hpZero) and (_s1Ratio <= 0.25);
-    _hpWarn = _hasHpFx and (not _hpZero) and (not _hpCrit) and (_s1Ratio <= 0.50);
-
-    _isActed = ActedCanView and ActedVal;
+    // StateColor tint on 2D art & FrameColor + 50%-alpha StatusRing + 50%-alpha TurnCircle (0:Blue / 1:Green / 2:Black)
     _alpha = if IsHidden then 0.55 else 1.0;
-
-    _artR = if _hpZero then 0.32
-        else if _hpCrit then (if _isActed then 0.52 else 1.0)
-        else if _hpWarn and UseStanding then (if _isActed then 0.50 else 1.0)
-        else if _isActed then 0.42 else 1.0;
-    _artG = if _hpZero then 0.32
-        else if _hpCrit then (if _isActed then 0.28 else 0.56)
-        else if _hpWarn and UseStanding then (if _isActed then 0.46 else 0.92)
-        else if _isActed then 0.42 else 1.0;
-    _artB = if _hpZero then 0.36
-        else if _hpCrit then (if _isActed then 0.30 else 0.56)
-        else if _hpWarn and UseStanding then (if _isActed then 0.32 else 0.64)
-        else if _isActed then 0.46 else 1.0;
+    _scU = Unpack_ColorX(V=StateColor);
+    _scLum = (_scU.R * 0.299) + (_scU.G * 0.587) + (_scU.B * 0.114);
+    _artR = if not HasStateColor then 1.0
+        else if _scLum < 0.40 then _scU.R
+        else (1.0 + ((_scU.R - 1.0) * 0.52));
+    _artG = if not HasStateColor then 1.0
+        else if _scLum < 0.40 then _scU.G
+        else (1.0 + ((_scU.G - 1.0) * 0.52));
+    _artB = if not HasStateColor then 1.0
+        else if _scLum < 0.40 then _scU.B
+        else (1.0 + ((_scU.B - 1.0) * 0.52));
     ArtTint = Pack_ColorX(R=_artR, G=_artG, B=_artB, A=_alpha, Profile=_srgb);
 
     _cU = Unpack_ColorX(V=ChrColor);
-    FrameColor = if _hpZero
-        then Pack_ColorX(R=0.24, G=0.25, B=0.30, A=_alpha, Profile=_srgb)
-        else if _hpCrit
-        then Pack_ColorX(R=0.95, G=0.22, B=0.24, A=_alpha, Profile=_srgb)
-        else if _hpWarn
-        then Pack_ColorX(R=0.98, G=0.80, B=0.22, A=_alpha, Profile=_srgb)
+    FrameColor = if HasStateColor
+        then Pack_ColorX(R=_scU.R, G=_scU.G, B=_scU.B, A=_alpha, Profile=_scU.Profile)
         else Pack_ColorX(R=_cU.R, G=_cU.G, B=_cU.B, A=_alpha, Profile=_cU.Profile);
+
+    StatusRingActive = HasStateColor;
+    StatusRingColor = Pack_ColorX(R=_scU.R, G=_scU.G, B=_scU.B, A=0.50, Profile=_scU.Profile);
+
+    // TurnState: 0=None(hidden, default), 1=Unacted(Blue), 2=Active(Green), 3=Acted(Black)
+    TurnCircleActive = HasChr and (TurnState >= 1) and (TurnState <= 3);
+    TurnCircleColor = if TurnState == 2
+        then Pack_ColorX(R=0.22, G=0.88, B=0.42, A=0.50, Profile=_srgb)
+        else if TurnState == 3
+        then Pack_ColorX(R=0.04, G=0.05, B=0.07, A=0.50, Profile=_srgb)
+        else Pack_ColorX(R=0.24, G=0.62, B=1.00, A=0.50, Profile=_srgb);
+
+    TurnBadgeActive = (TurnState == 2) or (TurnState == 3);
+    TurnBadgeText = if TurnState == 2 then "番" else "済";
+    TurnBadgeBg = if TurnState == 2
+        then Pack_ColorX(R=0.14, G=0.42, B=0.20, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.16, G=0.18, B=0.22, A=1.0, Profile=_srgb);
+    TurnBadgeFg = if TurnState == 2
+        then Pack_ColorX(R=0.42, G=0.96, B=0.58, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.70, G=0.74, B=0.80, A=1.0, Profile=_srgb);
+
+    TurnBtn0Color = if TurnState == 0
+        then Pack_ColorX(R=0.26, G=0.30, B=0.38, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.16, G=0.18, B=0.22, A=1.0, Profile=_srgb);
+    TurnBtn1Color = if TurnState == 1
+        then Pack_ColorX(R=0.14, G=0.34, B=0.52, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.16, G=0.18, B=0.22, A=1.0, Profile=_srgb);
+    TurnBtn2Color = if TurnState == 2
+        then Pack_ColorX(R=0.14, G=0.42, B=0.20, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.16, G=0.18, B=0.22, A=1.0, Profile=_srgb);
+    TurnBtn3Color = if TurnState == 3
+        then Pack_ColorX(R=0.08, G=0.09, B=0.12, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.16, G=0.18, B=0.22, A=1.0, Profile=_srgb);
 
     // Base outer torus ring synced to character's Group color (75% alpha normal, 42% hidden)
     _gU = Unpack_ColorX(V=GroupColor);
@@ -262,9 +289,6 @@ where {
         _s2SgId <- "";
         _s2Sl <- NullSlot;
         _s2Flt <- false;
-        _actId <- "";
-        _actSgId <- "";
-        _actSl <- NullSlot;
         _cndId <- "";
         _cndSgId <- "";
 
@@ -306,11 +330,6 @@ where {
                                             _s2Sl <- _stSlot;
                                             _s2Flt <- (_stType == 4);
                                         };
-                                        if (StringLength(A=_actId) == 0) and (StringLength(A=ActedName) > 0) and (_stName == ActedName) and (_stType == 3) then impulse {
-                                            _actId <- _stId;
-                                            _actSgId <- _sgId;
-                                            _actSl <- _stSlot;
-                                        };
                                         if (StringLength(A=_cndId) == 0) and (StringLength(A=CondName) > 0) and (_stName == CondName) and ((_stType == 1) or (_stType == 2)) then impulse {
                                             _cndId <- _stId;
                                             _cndSgId <- _sgId;
@@ -333,9 +352,6 @@ where {
         if Stat2SgId != _s2SgId then impulse { Stat2SgId <- _s2SgId; };
         if Stat2Slot != _s2Sl then impulse { Stat2Slot <- _s2Sl; };
         if Stat2IsFloat != _s2Flt then impulse { Stat2IsFloat <- _s2Flt; };
-        if ActedId != _actId then impulse { ActedId <- _actId; };
-        if ActedSgId != _actSgId then impulse { ActedSgId <- _actSgId; };
-        if ActedSlot != _actSl then impulse { ActedSlot <- _actSl; };
         if CondId != _cndId then impulse { CondId <- _cndId; };
         if CondSgId != _cndSgId then impulse { CondSgId <- _cndSgId; };
     };
@@ -400,7 +416,6 @@ where {
     FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=ChrId, OnChanged=_resolveTarget);
     FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=Stat1Name, OnChanged=_resolveTarget);
     FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=Stat2Name, OnChanged=_resolveTarget);
-    FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=ActedName, OnChanged=_resolveTarget);
     FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=CondName, OnChanged=_resolveTarget);
 
     // --- Client-local triggers ---
@@ -422,12 +437,21 @@ where {
     switch ~receive("Token/Cmd.Stat2Inc")
     | OnTriggered |> impulse { if Stat2CanView then impulse { _shiftSlot <- Stat2Slot; _shiftDelta <- 1; _doShiftStat; }; };
 
-    switch ~receive("Token/Cmd.ToggleActed")
+    switch ~receive("Token/Cmd.TurnNone")
     | OnTriggered |> impulse {
-        if ActedCanView and _isChrMatch and not IsNull<Slot>(ActedSlot) then impulse {
-            _curA = ActedSlot->~read<bool>("TRPGChrStat/Value").Value;
-            ActedSlot->~write("TRPGChrStat/Value", not _curA);
-        };
+        if _isChrMatch then impulse { ChrSlot->~write("TRPGChr/TurnState", 0); };
+    };
+    switch ~receive("Token/Cmd.TurnUnacted")
+    | OnTriggered |> impulse {
+        if _isChrMatch then impulse { ChrSlot->~write("TRPGChr/TurnState", 1); };
+    };
+    switch ~receive("Token/Cmd.TurnActive")
+    | OnTriggered |> impulse {
+        if _isChrMatch then impulse { ChrSlot->~write("TRPGChr/TurnState", 2); };
+    };
+    switch ~receive("Token/Cmd.TurnActed")
+    | OnTriggered |> impulse {
+        if _isChrMatch then impulse { ChrSlot->~write("TRPGChr/TurnState", 3); };
     };
 
     // 0.5s double-click protected self-delete (never deletes the template itself)

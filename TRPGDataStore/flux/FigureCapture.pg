@@ -60,6 +60,8 @@ where {
     local _photoMaster: Slot;
     local _photoNeed4View: bool;
     local _photoNeedIcon: bool;
+    local _aPx: string;
+    local _pPx: string;
     local _booth: Slot;
     local _boothSubj: Slot;
     local _boothCamSlot: Slot;
@@ -505,9 +507,10 @@ where {
                     _boothCamSlot <- FindChildByName(Instance=_booth, Name="BoothCam", MatchSubstring=false, IgnoreCase=false, SearchDepth=0);
                     _boothCam <- _booth->~read<FrooxEngine.Camera>("CapBooth/Cam").Value;
 
-                    _fhRaw = _photoChr->~read<float>("TRPGChr/FigureHeight").Value;
+                    _pPx <- if _photoChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+                    _fhRaw = _photoChr->~read<float>(ConcatenateString(_pPx, "/FigureHeight")).Value;
                     _fh = if _fhRaw > 0.02 then _fhRaw else 0.28;
-                    _fbs = Unpack_Float3(V=_photoChr->~read<float3>("TRPGChr/FigureBoxSize").Value);
+                    _fbs = Unpack_Float3(V=_photoChr->~read<float3>(ConcatenateString(_pPx, "/FigureBoxSize")).Value);
                     _maxXZ = if _fbs.X > _fbs.Z then _fbs.X else _fbs.Z;
                     _span = if _fh > _maxXZ then _fh else _maxXZ;
                     _safeSpan = if _span > 0.08 then _span else 0.28;
@@ -600,35 +603,35 @@ where {
                             _shotUrl <- R.RenderedAssetURL;
                             if (not IsNull<Uri>(_shotUrl)) and (not IsNull<Slot>(_photoChr)) then impulse {
                                 if _ang == 0 then impulse {
-                                    _photoChr->~write("TRPGChr/GenPreviewUrl", _shotUrl);
-                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/GenPreviewTex").Value;
+                                    _photoChr->~write(ConcatenateString(_pPx, "/GenPreviewUrl"), _shotUrl);
+                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_pPx, "/GenPreviewTex")).Value;
                                     if not IsNull<IAssetProvider<ITexture2D>>(_genTex) then impulse {
-                                        _photoChr->~write("TRPGChr/FigurePreview", _genTex);
+                                        _photoChr->~write(ConcatenateString(_pPx, "/FigurePreview"), _genTex);
                                     };
                                     if _photoNeed4View then impulse {
-                                        _photoChr->~write("TRPGChr/GenFrontUrl", _shotUrl);
-                                        _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/GenFrontTex").Value;
+                                        _photoChr->~write(ConcatenateString(_pPx, "/GenFrontUrl"), _shotUrl);
+                                        _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_pPx, "/GenFrontTex")).Value;
                                         if not IsNull<IAssetProvider<ITexture2D>>(_genTex) then impulse {
-                                            _photoChr->~write("TRPGChr/StandingImage", _genTex);
+                                            _photoChr->~write(ConcatenateString(_pPx, "/StandingImage"), _genTex);
                                         };
                                     };
                                 } else if _ang == 1 then impulse {
-                                    _photoChr->~write("TRPGChr/GenBackUrl", _shotUrl);
-                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/GenBackTex").Value;
+                                    _photoChr->~write(ConcatenateString(_pPx, "/GenBackUrl"), _shotUrl);
+                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_pPx, "/GenBackTex")).Value;
                                     if not IsNull<IAssetProvider<ITexture2D>>(_genTex) then impulse {
-                                        _photoChr->~write("TRPGChr/StandingImageBack", _genTex);
+                                        _photoChr->~write(ConcatenateString(_pPx, "/StandingImageBack"), _genTex);
                                     };
                                 } else if _ang == 2 then impulse {
-                                    _photoChr->~write("TRPGChr/GenLeftUrl", _shotUrl);
-                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/GenLeftTex").Value;
+                                    _photoChr->~write(ConcatenateString(_pPx, "/GenLeftUrl"), _shotUrl);
+                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_pPx, "/GenLeftTex")).Value;
                                     if not IsNull<IAssetProvider<ITexture2D>>(_genTex) then impulse {
-                                        _photoChr->~write("TRPGChr/StandingImageLeft", _genTex);
+                                        _photoChr->~write(ConcatenateString(_pPx, "/StandingImageLeft"), _genTex);
                                     };
                                 } else impulse {
-                                    _photoChr->~write("TRPGChr/GenRightUrl", _shotUrl);
-                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/GenRightTex").Value;
+                                    _photoChr->~write(ConcatenateString(_pPx, "/GenRightUrl"), _shotUrl);
+                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_pPx, "/GenRightTex")).Value;
                                     if not IsNull<IAssetProvider<ITexture2D>>(_genTex) then impulse {
-                                        _photoChr->~write("TRPGChr/StandingImageRight", _genTex);
+                                        _photoChr->~write(ConcatenateString(_pPx, "/StandingImageRight"), _genTex);
                                     };
                                 };
                             };
@@ -657,10 +660,10 @@ where {
                             | OnRendered Ri |> impulse {
                                 _shotUrl <- Ri.RenderedAssetURL;
                                 if (not IsNull<Uri>(_shotUrl)) and (not IsNull<Slot>(_photoChr)) then impulse {
-                                    _photoChr->~write("TRPGChr/GenIconUrl", _shotUrl);
-                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/GenIconTex").Value;
+                                    _photoChr->~write(ConcatenateString(_pPx, "/GenIconUrl"), _shotUrl);
+                                    _genTex <- _photoChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_pPx, "/GenIconTex")).Value;
                                     if not IsNull<IAssetProvider<ITexture2D>>(_genTex) then impulse {
-                                        _photoChr->~write("TRPGChr/Image", _genTex);
+                                        _photoChr->~write(ConcatenateString(_pPx, "/Image"), _genTex);
                                     };
                                 };
                                 _destroyPhotoBooth;
@@ -893,15 +896,16 @@ where {
                                                                         _colH = if _figH > 0.08 then _figH else 0.08;
                                                                         _colD = if _figD > 0.08 then _figD else 0.08;
 
-                                                                        _oldMaster <- _targetChr->~read<Slot>("TRPGChr/FigureSlot").Value;
-                                                                        _curRev <- _targetChr->~read<int>("TRPGChr/FigureRev").Value;
+                                                                        _aPx <- if _targetChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+                                                                        _oldMaster <- _targetChr->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
+                                                                        _curRev <- _targetChr->~read<int>(ConcatenateString(_aPx, "/FigureRev")).Value;
 
-                                                                        _targetChr->~write("TRPGChr/FigureHeight", _figH);
-                                                                        _targetChr->~write("TRPGChr/FigureBoxSize", Pack_Float3(X=_colW, Y=_colH, Z=_colD));
-                                                                        _targetChr->~write("TRPGChr/FigureBoxCenter", Pack_Float3(X=0.0, Y=_figH * 0.5, Z=0.0));
-                                                                        _targetChr->~write("TRPGChr/FigureOffset", Pack_Float3(X=0.0, Y=0.0, Z=0.0));
-                                                                        _targetChr->~write("TRPGChr/FigureSlot", _baked);
-                                                                        _targetChr->~write("TRPGChr/FigureRev", _curRev + 1);
+                                                                        _targetChr->~write(ConcatenateString(_aPx, "/FigureHeight"), _figH);
+                                                                        _targetChr->~write(ConcatenateString(_aPx, "/FigureBoxSize"), Pack_Float3(X=_colW, Y=_colH, Z=_colD));
+                                                                        _targetChr->~write(ConcatenateString(_aPx, "/FigureBoxCenter"), Pack_Float3(X=0.0, Y=_figH * 0.5, Z=0.0));
+                                                                        _targetChr->~write(ConcatenateString(_aPx, "/FigureOffset"), Pack_Float3(X=0.0, Y=0.0, Z=0.0));
+                                                                        _targetChr->~write(ConcatenateString(_aPx, "/FigureSlot"), _baked);
+                                                                        _targetChr->~write(ConcatenateString(_aPx, "/FigureRev"), _curRev + 1);
 
                                                                         if (not IsNull<Slot>(_oldMaster)) and (_oldMaster != _baked) then impulse {
                                                                             _oldPar <- _oldMaster->GetParentSlot;
@@ -912,15 +916,15 @@ where {
                                                                             };
                                                                         };
 
-                                                                        // Render figure preview photo; if character has NO standing images at all, also auto-generate 4-view standing images!
+                                                                        // Render figure preview photo; if target set has NO standing images at all, also auto-generate 4-view standing images!
                                                                         if CaptureSeq == _mySeq then impulse {
                                                                             CaptureState <- 7;
                                                                         };
-                                                                        _hasStdF = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/StandingImage").Value);
-                                                                        _hasStdB = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/StandingImageBack").Value);
-                                                                        _hasStdL = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/StandingImageLeft").Value);
-                                                                        _hasStdR = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/StandingImageRight").Value);
-                                                                        _hasIcon = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>("TRPGChr/Image").Value);
+                                                                        _hasStdF = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_aPx, "/StandingImage")).Value);
+                                                                        _hasStdB = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_aPx, "/StandingImageBack")).Value);
+                                                                        _hasStdL = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_aPx, "/StandingImageLeft")).Value);
+                                                                        _hasStdR = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_aPx, "/StandingImageRight")).Value);
+                                                                        _hasIcon = not IsNull<IAssetProvider<ITexture2D>>(_targetChr->~read<IAssetProvider<ITexture2D>>(ConcatenateString(_aPx, "/Image")).Value);
                                                                         _photoChr <- _targetChr;
                                                                         _photoMaster <- _baked;
                                                                         _photoNeed4View <- (not _hasStdF) and (not _hasStdB) and (not _hasStdL) and (not _hasStdR);
@@ -990,7 +994,8 @@ where {
     switch ~receive("Panel/Cmd.GenStandingFromFigure")
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and _isRealClient and (CaptureState == 0) and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
-            _oldMaster <- SelectedChrSlot->~read<Slot>("TRPGChr/FigureSlot").Value;
+            _aPx <- if SelectedChrSlot->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _oldMaster <- SelectedChrSlot->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
             if not IsNull<Slot>(_oldMaster) then impulse {
                 _mySeq <- CaptureSeq + 1;
                 _photoChr <- SelectedChrSlot;
@@ -1007,16 +1012,17 @@ where {
         };
     };
 
-    // --- Command: Clear character's 3D figure master (all synced tokens return to 2D automatically) ---
+    // --- Command: Clear selected set's 3D figure master (all synced tokens update automatically) ---
     switch ~receive("Panel/Cmd.ClearFigure")
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
             PanelRoot->~trigger("Panel/Cmd.OffsetClose");
-            _oldMaster <- SelectedChrSlot->~read<Slot>("TRPGChr/FigureSlot").Value;
-            _curRev <- SelectedChrSlot->~read<int>("TRPGChr/FigureRev").Value;
-            SelectedChrSlot->~write("TRPGChr/FigureSlot", NullSlot);
-            SelectedChrSlot->~write("TRPGChr/FigureOffset", Pack_Float3(X=0.0, Y=0.0, Z=0.0));
-            SelectedChrSlot->~write("TRPGChr/FigureRev", _curRev + 1);
+            _aPx <- if SelectedChrSlot->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _oldMaster <- SelectedChrSlot->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
+            _curRev <- SelectedChrSlot->~read<int>(ConcatenateString(_aPx, "/FigureRev")).Value;
+            SelectedChrSlot->~write(ConcatenateString(_aPx, "/FigureSlot"), NullSlot);
+            SelectedChrSlot->~write(ConcatenateString(_aPx, "/FigureOffset"), Pack_Float3(X=0.0, Y=0.0, Z=0.0));
+            SelectedChrSlot->~write(ConcatenateString(_aPx, "/FigureRev"), _curRev + 1);
             if not IsNull<Slot>(_oldMaster) then impulse {
                 _oldPar <- _oldMaster->GetParentSlot;
                 if (not IsNull<Slot>(_oldPar)) and (GetSlotName(Instance=_oldPar) == "FigureMaster") then impulse {

@@ -148,24 +148,63 @@ where {
         ListViewRev <- ListViewRev + 1;
     };
 
+    // Reset all listed characters' TurnState to 1 (Unacted / Blue)
+    _resetAllTurns = impulse {
+        switch For(Count=ListContainer->ChildrenCount, Reverse=false)
+        | LoopIteration Frt |> impulse {
+            _row <- ListContainer->GetChild(Frt.Iteration);
+            if not IsNull<Slot>(_row) then impulse {
+                _cSlot <- _row->~read<Slot>("Row/DataSlot").Value;
+                if not IsNull<Slot>(_cSlot) then impulse {
+                    _cSlot->~write("TRPGChr/TurnState", 1);
+                };
+            };
+        };
+    };
+
+    // Set TurnState of active row to 2 (Active Turn / Green)
+    _setActiveRowTurn = impulse {
+        if ListContainer->ChildrenCount > 0 then impulse {
+            _row <- ListContainer->GetChild(TurnIdx);
+            if not IsNull<Slot>(_row) then impulse {
+                _cSlot <- _row->~read<Slot>("Row/DataSlot").Value;
+                if not IsNull<Slot>(_cSlot) then impulse {
+                    _cSlot->~write("TRPGChr/TurnState", 2);
+                };
+            };
+        };
+    };
+
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldRev, OnChanged=_rebuild);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=RebuildReq, OnChanged=_rebuild);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=ResetReq, OnChanged=impulse {
         bind _r1 = (RoundNum <- 1).OnWritten;
         bind _t1 = (TurnIdx <- 0).OnWritten;
         _rebuild;
+        _resetAllTurns;
+        _setActiveRowTurn;
     });
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=NextTurnReq, OnChanged=impulse {
         _cnt <- ListContainer->ChildrenCount;
         if _cnt > 0 then impulse {
+            // Mark current turn character as Acted (3 / Black)
+            _row <- ListContainer->GetChild(TurnIdx);
+            if not IsNull<Slot>(_row) then impulse {
+                _cSlot <- _row->~read<Slot>("Row/DataSlot").Value;
+                if not IsNull<Slot>(_cSlot) then impulse {
+                    _cSlot->~write("TRPGChr/TurnState", 3);
+                };
+            };
             _nextIdx <- TurnIdx + 1;
             if _nextIdx >= _cnt then impulse {
                 bind _t0 = (TurnIdx <- 0).OnWritten;
                 bind _rInc = (RoundNum <- RoundNum + 1).OnWritten;
+                _resetAllTurns;
             } else impulse {
                 bind _tN = (TurnIdx <- _nextIdx).OnWritten;
             };
             _updateActiveId;
+            _setActiveRowTurn;
         };
     });
     OnStart(OnlyHost=true, Trigger=_rebuild);

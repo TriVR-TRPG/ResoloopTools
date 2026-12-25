@@ -24,6 +24,7 @@ where {
     local _chrId: string;
     local _dx: float;
     local _dz: float;
+    local _ePx: string;
 
     _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
     _isOpen = not IsNull<Slot>(OpenEditorSlot);
@@ -53,8 +54,9 @@ where {
         if (EditorReqAction == 2) or (not IsNull<Slot>(OpenEditorSlot)) then impulse {
             _closeEditorHost;
         } else if (EditorReqAction == 1) and IsUnlocked and (not IsNull<Slot>(SelectedChrSlot)) and (not IsNull<Slot>(OffsetEditorTpl)) and (not IsNull<Slot>(FigureIsolatorTpl)) then impulse {
-            _masterFig <- SelectedChrSlot->~read<Slot>("TRPGChr/FigureSlot").Value;
-            _chrId <- SelectedChrSlot->~read<string>("TRPGChr/Id").Value;
+            _ePx <- if SelectedChrSlot->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _masterFig <- SelectedChrSlot->~read<Slot>(ConcatenateString(_ePx, "/FigureSlot")).Value;
+            _chrId <- SelectedChrSlot->~read<string>(ConcatenateString(_ePx, "/Id")).Value;
             if (not IsNull<Slot>(_masterFig)) and (_chrId != "") then impulse {
                 _resolveFigRoot;
                 _ed <- NullSlot;
@@ -121,12 +123,13 @@ where {
     // Shared fine-tune nudge helper (5mm step, XZ clamped to [-0.20, +0.20], Y strictly 0)
     _applyNudge = impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(OpenEditorChr)) then impulse {
-            _cur = Unpack_Float3(V=OpenEditorChr->~read<float3>("TRPGChr/FigureOffset").Value);
+            _ePx <- if OpenEditorChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            _cur = Unpack_Float3(V=OpenEditorChr->~read<float3>(ConcatenateString(_ePx, "/FigureOffset")).Value);
             _nxRaw = Cast_double_To_float(Input=Round_Double(N=(Cast_float_To_double(Input=_cur.X + _dx) * 1000.0d)) / 1000.0d);
             _nzRaw = Cast_double_To_float(Input=Round_Double(N=(Cast_float_To_double(Input=_cur.Z + _dz) * 1000.0d)) / 1000.0d);
             _nx = if _nxRaw < -0.20 then -0.20 else if _nxRaw > 0.20 then 0.20 else _nxRaw;
             _nz = if _nzRaw < -0.20 then -0.20 else if _nzRaw > 0.20 then 0.20 else _nzRaw;
-            OpenEditorChr->~write("TRPGChr/FigureOffset", Pack_Float3(X=_nx, Y=0.0, Z=_nz));
+            OpenEditorChr->~write(ConcatenateString(_ePx, "/FigureOffset"), Pack_Float3(X=_nx, Y=0.0, Z=_nz));
         };
     };
 
@@ -164,7 +167,8 @@ where {
     switch ~receive("Panel/Cmd.OffsetReset")
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(OpenEditorChr)) then impulse {
-            OpenEditorChr->~write("TRPGChr/FigureOffset", Pack_Float3(X=0.0, Y=0.0, Z=0.0));
+            _ePx <- if OpenEditorChr->~read<string>("TRPGChr/Id").FoundValue then "TRPGChr" else "TRPGChrVar";
+            OpenEditorChr->~write(ConcatenateString(_ePx, "/FigureOffset"), Pack_Float3(X=0.0, Y=0.0, Z=0.0));
         };
     };
 

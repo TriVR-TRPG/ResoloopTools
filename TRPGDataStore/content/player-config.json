@@ -1257,12 +1257,6 @@
                   "fields": {
                     "Sprite": "$component:pc_sprite_sm",
                     "NineSliceSizing": "FixedSize",
-                    "Tint": [
-                      0.16,
-                      0.3,
-                      0.36,
-                      1.0
-                    ],
                     "InteractionTarget": true
                   }
                 },
@@ -1401,12 +1395,6 @@
                   "fields": {
                     "Sprite": "$component:pc_sprite_sm",
                     "NineSliceSizing": "FixedSize",
-                    "Tint": [
-                      0.36,
-                      0.2,
-                      0.23,
-                      1.0
-                    ],
                     "InteractionTarget": true
                   }
                 },
@@ -1545,12 +1533,6 @@
                   "fields": {
                     "Sprite": "$component:pc_sprite_sm",
                     "NineSliceSizing": "FixedSize",
-                    "Tint": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "InteractionTarget": true
                   }
                 },
@@ -2069,12 +2051,6 @@
                           "fields": {
                             "Sprite": "$component:pc_sprite_sm",
                             "NineSliceSizing": "FixedSize",
-                            "Tint": [
-                              0.17,
-                              0.18,
-                              0.21,
-                              1.0
-                            ],
                             "InteractionTarget": true
                           }
                         },
@@ -2213,12 +2189,6 @@
                           "fields": {
                             "Sprite": "$component:pc_sprite_sm",
                             "NineSliceSizing": "FixedSize",
-                            "Tint": [
-                              0.14,
-                              0.32,
-                              0.17,
-                              1.0
-                            ],
                             "InteractionTarget": true
                           }
                         },
@@ -2356,12 +2326,6 @@
                           "fields": {
                             "Sprite": "$component:pc_sprite_sm",
                             "NineSliceSizing": "FixedSize",
-                            "Tint": [
-                              0.36,
-                              0.2,
-                              0.23,
-                              1.0
-                            ],
                             "InteractionTarget": true
                           }
                         },
@@ -2755,12 +2719,6 @@
                       "fields": {
                         "Sprite": "$component:pc_sprite_sm",
                         "NineSliceSizing": "FixedSize",
-                        "Tint": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "InteractionTarget": true
                       }
                     },
@@ -2887,12 +2845,6 @@
                       "fields": {
                         "Sprite": "$component:pc_sprite_sm",
                         "NineSliceSizing": "FixedSize",
-                        "Tint": [
-                          0.16,
-                          0.3,
-                          0.36,
-                          1.0
-                        ],
                         "InteractionTarget": true
                       }
                     },
@@ -4259,12 +4211,6 @@
                   "fields": {
                     "Sprite": "$component:pc_sprite_sm",
                     "NineSliceSizing": "FixedSize",
-                    "Tint": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "InteractionTarget": true
                   }
                 },
@@ -4411,12 +4357,6 @@
                   "fields": {
                     "Sprite": "$component:pc_sprite_sm",
                     "NineSliceSizing": "FixedSize",
-                    "Tint": [
-                      0.14,
-                      0.32,
-                      0.17,
-                      1.0
-                    ],
                     "InteractionTarget": true
                   }
                 },
@@ -4563,12 +4503,6 @@
                   "fields": {
                     "Sprite": "$component:pc_sprite_sm",
                     "NineSliceSizing": "FixedSize",
-                    "Tint": [
-                      0.36,
-                      0.2,
-                      0.23,
-                      1.0
-                    ],
                     "InteractionTarget": true
                   }
                 },
@@ -5111,12 +5045,6 @@
                   "fields": {
                     "Sprite": "$component:pc_sprite_sm",
                     "NineSliceSizing": "FixedSize",
-                    "Tint": [
-                      0.16,
-                      0.3,
-                      0.36,
-                      1.0
-                    ],
                     "InteractionTarget": true
                   }
                 },
