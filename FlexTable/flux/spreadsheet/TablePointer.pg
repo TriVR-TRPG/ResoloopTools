@@ -1,7 +1,7 @@
 // A single settings surface keeps the press captured as the pointer leaves a heading.
 module TablePointer
 in Control: FrooxEngine.UIX.Button element
-in Item: Slot element
+in Canvas: Slot element
 in Logic: Slot element
 in Columns: Slot element
 in Rows: Slot element
@@ -46,7 +46,7 @@ where {
     store ArmedSlot: Slot;
     store ArmedAt: double;
 
-    // The item origin is the Canvas center. Hit tests and guides use top-left coordinates.
+    // Convert to Canvas units before measuring from its upper-left corner.
     local Pointer: float3;
     Point = Unpack_Float3(V=Pointer);
     Panel = Unpack_Float2(V=PanelSize);
@@ -192,7 +192,7 @@ where {
 
     switch ButtonEvents(Button=ButtonControl->asDrivenGlobal)
     | Pressed Event |> impulse {
-        Pointer <- GlobalPointToLocal(Item,Event.GlobalPoint);
+        Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
         Hide;
         Dragging <- false;
         Resizing <- false;
@@ -215,7 +215,7 @@ where {
     }
     | Pressing Event |> impulse {
         If(Condition=SettingsOn and (Dragging or Resizing),OnTrue=impulse {
-            Pointer <- GlobalPointToLocal(Item,Event.GlobalPoint);
+            Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
             Axis <- DragAxis;
             CurrentList = if Axis == 1 then Columns else Rows;
             If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
@@ -272,7 +272,7 @@ where {
     }
     | HoverStay Event |> impulse {
         If(Condition=SettingsOn and Held == false and Dragging == false and Resizing == false,OnTrue=impulse {
-            Pointer <- GlobalPointToLocal(Item,Event.GlobalPoint);
+            Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
             Axis <- HeaderAxis;
             If(Condition=Axis > 0,OnTrue=impulse {
                 Scan;

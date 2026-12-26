@@ -195,9 +195,9 @@
           "mode": "source",
           "target": "$component:grid-pointer-button"
         },
-        "Item": {
+        "Canvas": {
           "mode": "source",
-          "target": "$slot:item"
+          "target": "$slot:canvas"
         },
         "Logic": {
           "mode": "source",

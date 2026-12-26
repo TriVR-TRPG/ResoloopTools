@@ -465,6 +465,7 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     ], dynamic=True),
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
+CANVAS["slot"]["scale"] = [0.001] * 3
 CELL_TEMPLATE = input_tile("cell-template", "Cell", DYNAMIC, None, dynamic=True, edit_gate=True, cell=True)
 for field in ("OffsetMin", "OffsetMax"):
     suffix = field.lower()
@@ -583,8 +584,8 @@ def main():
                               node("stage-columns", "Columns"), node("stage-rows", "Rows"),
                           ]),
                         ]), CANVAS, TEMPLATES],
-                       parent="Root", position=[0.0, 1.82, -1.56], scale=[0.00175] * 3,
-                       managedFields=[])}
+                       parent="Root", position=[0.0, 1.82, -1.56], scale=[1, 1, 1],
+                       managedFields=["scale"])}
     check_button_colors(document)
     dump(PROJECT / "content" / "spreadsheet.json", document)
     modules = []
@@ -613,7 +614,7 @@ def main():
         "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
     })
     add_module(modules, "TablePointer", {
-        "Control": "$component:grid-pointer-button", "Item": "$slot:item", "Logic": "$slot:logic",
+        "Control": "$component:grid-pointer-button", "Canvas": "$slot:canvas", "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Mode": "$member:mode.Value",
         "PanelSize": "$member:panel-size.Value",
         "Extent": "$member:extent.Value", "Held": "$member:grid-pointer-button.IsPressed",
