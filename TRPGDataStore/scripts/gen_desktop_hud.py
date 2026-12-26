@@ -1285,17 +1285,36 @@ def build_tpl_pnl_chr_row() -> dict:
                 "Ids",
                 components=[
                     {"key": "pcr_id_dv", "type": T_DV_STR, "fields": {"VariableName": "Row/Id", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "pcr_gid_dv", "type": T_DV_STR, "fields": {"VariableName": "Row/GrpId", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "pcr_slot_dv", "type": T_DR_SLOT, "fields": {"VariableName": "Row/DataSlot", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "pcr_on_dv", "type": T_DV_BOOL, "fields": {"VariableName": "Row/IsOn", "Value": False, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "pcr_sel_dv", "type": T_DV_BOOL, "fields": {"VariableName": "Row/IsSel", "Value": False, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "pcr_has_vf", "type": T_VF_BOOL, "initialFields": {"Value": False}},
                     {"key": "pcr_has_eq", "type": T_EQ_STR, "fields": {"TargetValue": "$member:pcr_id_dv.Value", "Reference": "", "Invert": True, "Target": "$member:pcr_has_vf.Value"}},
+                    {"key": "pcr_ghas_vf", "type": T_VF_BOOL, "initialFields": {"Value": False}},
+                    {"key": "pcr_ghas_eq", "type": T_EQ_STR, "fields": {"TargetValue": "$member:pcr_gid_dv.Value", "Reference": "", "Invert": True, "Target": "$member:pcr_ghas_vf.Value"}},
                 ],
             ),
             make_byid_val_slot("pcr_b_name", "Name", "pcr_name", T_VF_STR, T_DVV_STR, "Character", "$member:pcr_id_dv.Value", "$member:pcr_has_vf.Value", "Name"),
             make_byid_val_slot("pcr_b_hide", "HideName", "pcr_hide", T_VF_BOOL, T_DVV_BOOL, False, "$member:pcr_id_dv.Value", "$member:pcr_has_vf.Value", "HideName"),
             make_byid_val_slot("pcr_b_col", "Color", "pcr_col", T_VF_COL, T_DVV_COL, C_ACCENT, "$member:pcr_id_dv.Value", "$member:pcr_has_vf.Value", "Color"),
             make_byid_val_slot("pcr_b_vis", "Vis", "pcr_vis", T_VF_INT, T_DVV_INT, 0, "$member:pcr_id_dv.Value", "$member:pcr_has_vf.Value", "Visibility"),
+            make_byid_val_slot("pcr_b_eicon", "EffIcon", "pcr_eicon", T_VF_STR, T_DVV_STR, "", "$member:pcr_id_dv.Value", "$member:pcr_has_vf.Value", "EffIconId"),
+            make_node(
+                "pcr_b_icon_tex",
+                "ChrIconTex",
+                components=[
+                    {"key": "pcr_eicon_has_vf", "type": T_VF_BOOL, "initialFields": {"Value": False}},
+                    {"key": "pcr_eicon_has_eq", "type": T_EQ_STR, "fields": {"TargetValue": "$member:pcr_eicon_vf.Value", "Reference": "", "Invert": True, "Target": "$member:pcr_eicon_has_vf.Value"}},
+                    {"key": "pcr_icon_drv", "type": T_DRV_TEX, "fields": {"Target": "$member:pcr_icon_raw.Texture"}},
+                    {"key": "pcr_icon_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:pcr_eicon_vf.Value"], "Text": "$member:pcr_icon_drv.VariableName"}},
+                    {"key": "pcr_icon_gate", "type": T_BOOL_DRV_STR, "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Image", "TargetField": "$member:pcr_icon_fmt.Format"}},
+                    {"key": "pcr_icon_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:pcr_eicon_has_vf.Value", "Target": "$member:pcr_icon_gate.State", "WriteBack": False}},
+                    {"key": "pcr_icon_vis_eq", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:pcr_icon_raw.Texture", "Invert": True, "Target": "$slot-member:pcr_icon_raw_slot.IsActive"}},
+                ],
+            ),
+            make_byid_val_slot("pcr_b_gname", "GrpName", "pcr_gname", T_VF_STR, T_DVV_STR, "", "$member:pcr_gid_dv.Value", "$member:pcr_ghas_vf.Value", "Name"),
+            make_byid_val_slot("pcr_b_gcol", "GrpColor", "pcr_gcol", T_VF_COL, T_DVV_COL, C_TEXT_SUB, "$member:pcr_gid_dv.Value", "$member:pcr_ghas_vf.Value", "Color"),
             make_node(
                 "pcr_logic",
                 "Logic",
@@ -1305,6 +1324,9 @@ def build_tpl_pnl_chr_row() -> dict:
                     {"key": "pcr_nm_drv", "type": T_BOOL_DRV_STR, "fields": {"TrueValue": "???", "FalseValue": "Character", "TargetField": "$member:pcr_sel_txt.Content"}},
                     {"key": "pcr_nm_fv", "type": T_VAL_COPY_STR, "fields": {"Source": "$member:pcr_name_vf.Value", "Target": "$member:pcr_nm_drv.FalseValue", "WriteBack": False}},
                     {"key": "pcr_nm_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:pcr_mask_vf.Value", "Target": "$member:pcr_nm_drv.State", "WriteBack": False}},
+                    {"key": "pcr_grp_txt_cp", "type": T_VAL_COPY_STR, "fields": {"Source": "$member:pcr_gname_vf.Value", "Target": "$member:pcr_grp_txt.Content", "WriteBack": False}},
+                    {"key": "pcr_grp_col_cp", "type": T_VAL_COPY_COL, "fields": {"Source": "$member:pcr_gcol_vf.Value", "Target": "$member:pcr_grp_txt.Color", "WriteBack": False}},
+                    {"key": "pcr_grp_act_eq", "type": T_EQ_STR, "fields": {"TargetValue": "$member:pcr_gname_vf.Value", "Reference": "", "Invert": True, "Target": "$slot-member:pcr_grp_slot.IsActive"}},
                     {"key": "pcr_pub_vf", "type": T_VF_BOOL, "initialFields": {"Value": True}},
                     {"key": "pcr_pub_eq", "type": T_EQ_INT, "fields": {"TargetValue": "$member:pcr_vis_vf.Value", "Reference": 0, "Target": "$member:pcr_pub_vf.Value"}},
                     {"key": "pcr_vis_cond", "type": T_MULTI_BOOL, "fields": {"Mode": "Any", "Target": "$slot-member:tpl_pnl_chr_row.IsActive", "Conditions": [{"Field": "$member:pcr_pub_vf.Value"}, {"Field": "$member:w_is_gm_vf.Value"}]}},
@@ -1322,6 +1344,75 @@ def build_tpl_pnl_chr_row() -> dict:
         ],
     )
 
+    sel_btn = make_node(
+        "pcr_sel",
+        "BtnSelect",
+        components=[
+            make_rect("pcr_sel_rect"),
+            {"key": "pcr_sel_le", "type": T_LAYOUT_ELEM, "fields": {"FlexibleWidth": 1.0, "MinHeight": 44.0, "PreferredHeight": 44.0}},
+            make_panel_image("pcr_sel_img", None, sprite_key="sprite_panel_sm", interaction_target=True),
+            {"key": "pcr_sel_btn", "type": T_BUTTON, "fields": {"ColorDrivers": [make_color_driver("pcr_sel_img")]}},
+            {"key": "pcr_sel_hlay", "type": T_HLAYOUT, "fields": {"PaddingTop": 4.0, "PaddingBottom": 4.0, "PaddingLeft": 5.0, "PaddingRight": 6.0, "Spacing": 6.0, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+            {"key": "pcr_sel_set_id", "type": T_BTN_VAL_STR, "fields": {"TargetValue": "$member:sh_act_str_vf.Value"}},
+            {"key": "pcr_sel_set_id_cp", "type": T_VAL_COPY_STR, "fields": {"Source": "$member:pcr_id_dv.Value", "Target": "$member:pcr_sel_set_id.SetValue", "WriteBack": False}},
+            {"key": "pcr_sel_set_sl", "type": T_BTN_REF_SLOT, "fields": {"TargetReference": "$member:sh_act_slot_rf.Reference"}},
+            {"key": "pcr_sel_set_sl_cp", "type": T_REF_COPY_SLOT, "fields": {"Source": "$member:pcr_slot_dv.Reference", "Target": "$member:pcr_sel_set_sl.SetReference", "WriteBack": False}},
+            {"key": "pcr_sel_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:root", "PressedTag": "Hud/Act.SelectChr", "ExcludeDisabled": False}},
+        ],
+        children=[
+            make_node(
+                "pcr_icon_frame",
+                "IconFrame",
+                components=[
+                    make_rect("pcr_icon_rect"),
+                    {"key": "pcr_icon_le", "type": T_LAYOUT_ELEM, "fields": {"MinWidth": 36.0, "PreferredWidth": 36.0}},
+                    make_panel_image("pcr_icon_bg", [0.06, 0.08, 0.12, 0.92], sprite_key="sprite_panel_sm", interaction_target=False),
+                ],
+                children=[
+                    make_node(
+                        "pcr_icon_raw_slot",
+                        "IconRaw",
+                        managed_fields=["position", "rotation", "scale"],
+                        components=[
+                            make_rect("pcr_icon_raw_rect", offset_min=(2.0, 2.0), offset_max=(-2.0, -2.0)),
+                            {"key": "pcr_icon_raw", "type": T_RAW_IMAGE, "fields": {"Tint": [1.0, 1.0, 1.0, 1.0], "PreserveAspect": True, "InteractionTarget": False}},
+                        ],
+                    ),
+                ],
+            ),
+            make_node(
+                "pcr_meta",
+                "MetaCol",
+                components=[
+                    make_rect("pcr_meta_rect"),
+                    {"key": "pcr_meta_le", "type": T_LAYOUT_ELEM, "fields": {"FlexibleWidth": 1.0}},
+                    {"key": "pcr_meta_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 1.0, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                ],
+                children=[
+                    make_node(
+                        "pcr_sel_lbl",
+                        "Label",
+                        components=[
+                            make_rect("pcr_sel_lbl_rect"),
+                            {"key": "pcr_sel_lbl_le", "type": T_LAYOUT_ELEM, "fields": {"MinHeight": 20.0, "PreferredHeight": 20.0}},
+                            make_panel_text("pcr_sel_txt", "Character", size=13.5, color=C_TEXT_MAIN, h_align="Left", auto_size_x=True, auto_size_min=9.0),
+                        ],
+                    ),
+                    make_node(
+                        "pcr_grp_slot",
+                        "Group",
+                        managed_fields=["position", "rotation", "scale"],
+                        components=[
+                            make_rect("pcr_grp_rect"),
+                            {"key": "pcr_grp_le", "type": T_LAYOUT_ELEM, "fields": {"MinHeight": 14.0, "PreferredHeight": 14.0}},
+                            make_panel_text("pcr_grp_txt", "", size=10.5, color=C_TEXT_SUB, h_align="Left", auto_size_x=True, auto_size_min=8.0),
+                        ],
+                    ),
+                ],
+            ),
+        ],
+    )
+
     return make_node(
         "tpl_pnl_chr_row",
         "TplPnlChrRow",
@@ -1330,13 +1421,13 @@ def build_tpl_pnl_chr_row() -> dict:
         components=[
             {"key": "pcr_space", "type": T_DV_SPACE, "fields": {"SpaceName": "Row", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
             make_rect("pcr_rect"),
-            {"key": "pcr_le", "type": T_LAYOUT_ELEM, "fields": {"MinHeight": 36.0, "PreferredHeight": 36.0}},
+            {"key": "pcr_le", "type": T_LAYOUT_ELEM, "fields": {"MinHeight": 44.0, "PreferredHeight": 44.0}},
             {"key": "pcr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4.0, "ForceExpandWidth": False, "ForceExpandHeight": True}},
         ],
         children=[
             make_node("pcr_acc", "Accent", components=[make_rect("pcr_acc_rect"), {"key": "pcr_acc_le", "type": T_LAYOUT_ELEM, "fields": {"MinWidth": 4.0, "PreferredWidth": 4.0}}, make_panel_image("pcr_acc_img", C_ACCENT, sprite_key="sprite_panel_sm", interaction_target=False)]),
             make_panel_button(
-                "pcr_tog", "BtnToggle", "OFF", flex_w=0.0, min_w=46.0, min_h=36.0, font_size=13.0, text_key="pcr_tog_txt", drive_base_color=True,
+                "pcr_tog", "BtnToggle", "OFF", flex_w=0.0, min_w=46.0, min_h=44.0, font_size=13.0, text_key="pcr_tog_txt", drive_base_color=True,
                 extra_comps=[
                     {"key": "pcr_tog_set_id", "type": T_BTN_VAL_STR, "fields": {"TargetValue": "$member:sh_act_str_vf.Value"}},
                     {"key": "pcr_tog_set_id_cp", "type": T_VAL_COPY_STR, "fields": {"Source": "$member:pcr_id_dv.Value", "Target": "$member:pcr_tog_set_id.SetValue", "WriteBack": False}},
@@ -1345,18 +1436,9 @@ def build_tpl_pnl_chr_row() -> dict:
                     {"key": "pcr_tog_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:root", "PressedTag": "Hud/Act.ToggleChr", "ExcludeDisabled": False}},
                 ],
             ),
+            sel_btn,
             make_panel_button(
-                "pcr_sel", "BtnSelect", "Character", flex_w=1.0, min_h=36.0, font_size=14.5, text_key="pcr_sel_txt", drive_base_color=True,
-                extra_comps=[
-                    {"key": "pcr_sel_set_id", "type": T_BTN_VAL_STR, "fields": {"TargetValue": "$member:sh_act_str_vf.Value"}},
-                    {"key": "pcr_sel_set_id_cp", "type": T_VAL_COPY_STR, "fields": {"Source": "$member:pcr_id_dv.Value", "Target": "$member:pcr_sel_set_id.SetValue", "WriteBack": False}},
-                    {"key": "pcr_sel_set_sl", "type": T_BTN_REF_SLOT, "fields": {"TargetReference": "$member:sh_act_slot_rf.Reference"}},
-                    {"key": "pcr_sel_set_sl_cp", "type": T_REF_COPY_SLOT, "fields": {"Source": "$member:pcr_slot_dv.Reference", "Target": "$member:pcr_sel_set_sl.SetReference", "WriteBack": False}},
-                    {"key": "pcr_sel_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:root", "PressedTag": "Hud/Act.SelectChr", "ExcludeDisabled": False}},
-                ],
-            ),
-            make_panel_button(
-                "pcr_up", "BtnUp", "▲", bg_color=P_BTN_NORM, flex_w=0.0, min_w=28.0, min_h=36.0, font_size=12.0, managed_fields=["position", "rotation", "scale"],
+                "pcr_up", "BtnUp", "▲", bg_color=P_BTN_NORM, flex_w=0.0, min_w=28.0, min_h=44.0, font_size=12.0, managed_fields=["position", "rotation", "scale"],
                 extra_comps=[
                     {"key": "pcr_up_set_id", "type": T_BTN_VAL_STR, "fields": {"TargetValue": "$member:sh_act_str_vf.Value"}},
                     {"key": "pcr_up_set_id_cp", "type": T_VAL_COPY_STR, "fields": {"Source": "$member:pcr_id_dv.Value", "Target": "$member:pcr_up_set_id.SetValue", "WriteBack": False}},
@@ -1364,7 +1446,7 @@ def build_tpl_pnl_chr_row() -> dict:
                 ],
             ),
             make_panel_button(
-                "pcr_dn", "BtnDown", "▼", bg_color=P_BTN_NORM, flex_w=0.0, min_w=28.0, min_h=36.0, font_size=12.0, managed_fields=["position", "rotation", "scale"],
+                "pcr_dn", "BtnDown", "▼", bg_color=P_BTN_NORM, flex_w=0.0, min_w=28.0, min_h=44.0, font_size=12.0, managed_fields=["position", "rotation", "scale"],
                 extra_comps=[
                     {"key": "pcr_dn_set_id", "type": T_BTN_VAL_STR, "fields": {"TargetValue": "$member:sh_act_str_vf.Value"}},
                     {"key": "pcr_dn_set_id_cp", "type": T_VAL_COPY_STR, "fields": {"Source": "$member:pcr_id_dv.Value", "Target": "$member:pcr_dn_set_id.SetValue", "WriteBack": False}},
