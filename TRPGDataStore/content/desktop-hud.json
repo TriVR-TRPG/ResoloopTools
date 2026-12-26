@@ -826,13 +826,15 @@
               "key": "drv_anchor_scale",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
               "fields": {
+                "Drives": [
+                  "$slot-member:hud_anchor.Scale"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   1.0,
                   1.0,
                   1.0
-                ],
-                "Drives": [
-                  "$slot-member:hud_anchor.Scale"
                 ]
               }
             }
@@ -848,12 +850,14 @@
               "key": "drv_canvas_size",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
               "fields": {
+                "Drives": [
+                  "$member:hud_canvas.Size"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   1920.0,
                   1080.0
-                ],
-                "Drives": [
-                  "$member:hud_canvas.Size"
                 ]
               }
             }
@@ -869,13 +873,15 @@
               "key": "drv_plane_scale",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
               "fields": {
+                "Drives": [
+                  "$slot-member:hud_plane.Scale"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.00078151,
                   0.00078151,
                   0.00078151
-                ],
-                "Drives": [
-                  "$slot-member:hud_plane.Scale"
                 ]
               }
             }
@@ -891,10 +897,12 @@
               "key": "drv_plane_active",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": true,
                 "Drives": [
                   "$slot-member:hud_plane.IsActive"
                 ]
+              },
+              "initialFields": {
+                "Value": true
               }
             }
           ]
@@ -909,10 +917,12 @@
               "key": "drv_pau_enabled",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": true,
                 "Drives": [
                   "$member:pau_hud.Enabled"
                 ]
+              },
+              "initialFields": {
+                "Value": true
               }
             }
           ]
@@ -927,10 +937,12 @@
               "key": "drv_catcher_active",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": false,
                 "Drives": [
                   "$slot-member:hud_focus_catcher.IsActive"
                 ]
+              },
+              "initialFields": {
+                "Value": false
               }
             }
           ]
@@ -945,10 +957,12 @@
               "key": "drv_help_act",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": true,
                 "Drives": [
                   "$slot-member:hud_help_panel.IsActive"
                 ]
+              },
+              "initialFields": {
+                "Value": true
               }
             }
           ]
@@ -963,13 +977,15 @@
               "key": "drv_help_off",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
               "fields": {
-                "Value": [
-                  -24.0,
-                  24.0
-                ],
                 "Drives": [
                   "$member:hud_help_rect.OffsetMin",
                   "$member:hud_help_rect.OffsetMax"
+                ]
+              },
+              "initialFields": {
+                "Value": [
+                  -24.0,
+                  24.0
                 ]
               }
             }
@@ -985,10 +1001,12 @@
               "key": "drv_help_txt",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "Ctrl+Shift+左クリック : HUDフォーカス",
                 "Drives": [
                   "$member:hud_help_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "Ctrl+Shift+左クリック : HUDフォーカス"
               }
             }
           ]
@@ -1003,14 +1021,16 @@
               "key": "drv_help_tcol",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:hud_help_txt.Color"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.8,
                   0.86,
                   0.94,
                   1.0
-                ],
-                "Drives": [
-                  "$member:hud_help_txt.Color"
                 ]
               }
             }
@@ -1026,14 +1046,16 @@
               "key": "drv_help_on_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_help_on_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.16,
                   0.4,
                   0.54,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_help_on_btn.BaseColor"
                 ]
               }
             }
@@ -1049,14 +1071,16 @@
               "key": "drv_help_off_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_help_off_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_help_off_btn.BaseColor"
                 ]
               }
             }
@@ -1072,12 +1096,14 @@
               "key": "drv_dock_amin",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
               "fields": {
+                "Drives": [
+                  "$member:hud_dock_rect.AnchorMin"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.0,
                   1.0
-                ],
-                "Drives": [
-                  "$member:hud_dock_rect.AnchorMin"
                 ]
               }
             }
@@ -1093,12 +1119,14 @@
               "key": "drv_dock_amax",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
               "fields": {
+                "Drives": [
+                  "$member:hud_dock_rect.AnchorMax"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.0,
                   1.0
-                ],
-                "Drives": [
-                  "$member:hud_dock_rect.AnchorMax"
                 ]
               }
             }
@@ -1114,12 +1142,14 @@
               "key": "drv_dock_piv",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
               "fields": {
+                "Drives": [
+                  "$member:hud_dock_rect.Pivot"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.0,
                   1.0
-                ],
-                "Drives": [
-                  "$member:hud_dock_rect.Pivot"
                 ]
               }
             }
@@ -1135,12 +1165,14 @@
               "key": "drv_dock_omin",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
               "fields": {
+                "Drives": [
+                  "$member:hud_dock_rect.OffsetMin"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   24.0,
                   -24.0
-                ],
-                "Drives": [
-                  "$member:hud_dock_rect.OffsetMin"
                 ]
               }
             }
@@ -1156,12 +1188,14 @@
               "key": "drv_dock_omax",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
               "fields": {
+                "Drives": [
+                  "$member:hud_dock_rect.OffsetMax"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   276.0,
                   -24.0
-                ],
-                "Drives": [
-                  "$member:hud_dock_rect.OffsetMax"
                 ]
               }
             }
@@ -1177,13 +1211,15 @@
               "key": "drv_dock_scale",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
               "fields": {
+                "Drives": [
+                  "$slot-member:hud_dock.Scale"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   1.0,
                   1.0,
                   1.0
-                ],
-                "Drives": [
-                  "$slot-member:hud_dock.Scale"
                 ]
               }
             }
@@ -1199,10 +1235,12 @@
               "key": "drv_sc_txt",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "100%",
                 "Drives": [
                   "$member:cfg_sc_val_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "100%"
               }
             }
           ]
@@ -1217,14 +1255,16 @@
               "key": "drv_scp0_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_sc_p0_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_sc_p0_btn.BaseColor"
                 ]
               }
             }
@@ -1240,14 +1280,16 @@
               "key": "drv_scp1_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_sc_p1_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.16,
                   0.4,
                   0.54,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_sc_p1_btn.BaseColor"
                 ]
               }
             }
@@ -1263,14 +1305,16 @@
               "key": "drv_scp2_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_sc_p2_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_sc_p2_btn.BaseColor"
                 ]
               }
             }
@@ -1286,14 +1330,16 @@
               "key": "drv_scp3_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_sc_p3_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_sc_p3_btn.BaseColor"
                 ]
               }
             }
@@ -1309,10 +1355,12 @@
               "key": "drv_pnl_cnt",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "HUD表示中: 0キャラ",
                 "Drives": [
                   "$member:cfg_cnt_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "HUD表示中: 0キャラ"
               }
             }
           ]
@@ -1327,10 +1375,12 @@
               "key": "drv_pnl_rtitle",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "左からキャラを選択",
                 "Drives": [
                   "$member:pnl_right_title_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "左からキャラを選択"
               }
             }
           ]
@@ -1345,10 +1395,12 @@
               "key": "drv_ed_act",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": false,
                 "Drives": [
                   "$slot-member:cfg_ed_body.IsActive"
                 ]
+              },
+              "initialFields": {
+                "Value": false
               }
             }
           ]
@@ -1363,10 +1415,12 @@
               "key": "drv_ed_title",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "右上の「設定」で項目カスタマイズ",
                 "Drives": [
                   "$member:cfg_ed_title_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "右上の「設定」で項目カスタマイズ"
               }
             }
           ]
@@ -1381,10 +1435,12 @@
               "key": "drv_ed_bar_act",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": true,
                 "Drives": [
                   "$slot-member:btn_ed_st_0.IsActive"
                 ]
+              },
+              "initialFields": {
+                "Value": true
               }
             }
           ]
@@ -1399,10 +1455,12 @@
               "key": "drv_ed_bool_act",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": false,
                 "Drives": [
                   "$slot-member:cfg_ed_bool_row.IsActive"
                 ]
+              },
+              "initialFields": {
+                "Value": false
               }
             }
           ]
@@ -1417,14 +1475,16 @@
               "key": "drv_ed_st0",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_st_0_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_st_0_btn.BaseColor"
                 ]
               }
             }
@@ -1440,14 +1500,16 @@
               "key": "drv_ed_st1",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_st_1_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_st_1_btn.BaseColor"
                 ]
               }
             }
@@ -1463,14 +1525,16 @@
               "key": "drv_ed_st2",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_st_2_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_st_2_btn.BaseColor"
                 ]
               }
             }
@@ -1486,14 +1550,16 @@
               "key": "drv_ed_sz0",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_sz_0_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_sz_0_btn.BaseColor"
                 ]
               }
             }
@@ -1509,14 +1575,16 @@
               "key": "drv_ed_sz1",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_sz_1_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.16,
                   0.4,
                   0.54,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_sz_1_btn.BaseColor"
                 ]
               }
             }
@@ -1532,14 +1600,16 @@
               "key": "drv_ed_sz2",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_sz_2_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_sz_2_btn.BaseColor"
                 ]
               }
             }
@@ -1555,14 +1625,16 @@
               "key": "drv_ed_lbl_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_lbl_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.14,
                   0.48,
                   0.3,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_lbl_btn.BaseColor"
                 ]
               }
             }
@@ -1578,10 +1650,12 @@
               "key": "drv_ed_lbl_txt",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "ラベル: 表示",
                 "Drives": [
                   "$member:btn_ed_lbl_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "ラベル: 表示"
               }
             }
           ]
@@ -1596,14 +1670,16 @@
               "key": "drv_ed_he_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_he_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_he_btn.BaseColor"
                 ]
               }
             }
@@ -1619,10 +1695,12 @@
               "key": "drv_ed_he_txt",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "空/0/偽で非表示: OFF",
                 "Drives": [
                   "$member:btn_ed_he_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "空/0/偽で非表示: OFF"
               }
             }
           ]
@@ -1637,14 +1715,16 @@
               "key": "drv_ed_usc_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_ed_usc_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_ed_usc_btn.BaseColor"
                 ]
               }
             }
@@ -1660,10 +1740,12 @@
               "key": "drv_ed_usc_txt",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "状態カラー上書き: OFF",
                 "Drives": [
                   "$member:btn_ed_usc_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "状態カラー上書き: OFF"
               }
             }
           ]
@@ -1678,10 +1760,12 @@
               "key": "drv_ed_col0",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "自動",
                 "Drives": [
                   "$member:btn_ed_col_0_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "自動"
               }
             }
           ]
@@ -1696,10 +1780,12 @@
               "key": "drv_ed_col1",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "緑",
                 "Drives": [
                   "$member:btn_ed_col_1_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "緑"
               }
             }
           ]
@@ -1714,10 +1800,12 @@
               "key": "drv_ed_col2",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "青",
                 "Drives": [
                   "$member:btn_ed_col_2_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "青"
               }
             }
           ]
@@ -1732,10 +1820,12 @@
               "key": "drv_ed_col3",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "紫",
                 "Drives": [
                   "$member:btn_ed_col_3_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "紫"
               }
             }
           ]
@@ -1750,10 +1840,12 @@
               "key": "drv_ed_col4",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "赤",
                 "Drives": [
                   "$member:btn_ed_col_4_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "赤"
               }
             }
           ]
@@ -1768,10 +1860,12 @@
               "key": "drv_ed_col5",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "橙",
                 "Drives": [
                   "$member:btn_ed_col_5_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "橙"
               }
             }
           ]
@@ -1786,10 +1880,12 @@
               "key": "drv_ed_col6",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "黄",
                 "Drives": [
                   "$member:btn_ed_col_6_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "黄"
               }
             }
           ]
@@ -1804,10 +1900,12 @@
               "key": "drv_ed_col7",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "水",
                 "Drives": [
                   "$member:btn_ed_col_7_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "水"
               }
             }
           ]
@@ -1822,10 +1920,12 @@
               "key": "drv_ed_col8",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
               "fields": {
-                "Value": "灰",
                 "Drives": [
                   "$member:btn_ed_col_8_txt.Content"
                 ]
+              },
+              "initialFields": {
+                "Value": "灰"
               }
             }
           ]
@@ -1840,14 +1940,16 @@
               "key": "drv_cor0_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_cor_0_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_cor_0_btn.BaseColor"
                 ]
               }
             }
@@ -1863,14 +1965,16 @@
               "key": "drv_cor1_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_cor_1_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_cor_1_btn.BaseColor"
                 ]
               }
             }
@@ -1886,14 +1990,16 @@
               "key": "drv_cor2_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_cor_2_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_cor_2_btn.BaseColor"
                 ]
               }
             }
@@ -1909,14 +2015,16 @@
               "key": "drv_cor3_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_cor_3_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_cor_3_btn.BaseColor"
                 ]
               }
             }
@@ -1932,14 +2040,16 @@
               "key": "drv_cor4_col",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
               "fields": {
+                "Drives": [
+                  "$member:btn_cor_4_btn.BaseColor"
+                ]
+              },
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.2,
                   0.28,
                   1.0
-                ],
-                "Drives": [
-                  "$member:btn_cor_4_btn.BaseColor"
                 ]
               }
             }
@@ -3375,24 +3485,28 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Card/ChrId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tc_grp_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Card/GrpId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tc_chr_slot_dv",
@@ -3478,11 +3592,13 @@
                       "key": "tc_chr_name_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_name_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3530,11 +3646,13 @@
                       "key": "tc_chr_hide_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_hide_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3592,11 +3710,13 @@
                       "key": "tc_chr_col_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_col_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3644,11 +3764,13 @@
                       "key": "tc_chr_turn_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_turn_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3696,11 +3818,13 @@
                       "key": "tc_chr_has_sc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_has_sc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3758,11 +3882,13 @@
                       "key": "tc_chr_sc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_sc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3810,11 +3936,13 @@
                       "key": "tc_chr_var_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_var_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3862,11 +3990,13 @@
                       "key": "tc_chr_vis_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_vis_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3914,11 +4044,13 @@
                       "key": "tc_chr_eicon_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_chr_eicon_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -3975,11 +4107,13 @@
                       "key": "tc_icon_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_eicon_vf.Value"
                         ],
                         "Text": "$member:tc_icon_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -4036,11 +4170,13 @@
                       "key": "tc_grp_name_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_grp_id_dv.Value"
                         ],
                         "Text": "$member:tc_grp_name_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -4098,11 +4234,13 @@
                       "key": "tc_grp_col_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_grp_id_dv.Value"
                         ],
                         "Text": "$member:tc_grp_col_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -4150,11 +4288,13 @@
                       "key": "tc_uname_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_uname_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -4202,11 +4342,13 @@
                       "key": "tc_uicon_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tc_chr_id_dv.Value"
                         ],
                         "Text": "$member:tc_uicon_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -4263,12 +4405,14 @@
                       "key": "tc_drv_active",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": true,
                         "Drives": [
                           "$member:tc_bg_img.Enabled",
                           "$slot-member:tc_accent.IsActive",
                           "$slot-member:tc_body.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": true
                       }
                     }
                   ]
@@ -4283,10 +4427,12 @@
                       "key": "tc_drv_hidden",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$member:tc_ign.Enabled"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -4301,14 +4447,16 @@
                       "key": "tc_drv_frame_col",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tc_accent_img.Tint"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.38,
                           0.82,
                           0.98,
                           0.55
-                        ],
-                        "Drives": [
-                          "$member:tc_accent_img.Tint"
                         ]
                       }
                     }
@@ -4324,14 +4472,16 @@
                       "key": "tc_drv_card_bg",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tc_bg_img.Tint"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.04,
                           0.06,
                           0.1,
                           0.34
-                        ],
-                        "Drives": [
-                          "$member:tc_bg_img.Tint"
                         ]
                       }
                     }
@@ -4347,10 +4497,12 @@
                       "key": "tc_drv_disp_name",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
                       "fields": {
-                        "Value": "未選択",
                         "Drives": [
                           "$member:tc_name_txt.Content"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": "未選択"
                       }
                     }
                   ]
@@ -4365,10 +4517,12 @@
                       "key": "tc_drv_disp_sub",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
                       "fields": {
-                        "Value": "TRPG",
                         "Drives": [
                           "$member:tc_sub_txt.Content"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": "TRPG"
                       }
                     }
                   ]
@@ -4383,10 +4537,12 @@
                       "key": "tc_drv_sub_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": true,
                         "Drives": [
                           "$slot-member:tc_sub_slot.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": true
                       }
                     }
                   ]
@@ -4401,14 +4557,16 @@
                       "key": "tc_drv_disp_sub_col",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tc_sub_txt.Color"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.74,
                           0.8,
                           0.9,
                           1.0
-                        ],
-                        "Drives": [
-                          "$member:tc_sub_txt.Color"
                         ]
                       }
                     }
@@ -4424,10 +4582,12 @@
                       "key": "tc_drv_icon_init",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
                       "fields": {
-                        "Value": "★",
                         "Drives": [
                           "$member:tc_icon_ph_txt.Content"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": "★"
                       }
                     }
                   ]
@@ -4442,10 +4602,12 @@
                       "key": "tc_drv_turn_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$slot-member:tc_turn_slot.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -4460,10 +4622,12 @@
                       "key": "tc_drv_turn_txt",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
                       "fields": {
-                        "Value": "−",
                         "Drives": [
                           "$member:tc_turn_txt.Content"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": "−"
                       }
                     }
                   ]
@@ -4478,14 +4642,16 @@
                       "key": "tc_drv_turn_bg",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tc_turn_btn.BaseColor"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.16,
                           0.2,
                           0.28,
                           0.42
-                        ],
-                        "Drives": [
-                          "$member:tc_turn_btn.BaseColor"
                         ]
                       }
                     }
@@ -4501,14 +4667,16 @@
                       "key": "tc_drv_turn_fg",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tc_turn_txt.Color"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.96,
                           0.97,
                           1.0,
                           1.0
-                        ],
-                        "Drives": [
-                          "$member:tc_turn_txt.Color"
                         ]
                       }
                     }
@@ -4524,10 +4692,12 @@
                       "key": "tc_drv_urow_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$slot-member:tc_user_row.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -4542,11 +4712,13 @@
                       "key": "tc_drv_uicon_frm_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": true,
                         "Drives": [
                           "$member:tc_uicon_border.Enabled",
                           "$member:tc_uicon_bg.Enabled"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": true
                       }
                     }
                   ]
@@ -4561,10 +4733,12 @@
                       "key": "tc_drv_uicon_raw_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$slot-member:tc_uicon_raw_slot.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -4579,10 +4753,12 @@
                       "key": "tc_drv_uname_txt",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
                       "fields": {
-                        "Value": "",
                         "Drives": [
                           "$member:tc_uname_txt.Content"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": ""
                       }
                     }
                   ]
@@ -5469,36 +5645,42 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/Id",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tb_sg_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/SgId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tb_chr_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/ChrId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tb_slot_dv",
@@ -5673,11 +5855,13 @@
                       "key": "tb_self_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_self_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -5725,11 +5909,13 @@
                       "key": "tb_sg_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_sg_id_dv.Value"
                         ],
                         "Text": "$member:tb_sg_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -5880,11 +6066,13 @@
                       "key": "tb_chr_hsc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_chr_id_dv.Value"
                         ],
                         "Text": "$member:tb_chr_hsc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -5942,11 +6130,13 @@
                       "key": "tb_chr_sc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_chr_id_dv.Value"
                         ],
                         "Text": "$member:tb_chr_sc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -5994,11 +6184,13 @@
                       "key": "tb_name_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_name_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -6046,11 +6238,13 @@
                       "key": "tb_vtxt_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_vtxt_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -6098,11 +6292,13 @@
                       "key": "tb_ival_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_ival_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -6150,11 +6346,13 @@
                       "key": "tb_imax_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_imax_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -6202,11 +6400,13 @@
                       "key": "tb_fval_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_fval_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -6254,11 +6454,13 @@
                       "key": "tb_fmax_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_fmax_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -6306,11 +6508,13 @@
                       "key": "tb_smax_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tb_id_dv.Value"
                         ],
                         "Text": "$member:tb_smax_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -6377,10 +6581,12 @@
                       "key": "tb_drv_row_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": true,
                         "Drives": [
                           "$slot-member:tb_visual.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": true
                       }
                     }
                   ]
@@ -6395,10 +6601,12 @@
                       "key": "tb_drv_row_hid",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$member:tb_ign.Enabled"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -6413,10 +6621,12 @@
                       "key": "tb_drv_ops_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$slot-member:tb_ops.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -6431,12 +6641,14 @@
                       "key": "tb_drv_fill_max",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
                       "fields": {
+                        "Drives": [
+                          "$member:tb_fill_rect.AnchorMax"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           1.0,
                           1.0
-                        ],
-                        "Drives": [
-                          "$member:tb_fill_rect.AnchorMax"
                         ]
                       }
                     }
@@ -6452,14 +6664,16 @@
                       "key": "tb_drv_fill_col",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tb_fill_img.Tint"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.16,
                           0.62,
                           0.3,
                           0.55
-                        ],
-                        "Drives": [
-                          "$member:tb_fill_img.Tint"
                         ]
                       }
                     }
@@ -6475,11 +6689,13 @@
                       "key": "tb_drv_row_h",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
                       "fields": {
-                        "Value": 24.0,
                         "Drives": [
                           "$member:tb_row_le.MinHeight",
                           "$member:tb_row_le.PreferredHeight"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": 24.0
                       }
                     }
                   ]
@@ -6494,10 +6710,12 @@
                       "key": "tb_drv_lbl_sz",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
                       "fields": {
-                        "Value": 13.0,
                         "Drives": [
                           "$member:tb_lbl_txt.Size"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": 13.0
                       }
                     }
                   ]
@@ -6512,10 +6730,12 @@
                       "key": "tb_drv_val_sz",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
                       "fields": {
-                        "Value": 13.5,
                         "Drives": [
                           "$member:tb_val_txt.Size"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": 13.5
                       }
                     }
                   ]
@@ -6530,10 +6750,12 @@
                       "key": "tb_drv_lbl_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": true,
                         "Drives": [
                           "$slot-member:tb_lbl_slot.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": true
                       }
                     }
                   ]
@@ -6851,36 +7073,42 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/Id",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tt_sg_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/SgId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tt_chr_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/ChrId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tt_type_dv",
@@ -7056,11 +7284,13 @@
                       "key": "tt_self_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_id_dv.Value"
                         ],
                         "Text": "$member:tt_self_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7108,11 +7338,13 @@
                       "key": "tt_sg_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_sg_id_dv.Value"
                         ],
                         "Text": "$member:tt_sg_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7263,11 +7495,13 @@
                       "key": "tt_chr_hsc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_chr_id_dv.Value"
                         ],
                         "Text": "$member:tt_chr_hsc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7325,11 +7559,13 @@
                       "key": "tt_chr_sc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_chr_id_dv.Value"
                         ],
                         "Text": "$member:tt_chr_sc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7377,11 +7613,13 @@
                       "key": "tt_name_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_id_dv.Value"
                         ],
                         "Text": "$member:tt_name_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7429,11 +7667,13 @@
                       "key": "tt_vtxt_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_id_dv.Value"
                         ],
                         "Text": "$member:tt_vtxt_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7481,11 +7721,13 @@
                       "key": "tt_ival_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_id_dv.Value"
                         ],
                         "Text": "$member:tt_ival_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7533,11 +7775,13 @@
                       "key": "tt_fval_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_id_dv.Value"
                         ],
                         "Text": "$member:tt_fval_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7585,11 +7829,13 @@
                       "key": "tt_bval_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tt_id_dv.Value"
                         ],
                         "Text": "$member:tt_bval_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -7630,10 +7876,12 @@
                       "key": "tt_drv_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": true,
                         "Drives": [
                           "$slot-member:tt_visual.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": true
                       }
                     }
                   ]
@@ -7648,10 +7896,12 @@
                       "key": "tt_drv_hid",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$member:tt_ign.Enabled"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -7666,10 +7916,12 @@
                       "key": "tt_drv_txt",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
                       "fields": {
-                        "Value": "",
                         "Drives": [
                           "$member:tt_txt.Content"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": ""
                       }
                     }
                   ]
@@ -7684,14 +7936,16 @@
                       "key": "tt_drv_col",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tt_txt.Color"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.96,
                           0.97,
                           1.0,
                           1.0
-                        ],
-                        "Drives": [
-                          "$member:tt_txt.Color"
                         ]
                       }
                     }
@@ -7707,11 +7961,13 @@
                       "key": "tt_drv_row_h",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
                       "fields": {
-                        "Value": 20.0,
                         "Drives": [
                           "$member:tt_row_le.MinHeight",
                           "$member:tt_row_le.PreferredHeight"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": 20.0
                       }
                     }
                   ]
@@ -7726,10 +7982,12 @@
                       "key": "tt_drv_fsz",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
                       "fields": {
-                        "Value": 12.5,
                         "Drives": [
                           "$member:tt_txt.Size"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": 12.5
                       }
                     }
                   ]
@@ -8129,36 +8387,42 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/Id",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tbg_sg_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/SgId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tbg_chr_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Stat/ChrId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "tbg_type_dv",
@@ -8334,11 +8598,13 @@
                       "key": "tbg_self_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_id_dv.Value"
                         ],
                         "Text": "$member:tbg_self_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8386,11 +8652,13 @@
                       "key": "tbg_sg_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_sg_id_dv.Value"
                         ],
                         "Text": "$member:tbg_sg_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8541,11 +8809,13 @@
                       "key": "tbg_chr_hsc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_chr_id_dv.Value"
                         ],
                         "Text": "$member:tbg_chr_hsc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8603,11 +8873,13 @@
                       "key": "tbg_chr_sc_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_chr_id_dv.Value"
                         ],
                         "Text": "$member:tbg_chr_sc_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8655,11 +8927,13 @@
                       "key": "tbg_name_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_id_dv.Value"
                         ],
                         "Text": "$member:tbg_name_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8707,11 +8981,13 @@
                       "key": "tbg_vtxt_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_id_dv.Value"
                         ],
                         "Text": "$member:tbg_vtxt_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8759,11 +9035,13 @@
                       "key": "tbg_ival_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_id_dv.Value"
                         ],
                         "Text": "$member:tbg_ival_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8811,11 +9089,13 @@
                       "key": "tbg_fval_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_id_dv.Value"
                         ],
                         "Text": "$member:tbg_fval_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8863,11 +9143,13 @@
                       "key": "tbg_bval_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:tbg_id_dv.Value"
                         ],
                         "Text": "$member:tbg_bval_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -8908,10 +9190,12 @@
                       "key": "tbg_drv_act",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": true,
                         "Drives": [
                           "$slot-member:tbg_visual.IsActive"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": true
                       }
                     }
                   ]
@@ -8926,10 +9210,12 @@
                       "key": "tbg_drv_hid",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "Value": false,
                         "Drives": [
                           "$member:tbg_ign.Enabled"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": false
                       }
                     }
                   ]
@@ -8944,10 +9230,12 @@
                       "key": "tbg_drv_txt",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
                       "fields": {
-                        "Value": "",
                         "Drives": [
                           "$member:tbg_txt.Content"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": ""
                       }
                     }
                   ]
@@ -8962,14 +9250,16 @@
                       "key": "tbg_drv_bg_col",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                       "fields": {
+                        "Drives": [
+                          "$member:tbg_bg_img.Tint"
+                        ]
+                      },
+                      "initialFields": {
                         "Value": [
                           0.12,
                           0.18,
                           0.28,
                           0.48
-                        ],
-                        "Drives": [
-                          "$member:tbg_bg_img.Tint"
                         ]
                       }
                     }
@@ -8985,11 +9275,13 @@
                       "key": "tbg_drv_row_h",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
                       "fields": {
-                        "Value": 22.0,
                         "Drives": [
                           "$member:tbg_le.MinHeight",
                           "$member:tbg_le.PreferredHeight"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": 22.0
                       }
                     }
                   ]
@@ -9004,11 +9296,13 @@
                       "key": "tbg_drv_fsz",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
                       "fields": {
-                        "Value": 12.0,
                         "Drives": [
                           "$member:tbg_txt.Size",
                           "$member:tbg_txt.AutoSizeMax"
                         ]
+                      },
+                      "initialFields": {
+                        "Value": 12.0
                       }
                     }
                   ]
@@ -9136,7 +9430,9 @@
                   "fields": {
                     "InteractionTarget": false,
                     "Sprite": "$component:sprite_panel_sm",
-                    "NineSliceSizing": "FixedSize",
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
                     "Tint": [
                       0.38,
                       0.82,
@@ -9326,7 +9622,9 @@
                         "InteractionTarget": false,
                         "HorizontalAutoSize": true,
                         "AutoSizeMin": 8.0,
-                        "AutoSizeMax": 13.0,
+                        "AutoSizeMax": 13.0
+                      },
+                      "initialFields": {
                         "Content": "OFF"
                       }
                     }
@@ -9511,7 +9809,9 @@
                         "InteractionTarget": false,
                         "HorizontalAutoSize": true,
                         "AutoSizeMin": 8.0,
-                        "AutoSizeMax": 14.5,
+                        "AutoSizeMax": 14.5
+                      },
+                      "initialFields": {
                         "Content": "Character"
                       }
                     }
@@ -9900,12 +10200,14 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Row/Id",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "pcr_slot_dv",
@@ -9986,11 +10288,13 @@
                       "key": "pcr_name_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:pcr_id_dv.Value"
                         ],
                         "Text": "$member:pcr_name_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -10038,11 +10342,13 @@
                       "key": "pcr_hide_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:pcr_id_dv.Value"
                         ],
                         "Text": "$member:pcr_hide_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -10100,11 +10406,13 @@
                       "key": "pcr_col_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:pcr_id_dv.Value"
                         ],
                         "Text": "$member:pcr_col_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -10152,11 +10460,13 @@
                       "key": "pcr_vis_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:pcr_id_dv.Value"
                         ],
                         "Text": "$member:pcr_vis_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -10214,8 +10524,10 @@
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                       "fields": {
                         "TrueValue": "???",
-                        "FalseValue": "Character",
                         "TargetField": "$member:pcr_sel_txt.Content"
+                      },
+                      "initialFields": {
+                        "FalseValue": "Character"
                       }
                     },
                     {
@@ -10619,7 +10931,9 @@
                         ],
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
-                        "InteractionTarget": false,
+                        "InteractionTarget": false
+                      },
+                      "initialFields": {
                         "Content": "□"
                       }
                     }
@@ -10795,7 +11109,9 @@
                         "InteractionTarget": false,
                         "HorizontalAutoSize": true,
                         "AutoSizeMin": 10.0,
-                        "AutoSizeMax": 14.0,
+                        "AutoSizeMax": 14.0
+                      },
+                      "initialFields": {
                         "Content": ""
                       }
                     }
@@ -10857,7 +11173,9 @@
                         "InteractionTarget": false,
                         "HorizontalAutoSize": true,
                         "AutoSizeMin": 9.0,
-                        "AutoSizeMax": 12.5,
+                        "AutoSizeMax": 12.5
+                      },
+                      "initialFields": {
                         "Content": ""
                       }
                     }
@@ -11028,7 +11346,9 @@
                         "InteractionTarget": false,
                         "HorizontalAutoSize": true,
                         "AutoSizeMin": 8.0,
-                        "AutoSizeMax": 11.5,
+                        "AutoSizeMax": 11.5
+                      },
+                      "initialFields": {
                         "Content": "バー"
                       }
                     }
@@ -11053,24 +11373,28 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Row/Id",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "psr_sg_id_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
                         "VariableName": "Row/SgId",
-                        "Value": "",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
                         "VariableName"
-                      ]
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
                     },
                     {
                       "key": "psr_sel_dv",
@@ -11169,11 +11493,13 @@
                       "key": "psr_self_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:psr_id_dv.Value"
                         ],
                         "Text": "$member:psr_self_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -11221,11 +11547,13 @@
                       "key": "psr_sg_gm_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:psr_sg_id_dv.Value"
                         ],
                         "Text": "$member:psr_sg_gm_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -11385,11 +11713,13 @@
                       "key": "psr_name_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:psr_id_dv.Value"
                         ],
                         "Text": "$member:psr_name_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -11437,11 +11767,13 @@
                       "key": "psr_vtxt_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:psr_id_dv.Value"
                         ],
                         "Text": "$member:psr_vtxt_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {

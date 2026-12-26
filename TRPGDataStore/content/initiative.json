@@ -508,7 +508,9 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 18.0,
+                    "AutoSizeMax": 18.0
+                  },
+                  "initialFields": {
                     "Content": "Round 1"
                   }
                 },
@@ -1312,13 +1314,15 @@
               "fields": {
                 "Sprite": "$component:ini_sprite_sm",
                 "NineSliceSizing": "FixedSize",
+                "InteractionTarget": true
+              },
+              "initialFields": {
                 "Tint": [
                   0.17,
                   0.18,
                   0.21,
                   1.0
-                ],
-                "InteractionTarget": true
+                ]
               }
             },
             {
@@ -1512,8 +1516,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "???",
-                    "FalseValue": "Character",
                     "TargetField": "$member:ini_r_name_txt.Content"
+                  },
+                  "initialFields": {
+                    "FalseValue": "Character"
                   }
                 },
                 {
@@ -1874,11 +1880,13 @@
                           "key": "ini_r_img_fmt",
                           "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                           "fields": {
-                            "Format": "",
                             "Sources": [
                               "$member:ini_r_eff_ic_id_vf.Value"
                             ],
                             "Text": "$member:ini_r_img_drv.VariableName"
+                          },
+                          "initialFields": {
+                            "Format": ""
                           }
                         },
                         {
@@ -1933,7 +1941,9 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 18.0,
+                    "AutoSizeMax": 18.0
+                  },
+                  "initialFields": {
                     "Content": ""
                   }
                 },
@@ -1969,13 +1979,15 @@
                   "key": "ini_r_acc_img",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
+                    "InteractionTarget": false
+                  },
+                  "initialFields": {
                     "Tint": [
                       0.38,
                       0.82,
                       0.98,
                       1.0
-                    ],
-                    "InteractionTarget": false
+                    ]
                   }
                 }
               ]
@@ -2081,7 +2093,9 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 17.0,
+                    "AutoSizeMax": 17.0
+                  },
+                  "initialFields": {
                     "Content": "Character"
                   }
                 },
@@ -2371,7 +2385,9 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 19.0,
+                        "AutoSizeMax": 19.0
+                      },
+                      "initialFields": {
                         "Content": "0"
                       }
                     }

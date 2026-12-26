@@ -71,10 +71,35 @@ ws.addEventListener("error", (ev) => {
   process.exit(1);
 });
 
-async function walk(slotId, stats) {
-  const r = await req({$type: "getSlot", slotId, depth: 1, includeComponentData: true});
-  if (!r.success || !r.data) return;
-  const slot = r.data;
+async function runBatch(ops, chunkSize = 64) {
+  const responses = [];
+  for (let i = 0; i < ops.length; i += chunkSize) {
+    const chunk = ops.slice(i, i + chunkSize);
+    const r = await req({$type: "dataModelOperationBatch", operations: chunk});
+    if (!r.success || !Array.isArray(r.responses)) {
+      throw new Error(`dataModelOperationBatch failed: ${r.errorInfo || "no responses"}`);
+    }
+    responses.push(...r.responses);
+  }
+  return responses;
+}
+
+async function fetchFullTree(slotId, depth = 32) {
+  const r = await req({$type: "getSlot", slotId, depth, includeComponentData: true});
+  if (!r.success || !r.data) return null;
+  return r.data;
+}
+
+async function collectOps(slot, ops, verifyTargets, stats) {
+  if (!slot) return;
+  if (slot.isReferenceOnly && slot.id) {
+    slot = await fetchFullTree(slot.id, 32);
+    if (!slot) return;
+  }
+  const slotName = (slot.name && slot.name.value) || "";
+  // ProtoFlux containers never hold UIX TextField/TextEditor pairs.
+  if (slotName === "Flux" || slotName.endsWith(".pg")) return;
+
   const comps = slot.components || [];
   const editors = comps.filter(c => c.componentType === "[FrooxEngine]FrooxEngine.TextEditor");
   const fields = comps.filter(c => c.componentType === "[FrooxEngine]FrooxEngine.UIX.TextField");
@@ -95,42 +120,74 @@ async function walk(slotId, stats) {
       const hasText = Boolean(ed.members && ed.members.Text && ed.members.Text.targetId);
       const isUsed = usedIds.has(ed.id);
       if (editors.length > 1 && !isUsed && !hasText) {
-        const rm = await req({$type: "removeComponent", componentId: ed.id});
-        if (rm.success) stats.removed++;
-        else stats.errors.push(`remove ${ed.id}: ${rm.errorInfo}`);
+        ops.push({kind: "remove", op: {$type: "removeComponent", componentId: ed.id}, id: ed.id});
         continue;
       }
       stats.kept++;
       const curUndo = ed.members && ed.members.Undo && ed.members.Undo.value;
       const curFinish = ed.members && ed.members.FinishHandling && ed.members.FinishHandling.value;
       if (curUndo !== wantUndo || curFinish !== wantFinish) {
-        const upd = await req({
-          $type: "updateComponent",
-          data: {
-            id: ed.id,
-            members: {
-              Undo: {$type: "bool", value: wantUndo},
-              FinishHandling: {$type: "enum", value: wantFinish, enumType: "FinishAction"}
+        ops.push({
+          kind: "update",
+          id: ed.id,
+          op: {
+            $type: "updateComponent",
+            data: {
+              id: ed.id,
+              members: {
+                Undo: {$type: "bool", value: wantUndo},
+                FinishHandling: {$type: "enum", value: wantFinish, enumType: "FinishAction"}
+              }
             }
           }
         });
-        if (upd.success) stats.updated++;
-        else stats.errors.push(`update ${ed.id}: ${upd.errorInfo}`);
       }
     }
     if (editors.length > 1) {
-      const check = await req({$type: "getSlot", slotId, depth: 0, includeComponentData: false});
-      if (!check.success || !check.data) {
-        stats.errors.push(`verify ${slotId}: ${check.errorInfo || "getSlot failed"}`);
-      } else {
-        const rem = (check.data.components || []).filter(c => c.componentType === "[FrooxEngine]FrooxEngine.TextEditor").length;
-        if (rem !== 1) stats.multiRemaining.push({slot: slot.name.value, id: slotId, count: rem});
-      }
+      verifyTargets.push({slotId: slot.id, name: slotName});
     }
   }
   for (const ch of slot.children || []) {
-    await walk(ch.id, stats);
+    await collectOps(ch, ops, verifyTargets, stats);
   }
+}
+
+async function cleanRoot(rootId) {
+  const stats = {removed: 0, updated: 0, kept: 0, multiRemaining: [], errors: []};
+  const rootSlot = await fetchFullTree(rootId, 32);
+  if (!rootSlot) return stats;
+  const ops = [];
+  const verifyTargets = [];
+  await collectOps(rootSlot, ops, verifyTargets, stats);
+  if (ops.length > 0) {
+    const responses = await runBatch(ops.map(x => x.op));
+    for (let i = 0; i < ops.length; i++) {
+      const item = ops[i];
+      const resp = responses[i];
+      if (resp && resp.success) {
+        if (item.kind === "remove") stats.removed++;
+        else stats.updated++;
+      } else {
+        stats.errors.push(`${item.kind} ${item.id}: ${(resp && resp.errorInfo) || "failed"}`);
+      }
+    }
+  }
+  if (verifyTargets.length > 0) {
+    const verifyResps = await runBatch(
+      verifyTargets.map(t => ({$type: "getSlot", slotId: t.slotId, depth: 0, includeComponentData: false}))
+    );
+    for (let i = 0; i < verifyTargets.length; i++) {
+      const t = verifyTargets[i];
+      const check = verifyResps[i];
+      if (!check || !check.success || !check.data) {
+        stats.errors.push(`verify ${t.slotId}: ${(check && check.errorInfo) || "getSlot failed"}`);
+      } else {
+        const rem = (check.data.components || []).filter(c => c.componentType === "[FrooxEngine]FrooxEngine.TextEditor").length;
+        if (rem !== 1) stats.multiRemaining.push({slot: t.name, id: t.slotId, count: rem});
+      }
+    }
+  }
+  return stats;
 }
 
 ws.addEventListener("open", async () => {
@@ -139,9 +196,7 @@ ws.addEventListener("open", async () => {
     const roots = JSON.parse(process.env.TARGET_ROOTS);
     const out = {};
     for (const [name, rootId] of Object.entries(roots)) {
-      const stats = {removed: 0, updated: 0, kept: 0, multiRemaining: [], errors: []};
-      await walk(rootId, stats);
-      out[name] = stats;
+      out[name] = await cleanRoot(rootId);
     }
     console.log(JSON.stringify(out, null, 2));
     for (const s of Object.values(out)) {
