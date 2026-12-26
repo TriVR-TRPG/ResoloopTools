@@ -66,8 +66,9 @@ where {
     local CaptionValue: string;
 
     Cue = Unpack_Float4(V=Preview);
-    InsertVisible = Mode == 2 and (Cue.X == 1.0 or Cue.X == 2.0);
-    ResizeVisible = Mode == 2 and (Cue.X == 3.0 or Cue.X == 4.0);
+    SettingsOn = Mode == 2 or Mode == 3;
+    InsertVisible = SettingsOn and (Cue.X == 1.0 or Cue.X == 2.0);
+    ResizeVisible = SettingsOn and (Cue.X == 3.0 or Cue.X == 4.0);
     WashVisible = ResizeVisible;
     CaptionVisible = InsertVisible or ResizeVisible;
     CaptionTextVisible = CaptionVisible;
@@ -167,7 +168,7 @@ where {
         Operation <- if ToolsAxis > 0 then 1 else if DeleteAxis > 0 then 2 else if SumAxis > 0 then 4 else 0;
         Axis <- if ToolsAxis > 0 then ToolsAxis else if DeleteAxis > 0 then DeleteAxis
             else if SumAxis > 0 then SumAxis else HeaderAxis;
-        If(Condition=Mode == 2 and Axis > 0,OnTrue=impulse {
+        If(Condition=SettingsOn and Axis > 0,OnTrue=impulse {
             Scan;
             Subject <- GetChild(List,Index);
             If(Condition=Operation != 2 or InDeleteBox == false,
@@ -203,7 +204,7 @@ where {
         });
     }
     | Pressing Event |> impulse {
-        If(Condition=Mode == 2 and (Dragging or Resizing),OnTrue=impulse {
+        If(Condition=SettingsOn and (Dragging or Resizing),OnTrue=impulse {
             Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
             PointerX <- Point.X;
             PointerY <- -Point.Y;
@@ -240,7 +241,7 @@ where {
         });
     }
     | Released |> impulse {
-        If(Condition=Mode == 2 and Dragging and DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
+        If(Condition=SettingsOn and Dragging and DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
             CurrentList = if DragAxis == 1 then Columns else Rows;
             If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
                 Request <- pack(3,DragAxis+0,OriginIndex+0,DropIndex+0);
@@ -252,7 +253,7 @@ where {
         Hide;
     }
     | HoverStay Event |> impulse {
-        If(Condition=Mode == 2 and Held == false and Dragging == false and Resizing == false,OnTrue=impulse {
+        If(Condition=SettingsOn and Held == false and Dragging == false and Resizing == false,OnTrue=impulse {
             Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
             PointerX <- Point.X;
             PointerY <- -Point.Y;
@@ -267,7 +268,7 @@ where {
         ArmedSlot <- GetChild(Columns,-1);
         If(Condition=Held == false and Dragging == false and Resizing == false,OnTrue=Hide);
     };
-    FireOnValueChange<int>(OnlyForUser=LocalUser(),Value=Mode,OnChanged=impulse {
+    FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=SettingsOn,OnChanged=impulse {
         Dragging <- false;
         Resizing <- false;
         ArmedSlot <- GetChild(Columns,-1);

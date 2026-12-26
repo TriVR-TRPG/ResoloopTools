@@ -25,7 +25,8 @@ where {
     store ArmedSkipHeader: bool;
     HeaderLabel = if SkipHeader then "☑ 1行目を除外" else "□ 1行目を除外";
     InputMatches = Source == PreviewSource;
-    ShowPreview = CsvOpen and InputMatches and PreviewReady;
+    CsvActive = (Mode == 2 or Mode == 3) and CsvOpen;
+    ShowPreview = CsvActive and InputMatches and PreviewReady;
     ApplyLabel = if ShowPreview then "置換を確定" else "プレビュー";
     Status = if CsvOpen and InputMatches and StringLength(PreviewStatus) > 0
         then PreviewStatus else "CSV を貼り付けてプレビュー";
@@ -137,10 +138,10 @@ where {
         If(Condition=CsvOpen == false and IsLocalUser(HostUser()),OnTrue=ClearPresentation);
     });
     ButtonEvents(Button=HeaderControl->asDrivenGlobal,Pressed=impulse {
-        If(Condition=Mode == 2 and CsvOpen,OnTrue=impulse { SkipHeader <- SkipHeader == false; Reset; });
+        If(Condition=CsvActive,OnTrue=impulse { SkipHeader <- SkipHeader == false; Reset; });
     });
     PreviewOrCommit = impulse {
-        If(Condition=Mode == 2 and CsvOpen,OnTrue=impulse {
+        If(Condition=CsvActive,OnTrue=impulse {
             If(Condition=Armed and ShowPreview and SkipHeader == ArmedSkipHeader,OnTrue=impulse {
                 Armed <- false;
                 PreviewReady <- false;

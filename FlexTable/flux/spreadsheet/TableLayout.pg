@@ -16,8 +16,8 @@ in Extent: float2 mutable
 in Mode: int
 in CsvOpen: bool
 where {
-    Setup = Mode == 2;
-    Edit = Mode == 1;
+    Setup = Mode == 2 or Mode == 3;
+    Edit = Mode == 1 or Mode == 3;
     Open = Setup and CsvOpen;
     HeaderTop = if Setup then 88.0 else 54.0;
     FirstY = HeaderTop+42.0;
