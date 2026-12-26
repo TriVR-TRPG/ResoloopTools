@@ -6,6 +6,10 @@
 - ワールドで手動調整した箇所は生成元に反映し、新規生成で再現できるか確認する。現行版で作ったアイテムの保存・再読込・複製も確認対象に含める。
 - Slot構成、複製、UIXの入力や操作判定を扱うときは、[Resoniteアイテムの構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
 
+## アイテムのスケール
+
+- 個別の指定がない限り、生成時に `ObjectRoot` を持つSlotの初期 `Scale` を `(1, 1, 1)` に、`Grabbable.Scalable` を `true` に設定する。
+
 ## UIXの入力欄とボタン
 
 - 個別の指定がない限り、`TextEditor.Text` が参照する `UIX.Text` は `ParseRichText = true` で生成する。
