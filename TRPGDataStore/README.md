@@ -25,7 +25,8 @@ Resonite 内の TRPG セッション向け汎用データ保持・同期シス�
 | `scripts/chr_detail_builders.py` | `TRPGCharacterPanel` / `TRPGCharacterSheet` 共通のキャラクター詳細ペイン・状態・テンプレートビルダー |
 | `scripts/gen_workspace.py` | 開発・配置用親スロット `Root/TRPGTools/<Item>` を作成する `content/workspace.json` の生成スクリプト |
 | `scripts/gen_*.py` | 各アイテムの `content/*.json` マニフェスト生成スクリプト（Python 3.10+ 標準ライブラリのみ） |
-| `scripts/clean_text_editors.py` | `UIX.TextField.OnAttach()` で自動付与される重複未使用 `TextEditor` の除去と `Undo` / `FinishHandling` 統一（Python 3.10+ + Node.js 22+ ネイティブ `WebSocket`） |
+| `scripts/deploy_all.py` | 全アイテムの `apply`・`clean_text_editors.py`・`flux deploy-manifest` を依存順に並列実行する一括デプロイツール（`--clean` / `--jobs` / `--regenerate` / `--items` 対応） |
+| `scripts/clean_text_editors.py` | `UIX.TextField.OnAttach()` で自動付与される重複未使用 `TextEditor` の除去と `Undo` / `FinishHandling` 統一（Python 3.10+ + Node.js 22+ ネイティブ `WebSocket`、一括ツリー取得＋`dataModelOperationBatch` 対応） |
 | `assets/icons/*.png` | ボタン用透過 PNG アイコン（`edit` / `lock_open` / `lock_closed` / `grab_on` / `grab_off` / `token` / `settings`） |
 | `content/*.json` | ResoLoop 宣言的マニフェスト |
 | `flux/*.pg`, `flux/*.flux.json` | ProtoGraph ソースおよび Flux-SDK デプロイマニフェスト |
@@ -93,7 +94,15 @@ resoloop flux check flux/HudBarVisual.pg --project flux
 resoloop flux check flux/HudTextVisual.pg --project flux
 resoloop flux check flux/HudBadgeVisual.pg --project flux
 
-# 2. 配置先親スロット (Root/TRPGTools/<Item>) と World/TRPG.Token.SpawnRoot を先に作成 → 各アイテムを適用
+# 2. 一括並列デプロイ（推奨）
+#    workspace -> 各アイテム apply (並列) -> clean_text_editors -> Flux deploy-manifest (並列) -> clean_text_editors
+python3 scripts/deploy_all.py --jobs 3
+# 既存 Root/TRPGTools とローカル state を初期化してクリーン再デプロイする場合:
+# python3 scripts/deploy_all.py --clean --jobs 3
+# マニフェスト再生成込み・特定アイテムのみの場合:
+# python3 scripts/deploy_all.py --regenerate --items panel,character-sheet
+
+# （参考）個別・手動で順番にデプロイする場合:
 resoloop apply content/workspace.json --brief --json
 
 resoloop diff content/store.json --brief

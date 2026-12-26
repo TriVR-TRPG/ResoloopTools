@@ -680,8 +680,10 @@
               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
               "fields": {
                 "TrueValue": "GM にユーザーを追加",
-                "FalseValue": "PL にユーザーを追加",
                 "TargetField": "$member:pc_pick_title_txt.Content"
+              },
+              "initialFields": {
+                "FalseValue": "PL にユーザーを追加"
               }
             },
             {
@@ -751,8 +753,10 @@
               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
               "fields": {
                 "TrueValue": "<color=#6E7785>未設定</color>",
-                "FalseValue": "",
                 "TargetField": "$member:pc_gm_names_txt.Content"
+              },
+              "initialFields": {
+                "FalseValue": ""
               }
             },
             {
@@ -890,14 +894,16 @@
           "key": "pc_canvas_comp",
           "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
           "fields": {
-            "Size": [
-              0.43,
-              0.323
-            ],
             "UnitScale": 1000.0,
             "PixelScale": 1.0,
             "AcceptRemoteTouch": true,
             "IgnoreTouchesFromBehind": true
+          },
+          "initialFields": {
+            "Size": [
+              0.43,
+              0.323
+            ]
           }
         },
         {
@@ -1152,7 +1158,9 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 12.5,
+                    "AutoSizeMax": 12.5
+                  },
+                  "initialFields": {
                     "Content": "PL枠: 4人"
                   }
                 },
@@ -1456,12 +1464,6 @@
                   "key": "pc_btn_edit_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:pc_btn_edit_img.Tint",
@@ -1491,6 +1493,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
                     ]
                   }
                 },
@@ -1558,7 +1568,9 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 13.0,
+                        "AutoSizeMax": 13.0
+                      },
+                      "initialFields": {
                         "Content": "編集"
                       }
                     }
@@ -1910,7 +1922,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 15.0,
+                                "AutoSizeMax": 15.0
+                              },
+                              "initialFields": {
                                 "Content": "<color=#6E7785>未設定</color>"
                               }
                             }
@@ -1946,7 +1960,9 @@
                             "HorizontalAutoSize": true,
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 12.5,
+                            "AutoSizeMax": 12.5
+                          },
+                          "initialFields": {
                             "Content": "0人"
                           }
                         },
@@ -1974,12 +1990,6 @@
                           "key": "pc_gm_btn_seat_btn",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
-                            "BaseColor": [
-                              0.17,
-                              0.18,
-                              0.21,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:pc_gm_btn_seat_img.Tint",
@@ -2009,6 +2019,14 @@
                                   1.0
                                 ]
                               }
+                            ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.17,
+                              0.18,
+                              0.21,
+                              1.0
                             ]
                           }
                         },
@@ -2090,7 +2108,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 12.5,
+                                "AutoSizeMax": 12.5
+                              },
+                              "initialFields": {
                                 "Content": "参加"
                               }
                             }
@@ -2620,7 +2640,9 @@
                             "HorizontalAutoSize": true,
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 14.5,
+                            "AutoSizeMax": 14.5
+                          },
+                          "initialFields": {
                             "Content": "ユーザーを追加"
                           }
                         }
@@ -3169,11 +3191,13 @@
               "key": "pc_tpl_pl_w_ispl_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_ispl.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3217,11 +3241,13 @@
               "key": "pc_tpl_pl_w_user_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_user.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3266,11 +3292,13 @@
               "key": "pc_tpl_pl_w_id_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_id.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3311,11 +3339,13 @@
               "key": "pc_tpl_pl_w_name_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_name.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3356,11 +3386,13 @@
               "key": "pc_tpl_pl_w_icon_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_icon.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3393,11 +3425,13 @@
               "key": "pc_tpl_pl_w_names_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_names.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3430,11 +3464,13 @@
               "key": "pc_tpl_pl_w_cnt_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_cnt.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3467,11 +3503,13 @@
               "key": "pc_tpl_pl_w_uids_fmt",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:pc_tpl_pl_num.Value"
                 ],
                 "Text": "$member:pc_tpl_pl_w_uids.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -3679,8 +3717,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "<color=#6E7785>空き</color>",
-                    "FalseValue": "",
                     "TargetField": "$member:pc_row_names_txt.Content"
+                  },
+                  "initialFields": {
+                    "FalseValue": ""
                   }
                 },
                 {
@@ -3929,7 +3969,9 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 14.0,
+                        "AutoSizeMax": 14.0
+                      },
+                      "initialFields": {
                         "Content": "PL1"
                       }
                     }
@@ -4070,7 +4112,9 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 15.0,
+                        "AutoSizeMax": 15.0
+                      },
+                      "initialFields": {
                         "Content": "<color=#6E7785>空き</color>"
                       }
                     }
@@ -4106,7 +4150,9 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 12.5,
+                    "AutoSizeMax": 12.5
+                  },
+                  "initialFields": {
                     "Content": "0人"
                   }
                 },
@@ -4134,12 +4180,6 @@
                   "key": "pc_row_btn_seat_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:pc_row_btn_seat_img.Tint",
@@ -4170,6 +4210,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -4193,7 +4241,9 @@
                   "key": "pc_row_btn_seat_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<int>",
                   "fields": {
-                    "TargetValue": "$member:pc_vf_act_int.Value",
+                    "TargetValue": "$member:pc_vf_act_int.Value"
+                  },
+                  "initialFields": {
                     "SetValue": 1
                   }
                 },
@@ -4258,7 +4308,9 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 12.5,
+                        "AutoSizeMax": 12.5
+                      },
+                      "initialFields": {
                         "Content": "参加"
                       }
                     }
@@ -4339,7 +4391,9 @@
                   "key": "pc_row_btn_pick_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<int>",
                   "fields": {
-                    "TargetValue": "$member:pc_vf_pick_target.Value",
+                    "TargetValue": "$member:pc_vf_pick_target.Value"
+                  },
+                  "initialFields": {
                     "SetValue": 1
                   }
                 },
@@ -4485,7 +4539,9 @@
                   "key": "pc_row_btn_clr_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<int>",
                   "fields": {
-                    "TargetValue": "$member:pc_vf_act_int.Value",
+                    "TargetValue": "$member:pc_vf_act_int.Value"
+                  },
+                  "initialFields": {
                     "SetValue": 1
                   }
                 },
@@ -4946,7 +5002,9 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 15.0,
+                        "AutoSizeMax": 15.0
+                      },
+                      "initialFields": {
                         "Content": ""
                       }
                     }
@@ -4968,12 +5026,6 @@
                   "key": "pc_urow_btn_add_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.16,
-                      0.3,
-                      0.36,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:pc_urow_btn_add_img.Tint",
@@ -5004,6 +5056,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.16,
+                      0.3,
+                      0.36,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -5027,7 +5087,9 @@
                   "key": "pc_urow_btn_add_uid_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                   "fields": {
-                    "TargetValue": "$member:pc_vf_act_uid.Value",
+                    "TargetValue": "$member:pc_vf_act_uid.Value"
+                  },
+                  "initialFields": {
                     "SetValue": ""
                   }
                 },
@@ -5035,7 +5097,9 @@
                   "key": "pc_urow_btn_add_uname_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                   "fields": {
-                    "TargetValue": "$member:pc_vf_act_uname.Value",
+                    "TargetValue": "$member:pc_vf_act_uname.Value"
+                  },
+                  "initialFields": {
                     "SetValue": ""
                   }
                 },
@@ -5075,12 +5139,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Size": 13.0,
-                        "Color": [
-                          0.38,
-                          0.82,
-                          0.98,
-                          1.0
-                        ],
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "ParseRichText": true,
@@ -5088,7 +5146,15 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 13.0,
+                        "AutoSizeMax": 13.0
+                      },
+                      "initialFields": {
+                        "Color": [
+                          0.38,
+                          0.82,
+                          0.98,
+                          1.0
+                        ],
                         "Content": "追加"
                       }
                     }

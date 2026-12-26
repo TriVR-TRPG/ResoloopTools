@@ -980,8 +980,102 @@ def scroll_box(
     return {"slot": {"key": key, "name": name}, "components": vp_comps, "children": [content_node]}
 
 
+_DRIVER_TARGET_MEMBERS = frozenset({
+    "Target",
+    "TargetField",
+    "Text",
+    "TargetValue",
+    "DrivenField",
+    "ColorDrive",
+    "TintColorDrive",
+    "TargetColor",
+})
+_DRIVER_SOURCE_MEMBERS = frozenset({"Source", "Sources", "A", "B", "Condition", "Value", "Reference"})
+
+
+def _demote_driven_fields_to_initial(out_path: Path, manifest: dict) -> int:
+    """Move fields driven by component drivers or Flux `drive` bindings from `fields` to `initialFields`.
+
+    Runtime-driven fields inevitably diverge from their static declaration after Resonite
+    evaluates drivers or ProtoFlux, causing spurious mutations on subsequent `resoloop apply`.
+    Declaring them as `initialFields` preserves initial creation values while letting re-apply
+    converge with zero no-op drift.
+    """
+    driven: set[tuple[str, str]] = set()
+
+    def _add_member_ref(ref: object) -> None:
+        if isinstance(ref, str) and ref.startswith("$member:"):
+            body = ref[len("$member:"):]
+            dot = body.rfind(".")
+            if dot > 0:
+                driven.add((body[:dot], body[dot + 1:]))
+
+    def _scan_drivers(node: dict) -> None:
+        for comp in node.get("components") or []:
+            ctype = comp.get("type") or ""
+            is_driver_type = any(tok in ctype for tok in ("Driver", "Copy", "DynamicField", "ValueUserOverride"))
+            for field_map in (comp.get("fields") or {}, comp.get("initialFields") or {}):
+                for fname, val in field_map.items():
+                    if isinstance(val, str) and val.startswith("$member:"):
+                        if fname in _DRIVER_TARGET_MEMBERS or (is_driver_type and fname not in _DRIVER_SOURCE_MEMBERS):
+                            _add_member_ref(val)
+                    elif isinstance(val, list):
+                        for elem in val:
+                            if isinstance(elem, dict):
+                                for ef, ev in elem.items():
+                                    if ef in _DRIVER_TARGET_MEMBERS:
+                                        _add_member_ref(ev)
+        for ch in node.get("children") or []:
+            _scan_drivers(ch)
+
+    _scan_drivers(manifest)
+
+    # Also inspect matching flux/*.flux.json manifests for `mode: "drive"` bindings.
+    flux_dir = out_path.parent.parent / "flux"
+    stem = out_path.stem
+    if flux_dir.is_dir():
+        flux_files = list(flux_dir.glob(f"{stem}.flux.json")) + list(flux_dir.glob(f"{stem}-*.flux.json"))
+        for fpath in sorted(set(flux_files)):
+            try:
+                fdoc = json.loads(fpath.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for mod in fdoc.get("modules") or []:
+                for binding in (mod.get("bindings") or {}).values():
+                    if isinstance(binding, dict) and binding.get("mode") == "drive":
+                        _add_member_ref(binding.get("target"))
+
+    moved = 0
+
+    def _apply_demotion(node: dict) -> None:
+        nonlocal moved
+        for comp in node.get("components") or []:
+            ckey = comp.get("key")
+            fields = comp.get("fields")
+            if not ckey or not isinstance(fields, dict):
+                continue
+            to_move = [fname for fname in list(fields.keys()) if (ckey, fname) in driven]
+            if not to_move:
+                continue
+            initial = comp.setdefault("initialFields", {})
+            for fname in to_move:
+                if fname not in initial:
+                    initial[fname] = fields.pop(fname)
+                else:
+                    fields.pop(fname)
+                moved += 1
+            if not fields:
+                del comp["fields"]
+        for ch in node.get("children") or []:
+            _apply_demotion(ch)
+
+    _apply_demotion(manifest)
+    return moved
+
+
 def write_manifest(out_path: Path, manifest: dict) -> None:
     """Serialize manifest JSON and print slot/component counts."""
+    moved = _demote_driven_fields_to_initial(out_path, manifest)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -995,4 +1089,5 @@ def write_manifest(out_path: Path, manifest: dict) -> None:
         return s, c
 
     slots, comps = _count(manifest)
-    print(f"Wrote {out_path} ({out_path.stat().st_size} bytes, {slots} slots, {comps} components)")
+    suffix = f", {moved} driven fields -> initialFields" if moved else ""
+    print(f"Wrote {out_path} ({out_path.stat().st_size} bytes, {slots} slots, {comps} components{suffix})")

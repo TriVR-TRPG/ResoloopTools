@@ -636,11 +636,13 @@
               "key": "fmt_edit_name_vn",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:vf_edit_name_id.Value"
                 ],
                 "Text": "$member:drv_edit_name_val.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -1195,11 +1197,13 @@
               "key": "fmt_top_grp_name_vn",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:vf_sel_grp_id.Value"
                 ],
                 "Text": "$member:drv_top_grp_name.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -1237,11 +1241,13 @@
               "key": "fmt_top_grp_col_vn",
               "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
               "fields": {
-                "Format": "",
                 "Sources": [
                   "$member:vf_sel_grp_id.Value"
                 ],
                 "Text": "$member:drv_top_grp_col.VariableName"
+              },
+              "initialFields": {
+                "Format": ""
               }
             },
             {
@@ -1303,72 +1309,82 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/FigCapLabel",
-                "Value": "3D撮影 (5秒)",
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": "3D撮影 (5秒)"
+              }
             },
             {
               "key": "dv_fig_cap_col",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/FigCapColor",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.18,
                   0.21,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "dv_fig_pos_col",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/FigPosColor",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.18,
                   0.21,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "dv_fig_imp_col",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/FigImpColor",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.17,
                   0.18,
                   0.21,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "pnl_fig_canvas_vis_md",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
-                "Value": true,
                 "Drives": [
                   "$slot-member:pnl_canvas.IsActive"
                 ]
+              },
+              "initialFields": {
+                "Value": true
               }
             }
           ],
@@ -1574,70 +1590,80 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/IconCropColor",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.16,
                   0.3,
                   0.36,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "dv_icrop_title",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/Crop.Title",
-                "Value": "アイコン切抜",
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": "アイコン切抜"
+              }
             },
             {
               "key": "dv_icrop_info",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/Crop.Info",
-                "Value": "",
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": ""
+              }
             },
             {
               "key": "dv_icrop_apply_lbl",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/Crop.ApplyLabel",
-                "Value": "アイコン作成",
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": "アイコン作成"
+              }
             },
             {
               "key": "dv_icrop_apply_col",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/Crop.ApplyColor",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.14,
                   0.32,
                   0.17,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "dv_icrop_x",
@@ -1686,150 +1712,170 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.FrameMin",
-                "Value": [
-                  0.0,
-                  0.0
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  0.0,
+                  0.0
+                ]
+              }
             },
             {
               "key": "dv_icrop_fmax",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.FrameMax",
-                "Value": [
-                  1.0,
-                  1.0
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  1.0,
+                  1.0
+                ]
+              }
             },
             {
               "key": "dv_icrop_bmin",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.BoxMin",
-                "Value": [
-                  0.25,
-                  0.4
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  0.25,
+                  0.4
+                ]
+              }
             },
             {
               "key": "dv_icrop_bmax",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.BoxMax",
-                "Value": [
-                  0.75,
-                  0.9
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  0.75,
+                  0.9
+                ]
+              }
             },
             {
               "key": "dv_icrop_stmin",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.ShadeTopMin",
-                "Value": [
-                  0.0,
-                  0.9
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  0.0,
+                  0.9
+                ]
+              }
             },
             {
               "key": "dv_icrop_sbmax",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.ShadeBotMax",
-                "Value": [
-                  1.0,
-                  0.4
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  1.0,
+                  0.4
+                ]
+              }
             },
             {
               "key": "dv_icrop_slmin",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.ShadeLeftMin",
-                "Value": [
-                  0.0,
-                  0.4
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  0.0,
+                  0.4
+                ]
+              }
             },
             {
               "key": "dv_icrop_slmax",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.ShadeLeftMax",
-                "Value": [
-                  0.25,
-                  0.9
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  0.25,
+                  0.9
+                ]
+              }
             },
             {
               "key": "dv_icrop_srmin",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.ShadeRightMin",
-                "Value": [
-                  0.75,
-                  0.4
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  0.75,
+                  0.4
+                ]
+              }
             },
             {
               "key": "dv_icrop_srmax",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float2>",
               "fields": {
                 "VariableName": "Panel/Crop.ShadeRightMax",
-                "Value": [
-                  1.0,
-                  0.9
-                ],
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": [
+                  1.0,
+                  0.9
+                ]
+              }
             },
             {
               "key": "dv_icrop_uv",
@@ -1986,11 +2032,13 @@
                   "key": "icrop_tex_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:vf_icrop_id.Value"
                     ],
                     "Text": "$member:icrop_tex_drv.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2061,11 +2109,13 @@
                       "key": "fmt_icrop_cname",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:vf_icrop_id.Value"
                         ],
                         "Text": "$member:drv_icrop_cname.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -2133,116 +2183,132 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/VarDefColor",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.16,
                   0.3,
                   0.36,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "dv_var_op_lbl",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/VarOpLabel",
-                "Value": "=",
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": "="
+              }
             },
             {
               "key": "dv_var_val_vis",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
               "fields": {
                 "VariableName": "Panel/VarValVis",
-                "Value": true,
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": true
+              }
             },
             {
               "key": "dv_var_st_txt",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/VarStatText",
-                "Value": "",
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": ""
+              }
             },
             {
               "key": "dv_var_st_col",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/VarStatColor",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.58,
                   0.62,
                   0.68,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "dv_turn_lbl",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "Panel/TurnBtnLabel",
-                "Value": "手番:-",
                 "OverrideOnLink": false
               },
               "identityFields": [
                 "VariableName"
-              ]
+              ],
+              "initialFields": {
+                "Value": "手番:-"
+              }
             },
             {
               "key": "dv_turn_bg",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/TurnBtnBg",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.18,
                   0.2,
                   0.25,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             },
             {
               "key": "dv_turn_fg",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
                 "VariableName": "Panel/TurnBtnFg",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ],
+              "initialFields": {
                 "Value": [
                   0.64,
                   0.68,
                   0.75,
                   1.0
-                ],
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+                ]
+              }
             }
           ],
           "children": [
@@ -2271,11 +2337,13 @@
                   "key": "fmt_sel_var_op",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:vf_sel_asset_id.Value"
                     ],
                     "Text": "$member:drv_sel_var_op.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2323,11 +2391,13 @@
                   "key": "fmt_sel_var_mat",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:vf_sel_asset_id.Value"
                     ],
                     "Text": "$member:drv_sel_var_mat.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2375,11 +2445,13 @@
                   "key": "fmt_sel_var_sty",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:vf_sel_asset_id.Value"
                     ],
                     "Text": "$member:drv_sel_var_sty.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2427,11 +2499,13 @@
                   "key": "fmt_sel_chr_turn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:vf_sel_chr_id.Value"
                     ],
                     "Text": "$member:drv_sel_chr_turn.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2757,13 +2831,15 @@
                   "key": "top_acc_img",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
+                    "InteractionTarget": false
+                  },
+                  "initialFields": {
                     "Tint": [
                       0.38,
                       0.82,
                       0.98,
                       1.0
-                    ],
-                    "InteractionTarget": false
+                    ]
                   }
                 }
               ]
@@ -2836,7 +2912,9 @@
                         "HorizontalAutoSize": true,
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6.0,
-                        "AutoSizeMax": 20.0,
+                        "AutoSizeMax": 20.0
+                      },
+                      "initialFields": {
                         "Content": "手元キャラシ"
                       }
                     }
@@ -2858,12 +2936,6 @@
                   "key": "top_btn_pick_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:top_btn_pick_img.Tint",
@@ -2893,6 +2965,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
                     ]
                   }
                 },
@@ -3108,12 +3188,6 @@
                   "key": "top_btn_grab_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.16,
-                      0.3,
-                      0.36,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:top_btn_grab_img.Tint",
@@ -3143,6 +3217,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.16,
+                      0.3,
+                      0.36,
+                      1.0
                     ]
                   }
                 },
@@ -3204,7 +3286,9 @@
                           1.0
                         ],
                         "PreserveAspect": true,
-                        "InteractionTarget": false,
+                        "InteractionTarget": false
+                      },
+                      "initialFields": {
                         "Enabled": true
                       }
                     }
@@ -3242,7 +3326,9 @@
                           1.0
                         ],
                         "PreserveAspect": true,
-                        "InteractionTarget": false,
+                        "InteractionTarget": false
+                      },
+                      "initialFields": {
                         "Enabled": false
                       }
                     }
@@ -3264,12 +3350,6 @@
                   "key": "top_btn_edit_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:top_btn_edit_img.Tint",
@@ -3299,6 +3379,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
                     ]
                   }
                 },
@@ -3353,14 +3441,16 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.RawImage",
                       "fields": {
                         "Texture": "$component:pnl_tex_icon_edit",
+                        "PreserveAspect": true,
+                        "InteractionTarget": false
+                      },
+                      "initialFields": {
                         "Tint": [
                           0.88,
                           0.88,
                           0.88,
                           1.0
-                        ],
-                        "PreserveAspect": true,
-                        "InteractionTarget": false
+                        ]
                       }
                     }
                   ]
@@ -3381,12 +3471,6 @@
                   "key": "top_btn_lock_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:top_btn_lock_img.Tint",
@@ -3416,6 +3500,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
                     ]
                   }
                 },
@@ -3477,7 +3569,9 @@
                           1.0
                         ],
                         "PreserveAspect": true,
-                        "InteractionTarget": false,
+                        "InteractionTarget": false
+                      },
+                      "initialFields": {
                         "Enabled": false
                       }
                     }
@@ -3515,7 +3609,9 @@
                           1.0
                         ],
                         "PreserveAspect": true,
-                        "InteractionTarget": false,
+                        "InteractionTarget": false
+                      },
+                      "initialFields": {
                         "Enabled": true
                       }
                     }
@@ -3795,8 +3891,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "???",
-                    "FalseValue": "",
                     "TargetField": "$member:rp_dv_sname_disp_vf.Value"
+                  },
+                  "initialFields": {
+                    "FalseValue": ""
                   }
                 },
                 {
@@ -3822,8 +3920,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "???",
-                    "FalseValue": "",
                     "TargetField": "$member:rp_dv_path_disp_vf.Value"
+                  },
+                  "initialFields": {
+                    "FalseValue": ""
                   }
                 },
                 {
@@ -4329,7 +4429,7 @@
                     {
                       "key": "rp_hdr_host_le",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                      "fields": {
+                      "initialFields": {
                         "MinHeight": 92,
                         "PreferredHeight": 92
                       }
@@ -4387,12 +4487,6 @@
                           "key": "rp_tbtn_0_btn",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
-                            "BaseColor": [
-                              0.16,
-                              0.3,
-                              0.36,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_tbtn_0_img.Tint",
@@ -4422,6 +4516,14 @@
                                   1.0
                                 ]
                               }
+                            ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.16,
+                              0.3,
+                              0.36,
+                              1.0
                             ]
                           }
                         },
@@ -4512,12 +4614,6 @@
                           "key": "rp_tbtn_1_btn",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
-                            "BaseColor": [
-                              0.17,
-                              0.18,
-                              0.21,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_tbtn_1_img.Tint",
@@ -4547,6 +4643,14 @@
                                   1.0
                                 ]
                               }
+                            ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.17,
+                              0.18,
+                              0.21,
+                              1.0
                             ]
                           }
                         },
@@ -4637,12 +4741,6 @@
                           "key": "rp_tbtn_2_btn",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
-                            "BaseColor": [
-                              0.17,
-                              0.18,
-                              0.21,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_tbtn_2_img.Tint",
@@ -4672,6 +4770,14 @@
                                   1.0
                                 ]
                               }
+                            ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.17,
+                              0.18,
+                              0.21,
+                              1.0
                             ]
                           }
                         },
@@ -4762,12 +4868,6 @@
                           "key": "rp_tbtn_3_btn",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
-                            "BaseColor": [
-                              0.17,
-                              0.18,
-                              0.21,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_tbtn_3_img.Tint",
@@ -4797,6 +4897,14 @@
                                   1.0
                                 ]
                               }
+                            ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.17,
+                              0.18,
+                              0.21,
+                              1.0
                             ]
                           }
                         },
@@ -4887,12 +4995,6 @@
                           "key": "rp_tbtn_4_btn",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
-                            "BaseColor": [
-                              0.17,
-                              0.18,
-                              0.21,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_tbtn_4_img.Tint",
@@ -4922,6 +5024,14 @@
                                   1.0
                                 ]
                               }
+                            ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.17,
+                              0.18,
+                              0.21,
+                              1.0
                             ]
                           }
                         },
@@ -6092,12 +6202,6 @@
                               "key": "rp_btn_var_def_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.16,
-                                  0.3,
-                                  0.36,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_btn_var_def_img.Tint",
@@ -6127,6 +6231,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.16,
+                                  0.3,
+                                  0.36,
+                                  1.0
                                 ]
                               }
                             },
@@ -6629,7 +6741,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 16.0,
+                                "AutoSizeMax": 16.0
+                              },
+                              "initialFields": {
                                 "Content": "ID: "
                               }
                             }
@@ -6705,7 +6819,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 15.0,
+                                "AutoSizeMax": 15.0
+                              },
+                              "initialFields": {
                                 "Content": "名前パス:"
                               }
                             }
@@ -6781,7 +6897,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 15.0,
+                                "AutoSizeMax": 15.0
+                              },
+                              "initialFields": {
                                 "Content": "不変IDパス:"
                               }
                             }
@@ -6857,7 +6975,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 14.0,
+                                "AutoSizeMax": 14.0
+                              },
+                              "initialFields": {
                                 "Content": "PlayerConfig連携:"
                               }
                             }
@@ -7408,13 +7528,15 @@
               "fields": {
                 "Sprite": "$component:pnl_sprite_sm",
                 "NineSliceSizing": "FixedSize",
+                "InteractionTarget": true
+              },
+              "initialFields": {
                 "Tint": [
                   0.38,
                   0.82,
                   0.98,
                   1.0
-                ],
-                "InteractionTarget": true
+                ]
               }
             },
             {
@@ -7768,7 +7890,9 @@
                             "HorizontalAutoSize": true,
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 14.0,
+                            "AutoSizeMax": 14.0
+                          },
+                          "initialFields": {
                             "Content": "▼"
                           }
                         }
@@ -7844,7 +7968,9 @@
                             "HorizontalAutoSize": true,
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 16.0,
+                            "AutoSizeMax": 16.0
+                          },
+                          "initialFields": {
                             "Content": "Group"
                           }
                         }
@@ -7922,12 +8048,6 @@
               "key": "tchr_btn",
               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
               "fields": {
-                "BaseColor": [
-                  0.17,
-                  0.18,
-                  0.21,
-                  1.0
-                ],
                 "ColorDrivers": [
                   {
                     "ColorDrive": "$member:tchr_bg_img.Tint",
@@ -7959,6 +8079,14 @@
                   }
                 ],
                 "PassThroughVerticalMovement": true
+              },
+              "initialFields": {
+                "BaseColor": [
+                  0.17,
+                  0.18,
+                  0.21,
+                  1.0
+                ]
               }
             },
             {
@@ -7981,7 +8109,9 @@
               "key": "tchr_sel_set",
               "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
               "fields": {
-                "TargetValue": "$member:vf_sel_chr_id.Value",
+                "TargetValue": "$member:vf_sel_chr_id.Value"
+              },
+              "initialFields": {
                 "SetValue": ""
               }
             },
@@ -8359,8 +8489,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "???",
-                    "FalseValue": "Character",
                     "TargetField": "$member:tchr_name_txt.Content"
+                  },
+                  "initialFields": {
+                    "FalseValue": "Character"
                   }
                 },
                 {
@@ -8517,8 +8649,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "GM",
-                    "FalseValue": "PL1",
                     "TargetField": "$member:tchr_non_npc_str_vf.Value"
+                  },
+                  "initialFields": {
+                    "FalseValue": "PL1"
                   }
                 },
                 {
@@ -8544,8 +8678,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "NPC",
-                    "FalseValue": "GM",
                     "TargetField": "$member:tchr_role_str_vf.Value"
+                  },
+                  "initialFields": {
+                    "FalseValue": "GM"
                   }
                 },
                 {
@@ -8720,11 +8856,13 @@
                           "key": "tchr_eff_img_fmt",
                           "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                           "fields": {
-                            "Format": "",
                             "Sources": [
                               "$member:tchr_eff_ic_id_vf.Value"
                             ],
                             "Text": "$member:tchr_eff_img_drv.VariableName"
+                          },
+                          "initialFields": {
+                            "Format": ""
                           }
                         },
                         {
@@ -8773,13 +8911,15 @@
                   "key": "tchr_accent_img",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
+                    "InteractionTarget": false
+                  },
+                  "initialFields": {
                     "Tint": [
                       0.35,
                       0.92,
                       0.36,
                       1.0
-                    ],
-                    "InteractionTarget": false
+                    ]
                   }
                 }
               ]
@@ -8957,7 +9097,9 @@
                             "HorizontalAutoSize": true,
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 16.0,
+                            "AutoSizeMax": 16.0
+                          },
+                          "initialFields": {
                             "Content": "Character"
                           }
                         }
@@ -9033,7 +9175,9 @@
                             "HorizontalAutoSize": true,
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 12.0,
+                            "AutoSizeMax": 12.0
+                          },
+                          "initialFields": {
                             "Content": ""
                           }
                         }
@@ -9347,12 +9491,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "tsg_row_ds",
@@ -9471,11 +9617,13 @@
                   "key": "tsg_name_bind_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tsg_row_id.Value"
                     ],
                     "Text": "$member:tsg_name_bind.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9508,11 +9656,13 @@
                   "key": "tsg_col_bind_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tsg_row_id.Value"
                     ],
                     "Text": "$member:tsg_col_bind.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9545,11 +9695,13 @@
                   "key": "tsg_gmo_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tsg_row_id.Value"
                     ],
                     "Text": "$member:tsg_gmo_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9669,13 +9821,15 @@
                       "key": "tsg_bar_img",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
+                        "InteractionTarget": false
+                      },
+                      "initialFields": {
                         "Tint": [
                           0.73,
                           0.39,
                           0.95,
                           1.0
-                        ],
-                        "InteractionTarget": false
+                        ]
                       }
                     }
                   ]
@@ -9695,12 +9849,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
                         "ClearFocusOnPress": false,
-                        "BaseColor": [
-                          0.07,
-                          0.08,
-                          0.11,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tsg_name_in_img.Tint",
@@ -9731,6 +9879,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.07,
+                          0.08,
+                          0.11,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -9738,7 +9894,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -9777,7 +9935,9 @@
                       "key": "tsg_name_in_asan_set",
                       "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                       "fields": {
-                        "TargetValue": "$member:vf_edit_name_id.Value",
+                        "TargetValue": "$member:vf_edit_name_id.Value"
+                      },
+                      "initialFields": {
                         "SetValue": ""
                       }
                     },
@@ -9988,12 +10148,6 @@
                       "key": "tsg_btn_gmo_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tsg_btn_gmo_img.Tint",
@@ -10023,6 +10177,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -12670,12 +12832,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "tst_int_row_ds",
@@ -12831,11 +12995,13 @@
                   "key": "tst_int_name_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_name_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12868,11 +13034,13 @@
                   "key": "tst_int_val_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_val_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12905,11 +13073,13 @@
                   "key": "tst_int_min_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_min_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12942,11 +13112,13 @@
                   "key": "tst_int_max_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_max_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12979,11 +13151,13 @@
                   "key": "tst_int_smax_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_smax_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -13016,11 +13190,13 @@
                   "key": "tst_int_s10_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_s10_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -13053,11 +13229,13 @@
                   "key": "tst_int_mins_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_mins_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -13090,11 +13268,13 @@
                   "key": "tst_int_maxs_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_maxs_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -13127,11 +13307,13 @@
                   "key": "tst_int_gmo_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_int_row_id.Value"
                     ],
                     "Text": "$member:tst_int_gmo_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -13468,12 +13650,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
                         "ClearFocusOnPress": false,
-                        "BaseColor": [
-                          0.07,
-                          0.08,
-                          0.11,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_int_name_in_img.Tint",
@@ -13504,6 +13680,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.07,
+                          0.08,
+                          0.11,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -13511,7 +13695,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -13550,7 +13736,9 @@
                       "key": "tst_int_name_in_asan_set",
                       "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                       "fields": {
-                        "TargetValue": "$member:vf_edit_name_id.Value",
+                        "TargetValue": "$member:vf_edit_name_id.Value"
+                      },
+                      "initialFields": {
                         "SetValue": ""
                       }
                     },
@@ -14020,12 +14208,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
                         "ClearFocusOnPress": false,
-                        "BaseColor": [
-                          0.07,
-                          0.08,
-                          0.11,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_int_val_in_img.Tint",
@@ -14056,6 +14238,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.07,
+                          0.08,
+                          0.11,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -14063,7 +14253,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -14644,12 +14836,6 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
                                 "ClearFocusOnPress": false,
-                                "BaseColor": [
-                                  0.07,
-                                  0.08,
-                                  0.11,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:tst_int_max_in_img.Tint",
@@ -14680,6 +14866,14 @@
                                     ]
                                   }
                                 ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.07,
+                                  0.08,
+                                  0.11,
+                                  1.0
+                                ]
                               }
                             },
                             {
@@ -14687,7 +14881,9 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pnl_sprite_sm",
-                                "NineSliceSizing": "FixedSize",
+                                "NineSliceSizing": "FixedSize"
+                              },
+                              "initialFields": {
                                 "InteractionTarget": true
                               }
                             },
@@ -14966,12 +15162,6 @@
                       "key": "tst_int_btn_gmo_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_int_btn_gmo_img.Tint",
@@ -15001,6 +15191,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -15663,12 +15861,6 @@
                       "key": "tst_int_cfg_smax_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_int_cfg_smax_img.Tint",
@@ -15698,6 +15890,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -15787,12 +15987,6 @@
                       "key": "tst_int_cfg_s10_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_int_cfg_s10_img.Tint",
@@ -15822,6 +16016,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -15911,12 +16113,6 @@
                       "key": "tst_int_cfg_mins_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_int_cfg_mins_img.Tint",
@@ -15946,6 +16142,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -16035,12 +16239,6 @@
                       "key": "tst_int_cfg_maxs_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_int_cfg_maxs_img.Tint",
@@ -16070,6 +16268,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -16604,12 +16810,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "tst_float_row_ds",
@@ -16765,11 +16973,13 @@
                   "key": "tst_float_name_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_name_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -16802,11 +17012,13 @@
                   "key": "tst_float_val_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_val_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -16839,11 +17051,13 @@
                   "key": "tst_float_min_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_min_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -16876,11 +17090,13 @@
                   "key": "tst_float_max_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_max_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -16913,11 +17129,13 @@
                   "key": "tst_float_smax_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_smax_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -16950,11 +17168,13 @@
                   "key": "tst_float_s10_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_s10_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -16987,11 +17207,13 @@
                   "key": "tst_float_mins_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_mins_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -17024,11 +17246,13 @@
                   "key": "tst_float_maxs_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_maxs_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -17061,11 +17285,13 @@
                   "key": "tst_float_gmo_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_float_row_id.Value"
                     ],
                     "Text": "$member:tst_float_gmo_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -17336,12 +17562,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
                         "ClearFocusOnPress": false,
-                        "BaseColor": [
-                          0.07,
-                          0.08,
-                          0.11,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_float_name_in_img.Tint",
@@ -17372,6 +17592,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.07,
+                          0.08,
+                          0.11,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -17379,7 +17607,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -17418,7 +17648,9 @@
                       "key": "tst_float_name_in_asan_set",
                       "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                       "fields": {
-                        "TargetValue": "$member:vf_edit_name_id.Value",
+                        "TargetValue": "$member:vf_edit_name_id.Value"
+                      },
+                      "initialFields": {
                         "SetValue": ""
                       }
                     },
@@ -17904,12 +18136,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
                         "ClearFocusOnPress": false,
-                        "BaseColor": [
-                          0.07,
-                          0.08,
-                          0.11,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_float_val_in_img.Tint",
@@ -17940,6 +18166,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.07,
+                          0.08,
+                          0.11,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -17947,7 +18181,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -18546,12 +18782,6 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
                                 "ClearFocusOnPress": false,
-                                "BaseColor": [
-                                  0.07,
-                                  0.08,
-                                  0.11,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:tst_float_max_in_img.Tint",
@@ -18582,6 +18812,14 @@
                                     ]
                                   }
                                 ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.07,
+                                  0.08,
+                                  0.11,
+                                  1.0
+                                ]
                               }
                             },
                             {
@@ -18589,7 +18827,9 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pnl_sprite_sm",
-                                "NineSliceSizing": "FixedSize",
+                                "NineSliceSizing": "FixedSize"
+                              },
+                              "initialFields": {
                                 "InteractionTarget": true
                               }
                             },
@@ -18870,12 +19110,6 @@
                       "key": "tst_float_btn_gmo_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_float_btn_gmo_img.Tint",
@@ -18905,6 +19139,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -19567,12 +19809,6 @@
                       "key": "tst_float_cfg_smax_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_float_cfg_smax_img.Tint",
@@ -19602,6 +19838,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -19691,12 +19935,6 @@
                       "key": "tst_float_cfg_s10_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_float_cfg_s10_img.Tint",
@@ -19726,6 +19964,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -19815,12 +20061,6 @@
                       "key": "tst_float_cfg_mins_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_float_cfg_mins_img.Tint",
@@ -19850,6 +20090,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -19939,12 +20187,6 @@
                       "key": "tst_float_cfg_maxs_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_float_cfg_maxs_img.Tint",
@@ -19974,6 +20216,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
                         ]
                       }
                     },
@@ -20512,12 +20762,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "tst_string_row_ds",
@@ -20624,11 +20876,13 @@
                   "key": "tst_string_name_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_string_row_id.Value"
                     ],
                     "Text": "$member:tst_string_name_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -20661,11 +20915,13 @@
                   "key": "tst_string_val_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_string_row_id.Value"
                     ],
                     "Text": "$member:tst_string_val_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -20698,11 +20954,13 @@
                   "key": "tst_string_gmo_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_string_row_id.Value"
                     ],
                     "Text": "$member:tst_string_gmo_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -20768,12 +21026,6 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "ClearFocusOnPress": false,
-                    "BaseColor": [
-                      0.07,
-                      0.08,
-                      0.11,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_string_name_in_img.Tint",
@@ -20804,6 +21056,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -20811,7 +21071,9 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pnl_sprite_sm",
-                    "NineSliceSizing": "FixedSize",
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
                     "InteractionTarget": true
                   }
                 },
@@ -20850,7 +21112,9 @@
                   "key": "tst_string_name_in_asan_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                   "fields": {
-                    "TargetValue": "$member:vf_edit_name_id.Value",
+                    "TargetValue": "$member:vf_edit_name_id.Value"
+                  },
+                  "initialFields": {
                     "SetValue": ""
                   }
                 },
@@ -20991,12 +21255,6 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "ClearFocusOnPress": false,
-                    "BaseColor": [
-                      0.07,
-                      0.08,
-                      0.11,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_string_val_in_img.Tint",
@@ -21027,6 +21285,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -21034,7 +21300,9 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pnl_sprite_sm",
-                    "NineSliceSizing": "FixedSize",
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
                     "InteractionTarget": true
                   }
                 },
@@ -21284,12 +21552,6 @@
                   "key": "tst_string_btn_gmo_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_string_btn_gmo_img.Tint",
@@ -21319,6 +21581,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
                     ]
                   }
                 },
@@ -21982,12 +22252,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "tst_text_row_ds",
@@ -22094,11 +22366,13 @@
                   "key": "tst_text_name_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_text_row_id.Value"
                     ],
                     "Text": "$member:tst_text_name_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -22131,11 +22405,13 @@
                   "key": "tst_text_val_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_text_row_id.Value"
                     ],
                     "Text": "$member:tst_text_val_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -22168,11 +22444,13 @@
                   "key": "tst_text_gmo_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_text_row_id.Value"
                     ],
                     "Text": "$member:tst_text_gmo_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -22238,12 +22516,6 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "ClearFocusOnPress": false,
-                    "BaseColor": [
-                      0.07,
-                      0.08,
-                      0.11,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_text_name_in_img.Tint",
@@ -22274,6 +22546,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -22281,7 +22561,9 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pnl_sprite_sm",
-                    "NineSliceSizing": "FixedSize",
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
                     "InteractionTarget": true
                   }
                 },
@@ -22320,7 +22602,9 @@
                   "key": "tst_text_name_in_asan_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                   "fields": {
-                    "TargetValue": "$member:vf_edit_name_id.Value",
+                    "TargetValue": "$member:vf_edit_name_id.Value"
+                  },
+                  "initialFields": {
                     "SetValue": ""
                   }
                 },
@@ -22461,12 +22745,6 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "ClearFocusOnPress": false,
-                    "BaseColor": [
-                      0.07,
-                      0.08,
-                      0.11,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_text_val_in_img.Tint",
@@ -22497,6 +22775,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -22504,7 +22790,9 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pnl_sprite_sm",
-                    "NineSliceSizing": "FixedSize",
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
                     "InteractionTarget": true
                   }
                 },
@@ -22754,12 +23042,6 @@
                   "key": "tst_text_btn_gmo_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_text_btn_gmo_img.Tint",
@@ -22789,6 +23071,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
                     ]
                   }
                 },
@@ -23452,12 +23742,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "tst_bool_row_ds",
@@ -23571,11 +23863,13 @@
                   "key": "tst_bool_name_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_bool_row_id.Value"
                     ],
                     "Text": "$member:tst_bool_name_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -23608,11 +23902,13 @@
                   "key": "tst_bool_val_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_bool_row_id.Value"
                     ],
                     "Text": "$member:tst_bool_val_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -23645,11 +23941,13 @@
                   "key": "tst_bool_gmo_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tst_bool_row_id.Value"
                     ],
                     "Text": "$member:tst_bool_gmo_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -23761,12 +24059,6 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "ClearFocusOnPress": false,
-                    "BaseColor": [
-                      0.07,
-                      0.08,
-                      0.11,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_bool_name_in_img.Tint",
@@ -23797,6 +24089,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -23804,7 +24104,9 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pnl_sprite_sm",
-                    "NineSliceSizing": "FixedSize",
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
                     "InteractionTarget": true
                   }
                 },
@@ -23843,7 +24145,9 @@
                   "key": "tst_bool_name_in_asan_set",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                   "fields": {
-                    "TargetValue": "$member:vf_edit_name_id.Value",
+                    "TargetValue": "$member:vf_edit_name_id.Value"
+                  },
+                  "initialFields": {
                     "SetValue": ""
                   }
                 },
@@ -24012,12 +24316,6 @@
                       "key": "tst_bool_tog_btn_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.17,
-                          0.18,
-                          0.21,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tst_bool_tog_btn_img.Tint",
@@ -24048,6 +24346,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.17,
+                          0.18,
+                          0.21,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -24055,7 +24361,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -24151,7 +24459,9 @@
                             "HorizontalAutoSize": true,
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 6.0,
-                            "AutoSizeMax": 15.0,
+                            "AutoSizeMax": 15.0
+                          },
+                          "initialFields": {
                             "Content": "OFF"
                           }
                         }
@@ -24263,12 +24573,6 @@
                   "key": "tst_bool_btn_gmo_btn",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
-                    "BaseColor": [
-                      0.17,
-                      0.18,
-                      0.21,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tst_bool_btn_gmo_img.Tint",
@@ -24298,6 +24602,14 @@
                           1.0
                         ]
                       }
+                    ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.17,
+                      0.18,
+                      0.21,
+                      1.0
                     ]
                   }
                 },
@@ -24961,12 +25273,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "tcmd_row_ds",
@@ -25030,11 +25344,13 @@
                   "key": "tcmd_cmd_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tcmd_row_id.Value"
                     ],
                     "Text": "$member:tcmd_cmd_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -25067,11 +25383,13 @@
                   "key": "tcmd_lbl_bi_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tcmd_row_id.Value"
                     ],
                     "Text": "$member:tcmd_lbl_bi.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -25192,12 +25510,6 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "ClearFocusOnPress": false,
-                    "BaseColor": [
-                      0.07,
-                      0.08,
-                      0.11,
-                      1.0
-                    ],
                     "ColorDrivers": [
                       {
                         "ColorDrive": "$member:tcmd_cmd_in_img.Tint",
@@ -25228,6 +25540,14 @@
                         ]
                       }
                     ]
+                  },
+                  "initialFields": {
+                    "BaseColor": [
+                      0.07,
+                      0.08,
+                      0.11,
+                      1.0
+                    ]
                   }
                 },
                 {
@@ -25235,7 +25555,9 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pnl_sprite_sm",
-                    "NineSliceSizing": "FixedSize",
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
                     "InteractionTarget": true
                   }
                 },
@@ -25469,12 +25791,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
                         "ClearFocusOnPress": false,
-                        "BaseColor": [
-                          0.07,
-                          0.08,
-                          0.11,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:tcmd_lbl_in_img.Tint",
@@ -25505,6 +25821,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.07,
+                          0.08,
+                          0.11,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -25512,7 +25836,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -26204,7 +26530,7 @@
             {
               "key": "rp_hdr_frame_le",
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-              "fields": {
+              "initialFields": {
                 "MinHeight": 158,
                 "PreferredHeight": 158
               }
@@ -26215,13 +26541,15 @@
               "fields": {
                 "Sprite": "$component:pnl_sprite_sm",
                 "NineSliceSizing": "FixedSize",
+                "InteractionTarget": false
+              },
+              "initialFields": {
                 "Tint": [
                   0.35,
                   0.92,
                   0.36,
                   1.0
-                ],
-                "InteractionTarget": false
+                ]
               }
             },
             {
@@ -26249,12 +26577,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "rp_hdr_has_id",
@@ -26410,11 +26740,13 @@
                   "key": "rp_bi_name_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_hdr_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -26447,11 +26779,13 @@
                   "key": "rp_bi_kana_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_hdr_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_kana.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -26484,11 +26818,13 @@
                   "key": "rp_bi_plnum_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_hdr_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_plnum.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -26521,11 +26857,13 @@
                   "key": "rp_bi_vis_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_hdr_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_vis.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -26558,11 +26896,13 @@
                   "key": "rp_bi_hidename_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_hdr_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_hidename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -26595,11 +26935,13 @@
                   "key": "rp_bi_color_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_hdr_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -26632,11 +26974,13 @@
                   "key": "rp_bi_img_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_hdr_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_img.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -26958,8 +27302,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "GM",
-                    "FalseValue": "PL1",
                     "TargetField": "$member:rp_hdr_non_npc_str_vf.Value"
+                  },
+                  "initialFields": {
+                    "FalseValue": "PL1"
                   }
                 },
                 {
@@ -26985,8 +27331,10 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TrueValue": "NPC",
-                    "FalseValue": "GM",
                     "TargetField": "$member:rp_role_badge_lbl_txt.Content"
+                  },
+                  "initialFields": {
+                    "FalseValue": "GM"
                   }
                 },
                 {
@@ -27486,11 +27834,13 @@
                           "key": "rp_hdr_eff_img_fmt",
                           "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                           "fields": {
-                            "Format": "",
                             "Sources": [
                               "$member:rp_hdr_eff_id_vf.Value"
                             ],
                             "Text": "$member:rp_hdr_eff_img_drv.VariableName"
+                          },
+                          "initialFields": {
+                            "Format": ""
                           }
                         },
                         {
@@ -27630,11 +27980,13 @@
                       "key": "rp_bi_hidehud_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_hdr_id_dv.Value"
                         ],
                         "Text": "$member:rp_bi_hidehud.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -27810,7 +28162,7 @@
                     {
                       "key": "rp_icon_box_le",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                      "fields": {
+                      "initialFields": {
                         "MinWidth": 136,
                         "PreferredWidth": 136
                       }
@@ -27862,7 +28214,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": true
                       }
                     },
@@ -28150,12 +28504,6 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
                                 "ClearFocusOnPress": false,
-                                "BaseColor": [
-                                  0.07,
-                                  0.08,
-                                  0.11,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_name_in_img.Tint",
@@ -28186,6 +28534,14 @@
                                     ]
                                   }
                                 ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.07,
+                                  0.08,
+                                  0.11,
+                                  1.0
+                                ]
                               }
                             },
                             {
@@ -28193,7 +28549,9 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pnl_sprite_sm",
-                                "NineSliceSizing": "FixedSize",
+                                "NineSliceSizing": "FixedSize"
+                              },
+                              "initialFields": {
                                 "InteractionTarget": true
                               }
                             },
@@ -28232,7 +28590,9 @@
                               "key": "rp_name_in_asan_set",
                               "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                               "fields": {
-                                "TargetValue": "$member:vf_edit_name_id.Value",
+                                "TargetValue": "$member:vf_edit_name_id.Value"
+                              },
+                              "initialFields": {
                                 "SetValue": ""
                               }
                             },
@@ -28529,12 +28889,6 @@
                               "key": "rp_btn_hidename_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_btn_hidename_img.Tint",
@@ -28564,6 +28918,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
                                 ]
                               }
                             },
@@ -28618,12 +28980,6 @@
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
                                     "Size": 12.5,
-                                    "Color": [
-                                      0.58,
-                                      0.62,
-                                      0.68,
-                                      1.0
-                                    ],
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "ParseRichText": true,
@@ -28633,6 +28989,14 @@
                                     "AutoSizeMin": 6.0,
                                     "AutoSizeMax": 12.5,
                                     "Content": "???"
+                                  },
+                                  "initialFields": {
+                                    "Color": [
+                                      0.58,
+                                      0.62,
+                                      0.68,
+                                      1.0
+                                    ]
                                   }
                                 }
                               ]
@@ -28926,12 +29290,6 @@
                               "key": "rp_btn_tok_hud_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.16,
-                                  0.3,
-                                  0.36,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_btn_tok_hud_img.Tint",
@@ -28961,6 +29319,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.16,
+                                  0.3,
+                                  0.36,
+                                  1.0
                                 ]
                               }
                             },
@@ -29027,12 +29393,6 @@
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
                                     "Size": 12.0,
-                                    "Color": [
-                                      0.38,
-                                      0.82,
-                                      0.98,
-                                      1.0
-                                    ],
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "ParseRichText": true,
@@ -29040,7 +29400,15 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 12.0,
+                                    "AutoSizeMax": 12.0
+                                  },
+                                  "initialFields": {
+                                    "Color": [
+                                      0.38,
+                                      0.82,
+                                      0.98,
+                                      1.0
+                                    ],
                                     "Content": "HUD:ON"
                                   }
                                 }
@@ -29062,12 +29430,6 @@
                               "key": "rp_btn_turn_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.18,
-                                  0.2,
-                                  0.25,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_btn_turn_img.Tint",
@@ -29097,6 +29459,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.18,
+                                  0.2,
+                                  0.25,
+                                  1.0
                                 ]
                               }
                             },
@@ -29153,12 +29523,6 @@
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
                                     "Size": 11.5,
-                                    "Color": [
-                                      0.64,
-                                      0.68,
-                                      0.75,
-                                      1.0
-                                    ],
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "ParseRichText": true,
@@ -29166,7 +29530,15 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 11.5,
+                                    "AutoSizeMax": 11.5
+                                  },
+                                  "initialFields": {
+                                    "Color": [
+                                      0.64,
+                                      0.68,
+                                      0.75,
+                                      1.0
+                                    ],
                                     "Content": "手番:-"
                                   }
                                 }
@@ -29221,12 +29593,6 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
                                 "ClearFocusOnPress": false,
-                                "BaseColor": [
-                                  0.07,
-                                  0.08,
-                                  0.11,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_kana_in_img.Tint",
@@ -29257,6 +29623,14 @@
                                     ]
                                   }
                                 ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.07,
+                                  0.08,
+                                  0.11,
+                                  1.0
+                                ]
                               }
                             },
                             {
@@ -29264,7 +29638,9 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pnl_sprite_sm",
-                                "NineSliceSizing": "FixedSize",
+                                "NineSliceSizing": "FixedSize"
+                              },
+                              "initialFields": {
                                 "InteractionTarget": true
                               }
                             },
@@ -29404,7 +29780,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 14.0,
+                                    "AutoSizeMax": 14.0
+                                  },
+                                  "initialFields": {
                                     "NullContent": "<color=#6E7785>カナ</color>"
                                   }
                                 }
@@ -29475,7 +29853,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 12.5,
+                                    "AutoSizeMax": 12.5
+                                  },
+                                  "initialFields": {
                                     "Content": "NPC"
                                   }
                                 }
@@ -29527,12 +29907,6 @@
                                   "key": "rp_pl_npc_btn",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                                   "fields": {
-                                    "BaseColor": [
-                                      0.17,
-                                      0.18,
-                                      0.21,
-                                      1.0
-                                    ],
                                     "ColorDrivers": [
                                       {
                                         "ColorDrive": "$member:rp_pl_npc_img.Tint",
@@ -29562,6 +29936,14 @@
                                           1.0
                                         ]
                                       }
+                                    ]
+                                  },
+                                  "initialFields": {
+                                    "BaseColor": [
+                                      0.17,
+                                      0.18,
+                                      0.21,
+                                      1.0
                                     ]
                                   }
                                 },
@@ -29652,12 +30034,6 @@
                                   "key": "rp_pl_0_btn",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                                   "fields": {
-                                    "BaseColor": [
-                                      0.17,
-                                      0.18,
-                                      0.21,
-                                      1.0
-                                    ],
                                     "ColorDrivers": [
                                       {
                                         "ColorDrive": "$member:rp_pl_0_img.Tint",
@@ -29687,6 +30063,14 @@
                                           1.0
                                         ]
                                       }
+                                    ]
+                                  },
+                                  "initialFields": {
+                                    "BaseColor": [
+                                      0.17,
+                                      0.18,
+                                      0.21,
+                                      1.0
                                     ]
                                   }
                                 },
@@ -29945,7 +30329,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 13.0,
+                                    "AutoSizeMax": 13.0
+                                  },
+                                  "initialFields": {
                                     "Content": "担当: "
                                   }
                                 }
@@ -29999,12 +30385,6 @@
                               "key": "rp_vis_0_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_vis_0_img.Tint",
@@ -30034,6 +30414,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
                                 ]
                               }
                             },
@@ -30124,12 +30512,6 @@
                               "key": "rp_vis_1_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_vis_1_img.Tint",
@@ -30159,6 +30541,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
                                 ]
                               }
                             },
@@ -30249,12 +30639,6 @@
                               "key": "rp_vis_2_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_vis_2_img.Tint",
@@ -30284,6 +30668,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
                                 ]
                               }
                             },
@@ -31733,12 +32125,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "rp_memo_has_id",
@@ -31769,11 +32163,13 @@
                   "key": "rp_bi_memo_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:rp_memo_id_dv.Value"
                     ],
                     "Text": "$member:rp_bi_memo.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -31914,12 +32310,6 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
                             "ClearFocusOnPress": false,
-                            "BaseColor": [
-                              0.17,
-                              0.18,
-                              0.21,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_memo_in_img.Tint",
@@ -31950,6 +32340,14 @@
                                 ]
                               }
                             ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.17,
+                              0.18,
+                              0.21,
+                              1.0
+                            ]
                           }
                         },
                         {
@@ -31957,7 +32355,9 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pnl_sprite_sm",
-                            "NineSliceSizing": "FixedSize",
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
                             "InteractionTarget": true
                           }
                         },
@@ -32142,12 +32542,6 @@
               "key": "tvc_btn",
               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
               "fields": {
-                "BaseColor": [
-                  0.17,
-                  0.18,
-                  0.21,
-                  1.0
-                ],
                 "ColorDrivers": [
                   {
                     "ColorDrive": "$member:tvc_bg.Tint",
@@ -32179,6 +32573,14 @@
                   }
                 ],
                 "PassThroughVerticalMovement": true
+              },
+              "initialFields": {
+                "BaseColor": [
+                  0.17,
+                  0.18,
+                  0.21,
+                  1.0
+                ]
               }
             },
             {
@@ -32527,7 +32929,9 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 12.5,
+                    "AutoSizeMax": 12.5
+                  },
+                  "initialFields": {
                     "Content": "1: 差分"
                   }
                 },
@@ -32593,12 +32997,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "Row/Id",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "rp_std_has_id",
@@ -32756,11 +33162,13 @@
                       "key": "rp_vnm_bi_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_vnm_bi.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -32801,11 +33209,13 @@
                       "key": "rp_vst_bi_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_vst_bi.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -32846,11 +33256,13 @@
                       "key": "rp_vvl_bi_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_vvl_bi.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -33082,12 +33494,6 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
                             "ClearFocusOnPress": false,
-                            "BaseColor": [
-                              0.07,
-                              0.08,
-                              0.11,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_var_name_in_img.Tint",
@@ -33118,6 +33524,14 @@
                                 ]
                               }
                             ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.07,
+                              0.08,
+                              0.11,
+                              1.0
+                            ]
                           }
                         },
                         {
@@ -33125,7 +33539,9 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pnl_sprite_sm",
-                            "NineSliceSizing": "FixedSize",
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
                             "InteractionTarget": true
                           }
                         },
@@ -33770,12 +34186,6 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
                             "ClearFocusOnPress": false,
-                            "BaseColor": [
-                              0.07,
-                              0.08,
-                              0.11,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_var_stat_in_img.Tint",
@@ -33806,6 +34216,14 @@
                                 ]
                               }
                             ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.07,
+                              0.08,
+                              0.11,
+                              1.0
+                            ]
                           }
                         },
                         {
@@ -33813,7 +34231,9 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pnl_sprite_sm",
-                            "NineSliceSizing": "FixedSize",
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
                             "InteractionTarget": true
                           }
                         },
@@ -34144,7 +34564,9 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pnl_sprite_sm",
-                            "NineSliceSizing": "FixedSize",
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
                             "InteractionTarget": true
                           }
                         },
@@ -34205,7 +34627,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 12.5,
+                                "AutoSizeMax": 12.5
+                              },
+                              "initialFields": {
                                 "Content": "="
                               }
                             }
@@ -34354,12 +34778,6 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                           "fields": {
                             "ClearFocusOnPress": false,
-                            "BaseColor": [
-                              0.07,
-                              0.08,
-                              0.11,
-                              1.0
-                            ],
                             "ColorDrivers": [
                               {
                                 "ColorDrive": "$member:rp_var_val_in_img.Tint",
@@ -34390,6 +34808,14 @@
                                 ]
                               }
                             ]
+                          },
+                          "initialFields": {
+                            "BaseColor": [
+                              0.07,
+                              0.08,
+                              0.11,
+                              1.0
+                            ]
                           }
                         },
                         {
@@ -34397,7 +34823,9 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pnl_sprite_sm",
-                            "NineSliceSizing": "FixedSize",
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
                             "InteractionTarget": true
                           }
                         },
@@ -34595,12 +35023,6 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
                                 "Size": 11.0,
-                                "Color": [
-                                  0.58,
-                                  0.62,
-                                  0.68,
-                                  1.0
-                                ],
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "ParseRichText": true,
@@ -34608,7 +35030,15 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 11.0,
+                                "AutoSizeMax": 11.0
+                              },
+                              "initialFields": {
+                                "Color": [
+                                  0.58,
+                                  0.62,
+                                  0.68,
+                                  1.0
+                                ],
                                 "Content": "不一致"
                               }
                             }
@@ -34687,11 +35117,13 @@
                       "key": "rp_sic_bi_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_sic_bi.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -34739,11 +35171,13 @@
                       "key": "rp_scol_has_bi_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_scol_has_bi.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -34796,11 +35230,13 @@
                       "key": "rp_scol_val_bi_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_scol_val_bi.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -35149,7 +35585,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": false
                       }
                     },
@@ -35368,12 +35806,6 @@
                       "key": "rp_btn_crop_icon_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.16,
-                          0.3,
-                          0.36,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:rp_btn_crop_icon_img.Tint",
@@ -35403,6 +35835,14 @@
                               1.0
                             ]
                           }
+                        ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.16,
+                          0.3,
+                          0.36,
+                          1.0
                         ]
                       }
                     },
@@ -35597,12 +36037,6 @@
                               "key": "rp_scol_tog_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_scol_tog_img.Tint",
@@ -35633,6 +36067,14 @@
                                     ]
                                   }
                                 ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
+                                ]
                               }
                             },
                             {
@@ -35640,7 +36082,9 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pnl_sprite_sm",
-                                "NineSliceSizing": "FixedSize",
+                                "NineSliceSizing": "FixedSize"
+                              },
+                              "initialFields": {
                                 "InteractionTarget": true
                               }
                             },
@@ -35699,7 +36143,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 12.0,
+                                    "AutoSizeMax": 12.0
+                                  },
+                                  "initialFields": {
                                     "Content": "OFF (未設定)"
                                   }
                                 }
@@ -35731,13 +36177,15 @@
                               "fields": {
                                 "Sprite": "$component:pnl_sprite_sm",
                                 "NineSliceSizing": "FixedSize",
+                                "InteractionTarget": false
+                              },
+                              "initialFields": {
                                 "Tint": [
                                   1.0,
                                   1.0,
                                   1.0,
                                   1.0
-                                ],
-                                "InteractionTarget": false
+                                ]
                               }
                             }
                           ]
@@ -37231,12 +37679,6 @@
                       "key": "rp_std_f_box_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.11,
-                          0.12,
-                          0.16,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:rp_std_f_box_img.Tint",
@@ -37267,6 +37709,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.11,
+                          0.12,
+                          0.16,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -37274,7 +37724,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": false
                       }
                     },
@@ -37306,11 +37758,13 @@
                           "key": "rp_std_f_bi_vn",
                           "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                           "fields": {
-                            "Format": "",
                             "Sources": [
                               "$member:rp_std_id_dv.Value"
                             ],
                             "Text": "$member:rp_std_f_bi.VariableName"
+                          },
+                          "initialFields": {
+                            "Format": ""
                           }
                         },
                         {
@@ -37793,12 +38247,6 @@
                       "key": "rp_std_b_box_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.11,
-                          0.12,
-                          0.16,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:rp_std_b_box_img.Tint",
@@ -37829,6 +38277,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.11,
+                          0.12,
+                          0.16,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -37836,7 +38292,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": false
                       }
                     },
@@ -37868,11 +38326,13 @@
                           "key": "rp_std_b_bi_vn",
                           "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                           "fields": {
-                            "Format": "",
                             "Sources": [
                               "$member:rp_std_id_dv.Value"
                             ],
                             "Text": "$member:rp_std_b_bi.VariableName"
+                          },
+                          "initialFields": {
+                            "Format": ""
                           }
                         },
                         {
@@ -38385,12 +38845,6 @@
                       "key": "rp_std_l_box_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.11,
-                          0.12,
-                          0.16,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:rp_std_l_box_img.Tint",
@@ -38421,6 +38875,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.11,
+                          0.12,
+                          0.16,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -38428,7 +38890,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": false
                       }
                     },
@@ -38460,11 +38924,13 @@
                           "key": "rp_std_l_bi_vn",
                           "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                           "fields": {
-                            "Format": "",
                             "Sources": [
                               "$member:rp_std_id_dv.Value"
                             ],
                             "Text": "$member:rp_std_l_bi.VariableName"
+                          },
+                          "initialFields": {
+                            "Format": ""
                           }
                         },
                         {
@@ -38947,12 +39413,6 @@
                       "key": "rp_std_r_box_btn",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                       "fields": {
-                        "BaseColor": [
-                          0.11,
-                          0.12,
-                          0.16,
-                          1.0
-                        ],
                         "ColorDrivers": [
                           {
                             "ColorDrive": "$member:rp_std_r_box_img.Tint",
@@ -38983,6 +39443,14 @@
                             ]
                           }
                         ]
+                      },
+                      "initialFields": {
+                        "BaseColor": [
+                          0.11,
+                          0.12,
+                          0.16,
+                          1.0
+                        ]
                       }
                     },
                     {
@@ -38990,7 +39458,9 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "Sprite": "$component:pnl_sprite_sm",
-                        "NineSliceSizing": "FixedSize",
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
                         "InteractionTarget": false
                       }
                     },
@@ -39022,11 +39492,13 @@
                           "key": "rp_std_r_bi_vn",
                           "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                           "fields": {
-                            "Format": "",
                             "Sources": [
                               "$member:rp_std_id_dv.Value"
                             ],
                             "Text": "$member:rp_std_r_bi.VariableName"
+                          },
+                          "initialFields": {
+                            "Format": ""
                           }
                         },
                         {
@@ -39558,11 +40030,13 @@
                       "key": "rp_fig_slot_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_fig_slot_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -39694,11 +40168,13 @@
                       "key": "rp_fig_prev_bi_vn",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:rp_std_id_dv.Value"
                         ],
                         "Text": "$member:rp_fig_prev_bi.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -40034,7 +40510,9 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.RawImage",
                           "fields": {
                             "PreserveAspect": true,
-                            "InteractionTarget": false,
+                            "InteractionTarget": false
+                          },
+                          "initialFields": {
                             "Enabled": false
                           }
                         }
@@ -40157,12 +40635,6 @@
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
                                     "Size": 13.5,
-                                    "Color": [
-                                      0.58,
-                                      0.62,
-                                      0.68,
-                                      1.0
-                                    ],
                                     "HorizontalAlign": "Left",
                                     "VerticalAlign": "Middle",
                                     "ParseRichText": true,
@@ -40170,7 +40642,15 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 13.5,
+                                    "AutoSizeMax": 13.5
+                                  },
+                                  "initialFields": {
+                                    "Color": [
+                                      0.58,
+                                      0.62,
+                                      0.68,
+                                      1.0
+                                    ],
                                     "Content": "3Dフィギュア: 未設定"
                                   }
                                 }
@@ -40318,12 +40798,6 @@
                               "key": "rp_fig_btn_imp_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_fig_btn_imp_img.Tint",
@@ -40353,6 +40827,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
                                 ]
                               }
                             },
@@ -40475,12 +40957,6 @@
                               "key": "rp_fig_btn_cap_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_fig_btn_cap_img.Tint",
@@ -40510,6 +40986,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
                                 ]
                               }
                             },
@@ -40580,7 +41064,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 13.0,
+                                    "AutoSizeMax": 13.0
+                                  },
+                                  "initialFields": {
                                     "Content": "3D撮影 (5秒)"
                                   }
                                 }
@@ -40602,12 +41088,6 @@
                               "key": "rp_fig_btn_pos_btn",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                               "fields": {
-                                "BaseColor": [
-                                  0.17,
-                                  0.18,
-                                  0.21,
-                                  1.0
-                                ],
                                 "ColorDrivers": [
                                   {
                                     "ColorDrive": "$member:rp_fig_btn_pos_img.Tint",
@@ -40637,6 +41117,14 @@
                                       1.0
                                     ]
                                   }
+                                ]
+                              },
+                              "initialFields": {
+                                "BaseColor": [
+                                  0.17,
+                                  0.18,
+                                  0.21,
+                                  1.0
                                 ]
                               }
                             },
@@ -40988,12 +41476,6 @@
               "key": "pnl_tpl_hdr_pl_chip_btn",
               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
               "fields": {
-                "BaseColor": [
-                  0.17,
-                  0.18,
-                  0.21,
-                  1.0
-                ],
                 "ColorDrivers": [
                   {
                     "ColorDrive": "$member:pnl_tpl_hdr_pl_chip_img.Tint",
@@ -41023,6 +41505,14 @@
                       1.0
                     ]
                   }
+                ]
+              },
+              "initialFields": {
+                "BaseColor": [
+                  0.17,
+                  0.18,
+                  0.21,
+                  1.0
                 ]
               }
             },
@@ -41155,7 +41645,9 @@
               "key": "thpl_act_set",
               "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<int>",
               "fields": {
-                "TargetValue": "$member:vf_act_int.Value",
+                "TargetValue": "$member:vf_act_int.Value"
+              },
+              "initialFields": {
                 "SetValue": 1
               }
             },
@@ -41217,7 +41709,9 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 12.5,
+                    "AutoSizeMax": 12.5
+                  },
+                  "initialFields": {
                     "Content": "PL1"
                   }
                 }
@@ -41239,12 +41733,6 @@
               "key": "pnl_tpl_hdr_apl_chip_btn",
               "type": "[FrooxEngine]FrooxEngine.UIX.Button",
               "fields": {
-                "BaseColor": [
-                  0.17,
-                  0.18,
-                  0.21,
-                  1.0
-                ],
                 "ColorDrivers": [
                   {
                     "ColorDrive": "$member:pnl_tpl_hdr_apl_chip_img.Tint",
@@ -41274,6 +41762,14 @@
                       1.0
                     ]
                   }
+                ]
+              },
+              "initialFields": {
+                "BaseColor": [
+                  0.17,
+                  0.18,
+                  0.21,
+                  1.0
                 ]
               }
             },
@@ -41403,7 +41899,9 @@
               "key": "thapl_act_set",
               "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<int>",
               "fields": {
-                "TargetValue": "$member:vf_act_int.Value",
+                "TargetValue": "$member:vf_act_int.Value"
+              },
+              "initialFields": {
                 "SetValue": 1
               }
             },
@@ -41452,12 +41950,6 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                   "fields": {
                     "Size": 12.0,
-                    "Color": [
-                      0.58,
-                      0.62,
-                      0.68,
-                      1.0
-                    ],
                     "HorizontalAlign": "Center",
                     "VerticalAlign": "Middle",
                     "ParseRichText": true,
@@ -41465,7 +41957,15 @@
                     "HorizontalAutoSize": true,
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 6.0,
-                    "AutoSizeMax": 12.0,
+                    "AutoSizeMax": 12.0
+                  },
+                  "initialFields": {
+                    "Color": [
+                      0.58,
+                      0.62,
+                      0.68,
+                      1.0
+                    ],
                     "Content": "PL1"
                   }
                 }
@@ -42049,7 +42549,6 @@
                           "key": "pnl_mir_cd_num_tr",
                           "type": "[FrooxEngine]FrooxEngine.TextRenderer",
                           "fields": {
-                            "Text": "5",
                             "Size": 1.85,
                             "Color": [
                               0.38,
@@ -42062,6 +42561,9 @@
                             "Materials": [
                               "$component:pnl_mir_txt_mat"
                             ]
+                          },
+                          "initialFields": {
+                            "Text": "5"
                           }
                         }
                       ]
@@ -42206,7 +42708,6 @@
                   "type": "[FrooxEngine]FrooxEngine.Camera",
                   "fields": {
                     "Projection": "Orthographic",
-                    "OrthographicSize": 0.18,
                     "NearClipping": 0.01,
                     "FarClipping": 3.0,
                     "UseTransformScale": true,
@@ -42224,6 +42725,9 @@
                     "SelectiveRender": [
                       "$slot:pnl_booth_subj"
                     ]
+                  },
+                  "initialFields": {
+                    "OrthographicSize": 0.18
                   }
                 }
               ]
@@ -42554,12 +43058,6 @@
                       "key": "ed_mat_ring",
                       "type": "[FrooxEngine]FrooxEngine.PBS_Metallic",
                       "fields": {
-                        "AlbedoColor": [
-                          0.38,
-                          0.82,
-                          0.98,
-                          0.85
-                        ],
                         "BlendMode": "Alpha",
                         "EmissiveColor": [
                           0.04,
@@ -42570,6 +43068,14 @@
                         "Smoothness": 0.8,
                         "Metallic": 0.2,
                         "RenderQueue": 2995
+                      },
+                      "initialFields": {
+                        "AlbedoColor": [
+                          0.38,
+                          0.82,
+                          0.98,
+                          0.85
+                        ]
                       }
                     },
                     {
@@ -42633,12 +43139,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "FigEd/ChrId",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "ed_has_id_vf",
@@ -42767,11 +43275,13 @@
                       "key": "ed_off_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:ed_chrid_dv.Value"
                         ],
                         "Text": "$member:ed_off_df.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -42819,11 +43329,13 @@
                       "key": "ed_cname_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:ed_chrid_dv.Value"
                         ],
                         "Text": "$member:ed_cname_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -42893,11 +43405,13 @@
                       "key": "ed_col_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:ed_chrid_dv.Value"
                         ],
                         "Text": "$member:ed_col_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -43143,11 +43657,6 @@
                           "key": "ed_fig_slider",
                           "type": "[FrooxEngine]FrooxEngine.Slider",
                           "fields": {
-                            "Origin": [
-                              0.0,
-                              0.0,
-                              0.0
-                            ],
                             "Range": [
                               0.4,
                               0.0,
@@ -43157,6 +43666,13 @@
                             "Scalable": false,
                             "DontDrive": true,
                             "GrabPriority": 10
+                          },
+                          "initialFields": {
+                            "Origin": [
+                              0.0,
+                              0.0,
+                              0.0
+                            ]
                           }
                         },
                         {
@@ -43457,7 +43973,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 13.5,
+                                    "AutoSizeMax": 13.5
+                                  },
+                                  "initialFields": {
                                     "Content": "3D位置調整"
                                   }
                                 }
@@ -43736,7 +44254,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 11.0,
+                                "AutoSizeMax": 11.0
+                              },
+                              "initialFields": {
                                 "Content": "位置 (X; Y; Z) : [0.000; 0.000; 0.000] m"
                               }
                             }
@@ -44874,15 +45394,17 @@
                   "key": "forb_ring_mat",
                   "type": "[FrooxEngine]FrooxEngine.UnlitMaterial",
                   "fields": {
+                    "BlendMode": "Alpha",
+                    "Sidedness": "Front",
+                    "RenderQueue": 3005
+                  },
+                  "initialFields": {
                     "TintColor": [
                       0.38,
                       0.82,
                       0.98,
                       0.8
-                    ],
-                    "BlendMode": "Alpha",
-                    "Sidedness": "Front",
-                    "RenderQueue": 3005
+                    ]
                   }
                 },
                 {
@@ -45195,7 +45717,6 @@
                   "key": "forb_lbl_tr",
                   "type": "[FrooxEngine]FrooxEngine.TextRenderer",
                   "fields": {
-                    "Text": "",
                     "Size": 0.085,
                     "Color": [
                       0.94,
@@ -45208,6 +45729,9 @@
                     "Materials": [
                       "$component:forb_txt_mat"
                     ]
+                  },
+                  "initialFields": {
+                    "Text": ""
                   }
                 }
               ]
@@ -45445,31 +45969,35 @@
                           0.98,
                           0.04
                         ],
+                        "BlendMode": "Alpha",
+                        "Sidedness": "Front",
+                        "ZWrite": "Off",
+                        "RenderQueue": 3008
+                      },
+                      "initialFields": {
                         "FarColor": [
                           0.38,
                           0.82,
                           0.98,
                           0.58
-                        ],
-                        "BlendMode": "Alpha",
-                        "Sidedness": "Front",
-                        "ZWrite": "Off",
-                        "RenderQueue": 3008
+                        ]
                       }
                     },
                     {
                       "key": "imp_mat_orbit",
                       "type": "[FrooxEngine]FrooxEngine.UnlitMaterial",
                       "fields": {
+                        "BlendMode": "Alpha",
+                        "Sidedness": "Front",
+                        "RenderQueue": 3006
+                      },
+                      "initialFields": {
                         "TintColor": [
                           0.38,
                           0.82,
                           0.98,
                           0.65
-                        ],
-                        "BlendMode": "Alpha",
-                        "Sidedness": "Front",
-                        "RenderQueue": 3006
+                        ]
                       }
                     }
                   ],
@@ -45484,12 +46012,6 @@
                           "key": "imp_mat_ring",
                           "type": "[FrooxEngine]FrooxEngine.PBS_Metallic",
                           "fields": {
-                            "AlbedoColor": [
-                              0.38,
-                              0.82,
-                              0.98,
-                              0.9
-                            ],
                             "BlendMode": "Alpha",
                             "EmissiveColor": [
                               0.06,
@@ -45500,6 +46022,14 @@
                             "Smoothness": 0.82,
                             "Metallic": 0.2,
                             "RenderQueue": 2995
+                          },
+                          "initialFields": {
+                            "AlbedoColor": [
+                              0.38,
+                              0.82,
+                              0.98,
+                              0.9
+                            ]
                           }
                         }
                       ]
@@ -45519,12 +46049,14 @@
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                   "fields": {
                     "VariableName": "FigImp/ChrId",
-                    "Value": "",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
                     "VariableName"
-                  ]
+                  ],
+                  "initialFields": {
+                    "Value": ""
+                  }
                 },
                 {
                   "key": "imp_has_id_vf",
@@ -45649,11 +46181,13 @@
                       "key": "imp_cname_fmt",
                       "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                       "fields": {
-                        "Format": "",
                         "Sources": [
                           "$member:imp_chrid_dv.Value"
                         ],
                         "Text": "$member:imp_cname_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
                       }
                     },
                     {
@@ -45776,13 +46310,15 @@
                               0.46,
                               1.0
                             ],
+                            "TargetField": "$member:imp_col_fin_vf.Value"
+                          },
+                          "initialFields": {
                             "FalseValue": [
                               0.38,
                               0.82,
                               0.98,
                               1.0
-                            ],
-                            "TargetField": "$member:imp_col_fin_vf.Value"
+                            ]
                           }
                         },
                         {
@@ -46313,7 +46849,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 13.5,
+                                    "AutoSizeMax": 13.5
+                                  },
+                                  "initialFields": {
                                     "Content": "3Dインポート"
                                   }
                                 }
@@ -46867,7 +47405,9 @@
                                 "HorizontalAutoSize": true,
                                 "VerticalAutoSize": true,
                                 "AutoSizeMin": 6.0,
-                                "AutoSizeMax": 16.0,
+                                "AutoSizeMax": 16.0
+                              },
+                              "initialFields": {
                                 "Content": "アイコン切抜"
                               }
                             }
@@ -48243,7 +48783,9 @@
                                     "HorizontalAutoSize": true,
                                     "VerticalAutoSize": true,
                                     "AutoSizeMin": 6.0,
-                                    "AutoSizeMax": 12.0,
+                                    "AutoSizeMax": 12.0
+                                  },
+                                  "initialFields": {
                                     "Content": "画像読込中..."
                                   }
                                 }
@@ -49723,12 +50265,6 @@
                                   "key": "ice_btn_apply_btn",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                                   "fields": {
-                                    "BaseColor": [
-                                      0.14,
-                                      0.32,
-                                      0.17,
-                                      1.0
-                                    ],
                                     "ColorDrivers": [
                                       {
                                         "ColorDrive": "$member:ice_btn_apply_img.Tint",
@@ -49758,6 +50294,14 @@
                                           1.0
                                         ]
                                       }
+                                    ]
+                                  },
+                                  "initialFields": {
+                                    "BaseColor": [
+                                      0.14,
+                                      0.32,
+                                      0.17,
+                                      1.0
                                     ]
                                   }
                                 },
@@ -49827,7 +50371,9 @@
                                         "HorizontalAutoSize": true,
                                         "VerticalAutoSize": true,
                                         "AutoSizeMin": 6.0,
-                                        "AutoSizeMax": 14.5,
+                                        "AutoSizeMax": 14.5
+                                      },
+                                      "initialFields": {
                                         "Content": "アイコン作成"
                                       }
                                     }

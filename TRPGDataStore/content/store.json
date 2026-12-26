@@ -622,11 +622,13 @@
                   "key": "tpl_grp_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -659,11 +661,13 @@
                   "key": "tpl_grp_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -696,11 +700,13 @@
                   "key": "tpl_grp_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -733,11 +739,13 @@
                   "key": "tpl_grp_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -770,11 +778,13 @@
                   "key": "tpl_grp_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -807,11 +817,13 @@
                   "key": "tpl_grp_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -844,11 +856,13 @@
                   "key": "tpl_grp_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -881,11 +895,13 @@
                   "key": "tpl_grp_robi_list_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_robi_list.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -918,11 +934,13 @@
                   "key": "tpl_grp_bi_template_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_grp_bi_template.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -963,11 +981,13 @@
                   "key": "tpl_grp_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_grp_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -1000,11 +1020,13 @@
                   "key": "tpl_grp_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_grp_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -1037,11 +1059,13 @@
                   "key": "tpl_grp_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_grp_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -1074,11 +1098,13 @@
                   "key": "tpl_grp_robn_list_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_grp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_grp_robn_list.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -1878,11 +1904,13 @@
                   "key": "tpl_chr_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -1915,11 +1943,13 @@
                   "key": "tpl_chr_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -1952,11 +1982,13 @@
                   "key": "tpl_chr_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -1989,11 +2021,13 @@
                   "key": "tpl_chr_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2026,11 +2060,13 @@
                   "key": "tpl_chr_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2063,11 +2099,13 @@
                   "key": "tpl_chr_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2100,11 +2138,13 @@
                   "key": "tpl_chr_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2137,11 +2177,13 @@
                   "key": "tpl_chr_robi_list_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_robi_list.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2174,11 +2216,13 @@
                   "key": "tpl_chr_bi_namekana_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_namekana.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2211,11 +2255,13 @@
                   "key": "tpl_chr_bi_url_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_url.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2248,11 +2294,13 @@
                   "key": "tpl_chr_bi_memo_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_memo.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2285,11 +2333,13 @@
                   "key": "tpl_chr_bi_image_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_image.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2322,11 +2372,13 @@
                   "key": "tpl_chr_bi_standingimage_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_standingimage.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2359,11 +2411,13 @@
                   "key": "tpl_chr_bi_standingimageback_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_standingimageback.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2396,11 +2450,13 @@
                   "key": "tpl_chr_bi_standingimageleft_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_standingimageleft.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2433,11 +2489,13 @@
                   "key": "tpl_chr_bi_standingimageright_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_standingimageright.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2470,11 +2528,13 @@
                   "key": "tpl_chr_bi_figureslot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_figureslot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2507,11 +2567,13 @@
                   "key": "tpl_chr_bi_figurepreview_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_figurepreview.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2544,11 +2606,13 @@
                   "key": "tpl_chr_bi_figurerev_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_figurerev.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2581,11 +2645,13 @@
                   "key": "tpl_chr_bi_figureheight_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_figureheight.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2618,11 +2684,13 @@
                   "key": "tpl_chr_bi_figureboxsize_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_figureboxsize.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2655,11 +2723,13 @@
                   "key": "tpl_chr_bi_figureboxcenter_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_figureboxcenter.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2692,11 +2762,13 @@
                   "key": "tpl_chr_bi_figureoffset_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_figureoffset.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2729,11 +2801,13 @@
                   "key": "tpl_chr_bi_hasstatecolor_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_hasstatecolor.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2766,11 +2840,13 @@
                   "key": "tpl_chr_bi_statecolor_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_statecolor.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2803,11 +2879,13 @@
                   "key": "tpl_chr_bi_turnstate_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_turnstate.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2840,11 +2918,13 @@
                   "key": "tpl_chr_robi_variantlist_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_robi_variantlist.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2877,11 +2957,13 @@
                   "key": "tpl_chr_bi_efficonid_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_efficonid.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2914,11 +2996,13 @@
                   "key": "tpl_chr_bi_effstandingid_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_effstandingid.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2951,11 +3035,13 @@
                   "key": "tpl_chr_bi_efffigureid_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_efffigureid.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -2988,11 +3074,13 @@
                   "key": "tpl_chr_bi_effhasstatecolor_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_effhasstatecolor.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3025,11 +3113,13 @@
                   "key": "tpl_chr_bi_effstatecolor_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_effstatecolor.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3062,11 +3152,13 @@
                   "key": "tpl_chr_bi_effvariantid_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_effvariantid.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3099,11 +3191,13 @@
                   "key": "tpl_chr_bi_effvariantname_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_effvariantname.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3136,11 +3230,13 @@
                   "key": "tpl_chr_robi_commandlist_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_robi_commandlist.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3173,11 +3269,13 @@
                   "key": "tpl_chr_bi_plnumber_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_plnumber.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3210,11 +3308,13 @@
                   "key": "tpl_chr_bi_isgm_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_isgm.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3247,11 +3347,13 @@
                   "key": "tpl_chr_bi_ispc_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_ispc.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3284,11 +3386,13 @@
                   "key": "tpl_chr_bi_user_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_user.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3321,11 +3425,13 @@
                   "key": "tpl_chr_bi_userid_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_userid.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3358,11 +3464,13 @@
                   "key": "tpl_chr_bi_username_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_username.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3395,11 +3503,13 @@
                   "key": "tpl_chr_bi_usericonurl_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_usericonurl.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3432,11 +3542,13 @@
                   "key": "tpl_chr_bi_visibility_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_visibility.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3469,11 +3581,13 @@
                   "key": "tpl_chr_bi_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3506,11 +3620,13 @@
                   "key": "tpl_chr_bi_hidename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_hidename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3543,11 +3659,13 @@
                   "key": "tpl_chr_bi_hidetokenhud_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_bi_hidetokenhud.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3580,11 +3698,13 @@
                   "key": "tpl_chr_robi_allowedpls_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_id.Value"
                     ],
                     "Text": "$member:tpl_chr_robi_allowedpls.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3625,11 +3745,13 @@
                   "key": "tpl_chr_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3662,11 +3784,13 @@
                   "key": "tpl_chr_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3699,11 +3823,13 @@
                   "key": "tpl_chr_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3736,11 +3862,13 @@
                   "key": "tpl_chr_robn_list_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_robn_list.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3773,11 +3901,13 @@
                   "key": "tpl_chr_bn_namekana_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_namekana.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3810,11 +3940,13 @@
                   "key": "tpl_chr_bn_url_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_url.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3847,11 +3979,13 @@
                   "key": "tpl_chr_bn_memo_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_memo.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3884,11 +4018,13 @@
                   "key": "tpl_chr_bn_image_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_image.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3921,11 +4057,13 @@
                   "key": "tpl_chr_bn_standingimage_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_standingimage.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3958,11 +4096,13 @@
                   "key": "tpl_chr_bn_standingimageback_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_standingimageback.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -3995,11 +4135,13 @@
                   "key": "tpl_chr_bn_standingimageleft_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_standingimageleft.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4032,11 +4174,13 @@
                   "key": "tpl_chr_bn_standingimageright_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_standingimageright.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4069,11 +4213,13 @@
                   "key": "tpl_chr_bn_plnumber_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_plnumber.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4106,11 +4252,13 @@
                   "key": "tpl_chr_bn_isgm_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_isgm.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4143,11 +4291,13 @@
                   "key": "tpl_chr_bn_ispc_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_ispc.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4180,11 +4330,13 @@
                   "key": "tpl_chr_bn_user_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_user.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4217,11 +4369,13 @@
                   "key": "tpl_chr_bn_userid_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_userid.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4254,11 +4408,13 @@
                   "key": "tpl_chr_bn_username_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_username.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4291,11 +4447,13 @@
                   "key": "tpl_chr_bn_usericonurl_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_usericonurl.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4328,11 +4486,13 @@
                   "key": "tpl_chr_bn_visibility_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_visibility.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4365,11 +4525,13 @@
                   "key": "tpl_chr_bn_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4402,11 +4564,13 @@
                   "key": "tpl_chr_bn_hidename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_hidename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4439,11 +4603,13 @@
                   "key": "tpl_chr_bn_hidetokenhud_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_path.Value"
                     ],
                     "Text": "$member:tpl_chr_bn_hidetokenhud.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4776,11 +4942,13 @@
                   "key": "tpl_chr_pl_n_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_dv_plnumber.Value"
                     ],
                     "Text": "$member:tpl_chr_pl_sel_drv.FalseValue"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4829,11 +4997,13 @@
                   "key": "tpl_chr_drv_uid_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_pl_sel_vf.Value"
                     ],
                     "Text": "$member:tpl_chr_drv_uid.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4866,11 +5036,13 @@
                   "key": "tpl_chr_drv_uname_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_pl_sel_vf.Value"
                     ],
                     "Text": "$member:tpl_chr_drv_uname.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -4902,11 +5074,13 @@
                   "key": "tpl_chr_drv_uicon_vn",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_chr_pl_sel_vf.Value"
                     ],
                     "Text": "$member:tpl_chr_drv_uicon.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5070,11 +5244,13 @@
                   "key": "tpl_cmd_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_cmd_dv_id.Value"
                     ],
                     "Text": "$member:tpl_cmd_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5107,11 +5283,13 @@
                   "key": "tpl_cmd_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_cmd_dv_id.Value"
                     ],
                     "Text": "$member:tpl_cmd_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5144,11 +5322,13 @@
                   "key": "tpl_cmd_bi_command_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_cmd_dv_id.Value"
                     ],
                     "Text": "$member:tpl_cmd_bi_command.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5181,11 +5361,13 @@
                   "key": "tpl_cmd_bi_label_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_cmd_dv_id.Value"
                     ],
                     "Text": "$member:tpl_cmd_bi_label.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5218,11 +5400,13 @@
                   "key": "tpl_cmd_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_cmd_dv_id.Value"
                     ],
                     "Text": "$member:tpl_cmd_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5634,11 +5818,13 @@
                   "key": "tpl_var_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5671,11 +5857,13 @@
                   "key": "tpl_var_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5708,11 +5896,13 @@
                   "key": "tpl_var_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5745,11 +5935,13 @@
                   "key": "tpl_var_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5782,11 +5974,13 @@
                   "key": "tpl_var_bi_condstatname_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_condstatname.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5819,11 +6013,13 @@
                   "key": "tpl_var_bi_condop_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_condop.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5856,11 +6052,13 @@
                   "key": "tpl_var_bi_condvalue_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_condvalue.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5893,11 +6091,13 @@
                   "key": "tpl_var_bi_condmatched_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_condmatched.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5930,11 +6130,13 @@
                   "key": "tpl_var_bi_resolvedstattype_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_resolvedstattype.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -5967,11 +6169,13 @@
                   "key": "tpl_var_bi_image_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_image.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6004,11 +6208,13 @@
                   "key": "tpl_var_bi_standingimage_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_standingimage.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6041,11 +6247,13 @@
                   "key": "tpl_var_bi_standingimageback_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_standingimageback.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6078,11 +6286,13 @@
                   "key": "tpl_var_bi_standingimageleft_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_standingimageleft.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6115,11 +6325,13 @@
                   "key": "tpl_var_bi_standingimageright_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_standingimageright.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6152,11 +6364,13 @@
                   "key": "tpl_var_bi_figureslot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_figureslot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6189,11 +6403,13 @@
                   "key": "tpl_var_bi_figurepreview_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_figurepreview.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6226,11 +6442,13 @@
                   "key": "tpl_var_bi_figurerev_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_figurerev.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6263,11 +6481,13 @@
                   "key": "tpl_var_bi_figureheight_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_figureheight.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6300,11 +6520,13 @@
                   "key": "tpl_var_bi_figureboxsize_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_figureboxsize.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6337,11 +6559,13 @@
                   "key": "tpl_var_bi_figureboxcenter_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_figureboxcenter.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6374,11 +6598,13 @@
                   "key": "tpl_var_bi_figureoffset_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_figureoffset.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6411,11 +6637,13 @@
                   "key": "tpl_var_bi_hasstatecolor_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_hasstatecolor.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6448,11 +6676,13 @@
                   "key": "tpl_var_bi_statecolor_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_var_dv_id.Value"
                     ],
                     "Text": "$member:tpl_var_bi_statecolor.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6958,11 +7188,13 @@
                   "key": "tpl_sgrp_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -6995,11 +7227,13 @@
                   "key": "tpl_sgrp_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7032,11 +7266,13 @@
                   "key": "tpl_sgrp_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7069,11 +7305,13 @@
                   "key": "tpl_sgrp_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7106,11 +7344,13 @@
                   "key": "tpl_sgrp_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7143,11 +7383,13 @@
                   "key": "tpl_sgrp_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7180,11 +7422,13 @@
                   "key": "tpl_sgrp_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7217,11 +7461,13 @@
                   "key": "tpl_sgrp_robi_list_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_robi_list.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7254,11 +7500,13 @@
                   "key": "tpl_sgrp_bi_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_id.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bi_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7299,11 +7547,13 @@
                   "key": "tpl_sgrp_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7336,11 +7586,13 @@
                   "key": "tpl_sgrp_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7373,11 +7625,13 @@
                   "key": "tpl_sgrp_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_sgrp_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7410,11 +7664,13 @@
                   "key": "tpl_sgrp_robn_list_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_sgrp_robn_list.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7447,11 +7703,13 @@
                   "key": "tpl_sgrp_bn_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_sgrp_dv_path.Value"
                     ],
                     "Text": "$member:tpl_sgrp_bn_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7843,11 +8101,13 @@
                   "key": "tpl_stat_int_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7880,11 +8140,13 @@
                   "key": "tpl_stat_int_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7917,11 +8179,13 @@
                   "key": "tpl_stat_int_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7954,11 +8218,13 @@
                   "key": "tpl_stat_int_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -7991,11 +8257,13 @@
                   "key": "tpl_stat_int_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8028,11 +8296,13 @@
                   "key": "tpl_stat_int_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8065,11 +8335,13 @@
                   "key": "tpl_stat_int_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8102,11 +8374,13 @@
                   "key": "tpl_stat_int_bi_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8139,11 +8413,13 @@
                   "key": "tpl_stat_int_bi_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8176,11 +8452,13 @@
                   "key": "tpl_stat_int_bi_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8213,11 +8491,13 @@
                   "key": "tpl_stat_int_bi_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8250,11 +8530,13 @@
                   "key": "tpl_stat_int_bi_min_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_min.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8287,11 +8569,13 @@
                   "key": "tpl_stat_int_bi_max_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_max.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8324,11 +8608,13 @@
                   "key": "tpl_stat_int_bi_showmax_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_showmax.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8361,11 +8647,13 @@
                   "key": "tpl_stat_int_bi_isstep10_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_isstep10.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8398,11 +8686,13 @@
                   "key": "tpl_stat_int_bi_isminstop_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_isminstop.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8435,11 +8725,13 @@
                   "key": "tpl_stat_int_bi_ismaxstop_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bi_ismaxstop.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8480,11 +8772,13 @@
                   "key": "tpl_stat_int_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8517,11 +8811,13 @@
                   "key": "tpl_stat_int_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8554,11 +8850,13 @@
                   "key": "tpl_stat_int_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8591,11 +8889,13 @@
                   "key": "tpl_stat_int_bn_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8628,11 +8928,13 @@
                   "key": "tpl_stat_int_bn_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8665,11 +8967,13 @@
                   "key": "tpl_stat_int_bn_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8702,11 +9006,13 @@
                   "key": "tpl_stat_int_bn_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8739,11 +9045,13 @@
                   "key": "tpl_stat_int_bn_min_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_min.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8776,11 +9084,13 @@
                   "key": "tpl_stat_int_bn_max_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_max.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -8813,11 +9123,13 @@
                   "key": "tpl_stat_int_bn_showmax_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_int_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_int_bn_showmax.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9096,11 +9408,13 @@
                   "key": "tpl_stat_string_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9133,11 +9447,13 @@
                   "key": "tpl_stat_string_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9170,11 +9486,13 @@
                   "key": "tpl_stat_string_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9207,11 +9525,13 @@
                   "key": "tpl_stat_string_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9244,11 +9564,13 @@
                   "key": "tpl_stat_string_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9281,11 +9603,13 @@
                   "key": "tpl_stat_string_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9318,11 +9642,13 @@
                   "key": "tpl_stat_string_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9355,11 +9681,13 @@
                   "key": "tpl_stat_string_bi_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9392,11 +9720,13 @@
                   "key": "tpl_stat_string_bi_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9429,11 +9759,13 @@
                   "key": "tpl_stat_string_bi_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9466,11 +9798,13 @@
                   "key": "tpl_stat_string_bi_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bi_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9511,11 +9845,13 @@
                   "key": "tpl_stat_string_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9548,11 +9884,13 @@
                   "key": "tpl_stat_string_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9585,11 +9923,13 @@
                   "key": "tpl_stat_string_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_string_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9622,11 +9962,13 @@
                   "key": "tpl_stat_string_bn_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bn_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9659,11 +10001,13 @@
                   "key": "tpl_stat_string_bn_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bn_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9696,11 +10040,13 @@
                   "key": "tpl_stat_string_bn_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bn_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -9733,11 +10079,13 @@
                   "key": "tpl_stat_string_bn_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_string_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_string_bn_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10016,11 +10364,13 @@
                   "key": "tpl_stat_text_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10053,11 +10403,13 @@
                   "key": "tpl_stat_text_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10090,11 +10442,13 @@
                   "key": "tpl_stat_text_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10127,11 +10481,13 @@
                   "key": "tpl_stat_text_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10164,11 +10520,13 @@
                   "key": "tpl_stat_text_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10201,11 +10559,13 @@
                   "key": "tpl_stat_text_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10238,11 +10598,13 @@
                   "key": "tpl_stat_text_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10275,11 +10637,13 @@
                   "key": "tpl_stat_text_bi_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10312,11 +10676,13 @@
                   "key": "tpl_stat_text_bi_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10349,11 +10715,13 @@
                   "key": "tpl_stat_text_bi_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10386,11 +10754,13 @@
                   "key": "tpl_stat_text_bi_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bi_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10431,11 +10801,13 @@
                   "key": "tpl_stat_text_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10468,11 +10840,13 @@
                   "key": "tpl_stat_text_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10505,11 +10879,13 @@
                   "key": "tpl_stat_text_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_text_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10542,11 +10918,13 @@
                   "key": "tpl_stat_text_bn_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bn_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10579,11 +10957,13 @@
                   "key": "tpl_stat_text_bn_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bn_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10616,11 +10996,13 @@
                   "key": "tpl_stat_text_bn_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bn_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10653,11 +11035,13 @@
                   "key": "tpl_stat_text_bn_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_text_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_text_bn_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10948,11 +11332,13 @@
                   "key": "tpl_stat_bool_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -10985,11 +11371,13 @@
                   "key": "tpl_stat_bool_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11022,11 +11410,13 @@
                   "key": "tpl_stat_bool_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11059,11 +11449,13 @@
                   "key": "tpl_stat_bool_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11096,11 +11488,13 @@
                   "key": "tpl_stat_bool_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11133,11 +11527,13 @@
                   "key": "tpl_stat_bool_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11170,11 +11566,13 @@
                   "key": "tpl_stat_bool_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11207,11 +11605,13 @@
                   "key": "tpl_stat_bool_bi_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11244,11 +11644,13 @@
                   "key": "tpl_stat_bool_bi_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11281,11 +11683,13 @@
                   "key": "tpl_stat_bool_bi_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11318,11 +11722,13 @@
                   "key": "tpl_stat_bool_bi_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bi_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11363,11 +11769,13 @@
                   "key": "tpl_stat_bool_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11400,11 +11808,13 @@
                   "key": "tpl_stat_bool_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11437,11 +11847,13 @@
                   "key": "tpl_stat_bool_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11474,11 +11886,13 @@
                   "key": "tpl_stat_bool_bn_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bn_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11511,11 +11925,13 @@
                   "key": "tpl_stat_bool_bn_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bn_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11548,11 +11964,13 @@
                   "key": "tpl_stat_bool_bn_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bn_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11585,11 +12003,13 @@
                   "key": "tpl_stat_bool_bn_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_bool_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_bool_bn_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -11975,11 +12395,13 @@
                   "key": "tpl_stat_float_bi_id_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_id.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12012,11 +12434,13 @@
                   "key": "tpl_stat_float_bi_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12049,11 +12473,13 @@
                   "key": "tpl_stat_float_bi_safename_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_safename.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12086,11 +12512,13 @@
                   "key": "tpl_stat_float_bi_path_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_path.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12123,11 +12551,13 @@
                   "key": "tpl_stat_float_bi_order_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_order.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12160,11 +12590,13 @@
                   "key": "tpl_stat_float_bi_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12197,11 +12629,13 @@
                   "key": "tpl_stat_float_robi_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_robi_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12234,11 +12668,13 @@
                   "key": "tpl_stat_float_bi_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12271,11 +12707,13 @@
                   "key": "tpl_stat_float_bi_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12308,11 +12746,13 @@
                   "key": "tpl_stat_float_bi_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12345,11 +12785,13 @@
                   "key": "tpl_stat_float_bi_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12382,11 +12824,13 @@
                   "key": "tpl_stat_float_bi_min_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_min.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12419,11 +12863,13 @@
                   "key": "tpl_stat_float_bi_max_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_max.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12456,11 +12902,13 @@
                   "key": "tpl_stat_float_bi_showmax_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_showmax.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12493,11 +12941,13 @@
                   "key": "tpl_stat_float_bi_isstep10_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_isstep10.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12530,11 +12980,13 @@
                   "key": "tpl_stat_float_bi_isminstop_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_isminstop.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12567,11 +13019,13 @@
                   "key": "tpl_stat_float_bi_ismaxstop_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_id.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bi_ismaxstop.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12612,11 +13066,13 @@
                   "key": "tpl_stat_float_bn_name_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_name.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12649,11 +13105,13 @@
                   "key": "tpl_stat_float_bn_color_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_color.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12686,11 +13144,13 @@
                   "key": "tpl_stat_float_robn_slot_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_robn_slot.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12723,11 +13183,13 @@
                   "key": "tpl_stat_float_bn_type_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_type.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12760,11 +13222,13 @@
                   "key": "tpl_stat_float_bn_isgmonly_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_isgmonly.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12797,11 +13261,13 @@
                   "key": "tpl_stat_float_bn_value_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_value.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12834,11 +13300,13 @@
                   "key": "tpl_stat_float_bn_valuetext_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_valuetext.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12871,11 +13339,13 @@
                   "key": "tpl_stat_float_bn_min_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_min.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12908,11 +13378,13 @@
                   "key": "tpl_stat_float_bn_max_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_max.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
@@ -12945,11 +13417,13 @@
                   "key": "tpl_stat_float_bn_showmax_fmt",
                   "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
                   "fields": {
-                    "Format": "",
                     "Sources": [
                       "$member:tpl_stat_float_dv_path.Value"
                     ],
                     "Text": "$member:tpl_stat_float_bn_showmax.VariableName"
+                  },
+                  "initialFields": {
+                    "Format": ""
                   }
                 },
                 {
