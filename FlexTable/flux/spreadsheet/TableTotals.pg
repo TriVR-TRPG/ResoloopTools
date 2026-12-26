@@ -33,7 +33,6 @@ where {
                 AddCell;
             };
         },OnFalse=impulse {
-            ColumnIndex <- IndexOfChild(Target);
             switch For(Count=ChildrenCount(Rows))
             | LoopIteration RowIndex |> impulse {
                 Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
@@ -51,13 +50,16 @@ where {
     PublishFlag = If(Condition=Axis == Rows,
         OnTrue=impulse { HasRowTotals <- AnyEnabled; },
         OnFalse=impulse { HasColumnTotals <- AnyEnabled; });
+    local SearchIndex: int;
     CheckAxis = impulse {
         AnyEnabled <- false;
-        switch For(Count=ChildrenCount(Axis))
-        | LoopIteration Item |> If(Condition=AnyEnabled == false,OnTrue=impulse {
-            Target <- GetChild(Axis,Item.Iteration);
+        SearchIndex <- 0;
+        switch While(Condition=AnyEnabled == false and SearchIndex < ChildrenCount(Axis))
+        | LoopIteration |> impulse {
+            Target <- GetChild(Axis,SearchIndex);
             AnyEnabled <- ShowTotal;
-        });
+            SearchIndex <- SearchIndex+1;
+        };
         PublishFlag;
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CheckTotals")
@@ -79,25 +81,42 @@ where {
             If(Condition=ShowTotal,OnTrue=impulse {
                 AnyEnabled <- true;
                 PublishFlag;
+                If(Condition=Axis == Columns,OnTrue=impulse { ColumnIndex <- IndexOfChild(Target); });
                 Recalculate;
             },OnFalse=CheckAxis);
         });
     };
 
     // UIX sets Text.Content and raises EditingChanged before DynamicField
-    // publishes the new Table/Text. Keep the cell local to this edit and
-    // resolve its current row and column after the variable update.
+    // publishes the new Table/Text. Leave a full update between the event
+    // and the scan, even when the event arrives just before an update boundary.
+    // Only reuse a completed scan in the same update. Keep the two axes
+    // independent so a second paste in one row still refreshes its own column.
+    store LastRow: Slot;
+    store LastColumn: Slot;
+    store LastRowTime: double;
+    store LastColumnTime: double;
+    Now = WorldTimeDouble();
     local Cell: Slot;
     RefreshCell = impulse {
         Row = GetParentSlot(GetParentSlot(Cell));
         If(Condition=IsNull<Slot>(Cell) == false and GetParentSlot(Row) == Rows,OnTrue=impulse {
-            If(Condition=HasRowTotals,OnTrue=impulse {
+            If(Condition=HasRowTotals and (LastRowTime != Now or LastRow != Row),OnTrue=impulse {
                 Target <- Row;
-                If(Condition=ShowTotal,OnTrue=Recalculate);
+                If(Condition=ShowTotal,OnTrue=impulse {
+                    Recalculate;
+                    LastRow <- Target;
+                    LastRowTime <- Now;
+                });
             });
             If(Condition=HasColumnTotals,OnTrue=impulse {
-                Target <- GetChild(Columns,IndexOfChild(Cell));
-                If(Condition=ShowTotal,OnTrue=Recalculate);
+                ColumnIndex <- IndexOfChild(Cell);
+                Target <- GetChild(Columns,ColumnIndex);
+                If(Condition=(LastColumnTime != Now or LastColumn != Target) and ShowTotal,OnTrue=impulse {
+                    Recalculate;
+                    LastColumn <- Target;
+                    LastColumnTime <- Now;
+                });
             });
         });
     };
@@ -105,7 +124,7 @@ where {
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellChanged")
     | OnTriggered Changed |> If(Condition=HasRowTotals or HasColumnTotals,OnTrue=impulse {
         Cell <- Changed.Value;
-        StartAsyncTask(TaskStart=DelayUpdates(Updates=1,Next=RefreshCell));
+        StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=RefreshCell));
     });
 
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/Recalculate")
@@ -117,6 +136,7 @@ where {
             Target <- GetChild(Axis,Item.Iteration);
             If(Condition=ShowTotal,OnTrue=impulse {
                 AnyEnabled <- true;
+                ColumnIndex <- Item.Iteration;
                 Recalculate;
             });
         };

@@ -53,54 +53,6 @@
       }
     },
     {
-      "key": "edit-mode",
-      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
-      "fields": {
-        "VariableName": "FlexTable/Edit"
-      },
-      "initialFields": {
-        "Value": false
-      },
-      "identityFields": [
-        "VariableName"
-      ]
-    },
-    {
-      "key": "setup-mode",
-      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
-      "fields": {
-        "VariableName": "FlexTable/Settings"
-      },
-      "initialFields": {
-        "Value": false
-      },
-      "identityFields": [
-        "VariableName"
-      ]
-    },
-    {
-      "key": "view-mode",
-      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
-      "fields": {
-        "VariableName": "FlexTable/Viewing"
-      },
-      "initialFields": {
-        "Value": true
-      },
-      "identityFields": [
-        "VariableName"
-      ]
-    },
-    {
-      "key": "view-inverse",
-      "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<bool>",
-      "fields": {
-        "TargetValue": "$member:edit-mode.Value",
-        "Reference": false,
-        "Target": "$member:view-mode.Value"
-      }
-    },
-    {
       "key": "grab",
       "type": "[FrooxEngine]FrooxEngine.Grabbable",
       "fields": {
@@ -111,8 +63,92 @@
   "children": [
     {
       "slot": {
-        "key": "materials",
-        "name": "Materials"
+        "key": "dv",
+        "name": "DV"
+      },
+      "components": [],
+      "children": [
+        {
+          "slot": {
+            "key": "edit-mode-slot",
+            "name": "Edit"
+          },
+          "components": [
+            {
+              "key": "edit-mode",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/Edit"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "setup-mode-slot",
+            "name": "Settings"
+          },
+          "components": [
+            {
+              "key": "setup-mode",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/Settings"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "view-mode-slot",
+            "name": "Viewing"
+          },
+          "components": [
+            {
+              "key": "view-mode",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/Viewing"
+              },
+              "initialFields": {
+                "Value": true
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
+              "key": "view-inverse",
+              "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<bool>",
+              "fields": {
+                "TargetValue": "$member:edit-mode.Value",
+                "Reference": false,
+                "Target": "$member:view-mode.Value"
+              }
+            }
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "assets",
+        "name": "Assets"
       },
       "components": [],
       "children": [
@@ -5323,18 +5359,6 @@
               }
             },
             {
-              "key": "column-template-binding-resizepoint",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-              "fields": {
-                "VariableName": "Table/ResizePoint",
-                "TargetField": "$member:column-template-resize-button.PressPoint",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
               "key": "column-template-tools-targets",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
@@ -7056,18 +7080,6 @@
               "initialFields": {
                 "Value": false
               }
-            },
-            {
-              "key": "row-template-binding-resizepoint",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-              "fields": {
-                "VariableName": "Table/ResizePoint",
-                "TargetField": "$member:row-template-resize-button.PressPoint",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
             },
             {
               "key": "row-template-tools-targets",

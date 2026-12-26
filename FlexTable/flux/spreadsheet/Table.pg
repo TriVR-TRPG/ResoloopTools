@@ -22,7 +22,6 @@ where {
     local Boundary: int;
     local SequenceId: int;
     local NewItem: Slot;
-    local CellRow: Slot;
     local CellColumn: Slot;
     local ConfiguredCell: Slot;
     local CsvStaging: bool;
@@ -108,9 +107,9 @@ where {
             });
         };
     };
+    local NewCells: Slot;
     CreateCell = impulse {
-        CellList = FindChildByName(CellRow,"Cells",false,false,1);
-        Copy = DuplicateSlot(CellTemplate,CellList);
+        Copy = DuplicateSlot(CellTemplate,NewCells);
         Copy;
         ConfiguredCell <- Copy.Duplicate;
         If(Condition=IsNull<Slot>(ConfiguredCell) == false,OnTrue=impulse {
@@ -148,12 +147,12 @@ where {
                 RowList = if CsvStaging then StageRows else Rows;
                 switch For(Count=ChildrenCount(RowList))
                 | LoopIteration RowIndex |> impulse {
-                    CellRow <- GetChild(RowList,RowIndex.Iteration);
+                    NewCells <- FindChildByName(GetChild(RowList,RowIndex.Iteration),"Cells",false,false,1);
                     CreateCell;
                 };
             },OnFalse=impulse {
                 If(Condition=CsvStaging == false,OnTrue=impulse { NextRow <- NextRow+1; });
-                CellRow <- NewItem;
+                NewCells <- FindChildByName(NewItem,"Cells",false,false,1);
                 ColumnList = if CsvStaging then StageColumns else Columns;
                 switch For(Count=ChildrenCount(ColumnList))
                 | LoopIteration ColIndex |> impulse {

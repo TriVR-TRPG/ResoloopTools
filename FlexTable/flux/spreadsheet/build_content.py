@@ -403,7 +403,6 @@ def axis_template(axis):
         tools.append("$slot-member:" + key + "-move.IsActive")
     components = [
         variable(key, "Sum", "bool", False),
-        dynamic_field(key, "float2", "ResizePoint", key + "-resize-button.PressPoint"),
         *mode_drivers(key + "-tools", "Settings", *tools),
         comp(key + "-show-sum", "ValueCopy<bool>", {
             "Source": sum_field, "Target": "$slot-member:" + key + "-total.IsActive", "WriteBack": False,
@@ -729,16 +728,20 @@ def main():
                 **node("item", "Spreadsheet", [
                            comp("object-root", "ObjectRoot"),
                            comp("mode-space", "DynamicVariableSpace", {"SpaceName": "FlexTable", "OnlyDirectBinding": True}),
-                           mode_variable("edit-mode", "Edit"),
-                           mode_variable("setup-mode", "Settings"),
-                           mode_variable("view-mode", "Viewing", True),
-                           comp("view-inverse", "ValueEqualityDriver<bool>", {
-                               "TargetValue": "$member:edit-mode.Value", "Reference": False,
-                               "Target": "$member:view-mode.Value",
-                           }),
                            comp("grab", "Grabbable", {"Scalable": True}),
                        ],
-                       [node("materials", "Materials", children=[
+                       [node("dv", "DV", children=[
+                            node("edit-mode-slot", "Edit", [mode_variable("edit-mode", "Edit")]),
+                            node("setup-mode-slot", "Settings", [mode_variable("setup-mode", "Settings")]),
+                            node("view-mode-slot", "Viewing", [
+                                mode_variable("view-mode", "Viewing", True),
+                                comp("view-inverse", "ValueEqualityDriver<bool>", {
+                                    "TargetValue": "$member:edit-mode.Value", "Reference": False,
+                                    "Target": "$member:view-mode.Value",
+                                }),
+                            ]),
+                        ]),
+                        node("assets", "Assets", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
                             node("guide-material-slot", "Guide material", [
                                 comp("guide-material", "UI_UnlitMaterial", {

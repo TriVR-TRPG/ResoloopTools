@@ -51,7 +51,7 @@ where {
     store ArmedSlot: Slot;
     store ArmedAt: double;
 
-    // UIX PressPoint and LocalPoint are both in centered Canvas units.
+    // Move uses centered Canvas coordinates. Resize uses a delta from the press.
     local Pointer: float2;
     Point = Unpack_Float2(V=Pointer);
     Panel = Unpack_Float2(V=PanelSize);
@@ -59,13 +59,9 @@ where {
     PointerY = Panel.Y*0.5-Point.Y;
     local Axis: int;
     local At: float;
-    local List: Slot;
-    local Edge: float;
     local Index: int;
     local Start: float;
     local Size: float;
-    local Gap: int;
-    local GapEdge: float;
     local Request: int4;
     local CueKind: float;
     local CueEdge: float;
@@ -108,23 +104,36 @@ where {
     CaptionForeground = Cast_float4_To_colorX(if InsertVisible then pack(0.0049,0.02452,0.01961,1.0)
         else pack(0.0049,0.01961,0.03968,1.0));
 
-    // Once Edge passes the pointer, no later sibling needs a size lookup.
+    // Each insertion gap extends from one sibling midpoint to the next.
+    // Reuse it until the pointer leaves the interval or the axis changes.
+    store GapMin: float;
+    store GapMax: float;
+    store GapCount: int;
+    store GapExtent: float;
+    local GapEdge: float;
+    local Found: bool;
+    CurrentList = if Axis == 1 then Columns else Rows;
+    Count = ChildrenCount(CurrentList);
+    Extent = if Axis == 1 then Bounds.X else Bounds.Y;
+    InGap = GapCount == Count and GapExtent == Extent
+        and (DropIndex == 0 or At >= GapMin) and (DropIndex == Count or At < GapMax);
     Scan = impulse {
-        List <- if Axis == 1 then Columns else Rows;
-        At <- if Axis == 1 then PointerX else PointerY;
-        Edge <- if Axis == 1 then FirstX else FirstY;
-        Index <- -1;
-        switch For(Count=ChildrenCount(List))
-        | LoopIteration ItemIndex |> If(Condition=At >= Edge,OnTrue=impulse {
-            Candidate = GetChild(List,ItemIndex.Iteration);
-            Length = ReadDynamicValueVariable<float>(Candidate,"Table/Size").Value;
-            If(Condition=At < Edge+Length,OnTrue=impulse {
-                Index <- ItemIndex.Iteration;
-                Start <- Edge;
-                Size <- Length;
+        GapCount <- Count;
+        GapExtent <- Extent;
+        DropIndex <- 0;
+        GapEdge <- if Axis == 1 then FirstX else FirstY;
+        Found <- false;
+        switch While(Condition=DropIndex < GapCount and Found == false)
+        | LoopIteration |> impulse {
+            Candidate = GetChild(CurrentList,DropIndex);
+            Size <- ReadDynamicValueVariable<float>(Candidate,"Table/Size").Value;
+            GapMax <- GapEdge+Size*0.5;
+            If(Condition=At < GapMax,OnTrue=impulse { Found <- true; },OnFalse=impulse {
+                GapMin <- GapMax;
+                GapEdge <- GapEdge+Size;
+                DropIndex <- DropIndex+1;
             });
-            Edge <- Edge+Length;
-        });
+        };
     };
     local ItemSlot: Slot;
     ParentAxis = GetParentSlot(ItemSlot);
@@ -200,13 +209,13 @@ where {
             Index <- IndexOfChild(ItemSlot);
             OriginIndex <- Index;
             DropIndex <- Index;
+            GapCount <- -1;
             Resizing <- ResizePress;
             Dragging <- ResizePress == false;
             If(Condition=ResizePress,OnTrue=impulse {
                 SetResizeGuide;
-                Pointer <- ReadDynamicValueVariable<float2>(ItemSlot,"Table/ResizePoint").Value;
                 TrailStart <- Start;
-                ResizeOffset <- (if Axis == 1 then PointerX else PointerY)-Size;
+                ResizeOffset <- (if Axis == 1 then Panel.X else Panel.Y)*0.5-Size;
                 ResizeRemainder <- (if Axis == 1 then Right+RightPadding else Panel.Y)-Size;
             },OnFalse=impulse {
                 Hide;
@@ -229,7 +238,6 @@ where {
     };
     UpdateDrag = impulse {
         Axis <- DragAxis;
-        CurrentList = if Axis == 1 then Columns else Rows;
         If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
             If(Condition=Resizing,OnTrue=impulse {
                 // Solve size - panelSize/2 = cursor - resizeOffset. A centered edge
@@ -249,23 +257,16 @@ where {
                     SetCue;
                 });
             },OnFalse=impulse {
-                Scan;
-                // Only dragging needs a drop boundary. Outside the list, Edge is the nearest end.
-                If(Condition=Index >= 0,OnTrue=impulse {
-                    AfterMidpoint = At >= Start+Size*0.5;
-                    Gap <- if AfterMidpoint then Index+1 else Index;
-                    GapEdge <- if AfterMidpoint then Edge else Start;
-                },OnFalse=impulse {
-                    Gap <- if At < Edge then 0 else ChildrenCount(List);
-                    GapEdge <- Edge;
+                At <- if Axis == 1 then PointerX else PointerY;
+                If(Condition=InGap == false,OnTrue=impulse {
+                    Scan;
+                    If(Condition=DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
+                        CueKind <- if Axis == 1 then 1.0 else 2.0;
+                        CueEdge <- GapEdge;
+                        CueStart <- 0.0;
+                        SetCue;
+                    },OnFalse=Hide);
                 });
-                DropIndex <- Gap;
-                If(Condition=Gap != OriginIndex and Gap != OriginIndex+1,OnTrue=impulse {
-                    CueKind <- if Axis == 1 then 1.0 else 2.0;
-                    CueEdge <- GapEdge;
-                    CueStart <- 0.0;
-                    SetCue;
-                },OnFalse=Hide);
             });
         },OnFalse=impulse { Dragging <- false; Resizing <- false; Hide; });
     };
@@ -282,7 +283,7 @@ where {
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/MoveEnd")
     | OnTriggered Event |> If(Condition=Dragging and Event.Value == DragSlot,OnTrue=impulse {
         If(Condition=SettingsOn and Dragging,OnTrue=impulse {
-            CurrentList = if DragAxis == 1 then Columns else Rows;
+            Axis <- DragAxis;
             If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
                 If(Condition=DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
                     Request <- pack(3,DragAxis+0,OriginIndex+0,DropIndex+0);
