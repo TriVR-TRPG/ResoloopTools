@@ -20,6 +20,7 @@ from uix_helpers import (
     T_MASK,
     T_MULTI_BOOL,
     T_RAW_IMAGE,
+    T_RECT,
     T_REF_DICT_STR_SLOT,
     T_REF_EQ_TEX,
     T_SCROLL,
@@ -75,11 +76,21 @@ T_TEXT_UNLIT_MAT = "[FrooxEngine]FrooxEngine.TextUnlitMaterial"
 T_SLIDER = "[FrooxEngine]FrooxEngine.Slider"
 T_BOX_COL = "[FrooxEngine]FrooxEngine.BoxCollider"
 T_CYL_COL = "[FrooxEngine]FrooxEngine.CylinderCollider"
+T_SPH_COL = "[FrooxEngine]FrooxEngine.SphereCollider"
+T_SPH_MESH = "[FrooxEngine]FrooxEngine.SphereMesh"
 T_CYL_MESH = "[FrooxEngine]FrooxEngine.CylinderMesh"
 T_TORUS_MESH = "[FrooxEngine]FrooxEngine.TorusMesh"
 T_CONE_MESH = "[FrooxEngine]FrooxEngine.ConeMesh"
 T_PBS = "[FrooxEngine]FrooxEngine.PBS_Metallic"
+T_FRESNEL_MAT = "[FrooxEngine]FrooxEngine.FresnelMaterial"
+T_SNAPPER = "[FrooxEngine]FrooxEngine.Snapper"
+T_SNAP_TARGET = "[FrooxEngine]FrooxEngine.SnapTarget"
+T_LOOK_AT_USER = "[FrooxEngine]FrooxEngine.LookAtUser"
 T_REF_MULTI_SLOT = f"[FrooxEngine]FrooxEngine.ReferenceMultiDriver<{SLOT_T}>"
+T_REF_MULTI_TEX = f"[FrooxEngine]FrooxEngine.ReferenceMultiDriver<{TEX_PROVIDER_T}>"
+T_REF_COPY_TEX = f"[FrooxEngine]FrooxEngine.ReferenceCopy<{TEX_PROVIDER_T}>"
+T_ITEX_META = "[FrooxEngine]FrooxEngine.ITexture2DAssetMetadata"
+T_UIX_SLIDER_F = "[FrooxEngine]FrooxEngine.UIX.Slider<float>"
 T_F3_TO_F2 = "[FrooxEngine]FrooxEngine.Float3ToFloat2SwizzleDriver"
 T_ASSET_PROXY_TEX = "[FrooxEngine]FrooxEngine.AssetProxy<[FrooxEngine]FrooxEngine.ITexture2D>"
 APL_ON_BG = [0.56, 0.34, 0.14, 1.0]
@@ -969,13 +980,12 @@ def build_tpl_chr_row(editable: bool = True, close_picker_key: str | None = None
                     "type": T_IMAGE,
                     "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Neutrals.Dark"], "InteractionTarget": False},
                 },
-                {"key": f"{p}_icon_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
             ],
             "children": [
                 {
                     "slot": {"key": f"{p}_icon_img_slot", "name": "RawIcon"},
                     "components": [
-                        rect_comp(f"{p}_icon_raw_rect"),
+                        rect_comp(f"{p}_icon_raw_rect", OffsetMin=[2, 2], OffsetMax=[-2, -2]),
                         {"key": f"{p}_icon_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": True, "InteractionTarget": False}},
                         {"key": f"{p}_icon_raw_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": f"$member:{p}_icon_raw.Texture", "Target": f"$member:{p}_icon_raw.Enabled", "Invert": True}},
                     ],
@@ -2155,7 +2165,6 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                                 },
                             },
                             {"key": "rp_icon_box_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": True}},
-                            {"key": "rp_icon_box_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
                             {"key": "rp_icon_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": "$member:rp_def_icon_rf.AssetReference", "Undoable": True}},
                         ],
                         "children": [
@@ -2163,7 +2172,7 @@ def build_tpl_chr_header(include_chr_actions: bool = True) -> dict:
                             {
                                 "slot": {"key": "rp_icon_raw_slot", "name": "IconTexture"},
                                 "components": [
-                                    rect_comp("rp_icon_raw_rect"),
+                                    rect_comp("rp_icon_raw_rect", OffsetMin=[3, 3], OffsetMax=[-3, -3]),
                                     {"key": "rp_icon_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": True, "InteractionTarget": False}},
                                     {"key": "rp_icon_raw_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_icon_raw.Texture", "Target": "$member:rp_icon_raw.Enabled", "Invert": True}},
                                 ],
@@ -2783,13 +2792,27 @@ def build_tpl_chr_standing() -> dict:
                 ],
             },
             {
+                "slot": {"key": "rp_sic_crop_dv", "name": "CropIconBtnState"},
+                "components": [
+                    {"key": "rp_crop_btn_col_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/IconCropColor", "Target": "$member:rp_btn_crop_icon_btn.BaseColor", "DefaultValue": STYLE["Sub.Cyan"]}, "identityFields": ["VariableName"]},
+                    {
+                        "key": "rp_crop_btn_vis",
+                        "type": T_MULTI_BOOL,
+                        "fields": {
+                            "Mode": "All",
+                            "Target": "$slot-member:rp_btn_crop_icon.IsActive",
+                            "Conditions": [{"Field": "$member:rp_std_edit_vf.Value"}, {"Field": "$member:rp_std_f_isnull_vf.Value", "Invert": True}],
+                        },
+                    },
+                ],
+            },
+            {
                 "slot": {"key": "rp_set_icon_box", "name": "SetIconBox"},
                 "components": [
                     rect_comp("rp_sib_rect"),
                     layout_elem("rp_sib_le", MinWidth=56, PreferredWidth=56),
                     {"key": "rp_set_icon_btn", "type": T_BUTTON, "fields": {"BaseColor": [0.07, 0.08, 0.11, 1.0], "ColorDrivers": [make_color_driver("rp_set_icon_bg", bg_color=[0.07, 0.08, 0.11, 1.0])]}},
                     {"key": "rp_set_icon_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": False}},
-                    {"key": "rp_set_icon_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
                     {"key": "rp_set_icon_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": "$member:rp_set_icon_raw.Texture", "Undoable": True}},
                 ],
                 "children": [
@@ -2797,7 +2820,7 @@ def build_tpl_chr_standing() -> dict:
                     {
                         "slot": {"key": "rp_set_icon_raw_s", "name": "IconTex"},
                         "components": [
-                            rect_comp("rp_sir_rect"),
+                            rect_comp("rp_sir_rect", OffsetMin=[2, 2], OffsetMax=[-2, -2]),
                             {"key": "rp_set_icon_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": True, "InteractionTarget": False}},
                             {"key": "rp_set_icon_raw_vis", "type": T_REF_EQ_TEX, "fields": {"TargetReference": "$member:rp_set_icon_raw.Texture", "Target": "$member:rp_set_icon_raw.Enabled", "Invert": True}},
                         ],
@@ -2814,6 +2837,17 @@ def build_tpl_chr_standing() -> dict:
                     },
                 ],
             },
+            button_slot(
+                "rp_btn_crop_icon",
+                "BtnCropIcon",
+                "正面から\nアイコン",
+                "pnl_sprite_sm",
+                STYLE["Sub.Cyan"],
+                text_color=STYLE["Hero.Cyan"],
+                text_size=11.5,
+                layout={"MinWidth": 72, "PreferredWidth": 72},
+                extra_comps=[{"key": "rp_crop_icon_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.ToggleIconCropper", "ExcludeDisabled": False}}],
+            ),
             {
                 "slot": {"key": "rp_scol_col", "name": "StateColorCol"},
                 "components": [
@@ -2908,8 +2942,8 @@ def build_tpl_chr_standing() -> dict:
         ]
     )
     fig_bar_gate_comps: list[dict] = [
-        {"key": "rp_fig_unlk_vf", "type": t_vf("bool"), "initialFields": {"Value": True}},
-        {"key": "rp_fig_unlk_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsUnlocked", "Target": "$member:rp_fig_unlk_vf.Value", "DefaultValue": True}, "identityFields": ["VariableName"]},
+        {"key": "rp_fig_unlk_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+        {"key": "rp_fig_unlk_drv", "type": t_dvv_drv("bool"), "fields": {"VariableName": "Panel/IsEditActive", "Target": "$member:rp_fig_unlk_vf.Value", "DefaultValue": False}, "identityFields": ["VariableName"]},
         {"key": "rp_fig_cap_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_fig_unlk_vf.Value", "Target": "$slot-member:rp_fig_btn_cap.IsActive", "WriteBack": False}},
         {
             "key": "rp_fig_clr_vis",
@@ -2944,11 +2978,25 @@ def build_tpl_chr_standing() -> dict:
         },
     ]
 
+    fig_xfer_gate_comps: list[dict] = [
+        {"key": "rp_fig_imp_col_drv", "type": t_dvv_drv("colorX"), "fields": {"VariableName": "Panel/FigImpColor", "Target": "$member:rp_fig_btn_imp_btn.BaseColor", "DefaultValue": STYLE["Neutrals.Mid"]}, "identityFields": ["VariableName"]},
+        {"key": "rp_fig_imp_vis_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:rp_fig_unlk_vf.Value", "Target": "$slot-member:rp_fig_btn_imp.IsActive", "WriteBack": False}},
+        {
+            "key": "rp_fig_exp_vis",
+            "type": T_MULTI_BOOL,
+            "fields": {
+                "Mode": "All",
+                "Target": "$slot-member:rp_fig_btn_exp.IsActive",
+                "Conditions": [{"Field": "$member:rp_fig_unlk_vf.Value"}, {"Field": "$member:rp_fig_has_vf.Value"}],
+            },
+        },
+    ]
+
     fig_bar_slot = {
         "slot": {"key": "rp_fig_bar", "name": "Figure3DBar"},
         "components": [
             rect_comp("rp_fig_bar_rect"),
-            layout_elem("rp_fig_bar_le", MinHeight=82, PreferredHeight=82, FlexibleHeight=0.0),
+            layout_elem("rp_fig_bar_le", MinHeight=84, PreferredHeight=84, FlexibleHeight=0.0),
             {"key": "rp_fig_bar_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.11, 0.13, 0.18, 1.0], "InteractionTarget": False}},
             {"key": "rp_fig_bar_hlay", "type": T_HLAYOUT, "fields": {"PaddingLeft": 8, "PaddingRight": 8, "PaddingTop": 5, "PaddingBottom": 5, "Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
         ],
@@ -2957,13 +3005,13 @@ def build_tpl_chr_standing() -> dict:
             {"slot": {"key": "rp_fig_prev_dv", "name": "FigurePrevDV"}, "components": fig_prev_bind_comps},
             {"slot": {"key": "rp_fig_gate_dv", "name": "FigureGateDV"}, "components": fig_bar_gate_comps},
             {"slot": {"key": "rp_fig_pos_gate_dv", "name": "FigurePosGateDV"}, "components": fig_pos_gate_comps},
+            {"slot": {"key": "rp_fig_xfer_gate_dv", "name": "FigureTransferGateDV"}, "components": fig_xfer_gate_comps},
             {
                 "slot": {"key": "rp_fig_thumb", "name": "FigureThumbBox"},
                 "components": [
                     rect_comp("rp_fig_thumb_rect"),
                     layout_elem("rp_fig_thumb_le", MinWidth=72, PreferredWidth=72),
                     {"key": "rp_fig_thumb_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.07, 0.08, 0.11, 1.0], "InteractionTarget": False}},
-                    {"key": "rp_fig_thumb_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
                 ],
                 "children": [
                     text_slot("rp_fig_prev_hint", "Hint", content="3D\nなし", size=12.0, color=STYLE["Neutrals.Sub"], h_align="Center", v_align="Middle", rect_fields={"OffsetMin": [4, 4], "OffsetMax": [-4, -4]}),
@@ -2981,15 +3029,47 @@ def build_tpl_chr_standing() -> dict:
                 "components": [
                     rect_comp("rp_fig_ctrl_rect"),
                     layout_elem("rp_fig_ctrl_le", MinWidth=180, FlexibleWidth=1.0),
-                    {"key": "rp_fig_ctrl_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 4, "PaddingBottom": 4, "Spacing": 8, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                    {"key": "rp_fig_ctrl_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 2, "PaddingBottom": 2, "Spacing": 6, "ForceExpandWidth": True, "ForceExpandHeight": False}},
                 ],
                 "children": [
-                    text_slot("rp_fig_status", "StatusLabel", content="3Dフィギュア: 未設定", size=14.5, color=STYLE["Neutrals.Sub"], h_align="Left", layout={"MinHeight": 24, "PreferredHeight": 24}, clip=True),
+                    {
+                        "slot": {"key": "rp_fig_top_row", "name": "FigureTopRow"},
+                        "components": [
+                            rect_comp("rp_fig_trow_rect"),
+                            layout_elem("rp_fig_trow_le", MinHeight=30, PreferredHeight=30),
+                            {"key": "rp_fig_trow_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": [
+                            text_slot("rp_fig_status", "StatusLabel", content="3Dフィギュア: 未設定", size=13.5, color=STYLE["Neutrals.Sub"], h_align="Left", layout={"MinWidth": 130, "FlexibleWidth": 1.0}, clip=True),
+                            button_slot(
+                                "rp_fig_btn_exp",
+                                "BtnExportFigure",
+                                "エクスポート",
+                                "pnl_sprite_sm",
+                                STYLE["Sub.Green"],
+                                text_color=STYLE["Hero.Green"],
+                                text_size=12.0,
+                                layout={"MinWidth": 90, "PreferredWidth": 90},
+                                extra_comps=[{"key": "rp_fig_exp_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.ExportFigure", "ExcludeDisabled": False}}],
+                            ),
+                            button_slot(
+                                "rp_fig_btn_imp",
+                                "BtnImportFigure",
+                                "インポート",
+                                "pnl_sprite_sm",
+                                STYLE["Neutrals.Mid"],
+                                text_color=STYLE["Hero.Cyan"],
+                                text_size=12.0,
+                                layout={"MinWidth": 84, "PreferredWidth": 84},
+                                extra_comps=[{"key": "rp_fig_imp_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.ToggleImportDock", "ExcludeDisabled": False}}],
+                            ),
+                        ],
+                    },
                     {
                         "slot": {"key": "rp_fig_btn_row", "name": "FigureBtnRow"},
                         "components": [
                             rect_comp("rp_fig_brow_rect"),
-                            layout_elem("rp_fig_brow_le", MinHeight=36, PreferredHeight=36),
+                            layout_elem("rp_fig_brow_le", MinHeight=34, PreferredHeight=34),
                             {"key": "rp_fig_brow_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
                         ],
                         "children": [
@@ -3060,7 +3140,6 @@ def build_tpl_chr_standing() -> dict:
                     },
                 },
                 {"key": f"{p}_box_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "InteractionTarget": False}},
-                {"key": f"{p}_box_mask", "type": T_MASK, "fields": {"ShowMaskGraphic": True}},
                 {"key": f"{p}_recv", "type": T_ASSET_RECV_TEX, "fields": {"Reference": f"$member:{p}_raw.Texture", "Undoable": True}},
             ],
             "children": [
@@ -3704,6 +3783,7 @@ def build_state_slot(
                     {"key": "dv_fig_cap_lbl", "type": t_dvv("string"), "fields": {"VariableName": "Panel/FigCapLabel", "Value": "3D撮影 (5秒)", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "dv_fig_cap_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/FigCapColor", "Value": STYLE["Neutrals.Mid"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "dv_fig_pos_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/FigPosColor", "Value": STYLE["Neutrals.Mid"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_fig_imp_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/FigImpColor", "Value": STYLE["Neutrals.Mid"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {
                         "key": "pnl_fig_canvas_vis_md",
                         "type": T_VAL_MULTI_BOOL,
@@ -3743,6 +3823,90 @@ def build_state_slot(
                             {"slot": {"key": "pnl_st_fig_off_ed_c", "name": "OpenEditorChr"}, "components": [{"key": "rf_fig_off_ed_chr", "type": t_rf(SLOT_T)}]},
                             {"slot": {"key": "pnl_st_fig_off_req_s", "name": "ReqSeq"}, "components": [{"key": "vf_fig_off_req", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
                             {"slot": {"key": "pnl_st_fig_off_act_s", "name": "ReqAction"}, "components": [{"key": "vf_fig_off_act", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_st_fig_imp_dk", "name": "ImportDockState"},
+                        "children": [
+                            {"slot": {"key": "pnl_st_fig_imp_dk_s", "name": "OpenImportDock"}, "components": [{"key": "rf_fig_imp_dock", "type": t_rf(SLOT_T)}]},
+                            {"slot": {"key": "pnl_st_fig_imp_dk_c", "name": "OpenImportChr"}, "components": [{"key": "rf_fig_imp_chr", "type": t_rf(SLOT_T)}]},
+                            {"slot": {"key": "pnl_st_fig_imp_dk_z", "name": "OpenImportSnapZone"}, "components": [{"key": "rf_fig_imp_snap", "type": t_rf(SLOT_T)}]},
+                            {"slot": {"key": "pnl_st_fig_imp_req_s", "name": "ImportReqSeq"}, "components": [{"key": "vf_fig_imp_req", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                            {"slot": {"key": "pnl_st_fig_imp_act_s", "name": "ImportReqAction"}, "components": [{"key": "vf_fig_imp_act", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "pnl_st_icrop", "name": "IconCropState"},
+                "components": [
+                    {"key": "dv_icrop_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/IconCropColor", "Value": STYLE["Sub.Cyan"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_title", "type": t_dvv("string"), "fields": {"VariableName": "Panel/Crop.Title", "Value": "アイコン切抜", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_info", "type": t_dvv("string"), "fields": {"VariableName": "Panel/Crop.Info", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_apply_lbl", "type": t_dvv("string"), "fields": {"VariableName": "Panel/Crop.ApplyLabel", "Value": "アイコン作成", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_apply_col", "type": t_dvv("colorX"), "fields": {"VariableName": "Panel/Crop.ApplyColor", "Value": STYLE["Sub.Green"], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_x", "type": t_dvv("float"), "fields": {"VariableName": "Panel/Crop.PosX", "OverrideOnLink": False}, "initialFields": {"Value": 0.5}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_y", "type": t_dvv("float"), "fields": {"VariableName": "Panel/Crop.PosY", "OverrideOnLink": False}, "initialFields": {"Value": 0.8}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_sz", "type": t_dvv("float"), "fields": {"VariableName": "Panel/Crop.Size", "OverrideOnLink": False}, "initialFields": {"Value": 0.5}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_fmin", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.FrameMin", "Value": [0.0, 0.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_fmax", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.FrameMax", "Value": [1.0, 1.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_bmin", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.BoxMin", "Value": [0.25, 0.40], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_bmax", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.BoxMax", "Value": [0.75, 0.90], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_stmin", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.ShadeTopMin", "Value": [0.0, 0.90], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_sbmax", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.ShadeBotMax", "Value": [1.0, 0.40], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_slmin", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.ShadeLeftMin", "Value": [0.0, 0.40], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_slmax", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.ShadeLeftMax", "Value": [0.25, 0.90], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_srmin", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.ShadeRightMin", "Value": [0.75, 0.40], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_srmax", "type": t_dvv("float2"), "fields": {"VariableName": "Panel/Crop.ShadeRightMax", "Value": [1.0, 0.90], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_uv", "type": t_dvv("Rect"), "fields": {"VariableName": "Panel/Crop.UVRect", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "dv_icrop_tex", "type": t_drv(TEX_PROVIDER_T), "fields": {"VariableName": "Panel/Crop.Tex", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                ],
+                "children": [
+                    {"slot": {"key": "pnl_st_icrop_ed", "name": "OpenCropSlot"}, "components": [{"key": "rf_icrop_ed", "type": t_rf(SLOT_T)}]},
+                    {"slot": {"key": "pnl_st_icrop_chr", "name": "OpenCropChr"}, "components": [{"key": "rf_icrop_chr", "type": t_rf(SLOT_T)}]},
+                    {"slot": {"key": "pnl_st_icrop_req", "name": "CropReqSeq"}, "components": [{"key": "vf_icrop_req", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                    {"slot": {"key": "pnl_st_icrop_act", "name": "CropReqAction"}, "components": [{"key": "vf_icrop_act", "type": t_vf("int"), "initialFields": {"Value": 0}}]},
+                    {
+                        "slot": {"key": "pnl_st_icrop_busy", "name": "CropBusy"},
+                        "components": [
+                            {"key": "vf_icrop_busy", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                            {
+                                "key": "uov_icrop_busy",
+                                "type": t_vuo("int"),
+                                "fields": {"Default": 0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_icrop_busy.Value"},
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "pnl_st_icrop_src", "name": "CropSourceBind"},
+                        "components": [
+                            {"key": "vf_icrop_id", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": "vf_icrop_has_id", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "eq_icrop_has_id", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:vf_icrop_id.Value", "Reference": "", "Invert": True, "Target": "$member:vf_icrop_has_id.Value"}},
+                            {
+                                "key": "icrop_tex_md",
+                                "type": T_REF_MULTI_TEX,
+                                "fields": {"Drives": ["$member:dv_icrop_tex.Reference", "$member:icrop_tex_meta.Texture"]},
+                            },
+                            {"key": "icrop_tex_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": "$member:icrop_tex_md.Reference"}},
+                            {"key": "icrop_tex_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:vf_icrop_id.Value"], "Text": "$member:icrop_tex_drv.VariableName"}},
+                            {"key": "icrop_tex_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.StandingImage", "TargetField": "$member:icrop_tex_fmt.Format"}},
+                            {"key": "icrop_tex_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_icrop_has_id.Value", "Target": "$member:icrop_tex_gate.State", "WriteBack": False}},
+                            {"key": "icrop_tex_meta", "type": T_ITEX_META},
+                            {"key": "vf_icrop_tex_sz", "type": t_vf("int2"), "initialFields": {"Value": [-1, -1]}},
+                            {"key": "cp_icrop_tex_sz", "type": t_val_copy("int2"), "fields": {"Source": "$member:icrop_tex_meta.Size", "Target": "$member:vf_icrop_tex_sz.Value", "WriteBack": False}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "pnl_st_icrop_nm", "name": "CropTargetName"},
+                                "components": [
+                                    {"key": "vf_icrop_cname", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                                    {"key": "drv_icrop_cname", "type": t_dvv_drv("string"), "fields": {"Target": "$member:vf_icrop_cname.Value", "DefaultValue": ""}},
+                                    {"key": "fmt_icrop_cname", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:vf_icrop_id.Value"], "Text": "$member:drv_icrop_cname.VariableName"}},
+                                    {"key": "gate_icrop_cname", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Name", "TargetField": "$member:fmt_icrop_cname.Format"}},
+                                    {"key": "gcp_icrop_cname", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:vf_icrop_has_id.Value", "Target": "$member:gate_icrop_cname.State", "WriteBack": False}},
+                                ],
+                            },
                         ],
                     },
                 ],
@@ -4122,14 +4286,14 @@ def build_tpl_fig_offset_editor() -> dict:
             bg_col,
             text_color=txt_col,
             text_size=12.5,
-            layout={"MinWidth": 72, "FlexibleWidth": 1.0},
+            layout={"MinWidth": 64, "PreferredWidth": 80, "FlexibleWidth": 1.0},
             extra_comps=[{"key": f"{key}_trig", "type": T_BTN_TRIG, "fields": {"PressedTag": tag, "ExcludeDisabled": False}}],
         )
 
     def _dpad_spacer(key: str, name: str) -> dict:
         return {
             "slot": {"key": key, "name": name},
-            "components": [rect_comp(f"{key}_rect"), layout_elem(f"{key}_le", MinWidth=72, FlexibleWidth=1.0)],
+            "components": [rect_comp(f"{key}_rect"), layout_elem(f"{key}_le", MinWidth=64, PreferredWidth=80, FlexibleWidth=1.0)],
         }
 
     ed_assets = build_shared_assets("figed")
@@ -4181,6 +4345,8 @@ def build_tpl_fig_offset_editor() -> dict:
                             "Drives": [
                                 "$member:ed_btn_close_trig.Target",
                                 "$member:ed_btn_rst_trig.Target",
+                                "$member:ed_btn_up_trig.Target",
+                                "$member:ed_btn_dn_trig.Target",
                                 "$member:ed_btn_bk_trig.Target",
                                 "$member:ed_btn_fr_trig.Target",
                                 "$member:ed_btn_lt_trig.Target",
@@ -4189,9 +4355,11 @@ def build_tpl_fig_offset_editor() -> dict:
                         },
                     },
                     {"key": "ed_pnl_ref_dr", "type": t_dr(SLOT_T), "fields": {"VariableName": "FigEd/PanelRoot", "TargetReference": "$member:ed_pnl_ref_md.Reference", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
-                    {"key": "ed_off_xz_vf", "type": t_vf("float2"), "initialFields": {"Value": [0.0, 0.0]}},
-                    {"key": "ed_off_swiz", "type": T_F3_TO_F2, "fields": {"Source": "$slot-member:ed_fig_handle.Position", "Target": "$member:ed_off_xz_vf.Value", "X": 0, "Y": 2}},
-                    {"key": "ed_readout_fmt", "type": T_FMT, "fields": {"Format": "左右(X) ; 前後(Z) : {0:F3} m", "Sources": ["$member:ed_off_xz_vf.Value"], "Text": "$member:ed_readout_lbl_txt.Content"}, "identityFields": ["Format"]},
+                    {"key": "ed_slider_orig_df", "type": t_df("float3"), "fields": {"VariableName": "FigEd/SliderOrigin", "TargetField": "$member:ed_fig_slider.Origin", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "ed_col_h_df", "type": t_df("float"), "fields": {"VariableName": "FigEd/ColHeight", "TargetField": "$member:ed_fig_cyl_col.Height", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "ed_col_off_df", "type": t_df("float3"), "fields": {"VariableName": "FigEd/ColOffset", "TargetField": "$member:ed_fig_cyl_col.Offset", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "ed_col_en_df", "type": t_df("bool"), "fields": {"VariableName": "FigEd/ColEnabled", "TargetField": "$member:ed_fig_cyl_col.Enabled", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "ed_readout_fmt", "type": T_FMT, "fields": {"Format": "位置 (X; Y; Z) : {0:F3} m", "Sources": ["$slot-member:ed_fig_handle.Position"], "Text": "$member:ed_readout_lbl_txt.Content"}, "identityFields": ["Format"]},
                 ],
                 "children": [
                     {
@@ -4277,9 +4445,10 @@ def build_tpl_fig_offset_editor() -> dict:
                                         },
                                     },
                                     {
-                                        "key": "ed_fig_col",
-                                        "type": T_BOX_COL,
-                                        "fields": {"Size": [0.04, 0.015, 0.04], "Offset": [0.0, 0.0075, 0.0], "Type": "NoCollision", "CharacterCollider": False},
+                                        "key": "ed_fig_cyl_col",
+                                        "type": T_CYL_COL,
+                                        "initialFields": {"Height": 0.28, "Offset": [0.0, 0.14, 0.0], "Enabled": True},
+                                        "fields": {"Radius": 0.10, "Type": "NoCollision", "CharacterCollider": False},
                                     },
                                 ],
                                 "children": [
@@ -4299,9 +4468,9 @@ def build_tpl_fig_offset_editor() -> dict:
                 ],
             },
             {
-                "slot": {"key": "ed_ui_canvas", "name": "ControlPanel", "position": [0.0, -0.122, -0.078], "rotation": [0.156434, 0.0, 0.0, 0.987688], "scale": [1.0, 1.0, 1.0]},
+                "slot": {"key": "ed_ui_canvas", "name": "ControlPanel", "position": [0.0, -0.132, -0.145], "rotation": [0.156434, 0.0, 0.0, 0.987688], "scale": [1.0, 1.0, 1.0]},
                 "components": [
-                    {"key": "ed_ui_canvas_c", "type": T_CANVAS, "fields": {"Size": [0.25, 0.178], "UnitScale": 1000.0, "PixelScale": 1.0, "AcceptRemoteTouch": True, "IgnoreTouchesFromBehind": True}},
+                    {"key": "ed_ui_canvas_c", "type": T_CANVAS, "fields": {"Size": [0.276, 0.186], "UnitScale": 1000.0, "PixelScale": 1.0, "AcceptRemoteTouch": True, "IgnoreTouchesFromBehind": True}},
                 ],
                 "children": [
                     {
@@ -4334,8 +4503,8 @@ def build_tpl_fig_offset_editor() -> dict:
                                     ),
                                 ],
                             },
-                            text_slot("ed_hint_lbl", "Hint", content="モデルを掴んで前後左右へドラッグ / ボタン微調整", size=10.5, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinHeight": 16, "PreferredHeight": 16}, clip=True),
-                            text_slot("ed_readout_lbl", "Readout", content="左右(X) ; 前後(Z) : [0.000; 0.000] m", size=11.5, color=STYLE["Neutrals.Light"], h_align="Center", layout={"MinHeight": 18, "PreferredHeight": 18}, clip=True),
+                            text_slot("ed_hint_lbl", "Hint", content="掴んで前後左右へドラッグ / ボタンで上下・微調整", size=10.5, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinHeight": 16, "PreferredHeight": 16}, clip=True),
+                            text_slot("ed_readout_lbl", "Readout", content="位置 (X; Y; Z) : [0.000; 0.000; 0.000] m", size=11.0, color=STYLE["Neutrals.Light"], h_align="Center", layout={"MinHeight": 18, "PreferredHeight": 18}, clip=True),
                             {
                                 "slot": {"key": "ed_dpad_r1", "name": "RowBack"},
                                 "components": [
@@ -4346,7 +4515,7 @@ def build_tpl_fig_offset_editor() -> dict:
                                 "children": [
                                     _dpad_spacer("ed_sp_tl", "SpTL"),
                                     _dpad_btn("ed_btn_bk", "BtnBack", "↑ 奥", "Panel/Cmd.OffsetBack", STYLE["Neutrals.Mid"], STYLE["Neutrals.Light"]),
-                                    _dpad_spacer("ed_sp_tr", "SpTR"),
+                                    _dpad_btn("ed_btn_up", "BtnUp", "▲ 上", "Panel/Cmd.OffsetUp", STYLE["Sub.Green"], STYLE["Hero.Green"]),
                                 ],
                             },
                             {
@@ -4372,7 +4541,737 @@ def build_tpl_fig_offset_editor() -> dict:
                                 "children": [
                                     _dpad_spacer("ed_sp_bl", "SpBL"),
                                     _dpad_btn("ed_btn_fr", "BtnFront", "↓ 手前", "Panel/Cmd.OffsetFront", STYLE["Neutrals.Mid"], STYLE["Neutrals.Light"]),
-                                    _dpad_spacer("ed_sp_br", "SpBR"),
+                                    _dpad_btn("ed_btn_dn", "BtnDown", "▼ 下", "Panel/Cmd.OffsetDown", STYLE["Sub.Green"], STYLE["Hero.Green"]),
+                                ],
+                            },
+                        ],
+                    }
+                ],
+            },
+        ],
+    }
+
+
+def build_tpl_icon_crop_booth() -> dict:
+    """Offscreen 256x256 PNG crop booth: 1x1 Quad with UnlitMaterial(TextureScale/Offset) + Orthographic Camera."""
+    return {
+        "slot": {"key": "pnl_tpl_icon_crop_booth", "name": "IconCropBoothTemplate"},
+        "components": [
+            {"key": "icb_or", "type": T_OBJ_ROOT},
+            {"key": "icb_space", "type": T_DV_SPACE, "fields": {"SpaceName": "CropBooth", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+            {"key": "icb_cam_drv", "type": t_drv(T_CAMERA), "fields": {"VariableName": "CropBooth/Cam", "Reference": "$component:icb_cam", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": "icb_tex_dr", "type": t_dr(TEX_PROVIDER_T), "fields": {"VariableName": "CropBooth/Tex", "TargetReference": "$member:icb_mat.Texture", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": "icb_sc_df", "type": t_df("float2"), "fields": {"VariableName": "CropBooth/Scale", "TargetField": "$member:icb_mat.TextureScale", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+            {"key": "icb_off_df", "type": t_df("float2"), "fields": {"VariableName": "CropBooth/Offset", "TargetField": "$member:icb_mat.TextureOffset", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+        ],
+        "children": [
+            {
+                "slot": {"key": "icb_quad", "name": "CropQuad", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "icb_mesh", "type": T_QUAD_MESH, "fields": {"Size": [1.0, 1.0], "DualSided": True}},
+                    {
+                        "key": "icb_mat",
+                        "type": T_UNLIT_MAT,
+                        "fields": {"TintColor": [1.0, 1.0, 1.0, 1.0], "BlendMode": "Alpha", "Sidedness": "Double", "ZWrite": "Off"},
+                    },
+                    {
+                        "key": "icb_mr",
+                        "type": T_MESH_RENDERER,
+                        "fields": {"Mesh": "$component:icb_mesh", "Materials": ["$component:icb_mat"], "ShadowCastMode": "Off"},
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "icb_cam_slot", "name": "CropCam", "position": [0.0, 0.0, -1.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {
+                        "key": "icb_cam",
+                        "type": T_CAMERA,
+                        "fields": {
+                            "Projection": "Orthographic",
+                            "OrthographicSize": 0.5,
+                            "NearClipping": 0.1,
+                            "FarClipping": 3.0,
+                            "UseTransformScale": True,
+                            "Clear": "Color",
+                            "ClearColor": [0.0, 0.0, 0.0, 0.0],
+                            "Postprocessing": False,
+                            "ScreenSpaceReflections": False,
+                            "MotionBlur": False,
+                            "RenderShadows": False,
+                            "SelectiveRender": ["$slot:icb_quad"],
+                        },
+                    },
+                ],
+            },
+        ],
+    }
+
+
+def build_tpl_icon_crop_editor() -> dict:
+    """Interactive popup square icon cropper using direct ValueCopy/ReferenceCopy links so grabbing never breaks bindings."""
+    def _crop_slider_row(p: str, name: str, label: str, src_member: str, min_v: float, init_v: float, dec_tag: str, inc_tag: str) -> dict:
+        return {
+            "slot": {"key": f"{p}_row", "name": name},
+            "components": [
+                rect_comp(f"{p}_row_rect"),
+                layout_elem(f"{p}_row_le", MinHeight=28, PreferredHeight=28),
+                {"key": f"{p}_row_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 4, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+            ],
+            "children": [
+                text_slot(f"{p}_lbl", "Label", content=label, size=12.5, color=STYLE["Neutrals.Sub"], layout={"MinWidth": 44, "PreferredWidth": 44}),
+                button_slot(
+                    f"{p}_dec",
+                    "BtnDec",
+                    "-",
+                    "pnl_sprite_sm",
+                    STYLE["Neutrals.Mid"],
+                    text_size=14.0,
+                    layout={"MinWidth": 26, "PreferredWidth": 26},
+                    extra_comps=[{"key": f"{p}_dec_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": dec_tag, "ExcludeDisabled": False}}],
+                ),
+                {
+                    "slot": {"key": f"{p}_track", "name": "SliderTrack"},
+                    "components": [
+                        rect_comp(f"{p}_trk_rect"),
+                        layout_elem(f"{p}_trk_le", MinWidth=80, FlexibleWidth=1.0),
+                        {"key": f"{p}_trk_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.10, 0.11, 0.16, 1.0], "InteractionTarget": True}},
+                        {
+                            "key": f"{p}_slider",
+                            "type": T_UIX_SLIDER_F,
+                            "initialFields": {"Value": init_v},
+                            "fields": {
+                                "Min": min_v,
+                                "Max": 1.0,
+                                "Clamp": True,
+                                "SlideDirection": "Horizontal",
+                                "AnchorOffset": [0.0, 0.5],
+                                "HandleAnchorMinDrive": f"$member:{p}_hdl_rect.AnchorMin",
+                                "HandleAnchorMaxDrive": f"$member:{p}_hdl_rect.AnchorMax",
+                            },
+                        },
+                        {"key": f"{p}_cp", "type": t_val_copy("float"), "fields": {"Source": src_member, "Target": f"$member:{p}_slider.Value", "WriteBack": True}},
+                    ],
+                    "children": [
+                        {
+                            "slot": {"key": f"{p}_bar", "name": "TrackLine"},
+                            "components": [
+                                rect_comp(f"{p}_bar_rect", AnchorMin=[0.0, 0.5], AnchorMax=[1.0, 0.5], OffsetMin=[6, -2], OffsetMax=[-6, 2]),
+                                {"key": f"{p}_bar_img", "type": T_IMAGE, "fields": {"Tint": [0.24, 0.28, 0.36, 1.0], "InteractionTarget": False}},
+                            ],
+                        },
+                        {
+                            "slot": {"key": f"{p}_hdl", "name": "Handle"},
+                            "components": [
+                                {"key": f"{p}_hdl_rect", "type": T_RECT, "fields": {"OffsetMin": [-7, -10], "OffsetMax": [7, 10]}},
+                                {"key": f"{p}_hdl_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": STYLE["Hero.Cyan"], "InteractionTarget": False}},
+                            ],
+                        },
+                    ],
+                },
+                button_slot(
+                    f"{p}_inc",
+                    "BtnInc",
+                    "+",
+                    "pnl_sprite_sm",
+                    STYLE["Neutrals.Mid"],
+                    text_size=14.0,
+                    layout={"MinWidth": 26, "PreferredWidth": 26},
+                    extra_comps=[{"key": f"{p}_inc_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": inc_tag, "ExcludeDisabled": False}}],
+                ),
+            ],
+        }
+
+    def _edge_line(key: str, name: str, amin: list[float], amax: list[float], omin: list[float], omax: list[float]) -> dict:
+        return {
+            "slot": {"key": key, "name": name},
+            "components": [
+                rect_comp(f"{key}_rect", AnchorMin=amin, AnchorMax=amax, OffsetMin=omin, OffsetMax=omax),
+                {"key": f"{key}_img", "type": T_IMAGE, "fields": {"Tint": STYLE["Hero.Cyan"], "InteractionTarget": False}},
+            ],
+        }
+
+    shade_tint = [0.02, 0.03, 0.05, 0.64]
+
+    return {
+        "slot": {"key": "pnl_tpl_icon_crop_ed", "name": "IconCropEditorTemplate"},
+        "components": [
+            {"key": "ice_or", "type": T_OBJ_ROOT},
+            {"key": "ice_grab", "type": T_GRABBABLE, "fields": {"Scalable": True, "ReparentOnRelease": False}},
+        ],
+        "children": [
+            {
+                "slot": {"key": "ice_canvas", "name": "Canvas", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "ice_canvas_c", "type": T_CANVAS, "fields": {"Size": [0.64, 0.44], "UnitScale": 1000.0, "PixelScale": 1.0, "AcceptRemoteTouch": True, "IgnoreTouchesFromBehind": True}},
+                    {"key": "ice_canvas_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 10, "PaddingBottom": 10, "PaddingLeft": 10, "PaddingRight": 10, "Spacing": 8, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                ],
+                "children": [
+                    # Reuse panel's shared front/rear UI materials directly
+                    {
+                        "slot": {"key": "ice_bg", "name": "Backdrop"},
+                        "components": [
+                            rect_comp("ice_bg_rect"),
+                            {"key": "ice_bg_ign", "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"},
+                            {"key": "ice_bg_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_lg", "NineSliceSizing": "FixedSize", "Tint": [0.07, 0.08, 0.11, 0.98], "Material": "$component:pnl_mat_front", "InteractionTarget": True}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "ice_bg_rear", "name": "RearCover"},
+                                "components": [
+                                    rect_comp("ice_bgr_rect"),
+                                    {"key": "ice_bgr_img", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_lg", "NineSliceSizing": "FixedSize", "Tint": [0.07, 0.08, 0.11, 0.98], "Material": "$component:pnl_mat_rear", "InteractionTarget": False}},
+                                ],
+                            }
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ice_hdr", "name": "Header"},
+                        "components": [
+                            rect_comp("ice_hdr_rect"),
+                            layout_elem("ice_hdr_le", MinHeight=30, PreferredHeight=30),
+                            {"key": "ice_hdr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": [
+                            text_slot("ice_title", "Title", content="アイコン切抜", size=16.0, color=STYLE["Hero.Cyan"], layout={"MinWidth": 160, "FlexibleWidth": 1.0}, clip=True),
+                            button_slot(
+                                "ice_btn_close",
+                                "BtnClose",
+                                "×",
+                                "pnl_sprite_sm",
+                                STYLE["Sub.Red"],
+                                text_color=STYLE["Hero.Red"],
+                                text_size=16.0,
+                                layout={"MinWidth": 30, "PreferredWidth": 30},
+                                extra_comps=[{"key": "ice_close_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CropClose", "ExcludeDisabled": False}}],
+                            ),
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ice_body", "name": "Body"},
+                        "components": [
+                            rect_comp("ice_body_rect"),
+                            layout_elem("ice_body_le", FlexibleHeight=1.0),
+                            {"key": "ice_body_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                        ],
+                        "children": [
+                            # Left pane: Source front standing image + live dark shade & square selection frame
+                            {
+                                "slot": {"key": "ice_left", "name": "SourcePane"},
+                                "components": [
+                                    rect_comp("ice_left_rect"),
+                                    layout_elem("ice_left_le", MinWidth=350, PreferredWidth=350),
+                                    {"key": "ice_left_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.05, 0.06, 0.09, 1.0], "InteractionTarget": False}},
+                                ],
+                                "children": [
+                                    {
+                                        "slot": {"key": "ice_stage", "name": "Stage"},
+                                        "components": [
+                                            rect_comp("ice_stage_rect", OffsetMin=[10, 10], OffsetMax=[-10, -10]),
+                                        ],
+                                        "children": [
+                                            {
+                                                "slot": {"key": "ice_img_frame", "name": "CropImageFrame"},
+                                                "components": [
+                                                    {"key": "ice_img_frame_rect", "type": T_RECT, "fields": {"OffsetMin": [0.0, 0.0], "OffsetMax": [0.0, 0.0]}},
+                                                    {"key": "ice_fmin_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_fmin.Value", "Target": "$member:ice_img_frame_rect.AnchorMin", "WriteBack": False}},
+                                                    {"key": "ice_fmax_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_fmax.Value", "Target": "$member:ice_img_frame_rect.AnchorMax", "WriteBack": False}},
+                                                ],
+                                                "children": [
+                                                    {
+                                                        "slot": {"key": "ice_src_img_s", "name": "SourceImage"},
+                                                        "components": [
+                                                            rect_comp("ice_src_img_rect"),
+                                                            {"key": "ice_src_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": False, "InteractionTarget": False}},
+                                                            {"key": "ice_src_tex_cp", "type": T_REF_COPY_TEX, "fields": {"Source": "$member:dv_icrop_tex.Reference", "Target": "$member:ice_src_raw.Texture", "WriteBack": False}},
+                                                        ],
+                                                    },
+                                                    {
+                                                        "slot": {"key": "ice_shade_top", "name": "ShadeTop"},
+                                                        "components": [
+                                                            {"key": "ice_st_rect", "type": T_RECT, "fields": {"AnchorMax": [1.0, 1.0], "OffsetMin": [0.0, 0.0], "OffsetMax": [0.0, 0.0]}},
+                                                            {"key": "ice_st_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_stmin.Value", "Target": "$member:ice_st_rect.AnchorMin", "WriteBack": False}},
+                                                            {"key": "ice_st_img", "type": T_IMAGE, "fields": {"Tint": shade_tint, "InteractionTarget": False}},
+                                                        ],
+                                                    },
+                                                    {
+                                                        "slot": {"key": "ice_shade_bot", "name": "ShadeBot"},
+                                                        "components": [
+                                                            {"key": "ice_sb_rect", "type": T_RECT, "fields": {"AnchorMin": [0.0, 0.0], "OffsetMin": [0.0, 0.0], "OffsetMax": [0.0, 0.0]}},
+                                                            {"key": "ice_sb_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_sbmax.Value", "Target": "$member:ice_sb_rect.AnchorMax", "WriteBack": False}},
+                                                            {"key": "ice_sb_img", "type": T_IMAGE, "fields": {"Tint": shade_tint, "InteractionTarget": False}},
+                                                        ],
+                                                    },
+                                                    {
+                                                        "slot": {"key": "ice_shade_left", "name": "ShadeLeft"},
+                                                        "components": [
+                                                            {"key": "ice_sl_rect", "type": T_RECT, "fields": {"OffsetMin": [0.0, 0.0], "OffsetMax": [0.0, 0.0]}},
+                                                            {"key": "ice_sl_min_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_slmin.Value", "Target": "$member:ice_sl_rect.AnchorMin", "WriteBack": False}},
+                                                            {"key": "ice_sl_max_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_slmax.Value", "Target": "$member:ice_sl_rect.AnchorMax", "WriteBack": False}},
+                                                            {"key": "ice_sl_img", "type": T_IMAGE, "fields": {"Tint": shade_tint, "InteractionTarget": False}},
+                                                        ],
+                                                    },
+                                                    {
+                                                        "slot": {"key": "ice_shade_right", "name": "ShadeRight"},
+                                                        "components": [
+                                                            {"key": "ice_sr_rect", "type": T_RECT, "fields": {"OffsetMin": [0.0, 0.0], "OffsetMax": [0.0, 0.0]}},
+                                                            {"key": "ice_sr_min_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_srmin.Value", "Target": "$member:ice_sr_rect.AnchorMin", "WriteBack": False}},
+                                                            {"key": "ice_sr_max_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_srmax.Value", "Target": "$member:ice_sr_rect.AnchorMax", "WriteBack": False}},
+                                                            {"key": "ice_sr_img", "type": T_IMAGE, "fields": {"Tint": shade_tint, "InteractionTarget": False}},
+                                                        ],
+                                                    },
+                                                    {
+                                                        "slot": {"key": "ice_sel_box", "name": "CropSelectionBox"},
+                                                        "components": [
+                                                            {"key": "ice_box_rect", "type": T_RECT, "fields": {"OffsetMin": [0.0, 0.0], "OffsetMax": [0.0, 0.0]}},
+                                                            {"key": "ice_bmin_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_bmin.Value", "Target": "$member:ice_box_rect.AnchorMin", "WriteBack": False}},
+                                                            {"key": "ice_bmax_cp", "type": t_val_copy("float2"), "fields": {"Source": "$member:dv_icrop_bmax.Value", "Target": "$member:ice_box_rect.AnchorMax", "WriteBack": False}},
+                                                        ],
+                                                        "children": [
+                                                            _edge_line("ice_edge_t", "EdgeTop", [0.0, 1.0], [1.0, 1.0], [0.0, -2.5], [0.0, 0.0]),
+                                                            _edge_line("ice_edge_b", "EdgeBot", [0.0, 0.0], [1.0, 0.0], [0.0, 0.0], [0.0, 2.5]),
+                                                            _edge_line("ice_edge_l", "EdgeLeft", [0.0, 0.0], [0.0, 1.0], [0.0, 0.0], [2.5, 0.0]),
+                                                            _edge_line("ice_edge_r", "EdgeRight", [1.0, 0.0], [1.0, 1.0], [-2.5, 0.0], [0.0, 0.0]),
+                                                        ],
+                                                    },
+                                                ],
+                                            }
+                                        ],
+                                    }
+                                ],
+                            },
+                            # Right pane: Live square icon preview, presets, X/Y/Size sliders, Apply button
+                            {
+                                "slot": {"key": "ice_right", "name": "ControlPane"},
+                                "components": [
+                                    rect_comp("ice_right_rect"),
+                                    layout_elem("ice_right_le", MinWidth=240, FlexibleWidth=1.0),
+                                    {"key": "ice_right_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 8, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                                ],
+                                "children": [
+                                    {
+                                        "slot": {"key": "ice_prev_row", "name": "PreviewAndPresets"},
+                                        "components": [
+                                            rect_comp("ice_pr_rect"),
+                                            layout_elem("ice_pr_le", MinHeight=132, PreferredHeight=132),
+                                            {"key": "ice_pr_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 10, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                                        ],
+                                        "children": [
+                                            {
+                                                "slot": {"key": "ice_prev_box", "name": "IconPreviewBox"},
+                                                "components": [
+                                                    rect_comp("ice_pb_rect"),
+                                                    layout_elem("ice_pb_le", MinWidth=132, PreferredWidth=132),
+                                                    {"key": "ice_pb_bg", "type": T_IMAGE, "fields": {"Sprite": "$component:pnl_sprite_sm", "NineSliceSizing": "FixedSize", "Tint": [0.05, 0.06, 0.09, 1.0], "InteractionTarget": False}},
+                                                ],
+                                                "children": [
+                                                    {
+                                                        "slot": {"key": "ice_prev_raw_s", "name": "PreviewTex"},
+                                                        "components": [
+                                                            rect_comp("ice_pvr_rect", OffsetMin=[2, 2], OffsetMax=[-2, -2]),
+                                                            {"key": "ice_prev_raw", "type": T_RAW_IMAGE, "fields": {"PreserveAspect": False, "InteractionTarget": False}},
+                                                            {"key": "ice_prev_tex_cp", "type": T_REF_COPY_TEX, "fields": {"Source": "$member:dv_icrop_tex.Reference", "Target": "$member:ice_prev_raw.Texture", "WriteBack": False}},
+                                                            {"key": "ice_prev_uv_cp", "type": t_val_copy("Rect"), "fields": {"Source": "$member:dv_icrop_uv.Value", "Target": "$member:ice_prev_raw.UVRect", "WriteBack": False}},
+                                                        ],
+                                                    }
+                                                ],
+                                            },
+                                            {
+                                                "slot": {"key": "ice_presets", "name": "PresetsCol"},
+                                                "components": [
+                                                    rect_comp("ice_ps_rect"),
+                                                    layout_elem("ice_ps_le", MinWidth=84, FlexibleWidth=1.0),
+                                                    {"key": "ice_ps_vlay", "type": T_VLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                                                ],
+                                                "children": [
+                                                    text_slot("ice_ps_lbl", "Label", content="プリセット", size=11.5, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinHeight": 18, "PreferredHeight": 18}),
+                                                    button_slot("ice_pre_face", "BtnPresetFace", "顔 (上部)", "pnl_sprite_sm", STYLE["Neutrals.Mid"], text_size=12.5, layout={"MinHeight": 32, "PreferredHeight": 32}, extra_comps=[{"key": "ice_pf_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CropPresetFace", "ExcludeDisabled": False}}]),
+                                                    button_slot("ice_pre_ctr", "BtnPresetCenter", "中央", "pnl_sprite_sm", STYLE["Neutrals.Mid"], text_size=12.5, layout={"MinHeight": 32, "PreferredHeight": 32}, extra_comps=[{"key": "ice_pc_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CropPresetCenter", "ExcludeDisabled": False}}]),
+                                                    button_slot("ice_pre_full", "BtnPresetFull", "全体 (最大)", "pnl_sprite_sm", STYLE["Neutrals.Mid"], text_size=12.5, layout={"MinHeight": 32, "PreferredHeight": 32}, extra_comps=[{"key": "ice_pl_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CropPresetFull", "ExcludeDisabled": False}}]),
+                                                ],
+                                            },
+                                        ],
+                                    },
+                                    text_slot("ice_info", "Info", content="画像読込中...", size=12.0, color=STYLE["Neutrals.Sub"], h_align="Center", layout={"MinHeight": 18, "PreferredHeight": 18}, clip=True),
+                                    _crop_slider_row("ice_x", "RowPosX", "横 X", "$member:dv_icrop_x.Value", 0.0, 0.50, "Panel/Cmd.CropXDec", "Panel/Cmd.CropXInc"),
+                                    _crop_slider_row("ice_y", "RowPosY", "縦 Y", "$member:dv_icrop_y.Value", 0.0, 0.80, "Panel/Cmd.CropYDec", "Panel/Cmd.CropYInc"),
+                                    _crop_slider_row("ice_sz", "RowSize", "大きさ", "$member:dv_icrop_sz.Value", 0.10, 0.50, "Panel/Cmd.CropSzDec", "Panel/Cmd.CropSzInc"),
+                                    {"slot": {"key": "ice_sp", "name": "Spacer"}, "components": [rect_comp("ice_sp_rect"), layout_elem("ice_sp_le", FlexibleHeight=1.0)]},
+                                    {
+                                        "slot": {"key": "ice_act_row", "name": "ActionRow"},
+                                        "components": [
+                                            rect_comp("ice_ar_rect"),
+                                            layout_elem("ice_ar_le", MinHeight=38, PreferredHeight=38),
+                                            {"key": "ice_ar_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 8, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                                        ],
+                                        "children": [
+                                            button_slot(
+                                                "ice_btn_apply",
+                                                "BtnApply",
+                                                "アイコン作成",
+                                                "pnl_sprite_sm",
+                                                STYLE["Sub.Green"],
+                                                text_color=STYLE["Hero.Green"],
+                                                text_size=14.5,
+                                                layout={"MinWidth": 130, "FlexibleWidth": 1.0},
+                                                extra_comps=[{"key": "ice_apply_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CropApply", "ExcludeDisabled": False}}],
+                                            ),
+                                            button_slot(
+                                                "ice_btn_cancel",
+                                                "BtnCancel",
+                                                "閉じる",
+                                                "pnl_sprite_sm",
+                                                STYLE["Neutrals.Mid"],
+                                                text_size=13.5,
+                                                layout={"MinWidth": 72, "PreferredWidth": 72},
+                                                extra_comps=[{"key": "ice_cancel_trig", "type": T_BTN_TRIG, "fields": {"Target": "$slot:pnl_root", "PressedTag": "Panel/Cmd.CropClose", "ExcludeDisabled": False}}],
+                                            ),
+                                        ],
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        "slot": {"key": "ice_ui_dv", "name": "UIStateDrivers"},
+                        "components": [
+                            {"key": "ice_title_cp", "type": t_val_copy("string"), "fields": {"Source": "$member:dv_icrop_title.Value", "Target": "$member:ice_title_txt.Content", "WriteBack": False}},
+                            {"key": "ice_info_cp", "type": t_val_copy("string"), "fields": {"Source": "$member:dv_icrop_info.Value", "Target": "$member:ice_info_txt.Content", "WriteBack": False}},
+                            {"key": "ice_ap_lbl_cp", "type": t_val_copy("string"), "fields": {"Source": "$member:dv_icrop_apply_lbl.Value", "Target": "$member:ice_btn_apply_lbl_txt.Content", "WriteBack": False}},
+                            {"key": "ice_ap_col_cp", "type": t_val_copy("colorX"), "fields": {"Source": "$member:dv_icrop_apply_col.Value", "Target": "$member:ice_btn_apply_btn.BaseColor", "WriteBack": False}},
+                        ],
+                    },
+                ],
+            },
+        ],
+    }
+
+
+def build_tpl_fig_orb() -> dict:
+    """Self-contained portable figure orb item (ObjectRoot + Grabbable + Snapper + translucent sphere + embedded model)."""
+    return {
+        "slot": {"key": "pnl_tpl_fig_orb", "name": "FigureOrbTemplate"},
+        "components": [
+            {"key": "forb_or", "type": T_OBJ_ROOT},
+            {"key": "forb_grab", "type": T_GRABBABLE, "fields": {"Scalable": True, "ReparentOnRelease": True}},
+            {
+                "key": "forb_snap",
+                "type": T_SNAPPER,
+                "fields": {
+                    "UseBoundingBoxCenter": False,
+                    "SnapCheckRadius": 0.085,
+                    "CheckStaticColliders": True,
+                    "Keywords": ["TRPGFigureOrb"],
+                },
+            },
+            {"key": "forb_space", "type": T_DV_SPACE, "fields": {"SpaceName": "TRPGFigOrb", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+        ],
+        "children": [
+            {
+                "slot": {"key": "forb_assets", "name": "OrbAssets"},
+                "components": [
+                    {"key": "forb_sph_mesh", "type": T_SPH_MESH, "fields": {"Radius": 0.085, "Segments": 32, "Rings": 20, "Shading": "Smooth", "DualSided": False}},
+                    {"key": "forb_ring_mesh", "type": T_TORUS_MESH, "fields": {"MajorRadius": 0.038, "MinorRadius": 0.0022, "MajorSegments": 36, "MinorSegments": 10}},
+                    {"key": "forb_disc_mesh", "type": T_CYL_MESH, "fields": {"Radius": 0.037, "Height": 0.003, "Sides": 32, "FlatShading": False}},
+                    {
+                        "key": "forb_shell_mat",
+                        "type": T_FRESNEL_MAT,
+                        "fields": {
+                            "Exponent": 2.2,
+                            "NearColor": [0.38, 0.82, 0.98, 0.08],
+                            "FarColor": [0.46, 0.88, 1.0, 0.62],
+                            "BlendMode": "Alpha",
+                            "Sidedness": "Front",
+                            "ZWrite": "Off",
+                            "RenderQueue": 3010,
+                        },
+                    },
+                    {"key": "forb_ring_mat", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.38, 0.82, 0.98, 0.80], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3005}},
+                    {"key": "forb_disc_mat", "type": T_PBS, "fields": {"AlbedoColor": [0.09, 0.12, 0.18, 0.68], "BlendMode": "Alpha", "Smoothness": 0.72, "Metallic": 0.25, "RenderQueue": 3002}},
+                    {"key": "forb_txt_mat", "type": T_TEXT_UNLIT_MAT, "fields": {"Sidedness": "Front", "RenderQueue": 3015}},
+                ],
+            },
+            {
+                "slot": {"key": "forb_meta", "name": "OrbMeta"},
+                "components": [
+                    {"key": "forb_fmt_dv", "type": t_dvv("string"), "fields": {"VariableName": "TRPGFigOrb/Format", "Value": "TRPGFigureOrb_v1", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "forb_nm_dv", "type": t_dvv("string"), "fields": {"VariableName": "TRPGFigOrb/SourceName", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "forb_h_dv", "type": t_dvv("float"), "fields": {"VariableName": "TRPGFigOrb/FigureHeight", "Value": 0.28, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "forb_box_dv", "type": t_dvv("float3"), "fields": {"VariableName": "TRPGFigOrb/FigureBoxSize", "Value": [0.18, 0.28, 0.18], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "forb_off_dv", "type": t_dvv("float3"), "fields": {"VariableName": "TRPGFigOrb/FigureOffset", "Value": [0.0, 0.0, 0.0], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "forb_col_dv", "type": t_dvv("colorX"), "fields": {"VariableName": "TRPGFigOrb/Color", "Value": [0.38, 0.82, 0.98, 0.90], "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "forb_mod_drv", "type": t_drv(SLOT_T), "fields": {"VariableName": "TRPGFigOrb/ModelSlot", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "forb_lbl_cp", "type": t_val_copy("string"), "fields": {"Source": "$member:forb_nm_dv.Value", "Target": "$member:forb_lbl_tr.Text", "WriteBack": False}},
+                    {"key": "forb_col_cp", "type": t_val_copy("colorX"), "fields": {"Source": "$member:forb_col_dv.Value", "Target": "$member:forb_ring_mat.TintColor", "WriteBack": False}},
+                ],
+            },
+            {
+                "slot": {"key": "forb_shell", "name": "OrbShell", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "forb_shell_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:forb_sph_mesh", "Materials": ["$component:forb_shell_mat"], "ShadowCastMode": "Off"}},
+                    {"key": "forb_shell_col", "type": T_SPH_COL, "fields": {"Radius": 0.085, "Type": "NoCollision", "CharacterCollider": False}},
+                ],
+            },
+            {
+                "slot": {"key": "forb_base", "name": "OrbBase", "position": [0.0, -0.052, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "forb_disc_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:forb_disc_mesh", "Materials": ["$component:forb_disc_mat"], "ShadowCastMode": "Off"}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "forb_ring", "name": "OrbRing", "position": [0.0, 0.001, 0.0]},
+                        "components": [
+                            {"key": "forb_ring_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:forb_ring_mesh", "Materials": ["$component:forb_ring_mat"], "ShadowCastMode": "Off"}},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "forb_holder", "name": "ModelHolder", "position": [0.0, -0.050, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [0.36, 0.36, 0.36]},
+            },
+            {
+                "slot": {"key": "forb_lbl_slot", "name": "OrbLabel", "position": [0.0, -0.068, 0.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "forb_lbl_look", "type": T_LOOK_AT_USER, "fields": {"TargetAtLocalUser": True, "Invert": True, "AroundAxis": True, "Axis": [0.0, 1.0, 0.0], "PositionSource": "View"}},
+                    {"key": "forb_lbl_tr", "type": T_TEXT_RENDERER, "fields": {"Text": "", "Size": 0.085, "Color": [0.94, 0.96, 1.0, 0.95], "HorizontalAlign": "Center", "VerticalAlign": "Middle", "Materials": ["$component:forb_txt_mat"]}},
+                ],
+            },
+        ],
+    }
+
+
+def build_tpl_fig_imp_dock() -> dict:
+    """Interactive SnapTarget import dock spawned in front of the panel to receive TRPGFigureOrb items."""
+    imp_assets = build_shared_assets("figimp")
+    imp_assets["children"].extend(
+        [
+            {
+                "slot": {"key": "imp_3d_meshes", "name": "Meshes"},
+                "components": [
+                    {"key": "imp_mesh_base", "type": T_CYL_MESH, "fields": {"Radius": 0.092, "Height": 0.014, "Sides": 48, "FlatShading": False}},
+                    {"key": "imp_mesh_ring", "type": T_TORUS_MESH, "fields": {"MajorRadius": 0.094, "MinorRadius": 0.0045, "MajorSegments": 48, "MinorSegments": 12}},
+                    {"key": "imp_mesh_guide_sph", "type": T_SPH_MESH, "fields": {"Radius": 0.092, "Segments": 32, "Rings": 20, "Shading": "Smooth", "DualSided": False}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "imp_3d_meshes_orb", "name": "OrbitMesh"},
+                        "components": [
+                            {"key": "imp_mesh_orbit", "type": T_TORUS_MESH, "fields": {"MajorRadius": 0.102, "MinorRadius": 0.0024, "MajorSegments": 48, "MinorSegments": 10}},
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "imp_3d_mats", "name": "Materials"},
+                "components": [
+                    {"key": "imp_mat_base", "type": T_PBS, "fields": {"AlbedoColor": [0.10, 0.13, 0.20, 0.72], "BlendMode": "Alpha", "Smoothness": 0.72, "Metallic": 0.22, "RenderQueue": 2990}},
+                    {
+                        "key": "imp_mat_guide",
+                        "type": T_FRESNEL_MAT,
+                        "fields": {
+                            "Exponent": 2.6,
+                            "NearColor": [0.38, 0.82, 0.98, 0.04],
+                            "FarColor": [0.38, 0.82, 0.98, 0.58],
+                            "BlendMode": "Alpha",
+                            "Sidedness": "Front",
+                            "ZWrite": "Off",
+                            "RenderQueue": 3008,
+                        },
+                    },
+                    {"key": "imp_mat_orbit", "type": T_UNLIT_MAT, "fields": {"TintColor": [0.38, 0.82, 0.98, 0.65], "BlendMode": "Alpha", "Sidedness": "Front", "RenderQueue": 3006}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "imp_3d_mats_ring", "name": "RingMat"},
+                        "components": [
+                            {"key": "imp_mat_ring", "type": T_PBS, "fields": {"AlbedoColor": [0.38, 0.82, 0.98, 0.90], "BlendMode": "Alpha", "EmissiveColor": [0.06, 0.14, 0.18, 1.0], "Smoothness": 0.82, "Metallic": 0.20, "RenderQueue": 2995}},
+                        ],
+                    },
+                ],
+            },
+        ]
+    )
+
+    return {
+        "slot": {"key": "pnl_tpl_fig_imp_dock", "name": "ImportDockTemplate"},
+        "components": [
+            {"key": "imp_or", "type": T_OBJ_ROOT},
+            {"key": "imp_grab", "type": T_GRABBABLE, "fields": {"Scalable": True}},
+            {"key": "imp_space", "type": T_DV_SPACE, "fields": {"SpaceName": "FigImp", "OnlyDirectBinding": True}, "identityFields": ["SpaceName"]},
+        ],
+        "children": [
+            imp_assets,
+            {
+                "slot": {"key": "imp_state", "name": "State"},
+                "components": [
+                    {"key": "imp_chrid_dv", "type": t_dvv("string"), "fields": {"VariableName": "FigImp/ChrId", "Value": "", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "imp_has_id_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                    {"key": "imp_has_id_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": "$member:imp_chrid_dv.Value", "Reference": "", "Invert": True, "Target": "$member:imp_has_id_vf.Value"}},
+                    {"key": "imp_pnl_ref_dr", "type": t_dr(SLOT_T), "fields": {"VariableName": "FigImp/PanelRoot", "TargetReference": "$member:imp_btn_close_trig.Target", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    {"key": "imp_st_vf", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    {"key": "imp_st_df", "type": t_df("int"), "fields": {"VariableName": "FigImp/StatusState", "TargetField": "$member:imp_st_vf.Value", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "imp_st_ok", "name": "IsOkState"},
+                        "components": [
+                            {"key": "imp_is_ok_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "imp_is_ok_eq", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:imp_st_vf.Value", "Reference": 1, "Target": "$member:imp_is_ok_vf.Value"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "imp_st_err", "name": "IsErrState"},
+                        "components": [
+                            {"key": "imp_is_err_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": "imp_is_err_eq", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:imp_st_vf.Value", "Reference": 2, "Target": "$member:imp_is_err_vf.Value"}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "imp_bind_name", "name": "BindName"},
+                        "components": [
+                            {"key": "imp_cname_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": "imp_cname_drv", "type": t_dvv_drv("string"), "fields": {"Target": "$member:imp_cname_vf.Value", "DefaultValue": ""}},
+                            {"key": "imp_cname_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:imp_chrid_dv.Value"], "Text": "$member:imp_cname_drv.VariableName"}},
+                            {"key": "imp_cname_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Name", "TargetField": "$member:imp_cname_fmt.Format"}},
+                            {"key": "imp_cname_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:imp_has_id_vf.Value", "Target": "$member:imp_cname_gate.State", "WriteBack": False}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "imp_bind_title", "name": "TitleFormat"},
+                                "components": [
+                                    {"key": "imp_title_fmt", "type": T_FMT, "fields": {"Format": "3Dインポート: {0}", "Sources": ["$member:imp_cname_vf.Value"], "Text": "$member:imp_title_lbl_txt.Content"}, "identityFields": ["Format"]},
+                                ],
+                            }
+                        ],
+                    },
+                    {
+                        "slot": {"key": "imp_bind_col", "name": "BindStatusColors"},
+                        "components": [
+                            {"key": "imp_col_ne_vf", "type": t_vf("colorX"), "initialFields": {"Value": STYLE["Hero.Cyan"]}},
+                            {"key": "imp_col_ne_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Hero.Green"], "FalseValue": STYLE["Hero.Cyan"], "TargetField": "$member:imp_col_ne_vf.Value"}},
+                            {"key": "imp_col_ne_cp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:imp_is_ok_vf.Value", "Target": "$member:imp_col_ne_drv.State", "WriteBack": False}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": "imp_bind_col_fin", "name": "FinalColor"},
+                                "components": [
+                                    {"key": "imp_col_fin_vf", "type": t_vf("colorX"), "initialFields": {"Value": STYLE["Hero.Cyan"]}},
+                                    {"key": "imp_col_fin_drv", "type": t_bool_drv("colorX"), "fields": {"TrueValue": STYLE["Hero.Red"], "FalseValue": STYLE["Hero.Cyan"], "TargetField": "$member:imp_col_fin_vf.Value"}},
+                                    {"key": "imp_col_fin_fv", "type": t_val_copy("colorX"), "fields": {"Source": "$member:imp_col_ne_vf.Value", "Target": "$member:imp_col_fin_drv.FalseValue", "WriteBack": False}},
+                                    {"key": "imp_col_fin_st", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:imp_is_err_vf.Value", "Target": "$member:imp_col_fin_drv.State", "WriteBack": False}},
+                                ],
+                                "children": [
+                                    {"slot": {"key": "imp_col_t2", "name": "DriveRing"}, "components": [{"key": "imp_col_ring_cp", "type": t_val_copy("colorX"), "fields": {"Source": "$member:imp_col_fin_vf.Value", "Target": "$member:imp_mat_ring.AlbedoColor", "WriteBack": False}}]},
+                                    {"slot": {"key": "imp_col_t3", "name": "DriveOrbit"}, "components": [{"key": "imp_col_orb_cp", "type": t_val_copy("colorX"), "fields": {"Source": "$member:imp_col_fin_vf.Value", "Target": "$member:imp_mat_orbit.TintColor", "WriteBack": False}}]},
+                                    {"slot": {"key": "imp_col_t4", "name": "DriveGuide"}, "components": [{"key": "imp_col_gfar_cp", "type": t_val_copy("colorX"), "fields": {"Source": "$member:imp_col_fin_vf.Value", "Target": "$member:imp_mat_guide.FarColor", "WriteBack": False}}]},
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "imp_stage", "name": "DockStage", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "children": [
+                    {
+                        "slot": {"key": "imp_base_slot", "name": "DockBase", "position": [0.0, 0.007, 0.0]},
+                        "components": [
+                            {"key": "imp_base_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:imp_mesh_base", "Materials": ["$component:imp_mat_base"]}},
+                            {"key": "imp_base_col", "type": T_CYL_COL, "fields": {"Radius": 0.095, "Height": 0.024, "Type": "NoCollision", "CharacterCollider": False}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "imp_ring_slot", "name": "DockRing", "position": [0.0, 0.009, 0.0]},
+                        "components": [
+                            {"key": "imp_ring_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:imp_mesh_ring", "Materials": ["$component:imp_mat_ring"]}},
+                        ],
+                    },
+                    {
+                        "slot": {"key": "imp_guide_vis", "name": "GuideVisual", "position": [0.0, 0.115, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                        "children": [
+                            {
+                                "slot": {"key": "imp_guide_sph", "name": "GuideSphere"},
+                                "components": [
+                                    {"key": "imp_guide_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:imp_mesh_guide_sph", "Materials": ["$component:imp_mat_guide"], "ShadowCastMode": "Off"}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "imp_orbit_1", "name": "OrbitRingA", "rotation": [0.173648, 0.0, 0.0, 0.984808]},
+                                "components": [
+                                    {"key": "imp_orbit_1_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:imp_mesh_orbit", "Materials": ["$component:imp_mat_orbit"], "ShadowCastMode": "Off"}},
+                                ],
+                            },
+                            {
+                                "slot": {"key": "imp_orbit_2", "name": "OrbitRingB", "rotation": [-0.173648, 0.0, 0.173648, 0.969846]},
+                                "components": [
+                                    {"key": "imp_orbit_2_mr", "type": T_MESH_RENDERER, "fields": {"Mesh": "$component:imp_mesh_orbit", "Materials": ["$component:imp_mat_orbit"], "ShadowCastMode": "Off"}},
+                                ],
+                            },
+                        ],
+                    },
+                    # Dedicated empty SnapZone: ONLY snapped TRPGFigureOrb items ever become children of this slot
+                    {
+                        "slot": {"key": "imp_snap_zone", "name": "SnapZone", "position": [0.0, 0.115, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                        "components": [
+                            {
+                                "key": "imp_snap_proxy_col",
+                                "type": T_SPH_COL,
+                                "initialFields": {"Radius": 0.115},
+                                "fields": {"Type": "Trigger", "CharacterCollider": False},
+                            },
+                            {
+                                "key": "imp_snap_target",
+                                "type": T_SNAP_TARGET,
+                                "fields": {
+                                    "SnapperKeywordWhitelist": ["TRPGFigureOrb"],
+                                    "Capacity": 1,
+                                    "Mode": "CountAll",
+                                    "DirectSnapOnly": False,
+                                    "MaximumSnapDistance": 0.115,
+                                    "MaximumAngleDeviation": 360.0,
+                                    "AnimationTime": 0.15,
+                                    "AutoSnap": True,
+                                    "proxySphere": "$component:imp_snap_proxy_col",
+                                },
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                "slot": {"key": "imp_ui_canvas", "name": "ControlPanel", "position": [0.0, -0.052, -0.108], "rotation": [0.156434, 0.0, 0.0, 0.987688], "scale": [1.0, 1.0, 1.0]},
+                "components": [
+                    {"key": "imp_ui_canvas_c", "type": T_CANVAS, "fields": {"Size": [0.276, 0.044], "UnitScale": 1000.0, "PixelScale": 1.0, "AcceptRemoteTouch": True, "IgnoreTouchesFromBehind": True}},
+                ],
+                "children": [
+                    {
+                        "slot": {"key": "imp_ui_root", "name": "Root"},
+                        "components": [
+                            rect_comp("imp_ui_root_rect"),
+                            {"key": "imp_ui_root_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 8, "PaddingBottom": 8, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 0, "ForceExpandWidth": True, "ForceExpandHeight": False}},
+                        ],
+                        "children": [
+                            *build_backdrop_nodes("figimp", "figimp_sprite_lg", [0.07, 0.08, 0.11, 0.96]),
+                            {
+                                "slot": {"key": "imp_ui_top", "name": "TopBar"},
+                                "components": [
+                                    rect_comp("imp_ui_top_rect"),
+                                    layout_elem("imp_ui_top_le", MinHeight=28, PreferredHeight=28),
+                                    {"key": "imp_ui_top_hlay", "type": T_HLAYOUT, "fields": {"Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
+                                ],
+                                "children": [
+                                    text_slot("imp_title_lbl", "Title", content="3Dインポート", size=13.5, color=STYLE["Hero.Cyan"], layout={"MinWidth": 120, "FlexibleWidth": 1.0}, clip=True),
+                                    button_slot(
+                                        "imp_btn_close",
+                                        "BtnClose",
+                                        "×",
+                                        "figimp_sprite_sm",
+                                        STYLE["Sub.Red"],
+                                        text_color=STYLE["Hero.Red"],
+                                        text_size=15.0,
+                                        layout={"MinWidth": 28, "PreferredWidth": 28},
+                                        extra_comps=[{"key": "imp_btn_close_trig", "type": T_BTN_TRIG, "fields": {"PressedTag": "Panel/Cmd.ImportClose", "ExcludeDisabled": False}}],
+                                    ),
                                 ],
                             },
                         ],
@@ -4416,5 +5315,9 @@ def build_templates_slot(
             build_tpl_fig_mirror(),
             build_tpl_fig_booth(),
             build_tpl_fig_offset_editor(),
+            build_tpl_fig_orb(),
+            build_tpl_fig_imp_dock(),
+            build_tpl_icon_crop_booth(),
+            build_tpl_icon_crop_editor(),
         ],
     }

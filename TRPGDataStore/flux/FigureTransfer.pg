@@ -1,0 +1,354 @@
+module FigureTransfer
+
+in PanelRoot: Slot element
+in IsUnlocked: bool
+in SelCanView: bool
+in SelectedChrSlot: Slot
+in FigureOrbTpl: Slot element
+in ImportDockTpl: Slot element
+in FigureIsolatorTpl: Slot element
+in OpenImportDock: Slot mutable
+in OpenImportChr: Slot mutable
+in OpenImportSnapZone: Slot mutable
+in ImportReqSeq: int mutable
+in ImportReqAction: int mutable
+in NullSlot: Slot
+
+out ImpBtnColor: colorX
+
+where {
+    local _figRoot: Slot;
+    local _aPx: string;
+    local _masterFig: Slot;
+    local _srcName: string;
+    local _srcColor: colorX;
+    local _srcH: float;
+    local _srcBox: float3;
+    local _srcOff: float3;
+    local _orb: Slot;
+    local _holder: Slot;
+    local _dupModel: Slot;
+    local _dock: Slot;
+    local _snapZone: Slot;
+    local _chrId: string;
+    local _ch: Slot;
+    local _snapped: Slot;
+    local _fmt: string;
+    local _orbModel: Slot;
+    local _newIso: Slot;
+    local _impFig: Slot;
+    local _impH: float;
+    local _impBox: float3;
+    local _impOff: float3;
+    local _impName: string;
+    local _oldMaster: Slot;
+    local _oldPar: Slot;
+    local _curRev: int;
+
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+    _isOpen = not IsNull<Slot>(OpenImportDock);
+    ImpBtnColor = if _isOpen
+        then Pack_ColorX(R=0.14, G=0.38, B=0.48, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.22, G=0.25, B=0.31, A=1.0, Profile=_srgb);
+
+    _isRealClient = UserHeadOutputDevice(User=LocalUser) != HeadOutputDevice.Headless;
+
+    // Safely detach any snapped orbs back to RootSlot before destroying the ImportDock so user orbs are never lost
+    _closeDockHost = impulse {
+        if not IsNull<Slot>(OpenImportDock) then impulse {
+            _dock <- OpenImportDock;
+            _snapZone <- OpenImportSnapZone;
+            if not IsNull<Slot>(_snapZone) then impulse {
+                switch For(Count=_snapZone->ChildrenCount, Reverse=true)
+                | LoopIteration Fc |> impulse {
+                    _ch <- _snapZone->GetChild(Fc.Iteration);
+                    if not IsNull<Slot>(_ch) then impulse {
+                        SetParent(Instance=_ch, NewParent=RootSlot, PreserveGlobalPosition=true);
+                    };
+                };
+            };
+            bind _c1 = (OpenImportSnapZone <- NullSlot).OnWritten;
+            bind _c2 = (OpenImportDock <- NullSlot).OnWritten;
+            bind _c3 = (OpenImportChr <- NullSlot).OnWritten;
+            DestroySlot(Instance=_dock, PreserveAssets=false, SendDestroyingEvent=false);
+        } else impulse {
+            if not IsNull<Slot>(OpenImportSnapZone) then impulse {
+                OpenImportSnapZone <- NullSlot;
+            };
+            if not IsNull<Slot>(OpenImportChr) then impulse {
+                OpenImportChr <- NullSlot;
+            };
+        };
+    };
+
+    // Host-serialized open/close handler for the ImportDock
+    _handleImportReq = impulse {
+        if (ImportReqAction == 2) or (not IsNull<Slot>(OpenImportDock)) then impulse {
+            _closeDockHost;
+        } else if (ImportReqAction == 1) and IsUnlocked and (not IsNull<Slot>(SelectedChrSlot)) and (not IsNull<Slot>(ImportDockTpl)) then impulse {
+            _aPx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
+            _chrId <- SelectedChrSlot->~read<string>(ConcatenateString(_aPx, "/Id")).Value;
+            if _chrId != "" then impulse {
+                _wrH = RootSlot->~read<Slot>("World/TRPG.Figure.Root").Value;
+                _figRoot <- if not IsNull<Slot>(_wrH) then _wrH else RootSlot;
+                _dock <- NullSlot;
+                _snapZone <- NullSlot;
+                switch DuplicateSlot(Template=ImportDockTpl, OverrideParent=_figRoot)
+                | Next Ddk |> impulse {
+                    _dock <- Ddk.Duplicate;
+                    if not IsNull<Slot>(_dock) then impulse {
+                        _dkPos = LocalPointToGlobal(Instance=PanelRoot, LocalPoint=Pack_Float3(X=0.0, Y=-0.02, Z=-0.44));
+                        _dkRot = GlobalTransform(Instance=PanelRoot).GlobalRotation;
+                        SetSlotName(Instance=_dock, Name="__TRPG_FigureImportDock");
+                        SetGlobalTransform(
+                            Instance=_dock,
+                            Position=_dkPos,
+                            Rotation=_dkRot,
+                            Scale=Pack_Float3(X=1.20, Y=1.20, Z=1.20)
+                        );
+                        SetSlotActiveSelf(Instance=_dock, Active=true);
+
+                        _dock->~write<Slot>("FigImp/PanelRoot", PanelRoot);
+                        _dock->~write("FigImp/ChrId", _chrId);
+                        _dock->~write("FigImp/StatusState", 0);
+
+                        _snapZone <- FindChildByName(Instance=_dock, Name="SnapZone", MatchSubstring=false, IgnoreCase=false, SearchDepth=-1);
+                        bind _wS = (OpenImportSnapZone <- _snapZone).OnWritten;
+                        bind _wD = (OpenImportDock <- _dock).OnWritten;
+                        OpenImportChr <- SelectedChrSlot;
+                    };
+                };
+            };
+        };
+    };
+
+    // Host lifecycle & safety auto-close guards
+    OnStart(OnlyHost=true, Trigger=_closeDockHost);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=ImportReqSeq, OnChanged=_handleImportReq);
+    FireOnRefChange<Slot>(OnlyForUser=HostUser, Value=SelectedChrSlot, OnChanged=impulse {
+        if (not IsNull<Slot>(OpenImportDock)) and (SelectedChrSlot != OpenImportChr) then impulse {
+            _closeDockHost;
+        };
+    });
+    FireOnValueChange<bool>(OnlyForUser=HostUser, Value=IsUnlocked, OnChanged=impulse {
+        if (not IsUnlocked) and (not IsNull<Slot>(OpenImportDock)) then impulse {
+            _closeDockHost;
+        };
+    });
+
+    // --- Command: Export current set's 3D figure into a portable grabbable Snapper orb under RootSlot ---
+    switch ~receive("Panel/Cmd.ExportFigure")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and (not IsNull<Slot>(SelectedChrSlot)) and (not IsNull<Slot>(FigureOrbTpl)) then impulse {
+            _aPx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
+            _masterFig <- SelectedChrSlot->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
+            if not IsNull<Slot>(_masterFig) then impulse {
+                _srcName <- SelectedChrSlot->~read<string>(ConcatenateString(_aPx, "/Name")).Value;
+                if _srcName == "" then impulse {
+                    _srcName <- "Figure";
+                };
+                _srcH <- SelectedChrSlot->~read<float>(ConcatenateString(_aPx, "/FigureHeight")).Value;
+                _srcBox <- SelectedChrSlot->~read<float3>(ConcatenateString(_aPx, "/FigureBoxSize")).Value;
+                _srcOff <- SelectedChrSlot->~read<float3>(ConcatenateString(_aPx, "/FigureOffset")).Value;
+                _colRead = SelectedChrSlot->~read<colorX>("TRPGChr/Color");
+                _srcColor <- if _colRead.FoundValue then _colRead.Value else Pack_ColorX(R=0.38, G=0.82, B=0.98, A=0.90, Profile=_srgb);
+
+                _orb <- NullSlot;
+                switch DuplicateSlot(Template=FigureOrbTpl, OverrideParent=RootSlot)
+                | Next Dorb |> impulse {
+                    _orb <- Dorb.Duplicate;
+                    if not IsNull<Slot>(_orb) then impulse {
+                        _oPos = LocalPointToGlobal(Instance=PanelRoot, LocalPoint=Pack_Float3(X=0.0, Y=0.02, Z=-0.36));
+                        _oRot = GlobalTransform(Instance=PanelRoot).GlobalRotation;
+                        SetSlotName(Instance=_orb, Name=ConcatenateString("TRPGフィギュアオーブ_", _srcName));
+                        SetGlobalTransform(
+                            Instance=_orb,
+                            Position=_oPos,
+                            Rotation=_oRot,
+                            Scale=Pack_Float3(X=1.0, Y=1.0, Z=1.0)
+                        );
+
+                        _orb->~write("TRPGFigOrb/Format", "TRPGFigureOrb_v1");
+                        _orb->~write("TRPGFigOrb/SourceName", _srcName);
+                        _orb->~write("TRPGFigOrb/FigureHeight", _srcH);
+                        _orb->~write("TRPGFigOrb/FigureBoxSize", _srcBox);
+                        _orb->~write("TRPGFigOrb/FigureOffset", _srcOff);
+                        _orb->~write("TRPGFigOrb/Color", _srcColor);
+
+                        _holder <- FindChildByName(Instance=_orb, Name="ModelHolder", MatchSubstring=false, IgnoreCase=false, SearchDepth=-1);
+                        if not IsNull<Slot>(_holder) then impulse {
+                            switch DuplicateSlot(Template=_masterFig, OverrideParent=_holder)
+                            | Next Dmod |> impulse {
+                                _dupModel <- Dmod.Duplicate;
+                                if not IsNull<Slot>(_dupModel) then impulse {
+                                    _mt = LocalTransform(Instance=_masterFig);
+                                    SetSlotName(Instance=_dupModel, Name="FigureModel");
+                                    SetLocalTransform(
+                                        Instance=_dupModel,
+                                        Position=_mt.LocalPosition,
+                                        Rotation=_mt.LocalRotation,
+                                        Scale=_mt.LocalScale
+                                    );
+                                    SetSlotActiveSelf(Instance=_dupModel, Active=true);
+                                    _orb->~write<Slot>("TRPGFigOrb/ModelSlot", _dupModel);
+                                };
+                            };
+                        };
+
+                        SetSlotActiveSelf(Instance=_orb, Active=true);
+                    };
+                };
+            };
+        };
+    };
+
+    // --- UI Commands: Open / Close ImportDock ---
+    switch ~receive("Panel/Cmd.ToggleImportDock")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
+            PanelRoot->~trigger("Panel/Cmd.OffsetClose");
+            bind _wA = (ImportReqAction <- 1).OnWritten;
+            ImportReqSeq <- ImportReqSeq + 1;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.ImportClose")
+    | OnTriggered |> impulse {
+        if not IsNull<Slot>(OpenImportDock) then impulse {
+            bind _wA = (ImportReqAction <- 2).OnWritten;
+            ImportReqSeq <- ImportReqSeq + 1;
+        };
+    };
+
+    // --- Snap Detection on OpenImportSnapZone: runs on the user who snapped the orb (preserves SimpleAvatarProtection ownership & enables preview capture) ---
+    switch SlotChildrenEvents(Instance=asDrivenGlobal<Slot>(OpenImportSnapZone))
+    | OnChildAdded Ev |> impulse {
+        _snapped <- Ev.Child;
+        if IsUnlocked and (not IsNull<Slot>(_snapped)) and (not IsNull<Slot>(OpenImportDock)) and (not IsNull<Slot>(OpenImportChr)) and (not IsNull<Slot>(FigureIsolatorTpl)) then impulse {
+            _fmt <- _snapped->~read<string>("TRPGFigOrb/Format").Value;
+            _orbModel <- _snapped->~read<Slot>("TRPGFigOrb/ModelSlot").Value;
+            if IsNull<Slot>(_orbModel) then impulse {
+                _orbModel <- FindChildByName(Instance=_snapped, Name="FigureModel", MatchSubstring=false, IgnoreCase=false, SearchDepth=-1);
+            };
+
+            if ((_fmt == "TRPGFigureOrb_v1") or (not IsNull<Slot>(_orbModel))) and (not IsNull<Slot>(_orbModel)) then impulse {
+                OpenImportDock->~write("FigImp/StatusState", 0);
+
+                _wrI = RootSlot->~read<Slot>("World/TRPG.Figure.Root").Value;
+                _figRoot <- if not IsNull<Slot>(_wrI) then _wrI else RootSlot;
+                _newIso <- NullSlot;
+                _impFig <- NullSlot;
+                switch DuplicateSlot(Template=FigureIsolatorTpl, OverrideParent=_figRoot)
+                | Next Diso |> impulse {
+                    _newIso <- Diso.Duplicate;
+                    if not IsNull<Slot>(_newIso) then impulse {
+                        SetSlotName(Instance=_newIso, Name="FigureMaster");
+                        SetLocalTransform(
+                            Instance=_newIso,
+                            Position=Pack_Float3(X=0.0, Y=0.0, Z=0.0),
+                            Rotation=Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0),
+                            Scale=Pack_Float3(X=1.0, Y=1.0, Z=1.0)
+                        );
+                        SetSlotActiveSelf(Instance=_newIso, Active=false);
+
+                        switch DuplicateSlot(Template=_orbModel, OverrideParent=_newIso)
+                        | Next Dfig |> impulse {
+                            _impFig <- Dfig.Duplicate;
+                            if not IsNull<Slot>(_impFig) then impulse {
+                                _omt = LocalTransform(Instance=_orbModel);
+                                SetSlotName(Instance=_impFig, Name="BakedFigure");
+                                SetLocalTransform(
+                                    Instance=_impFig,
+                                    Position=_omt.LocalPosition,
+                                    Rotation=_omt.LocalRotation,
+                                    Scale=_omt.LocalScale
+                                );
+                                SetSlotActiveSelf(Instance=_impFig, Active=false);
+                            };
+                        };
+                    };
+                };
+
+                if not IsNull<Slot>(_impFig) then impulse {
+                    _impH <- _snapped->~read<float>("TRPGFigOrb/FigureHeight").Value;
+                    _impBox <- _snapped->~read<float3>("TRPGFigOrb/FigureBoxSize").Value;
+                    _impOff <- _snapped->~read<float3>("TRPGFigOrb/FigureOffset").Value;
+                    _impName <- _snapped->~read<string>("TRPGFigOrb/SourceName").Value;
+                    if _impName == "" then impulse {
+                        _impName <- GetSlotName(Instance=_snapped);
+                    };
+
+                    // Fallback bounds computation if metadata was missing
+                    _bUnp = Unpack_Float3(V=_impBox);
+                    if (_impH <= 0.01) or (_bUnp.Y <= 0.01) then impulse {
+                        _ibb = ComputeBoundingBox(Instance=_impFig, IncludeInactive=true, CoordinateSpace=_newIso, OnlyWithTag="");
+                        _ibp = BoundingBoxProperties(Bounds=_ibb);
+                        _isz = Unpack_Float3(V=_ibp.Size);
+                        if _ibp.Valid and (not _ibp.Empty) and (_isz.Y > 0.01) then impulse {
+                            if _impH <= 0.01 then impulse {
+                                _impH <- _isz.Y;
+                            };
+                            if _bUnp.Y <= 0.01 then impulse {
+                                _cw = if _isz.X > 0.04 then _isz.X else 0.04;
+                                _ch2 = if _isz.Y > 0.04 then _isz.Y else 0.04;
+                                _cd = if _isz.Z > 0.04 then _isz.Z else 0.04;
+                                _impBox <- Pack_Float3(X=_cw, Y=_ch2, Z=_cd);
+                            };
+                        } else impulse {
+                            if _impH <= 0.01 then impulse {
+                                _impH <- 0.28;
+                            };
+                            if _bUnp.Y <= 0.01 then impulse {
+                                _impBox <- Pack_Float3(X=0.18, Y=0.28, Z=0.18);
+                            };
+                        };
+                    };
+
+                    _aPx <- if OpenImportChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
+                    _oldMaster <- OpenImportChr->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
+                    _curRev <- OpenImportChr->~read<int>(ConcatenateString(_aPx, "/FigureRev")).Value;
+
+                    OpenImportChr->~write(ConcatenateString(_aPx, "/FigureHeight"), _impH);
+                    OpenImportChr->~write(ConcatenateString(_aPx, "/FigureBoxSize"), _impBox);
+                    OpenImportChr->~write(ConcatenateString(_aPx, "/FigureBoxCenter"), Pack_Float3(X=0.0, Y=_impH * 0.5, Z=0.0));
+                    OpenImportChr->~write(ConcatenateString(_aPx, "/FigureOffset"), _impOff);
+                    OpenImportChr->~write(ConcatenateString(_aPx, "/FigureSlot"), _impFig);
+                    OpenImportChr->~write(ConcatenateString(_aPx, "/FigureRev"), _curRev + 1);
+
+                    if (not IsNull<Slot>(_oldMaster)) and (_oldMaster != _impFig) then impulse {
+                        _oldPar <- _oldMaster->GetParentSlot;
+                        if (not IsNull<Slot>(_oldPar)) and (GetSlotName(Instance=_oldPar) == "FigureMaster") then impulse {
+                            DestroySlot(Instance=_oldPar, PreserveAssets=false, SendDestroyingEvent=false);
+                        } else impulse {
+                            DestroySlot(Instance=_oldMaster, PreserveAssets=false, SendDestroyingEvent=false);
+                        };
+                    };
+
+                    OpenImportDock->~write("FigImp/StatusState", 1);
+
+                    if _isRealClient then impulse {
+                        PanelRoot->~trigger("Panel/Cmd.RefreshFigurePreview");
+                    };
+
+                    // Remove consumed orb and auto-close the import dock UI
+                    DestroySlot(Instance=_snapped, PreserveAssets=false, SendDestroyingEvent=false);
+                    PanelRoot->~trigger("Panel/Cmd.ImportClose");
+                } else impulse {
+                    if not IsNull<Slot>(_newIso) then impulse {
+                        DestroySlot(Instance=_newIso, PreserveAssets=false, SendDestroyingEvent=false);
+                    };
+                    OpenImportDock->~write("FigImp/StatusState", 2);
+                };
+            } else impulse {
+                OpenImportDock->~write("FigImp/StatusState", 2);
+            };
+        };
+    }
+    | OnChildRemoved EvR |> impulse {
+        if (not IsNull<Slot>(OpenImportDock)) and (not IsNull<Slot>(OpenImportSnapZone)) then impulse {
+            if (OpenImportSnapZone->ChildrenCount) == 0 then impulse {
+                OpenImportDock->~write("FigImp/StatusState", 0);
+            };
+        };
+    };
+}

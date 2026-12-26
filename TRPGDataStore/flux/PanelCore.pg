@@ -168,9 +168,12 @@ where {
                 _vCmd <- CmdContainer->GetChild(Fpcmd.Iteration);
                 if not IsNull<Slot>(_vCmd) then impulse {
                     _cds = _vCmd->~read<Slot>("Row/DataSlot").Value;
-                    if IsNull<Slot>(_cds) or (_cds->GetParentSlot != _cmdList) then impulse {
-                        _id <- _vCmd->~read<string>("Row/Id").Value;
-                        RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vCmdMap, Key=_id);
+                    _cid = _vCmd->~read<string>("Row/Id").Value;
+                    _cMap = if StringLength(A=_cid) > 0 then GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vCmdMap, Key=_cid) else NullSlot;
+                    if IsNull<Slot>(_cds) or (_cds->GetParentSlot != _cmdList) or (_cMap != _vCmd) then impulse {
+                        if _cMap == _vCmd then impulse {
+                            RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vCmdMap, Key=_cid);
+                        };
                         DestroySlot(Instance=_vCmd, PreserveAssets=false);
                     };
                 };
@@ -183,7 +186,7 @@ where {
                         _id <- _cmdSlot->~read<string>("TRPGChrCmd/Id").Value;
                         if StringLength(A=_id) > 0 then impulse {
                             _existingCmd = GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vCmdMap, Key=_id);
-                            if IsNull<Slot>(_existingCmd) then impulse {
+                            if IsNull<Slot>(_existingCmd) or (_existingCmd->GetParentSlot != CmdContainer) then impulse {
                                 bind _dc = DuplicateSlot(Template=TplCmdRow, OverrideParent=CmdContainer).Next;
                                 _vCmd <- _dc.Duplicate;
                                 _vCmd->~write("Row/Id", _id);
@@ -347,9 +350,11 @@ where {
                 _vSg <- StatGroupContainer->GetChild(Fpsg.Iteration);
                 if not IsNull<Slot>(_vSg) then impulse {
                     _ds = _vSg->~read<Slot>("Row/DataSlot").Value;
-                    _keepSg = (not IsNull<Slot>(_ds)) and (_ds->GetParentSlot == _sgList);
+                    _sgid = _vSg->~read<string>("Row/Id").Value;
+                    _sgMap = if StringLength(A=_sgid) > 0 then GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vSgMap, Key=_sgid) else NullSlot;
+                    _keepSg = (not IsNull<Slot>(_ds)) and (_ds->GetParentSlot == _sgList) and (_sgMap == _vSg);
                     if not _keepSg then impulse {
-                        _unmapStatGroup;
+                        if _sgMap == _vSg then _unmapStatGroup;
                         DestroySlot(Instance=_vSg, PreserveAssets=false);
                     } else impulse {
                         _vList <- _vSg->~read<Slot>("Row/StatListSlot").Value;
@@ -360,9 +365,12 @@ where {
                                 _vSt <- _vList->GetChild(Fpst2.Iteration);
                                 if not IsNull<Slot>(_vSt) then impulse {
                                     _sds = _vSt->~read<Slot>("Row/DataSlot").Value;
-                                    if IsNull<Slot>(_sds) or (_sds->GetParentSlot != _stList) then impulse {
-                                        _id <- _vSt->~read<string>("Row/Id").Value;
-                                        RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vStMap, Key=_id);
+                                    _sid = _vSt->~read<string>("Row/Id").Value;
+                                    _stMap = if StringLength(A=_sid) > 0 then GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vStMap, Key=_sid) else NullSlot;
+                                    if IsNull<Slot>(_sds) or (_sds->GetParentSlot != _stList) or (_stMap != _vSt) then impulse {
+                                        if _stMap == _vSt then impulse {
+                                            RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vStMap, Key=_sid);
+                                        };
                                         DestroySlot(Instance=_vSt, PreserveAssets=false);
                                     };
                                 };
@@ -380,7 +388,7 @@ where {
                         _id <- _sgSlot->~read<string>("TRPGChrStatGroup/Id").Value;
                         if StringLength(A=_id) > 0 then impulse {
                             _existingSg = GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vSgMap, Key=_id);
-                            if IsNull<Slot>(_existingSg) then impulse {
+                            if IsNull<Slot>(_existingSg) or (_existingSg->GetParentSlot != StatGroupContainer) then impulse {
                                 bind _dsg = DuplicateSlot(Template=TplStatGroupRow, OverrideParent=StatGroupContainer).Next;
                                 _vSg <- _dsg.Duplicate;
                                 _vSg->~write("Row/Id", _id);
@@ -400,7 +408,7 @@ where {
                                         _id <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
                                         if StringLength(A=_id) > 0 then impulse {
                                             _existingSt = GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vStMap, Key=_id);
-                                            if IsNull<Slot>(_existingSt) then impulse {
+                                            if IsNull<Slot>(_existingSt) or (_existingSt->GetParentSlot != _vList) then impulse {
                                                 _sTy = _stSlot->~read<int>("TRPGChrStat/Type").Value;
                                                 _sTpl = if _sTy == 0 then TplStatInt
                                                     else if _sTy == 4 then TplStatFloat
@@ -432,8 +440,10 @@ where {
                 _vGrp <- GroupContainer->GetChild(Fpg.Iteration);
                 if not IsNull<Slot>(_vGrp) then impulse {
                     _gds = _vGrp->~read<Slot>("Row/DataSlot").Value;
-                    if IsNull<Slot>(_gds) or (_gds->GetParentSlot != _dataGroups) then impulse {
-                        _unmapGroup;
+                    _gid = _vGrp->~read<string>("Row/Id").Value;
+                    _gMap = if StringLength(A=_gid) > 0 then GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vGrpMap, Key=_gid) else NullSlot;
+                    if IsNull<Slot>(_gds) or (_gds->GetParentSlot != _dataGroups) or (_gMap != _vGrp) then impulse {
+                        if _gMap == _vGrp then _unmapGroup;
                         DestroySlot(Instance=_vGrp, PreserveAssets=false);
                     } else impulse {
                         _vList <- _vGrp->~read<Slot>("Row/ChrListSlot").Value;
@@ -444,9 +454,12 @@ where {
                                 _vChr <- _vList->GetChild(Fpc.Iteration);
                                 if not IsNull<Slot>(_vChr) then impulse {
                                     _cds = _vChr->~read<Slot>("Row/DataSlot").Value;
-                                    if IsNull<Slot>(_cds) or (_cds->GetParentSlot != _cList) then impulse {
-                                        _id <- _vChr->~read<string>("Row/Id").Value;
-                                        RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vChrMap, Key=_id);
+                                    _cid = _vChr->~read<string>("Row/Id").Value;
+                                    _cMap = if StringLength(A=_cid) > 0 then GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vChrMap, Key=_cid) else NullSlot;
+                                    if IsNull<Slot>(_cds) or (_cds->GetParentSlot != _cList) or (_cMap != _vChr) then impulse {
+                                        if _cMap == _vChr then impulse {
+                                            RemoveObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Collection=_vChrMap, Key=_cid);
+                                        };
                                         DestroySlot(Instance=_vChr, PreserveAssets=false);
                                     };
                                 };
@@ -464,7 +477,7 @@ where {
                     _id <- _gSlot->~read<string>("TRPGChrGroup/Id").Value;
                     if StringLength(A=_id) > 0 then impulse {
                         _existingGrp = GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vGrpMap, Key=_id);
-                        if IsNull<Slot>(_existingGrp) then impulse {
+                        if IsNull<Slot>(_existingGrp) or (_existingGrp->GetParentSlot != GroupContainer) then impulse {
                             bind _dg = DuplicateSlot(Template=TplGroupRow, OverrideParent=GroupContainer).Next;
                             _vGrp <- _dg.Duplicate;
                             _vGrp->~write("Row/Id", _id);
@@ -487,7 +500,7 @@ where {
                                             _firstChrId <- _id;
                                         };
                                         _existingChr = GetObjectWithObjectKey<FrooxEngine.SyncRefDictionary<string, Slot>, string, Slot>(Dictionary=_vChrMap, Key=_id);
-                                        if IsNull<Slot>(_existingChr) then impulse {
+                                        if IsNull<Slot>(_existingChr) or (_existingChr->GetParentSlot != _vList) then impulse {
                                             bind _dch = DuplicateSlot(Template=TplChrRow, OverrideParent=_vList).Next;
                                             _vChr <- _dch.Duplicate;
                                             _vChr->~write("Row/Id", _id);
@@ -523,6 +536,18 @@ where {
         LeftViewRev <- LeftViewRev + 1;
     };
 
+    _resetAllViews = impulse {
+        switch For(Count=GroupContainer->ChildrenCount, Reverse=true)
+        | LoopIteration Frg |> impulse {
+            _vGrp <- GroupContainer->GetChild(Frg.Iteration);
+            if not IsNull<Slot>(_vGrp) then _unmapGroup;
+        };
+        DestroySlotChildren(Instance=GroupContainer, PreserveAssets=false);
+        _clearStats;
+        _clearCmds;
+        _clearPerChrViews;
+    };
+
     _syncAll = impulse {
         _syncLeft;
         _syncSelected;
@@ -533,10 +558,15 @@ where {
         _syncHeaderChips;
     };
 
+    _resetAndSyncFull = impulse {
+        _resetAllViews;
+        _syncFull;
+    };
+
     // --- Triggers (HostUser only for shared View tree mutations) ---
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldRev, OnChanged=_syncAll);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldListRev, OnChanged=_syncHeaderAplLights);
-    FireOnValueChange<int>(OnlyForUser=HostUser, Value=RefreshReq, OnChanged=_syncFull);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=RefreshReq, OnChanged=_resetAndSyncFull);
     FireOnValueChange<int>(OnlyForUser=HostUser, Value=PLCount, OnChanged=_syncHeaderChips);
     FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=SelectedChrId, OnChanged=_syncSelected);
     FireOnValueChange<bool>(OnlyForUser=HostUser, Value=IsLocked, OnChanged=impulse {
@@ -544,7 +574,13 @@ where {
             IsEditMode <- false;
         };
     });
-    OnStart(OnlyHost=true, Trigger=_syncFull);
+    // Wait briefly on startup so duplicated panels finish syncing ViewMaps/children from non-host clients before clean rebuild
+    OnStart(OnlyHost=true, Trigger=impulse {
+        StartAsyncTask(TaskStart=impulse {
+            bind _wInit = DelayUpdates(Updates=3).Next;
+            _resetAndSyncFull;
+        });
+    });
 
     // --- Client-local triggers (watches LocalRolesRev & LeftViewRev, eliminating cross-module & WorldRev races!) ---
     OnStart(OnlyHost=false, Trigger=_syncLocalAllowed);

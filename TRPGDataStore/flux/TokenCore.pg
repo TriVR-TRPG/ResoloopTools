@@ -54,8 +54,11 @@ in IsHidden: bool
 in UseStanding: bool
 in HasFigure: bool
 in FigureHeight: float
+in FigureOffset: float3
 in StandingSize: float2
 in ViewSize: float2
+in UseShapeCol: bool
+in ShapeTopFrac: float
 in BillboardArt: bool
 in LookRefRot: floatQ
 in IconTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
@@ -91,6 +94,10 @@ out ArtSize: float2
 out ArtColliderSize: float3
 out PivotPos: float3
 out OverheadPos: float3
+out SettingsPos: float3
+out FigureColHeight: float
+out FigureColOffset: float3
+out FigureColEnabled: bool
 
 where {
     local _sgList: Slot;
@@ -145,7 +152,8 @@ where {
     Bar2AnchorMax = Pack_Float2(X=_s2Ratio, Y=1.0);
 
     // Condition text row visibility (neutral styling; no warning color effect)
-    CondRowActive = CondCanView and (StringLength(A=CondNorm) > 0);
+    _condActive = CondCanView and (StringLength(A=CondNorm) > 0);
+    CondRowActive = _condActive;
 
     // StateColor tint on 2D art & FrameColor + 50%-alpha StatusRing + 50%-alpha TurnCircle (0:None / 1:Blue / 2:Green / 3:Black)
     _alpha = if IsHidden then 0.55 else 1.0;
@@ -265,14 +273,35 @@ where {
     ArtSize = Pack_Float2(X=_artW, Y=_artH);
 
     _figH = if FigureHeight > 0.05 then FigureHeight else 0.28;
-    _visH = if HasFigure then _figH else if UseStanding then _stdH else 0.164;
+    _figOffY = Unpack_Float3(V=FigureOffset).Y;
+    _figTop = _figH + _figOffY;
+    _figVisH = if _figTop > 0.08 then _figTop else 0.08;
+    _visH = if HasFigure then _figVisH else if UseStanding then _stdH else 0.164;
     _colW = if UseStanding then (if _stdW > 0.08 then _stdW else 0.08) else 0.164;
     _colH = if UseStanding then (if _stdH > 0.08 then _stdH else 0.08) else 0.164;
     ArtColliderSize = Pack_Float3(X=_colW, Y=_colH, Z=0.012);
 
     _pivotY = 0.0122 + (_visH * 0.5);
     PivotPos = Pack_Float3(X=0.0, Y=_pivotY, Z=0.0);
-    OverheadPos = Pack_Float3(X=0.0, Y=0.0122 + _visH + 0.080, Z=0.0);
+    // For standing art, track actual opaque top pixel row (from TokenShapeCollider 32x32 scan) so transparent headroom never pushes HUD far above the character
+    _stdHudRaw = if UseShapeCol and (ShapeTopFrac > 0.05) and (ShapeTopFrac <= 1.0) then (_stdH * ShapeTopFrac) else _stdH;
+    _stdHudH = if _stdHudRaw > 0.08 then _stdHudRaw else 0.08;
+    _hudVisH = if HasFigure then _figVisH else if UseStanding then _stdHudH else 0.164;
+    OverheadPos = Pack_Float3(X=0.0, Y=0.0122 + _hudVisH + 0.080, Z=0.0);
+
+    // SettingsCanvas sits centered directly above HudCard (dynamic height: Name=36px, Cond=+24px, Stat1=+28px, Stat2=+28px)
+    _hudPx = 36.0
+        + (if _condActive then 24.0 else 0.0)
+        + (if Stat1CanView then 28.0 else 0.0)
+        + (if Stat2CanView then 28.0 else 0.0);
+    _hudTopY = (-0.075 + (_hudPx * 0.001)) * 0.85;
+    SettingsPos = Pack_Float3(X=0.0, Y=_hudTopY + 0.010 + 0.13175, Z=0.0);
+
+    // Simple cylinder collider from token base (Y=0 in FigureMount) up to figure top (FigureHeight + FigureOffset.Y)
+    _figColH = if _figTop > 0.005 then _figTop else 0.005;
+    FigureColHeight = _figColH;
+    FigureColOffset = Pack_Float3(X=0.0, Y=_figColH * 0.5, Z=0.0);
+    FigureColEnabled = HasFigure and (_figTop > 0.005);
 
     // --- Helper: resolve ChrSlot, GroupId, and target Stat slots by name (HostUser only) ---
     _resolveTarget = impulse {

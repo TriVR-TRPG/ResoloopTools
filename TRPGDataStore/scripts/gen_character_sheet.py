@@ -235,6 +235,7 @@ def build_manifest() -> dict:
             build_shared_assets("pnl", include_topbar_icons=True),
             state_slot,
             canvas,
+            {"slot": {"key": "pnl_icrop_host", "name": "IconCropHost", "position": [0.0, 0.0, -0.28], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]}},
             build_templates_slot(
                 group_editable=False,
                 chr_editable=False,
