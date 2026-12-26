@@ -6,6 +6,7 @@ in Logic: Slot element
 in Columns: Slot element
 in Rows: Slot element
 in Mode: int
+in PanelSize: float2
 in Extent: float2
 in Held: bool
 in Preview: float4 mutable
@@ -39,15 +40,18 @@ where {
     store DragAxis: int;
     store DragSlot: Slot;
     store OriginIndex: int;
-    store StartPointer: float;
-    store StartSize: float;
+    store ResizeOffset: float;
     store DropIndex: int;
     store TrailStart: float;
     store ArmedSlot: Slot;
     store ArmedAt: double;
 
-    local PointerX: float;
-    local PointerY: float;
+    // The item origin is the Canvas center. Hit tests and guides use top-left coordinates.
+    local Pointer: float3;
+    Point = Unpack_Float3(V=Pointer);
+    Panel = Unpack_Float2(V=PanelSize);
+    PointerX = Point.X+Panel.X*0.5;
+    PointerY = Panel.Y*0.5-Point.Y;
     local Axis: int;
     local At: float;
     local List: Slot;
@@ -188,9 +192,7 @@ where {
 
     switch ButtonEvents(Button=ButtonControl->asDrivenGlobal)
     | Pressed Event |> impulse {
-        Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
-        PointerX <- Point.X;
-        PointerY <- -Point.Y;
+        Pointer <- GlobalPointToLocal(Item,Event.GlobalPoint);
         Hide;
         Dragging <- false;
         Resizing <- false;
@@ -203,9 +205,8 @@ where {
                 DragSlot <- GetChild(List,Index);
                 OriginIndex <- Index;
                 DropIndex <- Index;
-                StartPointer <- At;
-                StartSize <- Size;
                 If(Condition=OnResizeGrip,OnTrue=impulse {
+                    ResizeOffset <- At-Size;
                     Resizing <- true;
                     SetResizeGuide;
                 },OnFalse=impulse { Dragging <- true; });
@@ -214,22 +215,26 @@ where {
     }
     | Pressing Event |> impulse {
         If(Condition=SettingsOn and (Dragging or Resizing),OnTrue=impulse {
-            Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
-            PointerX <- Point.X;
-            PointerY <- -Point.Y;
+            Pointer <- GlobalPointToLocal(Item,Event.GlobalPoint);
             Axis <- DragAxis;
             CurrentList = if Axis == 1 then Columns else Rows;
             If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
                 If(Condition=Resizing,OnTrue=impulse {
-                    At <- if Axis == 1 then PointerX else PointerY;
-                    Minimum = if Axis == 1 then 90.0 else 42.0;
-                    Rounded = 2.0*Cast_int_To_float(FloorToInt_Float((StartSize+At-StartPointer)/2.0+0.5));
-                    Proposed = ValueMax<float>(Minimum,Rounded);
+                    // Solve size - panelSize/2 = cursor - resizeOffset. A centered edge
+                    // travels half the size change, except at the panel's minimum width.
                     Old = ReadDynamicValueVariable<float>(DragSlot,"Table/Size").Value;
+                    Relative = (if Axis == 1 then Point.X else -Point.Y)-ResizeOffset;
+                    Other = if Axis == 1 then Right+120.0-Old else Panel.Y-Old;
+                    Unclamped = 2.0*Relative+Other;
+                    Desired = if Axis == 1 then ValueMax<float>(Unclamped,Relative+320.0*0.5) else Unclamped;
+                    Minimum = if Axis == 1 then 90.0 else 42.0;
+                    Rounded = 2.0*Cast_int_To_float(FloorToInt_Float(Desired/2.0+0.5));
+                    Proposed = ValueMax<float>(Minimum,Rounded);
                     If(Condition=Proposed != Old,OnTrue=impulse {
+                        // Proposed reads the old size. Capture the guide edge before changing it.
+                        CueEdge <- TrailStart+Proposed;
                         WriteDynamicValueVariable<float>(DragSlot,"Table/Size",Proposed);
                         CueKind <- if Axis == 1 then 3.0 else 4.0;
-                        CueEdge <- TrailStart+Proposed;
                         CueStart <- TrailStart;
                         SetCue;
                         ResizeLayout;
@@ -267,9 +272,7 @@ where {
     }
     | HoverStay Event |> impulse {
         If(Condition=SettingsOn and Held == false and Dragging == false and Resizing == false,OnTrue=impulse {
-            Point = Unpack_Float3(GlobalPointToLocal(Item,Event.GlobalPoint));
-            PointerX <- Point.X;
-            PointerY <- -Point.Y;
+            Pointer <- GlobalPointToLocal(Item,Event.GlobalPoint);
             Axis <- HeaderAxis;
             If(Condition=Axis > 0,OnTrue=impulse {
                 Scan;

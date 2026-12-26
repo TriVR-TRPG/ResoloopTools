@@ -65,8 +65,8 @@ def anchored(key, name, shape, components=(), children=(), dynamic=False):
     if dynamic:
         bindings += [dynamic_field(key, "float2", field, key + "-rect." + field)
                      for field in ("OffsetMin", "OffsetMax")]
-    # Canvas positions the panel. Its UIX children and templates use only rects for layout.
-    transform = {} if key == "canvas" else {
+    # Keep the Canvas centered on the item. UIX children use rects for layout.
+    transform = {
         "position": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1],
     }
     return node(key, name, [rect(key, shape, dynamic), *bindings], children, **transform)
@@ -465,8 +465,6 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     ], dynamic=True),
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
-CANVAS["slot"]["position"] = [197, -95, 0]
-CANVAS["slot"]["managedFields"] = []
 CELL_TEMPLATE = input_tile("cell-template", "Cell", DYNAMIC, None, dynamic=True, edit_gate=True, cell=True)
 for field in ("OffsetMin", "OffsetMax"):
     suffix = field.lower()
@@ -593,7 +591,7 @@ def main():
     add_module(modules, "TableLayout", {
         "CellGrab": "$slot:grab-cell", "EmptyCell": "$slot:empty-cell", "TotalGrab": "$slot:grab-total",
         "EnableTotal": "$slot:enable-total", "DisableTotal": "$slot:disable-total",
-        "Canvas": "$slot:canvas", "Columns": "$slot:columns", "Rows": "$slot:rows",
+        "Columns": "$slot:columns", "Rows": "$slot:rows",
         "Title": "$slot:title", "Footer": "$slot:footer", "CsvToggle": "$slot:csv-open", "CsvPanel": "$slot:csv",
         "Grid": "$slot:grid-pointer", "LastColumn": "$slot:last-column", "LastRow": "$slot:last-row",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
@@ -617,6 +615,7 @@ def main():
     add_module(modules, "TablePointer", {
         "Control": "$component:grid-pointer-button", "Item": "$slot:item", "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Mode": "$member:mode.Value",
+        "PanelSize": "$member:panel-size.Value",
         "Extent": "$member:extent.Value", "Held": "$member:grid-pointer-button.IsPressed",
         "Preview": "$member:preview.Value",
         "PreviewText": "$member:preview-text.Value",

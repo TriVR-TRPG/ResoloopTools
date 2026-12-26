@@ -477,11 +477,21 @@
         "key": "canvas",
         "name": "Canvas",
         "position": [
-          197,
-          -95,
+          0,
+          0,
           0
         ],
-        "managedFields": []
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
       },
       "components": [
         {

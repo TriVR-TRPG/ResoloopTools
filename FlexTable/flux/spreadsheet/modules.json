@@ -30,10 +30,6 @@
           "mode": "source",
           "target": "$slot:disable-total"
         },
-        "Canvas": {
-          "mode": "source",
-          "target": "$slot:canvas"
-        },
         "Columns": {
           "mode": "source",
           "target": "$slot:columns"
@@ -218,6 +214,10 @@
         "Mode": {
           "mode": "source",
           "target": "$member:mode.Value"
+        },
+        "PanelSize": {
+          "mode": "source",
+          "target": "$member:panel-size.Value"
         },
         "Extent": {
           "mode": "source",
