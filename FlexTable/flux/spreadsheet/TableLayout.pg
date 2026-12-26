@@ -26,7 +26,7 @@ where {
     Open = Setup and CsvOpen;
     HeaderTop = if Setup then 88.0 else 54.0;
     FirstY = HeaderTop+42.0;
-    FirstX = if Setup then 86.0 else 54.0;
+    FirstX = if Setup then 106.0 else 54.0;
 
     local Width: float;
     local Height: float;
@@ -131,8 +131,8 @@ where {
         If(Condition=Setup,OnTrue=impulse {
             Box <- LastColumn; BoxMin <- pack(Right-15.0,-HeaderTop+6.0);
             BoxMax <- pack(Right+15.0,-HeaderTop+36.0); SetBox;
-            Box <- LastRow; BoxMin <- pack(FirstX-77.0,-Bottom-15.0);
-            BoxMax <- pack(FirstX-47.0,-Bottom+15.0); SetBox;
+            Box <- LastRow; BoxMin <- pack(FirstX-97.0,-Bottom-15.0);
+            BoxMax <- pack(FirstX-67.0,-Bottom+15.0); SetBox;
             Box <- Footer; BoxMin <- pack(0.0,-FooterY-44.0); BoxMax <- pack(Width+0.0,-FooterY); SetBox;
             Box <- Grid; BoxMin <- pack(0.0,-FooterY); BoxMax <- pack(Width+0.0,-50.0); SetBox;
         });
@@ -170,9 +170,20 @@ where {
             SetSlotActiveSelf(Surface,ShowButton);
         });
     };
+    // Only the grips hit the drag surface. The header itself is a native input.
     RefreshAxis = impulse {
         SetLocalTransform(Instance=AxisItem);
         SetSlotActiveSelf(FindChildByName(AxisItem,"Setup tools",false,false,1),Setup);
+        IsColumn = GetParentSlot(AxisItem) == Columns;
+        Header = FindChildByName(AxisItem,"Header",false,false,1);
+        Box <- Header;
+        BoxMin <- if IsColumn then pack(if Setup then 21.0 else 1.0,-41.0)
+            else pack(-43.0,if Setup then 17.0 else 1.0);
+        BoxMax <- pack(if Setup and IsColumn then -27.0 else -1.0,-1.0);
+        SetBox;
+        WriteDynamicValueVariable<bool>(Header,"Table/FieldEnabled",Setup);
+        WriteDynamicValueVariable<bool>(Header,"Table/ButtonEnabled",Setup);
+        WriteDynamicValueVariable<bool>(Header,"Table/Interaction",Setup);
         SetSlotActiveSelf(Total,Setup or Enabled);
         ButtonTemplate <- TotalGrab;
         ShowButton <- Enabled and Setup == false;

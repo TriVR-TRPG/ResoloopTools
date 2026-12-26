@@ -43,11 +43,14 @@ function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
     $result.data
 }
 
-function Initialize-HeaderPlaceholder($AxisItem) {
+function Initialize-Header($AxisItem) {
     # Previously created rows and columns don't inherit new template bindings.
+    $header = $AxisItem.children | Where-Object name -ceq 'Header'
+    if ($header.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField') {
+        Repair-TextInput $header
+    }
     $binding = @($AxisItem.components | Where-Object { $_.members.VariableName.value -ceq 'Table/HeaderPlaceholder' })
     if ($binding.Count) { return }
-    $header = $AxisItem.children | Where-Object name -ceq 'Header'
     $text = @(($header.children | Where-Object name -ceq 'Text').components |
         Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')
     if ($text.Count -ne 1 -or !$text.members.NullContent.id) {
@@ -59,18 +62,18 @@ function Initialize-HeaderPlaceholder($AxisItem) {
 }
 
 function Repair-TextInput($Tile, [switch]$Cell) {
-    $face = @($Tile.children | Where-Object name -ceq 'Input')
+    $face = if ($Cell) { @($Tile.children | Where-Object name -ceq 'Input') } else { $Tile }
     $field = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField')
     $editors = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.TextEditor')
     $label = @(($face.children | Where-Object name -ceq 'Text').components |
         Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')
     $active = @($editors | Where-Object id -eq $field.members.Editor.targetId)
-    if ($face.Count -ne 1 -or $field.Count -ne 1 -or $label.Count -ne 1 -or
+    if (@($face).Count -ne 1 -or $field.Count -ne 1 -or $label.Count -ne 1 -or
         $active.Count -ne 1 -or $active.members.Text.targetId -ne $label.id) {
         throw "Could not verify the input and editor for '$($Tile.id)'."
     }
     # UIX.TextField.OnAttach adds an editor before the manifest binds our own.
-    # Only remove the unbound extra. CellInput and TextField share the bound editor.
+    # Keep the editor bound to the native field on each header and cell.
     if ($editors.Count -eq 2) {
         $extra = $editors | Where-Object id -ne $active.id
         $links = $extra.members.PSObject.Properties | Where-Object { $_.Value.targetId }
@@ -180,10 +183,15 @@ try {
 
     $applyArgs = @('apply', $manifest, '--state', $state, '--brief')
     $removals = @($plan.operations | Where-Object action -eq 'delete')
+    $obsolete = @(
+        "component Root/$Name/Templates/Cell/@cell-template-binding-proxyenabled",
+        "component Root/$Name/Templates/Cell/Input/@cell-template-input-face-proxy",
+        "slot Root/$Name/State/Selected header",
+        "slot Root/$Name/Canvas/Settings footer/Text",
+        "slot Root/$Name/Canvas/Settings footer/Edit label"
+    )
     if ($plan.deletes -gt 0 -and $removals.Count -eq $plan.deletes -and !($removals | Where-Object {
-        $_.kind -ne 'component' -or $_.path -notin @(
-            "Root/$Name/Templates/Cell/@cell-template-binding-proxyenabled",
-            "Root/$Name/Templates/Cell/Input/@cell-template-input-face-proxy")
+        "$($_.kind) $($_.path)" -cnotin $obsolete
     })) {
         $applyArgs += '--prune', '--yes'
     }
@@ -193,15 +201,17 @@ try {
         throw 'The content did not stabilize after apply.'
     }
 
-    $labelInput = Invoke-ResoLoop @('inspect', '$slot:label-value', '--state', $state, '--depth', '2', '--members')
-    Repair-TextInput $labelInput
+    foreach ($key in 'column-template-header', 'row-template-header') {
+        $header = Invoke-ResoLoop @('inspect', ('$slot:' + $key), '--state', $state, '--depth', '1', '--members')
+        Repair-TextInput $header
+    }
     $template = Invoke-ResoLoop @('inspect', '$slot:cell-template', '--state', $state, '--depth', '2', '--members')
     Repair-TextInput $template -Cell
     $columns = Invoke-ResoLoop @('inspect', '$slot:columns', '--state', $state, '--depth', '3', '--members')
-    foreach ($column in $columns.children) { Initialize-HeaderPlaceholder $column }
+    foreach ($column in $columns.children) { Initialize-Header $column }
     $rows = Invoke-ResoLoop @('inspect', '$slot:rows', '--state', $state, '--depth', '5', '--members')
     foreach ($row in $rows.children) {
-        Initialize-HeaderPlaceholder $row
+        Initialize-Header $row
         foreach ($cell in ($row.children | Where-Object name -ceq 'Cells').children) {
             Repair-TextInput $cell -Cell
         }

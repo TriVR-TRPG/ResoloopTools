@@ -106,11 +106,11 @@ def label(key, value, color=INK, size=20, shape=FILL, align="Center", mutable=Fa
 
 def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dynamic=False,
          mutable=False, sprite=None, material=None, enabled=None,
-         driven_bg=False, driven_fg=False, keeps_focus=False):
+         driven_bg=False, driven_fg=False):
     components = [image(key, bg, control, material=material, initial_enabled=enabled,
                         driven=control or driven_bg, sprite=sprite)]
     if control:
-        action = button(key, key, bg, keeps_focus=keeps_focus)
+        action = button(key, key, bg)
         if driven_bg:
             action["fields"]["ColorDrivers"] = [{"ColorDrive": None}]
         components.append(action)
@@ -121,14 +121,14 @@ def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dyn
     return anchored(key, name, shape, components, [text], dynamic)
 
 def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, edit_gate=False,
-               multiline=False, cell=False, header=False):
+               multiline=False, cell=False):
     text_key = key + "-label-text"
     target = "$component:" + text_key
     input_key = key + "-input-face"
     face = anchored(input_key, "Input", FILL, [
         image(key, CELL, True, driven=True),
         button(input_key, key, CELL, keeps_focus=True),
-        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if cell or header else {})}),
+        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if cell else {})}),
         comp(input_key + "-input", "UIX.TextField", {
             "Editor": "$component:" + input_key + "-editor", "__text": target,
         }),
@@ -136,9 +136,6 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
         label(key + "-label", value, size=size, shape=rect_fields(7, 2, -7, -2, (0, 0), (1, 1)),
               align=align, mutable=True)
     ])
-    if header:
-        face["children"][0]["components"][-1]["fields"].update(
-            HorizontalAutoSize=True, VerticalAutoSize=True, AutoSizeMin=6, AutoSizeMax=size)
     if multiline:
         face["components"].append(comp(input_key + "-mask", "UIX.Mask", {"ShowMaskGraphic": True}))
         face["children"][0]["components"][-1]["fields"]["VerticalAlign"] = "Top"
@@ -237,6 +234,27 @@ def grab_surface(key, empty=False):
                                    {"SpaceName": "Grab", "OnlyDirectBinding": True}), binding]
     return surface
 
+def header_input(key, shape, size):
+    text = label(key + "-label", None, size=size, mutable=True)
+    text["components"][-1]["fields"].update(
+        HorizontalAutoSize=True, VerticalAutoSize=True, AutoSizeMin=6, AutoSizeMax=size)
+    target = "$component:" + key + "-label-text"
+    face = image(key, HEADER, driven=True)
+    face["initialFields"]["InteractionTarget"] = face["fields"].pop("InteractionTarget")
+    control = button(key, key, CELL, keeps_focus=True)
+    control["initialFields"] = {"Enabled": False}
+    control["fields"]["ColorDrivers"][0].update(DisabledColor=HEADER)
+    return anchored(key, "Header", shape, [
+        face, control,
+        comp(key + "-editor", "TextEditor", {"Text": target, "FinishHandling": "NullOnWhitespace"}),
+        comp(key + "-input", "UIX.TextField", {
+            "Editor": "$component:" + key + "-editor", "__text": target,
+        }, {"Enabled": False}),
+        dynamic_field(key, "bool", "FieldEnabled", key + "-input.Enabled"),
+        dynamic_field(key, "bool", "ButtonEnabled", key + "-button.Enabled"),
+        dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
+    ], [text], dynamic=True)
+
 def axis_template(axis):
     col = axis == "column"
     key = axis + "-template"
@@ -245,17 +263,21 @@ def axis_template(axis):
     grip_shape = (rect_fields(-25, -41, -1, -1, (1, 1), (1, 1)) if col
                   else rect_fields(-43, 1, -1, 15, (0, 0), (0, 0)))
     # Column helpers align to the top/bottom of the class's full column rectangle.
-    add_shape = rect_fields(-15, 6, 15, 36) if col else rect_fields(-77, -15, -47, 15)
+    add_shape = rect_fields(-15, 6, 15, 36) if col else rect_fields(-97, -15, -67, 15)
+    move_shape = (rect_fields(1, -41, 19, -1) if col
+                  else rect_fields(-63, 1, -45, -1, (0, 0), (0, 1)))
+    underline = (rect_fields(21, -41, -27, -39, (0, 1), (1, 1)) if col
+                 else rect_fields(-43, 17, -1, 19, (0, 0), (0, 0)))
     delete_shape = (rect_fields(-15, -35, 15, -5, (.5, 0), (.5, 0)) if col
                     else rect_fields(78, -15, 108, 15, (1, .5), (1, .5)))
     sum_shape = (rect_fields(1, 1, -1, 41, (0, 0), (1, 0)) if col
                  else rect_fields(1, 1, 70, -1, (1, 0), (1, 1)))
     add_shape = add_shape if col else {**add_shape, "AnchorMin": [0, 1], "AnchorMax": [0, 1]}
-    header = tile(key + "-header", "Header", header_shape, None, size=20 if col else 18, mutable=True)
-    header["children"][0]["components"][-1]["fields"].update(
-        HorizontalAutoSize=True, VerticalAutoSize=True, AutoSizeMin=6, AutoSizeMax=20 if col else 18)
+    header = header_input(key + "-header", header_shape, 20 if col else 18)
     total = tile(key + "-total", "Total", sum_shape, "", GREEN, TEAL, mutable=True)
     setup = anchored(key + "-setup", "Setup tools", FILL, children=[
+        tile(key + "-move", "Move handle", move_shape, "⋮", HEADER, INK, 20),
+        anchored(key + "-underline", "Header underline", underline, [image(key + "-underline", EDIT_OUTLINE)]),
         tile(key + "-resize", "Resize handle", grip_shape, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13),
         tile(key + "-insert", "Insert before", add_shape, "+", [1, 1, 1, 1], TEAL, 22, sprite="insert-disc"),
         tile(key + "-delete", "Delete", delete_shape, "×", RED_BG, RED, 22, sprite="control-round"),
@@ -389,19 +411,8 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
          sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
     anchored("footer", "Settings footer", DYNAMIC, children=[
-        label("footer-help", "見出しを押して直接編集\n削除は × をダブルクリック", MUTED, 14,
-              rect_fields(12, 0, -162, 0, (0, 0), (1, 1)), "Left"),
         tile("csv-open", "Toggle CSV", rect_fields(-150, 3, -12, -3, (1, 0), (1, 1)),
              "CSV取り込み", control=True, sprite="control-round"),
-        anchored("label-bar", "Edit label", FILL, children=[
-            label("label-target", "", TEAL, 15, rect_fields(12, 0, -144, 0, (0, 0), (1, 1)), "Left", mutable=True),
-            # Moved into the selected Header while editing, parked here when idle.
-            input_tile("label-value", "Label", FILL, None, 18, header=True),
-            tile("label-save", "Save label", rect_fields(-138, 3, -78, -3, (1, 0), (1, 1)),
-                 "保存", GREEN, TEAL, 17, control=True, sprite="control-round", keeps_focus=True),
-            tile("label-cancel", "Cancel label", rect_fields(-72, 3, -12, -3, (1, 0), (1, 1)),
-                 "取消", size=17, control=True, sprite="control-round", keeps_focus=True),
-        ]),
     ], dynamic=True),
     anchored("csv", "CSV import", DYNAMIC, [image("csv", HEADER)], [
         input_tile("csv-value", "CSV text", rect_fields(12, 90, -12, -44, (0, 0), (1, 1)),
@@ -527,9 +538,6 @@ def main():
                           node("next-row-state", "Next row ID", [
                               comp("next-row", "ValueField<int>", initial={"Value": 1}),
                           ]),
-                          node("label-state", "Selected header", [
-                              comp("label-selection", "ReferenceField<[FrooxEngine]FrooxEngine.Slot>"),
-                          ]),
                           node("preview-state", "Pointer preview", [
                               comp("preview", "ValueField<float4>", initial={"Value": [0, 0, 0, 0]}),
                               comp("preview-text", "ValueField<string>", initial={"Value": ""}),
@@ -607,12 +615,6 @@ def main():
         "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
         "EditButton": "$component:edit-button", "SettingsButton": "$component:setup-button",
         "CsvButton": "$component:csv-open-button",
-        "FooterHelp": "$slot:footer-help", "CsvToggle": "$slot:csv-open", "LabelBar": "$slot:label-bar",
-        "LabelSelection": "$member:label-selection.Reference",
-        "LabelTile": "$slot:label-value", "LabelEditor": "$component:label-value-input-face-editor",
-        "LabelPlaceholder": "$member:label-value-label-text.NullContent",
-        "LabelTarget": "$member:label-target-text.Content", "LabelInput": "$member:label-value-label-text.Content",
-        "LabelSave": "$component:label-save-button", "LabelCancel": "$component:label-cancel-button",
         "EditHover": "$member:edit-button.IsHovering", "EditPressed": "$member:edit-button.IsPressed",
         "SettingsHover": "$member:setup-button.IsHovering", "SettingsPressed": "$member:setup-button.IsPressed",
     }
