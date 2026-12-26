@@ -6474,6 +6474,251 @@
             }
           ],
           "children": []
+        },
+        {
+          "slot": {
+            "key": "enable-total",
+            "name": "Enable total",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "components": [
+            {
+              "key": "enable-total-rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+              "fields": {
+                "AnchorMin": [
+                  0,
+                  0
+                ],
+                "AnchorMax": [
+                  1,
+                  1
+                ],
+                "OffsetMin": [
+                  0,
+                  0
+                ],
+                "OffsetMax": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "key": "enable-total-image",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+              "fields": {
+                "InteractionTarget": true
+              },
+              "initialFields": {
+                "Tint": [
+                  0.151,
+                  0.194,
+                  0.217,
+                  1
+                ]
+              }
+            },
+            {
+              "key": "enable-total-button",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+              "fields": {
+                "ColorDrivers": [
+                  {
+                    "ColorDrive": "$member:enable-total-image.Tint",
+                    "TintColorMode": "Explicit",
+                    "NormalColor": [
+                      0.151,
+                      0.194,
+                      0.217,
+                      1
+                    ],
+                    "HighlightColor": [
+                      0.16,
+                      0.3,
+                      0.31,
+                      1
+                    ],
+                    "PressColor": [
+                      0.16,
+                      0.39,
+                      0.35,
+                      1
+                    ],
+                    "DisabledColor": [
+                      0.151,
+                      0.194,
+                      0.217,
+                      1
+                    ]
+                  }
+                ],
+                "ClearFocusOnPress": true,
+                "SendSlotEvents": true
+              }
+            },
+            {
+              "key": "enable-total-select",
+              "type": "[FrooxEngine]FrooxEngine.ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "TargetReference": "$member:pressed-total.Reference",
+                "SetReference": "$slot:enable-total"
+              }
+            },
+            {
+              "key": "enable-total-press",
+              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+              "fields": {
+                "Target": "$slot:logic",
+                "PressedTag": "Table/TotalPressed"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "disable-total",
+            "name": "Disable total",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "components": [
+            {
+              "key": "disable-total-rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+              "fields": {
+                "AnchorMin": [
+                  0,
+                  0
+                ],
+                "AnchorMax": [
+                  1,
+                  1
+                ],
+                "OffsetMin": [
+                  0,
+                  0
+                ],
+                "OffsetMax": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "key": "disable-total-image",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+              "fields": {
+                "InteractionTarget": true
+              },
+              "initialFields": {
+                "Tint": [
+                  0.09,
+                  0.25,
+                  0.23,
+                  1
+                ]
+              }
+            },
+            {
+              "key": "disable-total-button",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+              "fields": {
+                "ColorDrivers": [
+                  {
+                    "ColorDrive": "$member:disable-total-image.Tint",
+                    "TintColorMode": "Explicit",
+                    "NormalColor": [
+                      0.09,
+                      0.25,
+                      0.23,
+                      1
+                    ],
+                    "HighlightColor": [
+                      0.16,
+                      0.3,
+                      0.31,
+                      1
+                    ],
+                    "PressColor": [
+                      0.16,
+                      0.39,
+                      0.35,
+                      1
+                    ],
+                    "DisabledColor": [
+                      0.09,
+                      0.25,
+                      0.23,
+                      1
+                    ]
+                  }
+                ],
+                "ClearFocusOnPress": true,
+                "SendSlotEvents": true
+              }
+            },
+            {
+              "key": "disable-total-source",
+              "type": "[FrooxEngine]FrooxEngine.ValueProxySource<string>"
+            },
+            {
+              "key": "disable-total-driver",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
+              "fields": {
+                "VariableName": "Table/Total",
+                "Target": "$member:disable-total-source.Value",
+                "DefaultValue": ""
+              }
+            },
+            {
+              "key": "disable-total-select",
+              "type": "[FrooxEngine]FrooxEngine.ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "TargetReference": "$member:pressed-total.Reference",
+                "SetReference": "$slot:disable-total"
+              }
+            },
+            {
+              "key": "disable-total-press",
+              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+              "fields": {
+                "Target": "$slot:logic",
+                "PressedTag": "Table/TotalPressed"
+              }
+            }
+          ],
+          "children": []
         }
       ]
     }

@@ -3,6 +3,8 @@ module TableLayout
 in CellGrab: Slot element
 in EmptyCell: Slot element
 in TotalGrab: Slot element
+in EnableTotal: Slot element
+in DisableTotal: Slot element
 in Canvas: Slot element
 in Columns: Slot element
 in Rows: Slot element
@@ -147,26 +149,41 @@ where {
     local AxisItem: Slot;
     local Surface: Slot;
     local Blank: Slot;
+    local ButtonTemplate: Slot;
+    local ShowButton: bool;
+    Enabled = ReadDynamicValueVariable<bool>(AxisItem,"Table/Sum").Value;
+    Total = FindChildByName(AxisItem,"Total",false,false,1);
     // DuplicateSlot preserves world space across parents. Restore local identity
     // on each cloned UIX root, including existing and inactive copies. The defaults
     // of SetLocalTransform are zero position, identity rotation and unit scale.
-    RefreshAxis = impulse {
-        SetLocalTransform(Instance=AxisItem);
-        SetSlotActiveSelf(FindChildByName(AxisItem,"Setup tools",false,false,1),Setup);
-        Enabled = ReadDynamicValueVariable<bool>(AxisItem,"Table/Sum").Value;
-        Total = FindChildByName(AxisItem,"Total",false,false,1);
-        SetSlotActiveSelf(Total,Setup or Enabled);
-        Surface <- FindChildByName(Total,"Grab total",false,false,1);
-        If(Condition=Enabled and IsNull<Slot>(Surface),OnTrue=impulse {
-            Copy = DuplicateSlot(TotalGrab,Total);
+    RefreshTotalButton = impulse {
+        Surface <- FindChildByName(Total,GetSlotName(ButtonTemplate),false,false,1);
+        If(Condition=ShowButton and IsNull<Slot>(Surface),OnTrue=impulse {
+            Copy = DuplicateSlot(ButtonTemplate,Total);
             Copy;
             Surface <- Copy.Duplicate;
         });
-        // Leave the Σ placeholder to the table's settings button.
+        // Put each button's driven background behind the non-interactive text.
         If(Condition=IsNull<Slot>(Surface) == false,OnTrue=impulse {
             SetLocalTransform(Instance=Surface);
-            SetSlotActiveSelf(Surface,Enabled);
+            SetSlotOrderOffset(Surface,Cast_int_To_long(-1));
+            SetSlotActiveSelf(Surface,ShowButton);
         });
+    };
+    RefreshAxis = impulse {
+        SetLocalTransform(Instance=AxisItem);
+        SetSlotActiveSelf(FindChildByName(AxisItem,"Setup tools",false,false,1),Setup);
+        SetSlotActiveSelf(Total,Setup or Enabled);
+        ButtonTemplate <- TotalGrab;
+        ShowButton <- Enabled and Setup == false;
+        RefreshTotalButton;
+        // The Σ button has no value source, so it cannot be grabbed as text.
+        ButtonTemplate <- EnableTotal;
+        ShowButton <- Setup and Enabled == false;
+        RefreshTotalButton;
+        ButtonTemplate <- DisableTotal;
+        ShowButton <- Setup and Enabled;
+        RefreshTotalButton;
     };
     RefreshControls = impulse {
         switch For(Count=ChildrenCount(Columns))

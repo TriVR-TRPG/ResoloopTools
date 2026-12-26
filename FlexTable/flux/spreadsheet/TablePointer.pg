@@ -133,9 +133,6 @@ where {
         else 0;
     DeleteAxis = if PointerY >= Bottom+47.0 and PointerY <= Bottom+77.0 then 1
         else if PointerX >= Right+78.0 and PointerX <= Right+108.0 then 2 else 0;
-    SumAxis = if PointerY >= Bottom and PointerY < Bottom+42.0 and PointerX >= FirstX and PointerX < Right then 1
-        else if PointerX >= Right and PointerX < Right+72.0 and PointerY >= FirstY and PointerY < Bottom then 2
-        else 0;
     OnResizeGrip = if Axis == 1 then At >= Start+Size-25.0 else At >= Start+Size-15.0;
     DeleteDelta = At-Start-Size*0.5;
     InDeleteBox = Index >= 0 and DeleteDelta >= -15.0 and DeleteDelta <= 15.0;
@@ -166,9 +163,8 @@ where {
         Hide;
         Dragging <- false;
         Resizing <- false;
-        Operation <- if ToolsAxis > 0 then 1 else if DeleteAxis > 0 then 2 else if SumAxis > 0 then 4 else 0;
-        Axis <- if ToolsAxis > 0 then ToolsAxis else if DeleteAxis > 0 then DeleteAxis
-            else if SumAxis > 0 then SumAxis else HeaderAxis;
+        Operation <- if ToolsAxis > 0 then 1 else if DeleteAxis > 0 then 2 else 0;
+        Axis <- if ToolsAxis > 0 then ToolsAxis else if DeleteAxis > 0 then DeleteAxis else HeaderAxis;
         If(Condition=SettingsOn and Axis > 0,OnTrue=impulse {
             Scan;
             Subject <- GetChild(List,Index);
@@ -185,10 +181,6 @@ where {
                     Request <- pack(2,Axis+0,Index+0,0);
                     Send;
                 },OnFalse=impulse { ArmedSlot <- Subject; ArmedAt <- Now; });
-            });
-            If(Condition=Operation == 4 and Index >= 0,OnTrue=impulse {
-                Request <- pack(4,Axis+0,Index+0,0);
-                Send;
             });
             If(Condition=Operation == 0 and Index >= 0,OnTrue=impulse {
                 DragAxis <- Axis;

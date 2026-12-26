@@ -22,6 +22,14 @@
           "mode": "source",
           "target": "$slot:grab-total"
         },
+        "EnableTotal": {
+          "mode": "source",
+          "target": "$slot:enable-total"
+        },
+        "DisableTotal": {
+          "mode": "source",
+          "target": "$slot:disable-total"
+        },
         "Canvas": {
           "mode": "source",
           "target": "$slot:canvas"

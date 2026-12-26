@@ -185,39 +185,53 @@ def ensure_space(parent):
         parent["components"].insert(0, comp(prefix + "-space", "DynamicVariableSpace",
                                              {"SpaceName": "Table", "OnlyDirectBinding": True}))
 
-def grab_surface(key, total=False, empty=False):
+def total_button(key, name, color, has_value=False, grab_only=False):
+    control = button(key, key, color)
+    if grab_only:
+        set_grab_colors(control)
+    control["fields"]["SendSlotEvents"] = True
+    surface = anchored(key, name, FILL, [image(key, color, True, driven=True), control])
+    if has_value:
+        attach_value_source(surface, "Table/Total")
+    surface["components"] += [
+        comp(key + "-select", "ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>", {
+            "TargetReference": "$member:pressed-total.Reference", "SetReference": "$slot:" + key,
+        }),
+        comp(key + "-press", "ButtonDynamicImpulseTrigger", {
+            "Target": "$slot:logic", "PressedTag": "Table/TotalPressed",
+        }),
+    ]
+    return surface
+
+def attach_value_source(surface, variable_name):
+    # Add the driver after node() so Table/ resolves on the owning cell or axis.
+    key = surface["slot"]["key"]
+    surface["components"] += [
+        comp(key + "-source", "ValueProxySource<string>"),
+        comp(key + "-driver", "DynamicValueVariableDriver<string>", {
+            "VariableName": variable_name, "Target": "$member:" + key + "-source.Value", "DefaultValue": "",
+        }),
+    ]
+
+def set_grab_colors(control):
+    control["fields"]["ColorDrivers"][0].update(
+        HighlightColor=[0.6, 0.94, 0.83, 0.07], PressColor=[0.6, 0.94, 0.83, 0.13])
+
+def grab_surface(key, empty=False):
     # Canvas looks for receivers on the hit button and its ancestors, even when
     # disabled. Keep this read-only button outside the TextField's subtree.
     clear = [0, 0, 0, 0]
     control = button(key, key, clear)
-    control["fields"]["ColorDrivers"][0].update(
-        HighlightColor=[0.6, 0.94, 0.83, 0.07], PressColor=[0.6, 0.94, 0.83, 0.13])
+    set_grab_colors(control)
     controls = [image(key, clear, True, driven=True), control]
     if empty:
         return anchored(key, "Empty cell", FILL, controls)
-    surface = anchored(key, "Grab total" if total else "Grab cell", FILL, controls)
-    # Resolve Table/ on the owning cell or axis, never on the surface itself.
-    parts = surface["components"]
-    parts.append(comp(key + "-source", "ValueProxySource<string>"))
-    parts.append(comp(key + "-driver", "DynamicValueVariableDriver<string>", {
-        "VariableName": "Table/Total" if total else "Table/Text",
-        "Target": "$member:" + key + "-source.Value", "DefaultValue": "",
-    }))
-    if total:
-        control["fields"]["SendSlotEvents"] = True
-        parts += [
-            comp(key + "-select", "ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>", {
-                "TargetReference": "$member:pressed-total.Reference", "SetReference": "$slot:" + key,
-            }),
-            comp(key + "-press", "ButtonDynamicImpulseTrigger", {
-                "Target": "$slot:logic", "PressedTag": "Table/TotalPressed",
-            }),
-        ]
-    else:
-        binding = dynamic_field(key, "string", "Binding", key + "-driver.VariableName")
-        binding["fields"]["VariableName"] = "Grab/Binding"
-        parts += [comp(key + "-space", "DynamicVariableSpace",
-                       {"SpaceName": "Grab", "OnlyDirectBinding": True}), binding]
+    surface = anchored(key, "Grab cell", FILL, controls)
+    attach_value_source(surface, "Table/Text")
+    binding = dynamic_field(key, "string", "Binding", key + "-driver.VariableName")
+    binding["fields"]["VariableName"] = "Grab/Binding"
+    surface["components"] += [comp(key + "-space", "DynamicVariableSpace",
+                                   {"SpaceName": "Grab", "OnlyDirectBinding": True}), binding]
     return surface
 
 def axis_template(axis):
@@ -409,7 +423,10 @@ CELL_TEMPLATE["children"].append(node("cell-binding-setup", "Configure cell valu
 ]))
 TEMPLATES = node("templates", "Templates", children=[
     axis_template("column"), axis_template("row"), CELL_TEMPLATE,
-    grab_surface("grab-cell"), grab_surface("empty-cell", empty=True), grab_surface("grab-total", total=True),
+    grab_surface("grab-cell"), grab_surface("empty-cell", empty=True),
+    total_button("grab-total", "Grab total", [0, 0, 0, 0], has_value=True, grab_only=True),
+    total_button("enable-total", "Enable total", HEADER),
+    total_button("disable-total", "Disable total", GREEN, has_value=True),
 ])
 for entry in (CANVAS["children"][1], CANVAS["children"][-1]["children"][0], CELL_TEMPLATE):
     ensure_space(entry)
@@ -508,6 +525,7 @@ def main():
     modules = []
     add_module(modules, "TableLayout", {
         "CellGrab": "$slot:grab-cell", "EmptyCell": "$slot:empty-cell", "TotalGrab": "$slot:grab-total",
+        "EnableTotal": "$slot:enable-total", "DisableTotal": "$slot:disable-total",
         "Canvas": "$slot:canvas", "Columns": "$slot:columns", "Rows": "$slot:rows",
         "Title": "$slot:title", "Footer": "$slot:footer", "CsvPanel": "$slot:csv",
         "Grid": "$slot:grid-pointer", "LastColumn": "$slot:last-column", "LastRow": "$slot:last-row",

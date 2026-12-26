@@ -232,12 +232,13 @@ where {
     FireOnValueChange<int>(OnlyForUser=HostUser(),Value=Mode,OnChanged=impulse { Layout; Totals; });
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=CsvOpen,OnChanged=Layout);
 
-    // A visible total receives its own button presses instead of the grid's.
+    // Both the Σ button and the read-only value button live under Total.
     DynamicImpulseReceiver(Tag="Table/TotalPressed",OnTriggered=impulse {
         Item = PressedTotal->GetParentSlot->GetParentSlot;
         Parent = Item->GetParentSlot;
         If(Condition=SettingsOn and (Parent == Rows or Parent == Columns),OnTrue=impulse {
-            WriteDynamicValueVariable<bool>(Item,"Table/Sum",false);
+            Enabled = ReadDynamicValueVariable<bool>(Item,"Table/Sum").Value;
+            WriteDynamicValueVariable<bool>(Item,"Table/Sum",Enabled == false);
             Layout;
             Totals;
         });
@@ -296,7 +297,7 @@ where {
         });
     });
 
-    // x: action (1 insert, 2 delete, 3 reorder, 4 sum); y: axis (1 col, 2 row);
+    // x: action (1 insert, 2 delete, 3 reorder); y: axis (1 col, 2 row);
     // z: boundary for insertion; otherwise index of source. w: drop boundary.
     switch DynamicImpulseReceiverWithValue<int4>(Tag="Table/Structure")
     | OnTriggered Request |> impulse {
@@ -316,10 +317,6 @@ where {
                 });
             });
             If(Condition=Operation.X >= 1 and Operation.X <= 3,OnTrue=RenumberAxis);
-            If(Condition=AND_Bool(Operation.X == 4,IsNull<Slot>(SourceItem) == false),OnTrue=impulse {
-                Enabled = ReadDynamicValueVariable<bool>(SourceItem,"Table/Sum").Value;
-                WriteDynamicValueVariable<bool>(SourceItem,"Table/Sum",Enabled == false);
-            });
             Layout;
             Totals;
         });
