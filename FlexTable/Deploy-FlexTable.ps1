@@ -45,7 +45,8 @@ function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
 
 function Initialize-Header($AxisItem) {
     # Previously created rows and columns don't inherit new template bindings.
-    $header = $AxisItem.children | Where-Object name -ceq 'Header'
+    $heading = $AxisItem.children | Where-Object name -ceq 'Heading'
+    $header = $heading.children | Where-Object name -ceq 'Header'
     if ($header.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField') {
         Repair-TextInput $header
     }
@@ -142,7 +143,9 @@ try {
     $document = Get-Content 'content/spreadsheet.json' -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
     $document.slot.name = $Name
     $canvas = $document.children | Where-Object { $_.slot.key -eq 'canvas' }
-    $title = $canvas.children | Where-Object { $_.slot.key -eq 'title' }
+    $panel = $canvas.children | Where-Object { $_.slot.key -eq 'panel' }
+    $toolbar = $panel.children | Where-Object { $_.slot.key -eq 'toolbar' }
+    $title = $toolbar.children | Where-Object { $_.slot.key -eq 'title' }
     $titleLabel = $title.children[0].children[0].components | Where-Object key -eq 'title-label-text'
     if (!$titleLabel) { throw 'Missing title label in the generated definition.' }
     $titleLabel.initialFields.Content = $Name

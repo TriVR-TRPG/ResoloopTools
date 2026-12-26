@@ -38,6 +38,22 @@
           "mode": "source",
           "target": "$slot:rows"
         },
+        "BodyLeft": {
+          "mode": "source",
+          "target": "$member:body-layout.PaddingLeft"
+        },
+        "BodyTop": {
+          "mode": "source",
+          "target": "$member:body-layout.PaddingTop"
+        },
+        "DataWidth": {
+          "mode": "source",
+          "target": "$member:data-element.MinWidth"
+        },
+        "DataHeight": {
+          "mode": "source",
+          "target": "$member:data-element.MinHeight"
+        },
         "Title": {
           "mode": "source",
           "target": "$slot:title"
@@ -45,10 +61,6 @@
         "Footer": {
           "mode": "source",
           "target": "$slot:footer"
-        },
-        "CsvToggle": {
-          "mode": "source",
-          "target": "$slot:csv-open"
         },
         "CsvPanel": {
           "mode": "source",

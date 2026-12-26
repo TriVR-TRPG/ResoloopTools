@@ -77,11 +77,19 @@ DYNAMIC = rect_fields(0, -10, 10, 0)
 COLUMN_WIDTH = 130
 ROW_HEIGHT = 48
 
-def stack(key, vertical):
+def stack(key, vertical, **fields):
     return comp(key + "-layout", "UIX.VerticalLayout" if vertical else "UIX.HorizontalLayout", {
         "HorizontalAlign": "Left", "VerticalAlign": "Top", "Spacing": 0,
-        "ForceExpandWidth": vertical, "ForceExpandHeight": not vertical,
+        "ForceExpandWidth": vertical, "ForceExpandHeight": not vertical, **fields,
     })
+
+def layout_item(child, **metrics):
+    # Override intrinsic text/layout metrics so long strings cannot displace neighbouring controls.
+    child["components"].append(comp(child["slot"]["key"] + "-element", "UIX.LayoutElement", {
+        "UseZeroMetrics": True, "MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 0,
+        "MinHeight": 0, "PreferredHeight": 0, "FlexibleHeight": 0, **metrics,
+    }))
+    return child
 
 def image(key, color, hit=False, material=None, initial_enabled=None, driven=False, sprite=None):
     fields = {"InteractionTarget": hit}
@@ -201,6 +209,7 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
     result["components"].append(dynamic_field(key, "string", "Text", text_key + ".Content"))
     if cell:
         result["components"].append(dynamic_field(key, "bool", "EditHoverEnabled", hover_key + "-image.Enabled"))
+    ensure_space(result)
     return result
 
 def attach_text_binding(parent, target_key, field):
@@ -262,7 +271,7 @@ def grab_surface(key, empty=False):
                                    {"SpaceName": "Grab", "OnlyDirectBinding": True}), binding]
     return surface
 
-def header_input(key, shape, size):
+def header_input(key, size):
     text = editable_text(key, None, size)
     text["components"][-1]["fields"].update(HorizontalAutoSize=True, AutoSizeMax=size)
     target = "$component:" + key + "-label-text"
@@ -271,7 +280,7 @@ def header_input(key, shape, size):
     control = button(key, key, CELL, keeps_focus=True)
     control["initialFields"] = {"Enabled": False}
     control["fields"]["ColorDrivers"][0].update(DisabledColor=HEADER)
-    return anchored(key, "Header", shape, [
+    return anchored(key, "Header", FILL, [
         face, control,
         comp(key + "-editor", "TextEditor", {"Text": target, "FinishHandling": "NullOnWhitespace"}),
         comp(key + "-input", "UIX.TextField", {
@@ -280,9 +289,10 @@ def header_input(key, shape, size):
         dynamic_field(key, "bool", "FieldEnabled", key + "-input.Enabled"),
         dynamic_field(key, "bool", "ButtonEnabled", key + "-button.Enabled"),
         dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
-    ], [text], dynamic=True)
+    ], [text, anchored(key + "-underline", "Header underline",
+                       rect_fields(0, 0, 0, 2, (0, 0), (1, 0)), [image(key + "-underline", EDIT_OUTLINE)])])
 
-def structure_button(key, name, shape, target, *, delete=False, dynamic=False):
+def structure_button(key, name, shape, target, *, delete=False):
     # The target is the axis item for insert/delete, or the list for append.
     if delete:
         glyph, bg, fg, sprite_key = "×", RED_BG, RED, "control-round"
@@ -291,7 +301,7 @@ def structure_button(key, name, shape, target, *, delete=False, dynamic=False):
         # The disc already contains the green fill and rim. Tint both together.
         glyph, bg, fg, sprite_key = "+", [0.68, 0.76, 0.76, 1], TEAL, "insert-disc"
         hover, press = [1, 1, 1, 1], [0.4, 0.52, 0.5, 1]
-    result = tile(key, name, shape, glyph, bg, fg, 22, control=True, dynamic=dynamic, sprite=sprite_key)
+    result = tile(key, name, shape, glyph, bg, fg, 22, control=True, sprite=sprite_key)
     control = next(part for part in result["components"] if part["key"] == key + "-button")
     control["fields"]["SendSlotEvents"] = True
     control["fields"]["ColorDrivers"][0].update(HighlightColor=hover, PressColor=press)
@@ -310,47 +320,51 @@ def axis_template(axis):
     key = axis + "-template"
     header_shape = (rect_fields(1, -41, -1, -1, (0, 1), (1, 1)) if col
                     else rect_fields(-43, 1, -1, -1, (0, 0), (0, 1)))
-    grip_shape = (rect_fields(-25, -41, -1, -1, (1, 1), (1, 1)) if col
-                  else rect_fields(-43, 1, -1, 15, (0, 0), (0, 0)))
-    # Column helpers align to the top/bottom of the class's full column rectangle.
+    # Inactive grips leave the entire heading available to its persistent editor.
+    header = header_input(key + "-header", 20 if col else 18)
+    grip = tile(key + "-resize", "Resize handle", FILL, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13)
+    heading = anchored(key + "-heading", "Heading", header_shape,
+                       [stack(key + "-heading", vertical=not col, Spacing=2)], [
+        layout_item(header, **({"FlexibleWidth": 1} if col else {"FlexibleHeight": 1})),
+        layout_item(grip, **({"MinWidth": 24} if col else {"MinHeight": 14})),
+    ])
     add_shape = rect_fields(-15, 6, 15, 36) if col else rect_fields(-97, -15, -67, 15)
-    move_shape = (rect_fields(1, -41, 19, -1) if col
-                  else rect_fields(-63, 1, -45, -1, (0, 0), (0, 1)))
-    underline = (rect_fields(21, -41, -27, -39, (0, 1), (1, 1)) if col
-                 else rect_fields(-43, 17, -1, 19, (0, 0), (0, 0)))
     delete_shape = (rect_fields(-15, -35, 15, -5, (.5, 0), (.5, 0)) if col
                     else rect_fields(78, -15, 108, 15, (1, .5), (1, .5)))
     sum_shape = (rect_fields(1, 1, -1, 41, (0, 0), (1, 0)) if col
                  else rect_fields(1, 1, 70, -1, (1, 0), (1, 1)))
-    add_shape = add_shape if col else {**add_shape, "AnchorMin": [0, 1], "AnchorMax": [0, 1]}
-    header = header_input(key + "-header", header_shape, 20 if col else 18)
     total = tile(key + "-total", "Total", sum_shape, "", GREEN, TEAL, mutable=True)
     setup = anchored(key + "-setup", "Setup tools", FILL, children=[
-        tile(key + "-move", "Move handle", move_shape, "⋮", HEADER, INK, 20),
-        anchored(key + "-underline", "Header underline", underline, [image(key + "-underline", EDIT_OUTLINE)]),
-        tile(key + "-resize", "Resize handle", grip_shape, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13),
         structure_button(key + "-insert", "Insert before", add_shape, key),
         structure_button(key + "-delete", "Delete", delete_shape, key, delete=True),
     ])
-    children = [header, total, setup]
+    children = [heading, total, setup]
     components = [variable(key, "Sum", "bool", False)]
     if col:
+        move = tile(key + "-move", "Move handle", FILL, "⋮", HEADER, INK, 20)
+        heading["children"].insert(0, layout_item(move, MinWidth=18))
         # Publish the stored width under a stable column tag in this Canvas.
         components += [
             variable(key, "Size", "float", COLUMN_WIDTH),
+            comp(key + "-layout", "UIX.LayoutElement"),
+            comp(key + "-width-drive", "ValueCopy<float>", {
+                "Source": "$member:" + key + "-size.Value",
+                "Target": "$member:" + key + "-layout.MinWidth", "WriteBack": False,
+            }),
             comp(key + "-width", "DynamicField<float>", {
                 "VariableName": "", "TargetField": "$member:" + key + "-size.Value", "OverrideOnLink": False,
             }),
             dynamic_field(key, "string", "WidthName", key + "-width.VariableName"),
         ]
     else:
+        move_shape = rect_fields(-63, 1, -45, -1, (0, 0), (0, 1))
+        setup["children"].append(tile(key + "-move", "Move handle", move_shape, "⋮", HEADER, INK, 20))
         children.insert(0, anchored(key + "-cells", "Cells", FILL, [stack(key + "-cells", vertical=False)]))
         components += [
             comp(key + "-layout", "UIX.LayoutElement", initial={"MinHeight": ROW_HEIGHT}),
             dynamic_field(key, "float", "Size", key + "-layout.MinHeight"),
         ]
-    result = anchored(key, "Column" if col else "Row", DYNAMIC if col else FILL,
-                      components, children, dynamic=col)
+    result = anchored(key, "Column" if col else "Row", FILL, components, children)
     attach_text_binding(result, key + "-header", "Header")
     result["components"].append(dynamic_field(key, "string", "HeaderPlaceholder",
                                               key + "-header-label-text.NullContent"))
@@ -415,7 +429,88 @@ def write_rgba_png(path, size, rows):
                      chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
                      chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
-INITIAL_PANEL_SIZE = [394, 190]
+def toolbar():
+    # Only the mode buttons are uniformly sized. The title consumes all remaining width.
+    buttons = anchored("modes", "Modes", FILL, [
+        comp("modes-layout", "UIX.GridLayout", {
+            "CellSize": [80, 38], "Spacing": [8, 0], "HorizontalAlign": "Left", "VerticalAlign": "Top",
+            "ExpandWidthToFit": False, "PreserveAspectOnExpand": False,
+        }),
+    ], [
+        tile("edit", "Edit", FILL, "閲覧中", control=True, mutable=True, sprite="control-round", driven_bg=True),
+        tile("setup", "Settings", FILL, "設定", control=True, mutable=True, sprite="control-round", driven_bg=True),
+    ])
+    title = input_tile("title", "Title", FILL, "素材リスト", 23, "Left", edit_gate=True)
+    return anchored("toolbar", "Toolbar", FILL, [
+        stack("toolbar", vertical=False, Spacing=14, PaddingLeft=12, PaddingRight=12, PaddingTop=10, PaddingBottom=6),
+    ], [layout_item(title, FlexibleWidth=1), layout_item(buttons, MinWidth=168)])
+
+def table_body():
+    # Rows and columns share the same data rectangle. The column strip extends
+    # one heading above and one total below it, even when those totals are hidden.
+    data = anchored("data", "Data area", FILL, [
+        comp("data-element", "UIX.LayoutElement", initial={"MinWidth": 3 * COLUMN_WIDTH, "MinHeight": 3 * ROW_HEIGHT}),
+    ], [
+        anchored("columns", "Columns", rect_fields(0, -42, 0, 42, (0, 0), (1, 1)),
+                 [stack("columns", vertical=False)]),
+        anchored("rows", "Rows", FILL, [stack("rows", vertical=True)]),
+        tile("col-caption", "Row totals heading", rect_fields(1, 1, 70, 41, (1, 1), (1, 1)),
+             "合計", HEADER, MUTED, 16),
+        tile("row-caption", "Column totals heading", rect_fields(-43, -41, -1, -1, (0, 0), (0, 0)),
+             "合計", HEADER, MUTED, 16),
+        structure_button("last-column", "Add column at end", rect_fields(-15, 48, 15, 78, (1, 1), (1, 1)), "columns"),
+        structure_button("last-row", "Add row at end", rect_fields(-97, -15, -67, 15, (0, 0), (0, 0)), "rows"),
+    ])
+    drag = anchored("grid-pointer", "Settings drag surface", rect_fields(0, 0, 0, 4, (0, 0), (1, 1)), [
+        comp("grid-pointer-ignore", "UIX.IgnoreLayout"),
+        image("grid-pointer", [0, 0, 0, 0], True),
+        comp("grid-pointer-button", "UIX.Button", {
+            "ColorDrivers": [{"ColorDrive": None}],
+            "PassThroughHorizontalMovement": False, "PassThroughVerticalMovement": False,
+        }),
+    ])
+    layout = stack("body", vertical=False, ForceExpandHeight=False)
+    layout["initialFields"] = {"PaddingLeft": 54, "PaddingTop": 42}
+    return anchored("body", "Table body", FILL, [layout], [drag, data])
+
+def csv_panel():
+    header = anchored("csv-options", "CSV options", FILL, [
+        stack("csv-options", vertical=False, PaddingBottom=1),
+    ], [
+        layout_item(tile("csv-header", "Ignore CSV header row", FILL, "☑ 1行目を除外",
+                         control=True, mutable=True), MinWidth=248),
+    ])
+    actions = anchored("csv-actions", "CSV actions", FILL, [stack("csv-actions", vertical=False, Spacing=8)], [
+        layout_item(label("csv-status", "", MUTED, 16, FILL, "Left", True, "Status"), FlexibleWidth=1),
+        layout_item(tile("csv-apply", "Apply CSV", FILL, "プレビュー", GREEN, TEAL,
+                         control=True, mutable=True), MinWidth=168),
+    ])
+    content = anchored("csv-content", "CSV content", rect_fields(0, 5, 0, -1, (0, 0), (1, 1)), [
+        image("csv", HEADER),
+        stack("csv-content", vertical=True, PaddingLeft=12, PaddingRight=12, PaddingTop=5, PaddingBottom=4, Spacing=5),
+    ], [
+        layout_item(header, MinHeight=34),
+        layout_item(input_tile("csv-value", "CSV text", FILL, "", 18, "Left", multiline=True), FlexibleHeight=1),
+        layout_item(label("csv-preview", "", INK, 16, FILL, "Left", True, "Preview"), MinHeight=38),
+        layout_item(actions, MinHeight=38),
+    ])
+    return anchored("csv", "CSV import", FILL, children=[content])
+
+def panel():
+    footer = anchored("footer", "Settings footer", FILL, [
+        stack("footer", vertical=False, HorizontalAlign="Right", PaddingRight=12, PaddingTop=3, PaddingBottom=4),
+    ], [
+        layout_item(tile("csv-open", "Toggle CSV", FILL, "CSV取り込み", control=True, sprite="control-round"),
+                    MinWidth=138),
+    ])
+    return anchored("panel", "Panel", FILL, [stack("panel", vertical=True)], [
+        layout_item(toolbar(), MinHeight=54),
+        layout_item(table_body(), FlexibleHeight=1),
+        layout_item(footer, MinHeight=45),
+        layout_item(csv_panel(), MinHeight=220),
+    ])
+
+INITIAL_PANEL_SIZE = [54 + 3 * COLUMN_WIDTH + 12, 96 + 3 * ROW_HEIGHT + 12]
 
 CANVAS = anchored("canvas", "Canvas", FILL, [
     comp("column-widths", "DynamicVariableSpace", {"SpaceName": "Widths", "OnlyDirectBinding": True}),
@@ -441,25 +536,7 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
             image("settings-surface", SURFACE, initial_enabled=False),
         ]),
     ]),
-    input_tile("title", "Title", rect_fields(12, -48, -194, -10, (0, 1), (1, 1)), "素材リスト", 23, "Left",
-               edit_gate=True),
-    tile("edit", "Edit", rect_fields(-180, -48, -100, -10, (1, 1), (1, 1)), "閲覧中", control=True,
-         mutable=True, sprite="control-round", driven_bg=True),
-    tile("setup", "Settings", rect_fields(-92, -48, -12, -10, (1, 1), (1, 1)), "設定", control=True,
-         mutable=True, sprite="control-round", driven_bg=True),
-    anchored("columns", "Columns", FILL),
-    anchored("rows", "Rows", DYNAMIC, [stack("rows", vertical=True)], dynamic=True),
-    tile("col-caption", "Row totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
-    tile("row-caption", "Column totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
-    structure_button("last-column", "Add column at end", DYNAMIC, "columns", dynamic=True),
-    structure_button("last-row", "Add row at end", DYNAMIC, "rows", dynamic=True),
-    anchored("grid-pointer", "Settings drag surface", DYNAMIC,
-             [image("grid-pointer", [0, 0, 0, 0], True),
-              comp("grid-pointer-button", "UIX.Button", {
-                  "ColorDrivers": [{"ColorDrive": None}],
-                  "PassThroughHorizontalMovement": False,
-                  "PassThroughVerticalMovement": False,
-              })], dynamic=True),
+    panel(),
     anchored("edit-frame", "Edit mode border", FILL, [
         image("edit-frame", EDIT_OUTLINE, material="guide-material", sprite="edit-frame-sprite",
               initial_enabled=False),
@@ -471,20 +548,6 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
                     initial_enabled=False)], dynamic=True),
     tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
          sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
-    anchored("footer", "Settings footer", DYNAMIC, children=[
-        tile("csv-open", "Toggle CSV", rect_fields(-150, 3, -12, -3, (1, 0), (1, 1)),
-             "CSV取り込み", control=True, sprite="control-round"),
-    ], dynamic=True),
-    anchored("csv", "CSV import", DYNAMIC, [image("csv", HEADER)], [
-        input_tile("csv-value", "CSV text", rect_fields(12, 90, -12, -44, (0, 0), (1, 1)),
-                   "", 18, "Left", multiline=True),
-        label("csv-preview", "", INK, 16, rect_fields(12, 47, -12, 85, (0, 0), (1, 0)), "Left", True, "Preview"),
-        tile("csv-header", "Ignore CSV header row", rect_fields(12, -38, 260, -5), "☑ 1行目を除外",
-             control=True, mutable=True),
-        tile("csv-apply", "Apply CSV", rect_fields(-180, 4, -12, 42, (1, 0), (1, 0)),
-             "プレビュー", GREEN, TEAL, control=True, mutable=True),
-        label("csv-status", "", MUTED, 16, rect_fields(12, 4, -188, 42, (0, 0), (1, 0)), "Left", True),
-    ], dynamic=True),
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
@@ -506,9 +569,6 @@ TEMPLATES = node("templates", "Templates", children=[
     total_button("enable-total", "Enable total", HEADER),
     total_button("disable-total", "Disable total", GREEN, has_value=True),
 ])
-for entry in (CANVAS["children"][1], CANVAS["children"][-1]["children"][0], CELL_TEMPLATE):
-    ensure_space(entry)
-
 def dump(path, document):
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
@@ -609,7 +669,9 @@ def main():
         "CellGrab": "$slot:grab-cell", "EmptyCell": "$slot:empty-cell", "TotalGrab": "$slot:grab-total",
         "EnableTotal": "$slot:enable-total", "DisableTotal": "$slot:disable-total",
         "Columns": "$slot:columns", "Rows": "$slot:rows",
-        "Title": "$slot:title", "Footer": "$slot:footer", "CsvToggle": "$slot:csv-open", "CsvPanel": "$slot:csv",
+        "BodyLeft": "$member:body-layout.PaddingLeft", "BodyTop": "$member:body-layout.PaddingTop",
+        "DataWidth": "$member:data-element.MinWidth", "DataHeight": "$member:data-element.MinHeight",
+        "Title": "$slot:title", "Footer": "$slot:footer", "CsvPanel": "$slot:csv",
         "Grid": "$slot:grid-pointer", "LastColumn": "$slot:last-column", "LastRow": "$slot:last-row",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
         "PanelSize": "$member:panel-size.Value", "Extent": "$member:extent.Value",

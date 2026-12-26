@@ -1,4 +1,4 @@
-// Reflow the owned UIX rectangles on startup and after table operations.
+// Measure the data area. UIX layouts place the sections, headings, rows and cells.
 module TableLayout
 in CellGrab: Slot element
 in EmptyCell: Slot element
@@ -9,7 +9,10 @@ in Columns: Slot element
 in Rows: Slot element
 in Title: Slot element
 in Footer: Slot element
-in CsvToggle: Slot element
+in BodyLeft: float mutable
+in BodyTop: float mutable
+in DataWidth: float mutable
+in DataHeight: float mutable
 in CsvPanel: Slot element
 in Grid: Slot element
 in LastColumn: Slot element
@@ -32,19 +35,9 @@ where {
     local Height: float;
     local Right: float;
     local Bottom: float;
-    local X: float;
     local RowSumsVisible: bool;
     local ColumnSumsVisible: bool;
     local SizesValid: bool;
-    local Box: Slot;
-    local BoxMin: float2;
-    local BoxMax: float2;
-
-    SetBox = impulse {
-        WriteDynamicValueVariable<float2>(Box,"Table/OffsetMin",BoxMin);
-        WriteDynamicValueVariable<float2>(Box,"Table/OffsetMax",BoxMax);
-    };
-    // Rect offsets use the upper-left corner of the centered panel.
     Foot = Bottom+(if ColumnSumsVisible then 42.0 else 0.0);
     FooterY = Foot+38.0;
 
@@ -80,38 +73,12 @@ where {
         Height <- if Open then FooterY+265.0 else if Setup then FooterY+45.0 else Foot+12.0;
         PanelSize <- pack(Width+0.0,Height+0.0);
 
-        X <- FirstX;
-        switch For(Count=ChildrenCount(Columns))
-        | LoopIteration ColumnIndex |> impulse {
-            Column = GetChild(Columns,ColumnIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Column,"Table/Size").Value;
-            Box <- Column;
-            BoxMin <- pack(X+0.0,-Foot);
-            BoxMax <- pack(X+Size,-HeaderTop);
-            SetBox;
-            X <- X+Size;
-        };
-        // UIX stacks rows and cells inside the data area, excluding headers and totals.
-        Box <- Rows;
-        BoxMin <- pack(FirstX,-Bottom);
-        BoxMax <- pack(Right+0.0,-FirstY);
-        SetBox;
-
-        Box <- ColumnCaption; BoxMin <- pack(Right+1.0,-FirstY+1.0);
-        BoxMax <- pack(Right+70.0,-HeaderTop-1.0); SetBox;
-        Box <- RowCaption; BoxMin <- pack(FirstX-43.0,-Foot+1.0);
-        BoxMax <- pack(FirstX-1.0,-Bottom-1.0); SetBox;
-        If(Condition=Setup,OnTrue=impulse {
-            Box <- LastColumn; BoxMin <- pack(Right-15.0,-HeaderTop+6.0);
-            BoxMax <- pack(Right+15.0,-HeaderTop+36.0); SetBox;
-            Box <- LastRow; BoxMin <- pack(FirstX-97.0,-Bottom-15.0);
-            BoxMax <- pack(FirstX-67.0,-Bottom+15.0); SetBox;
-            Box <- Footer; BoxMin <- pack(0.0,-FooterY-44.0); BoxMax <- pack(Width+0.0,-FooterY); SetBox;
-            Box <- Grid; BoxMin <- pack(0.0,-FooterY); BoxMax <- pack(Width+0.0,-50.0); SetBox;
-        });
-        If(Condition=Open,OnTrue=impulse {
-            Box <- CsvPanel; BoxMin <- pack(0.0,-Height+5.0); BoxMax <- pack(Width+0.0,-FooterY-46.0); SetBox;
-        });
+        // The toolbar occupies the first 54 units. Leave spare width at the
+        // right for totals and the minimum panel width, without stretching columns.
+        BodyLeft <- FirstX;
+        BodyTop <- FirstY-54.0;
+        DataWidth <- Right-FirstX;
+        DataHeight <- Bottom-FirstY;
     };
     Reflow = impulse {
         Measure;
@@ -147,13 +114,12 @@ where {
     RefreshAxis = impulse {
         SetLocalTransform(Instance=AxisItem);
         SetSlotActiveSelf(FindChildByName(AxisItem,"Setup tools",false,false,1),Setup);
-        IsColumn = GetParentSlot(AxisItem) == Columns;
-        Header = FindChildByName(AxisItem,"Header",false,false,1);
-        Box <- Header;
-        BoxMin <- if IsColumn then pack(if Setup then 21.0 else 1.0,-41.0)
-            else pack(-43.0,if Setup then 17.0 else 1.0);
-        BoxMax <- pack(if Setup and IsColumn then -27.0 else -1.0,-1.0);
-        SetBox;
+        Heading = FindChildByName(AxisItem,"Heading",false,false,1);
+        Header = FindChildByName(Heading,"Header",false,false,1);
+        If(Condition=GetParentSlot(AxisItem) == Columns,OnTrue=
+            SetSlotActiveSelf(FindChildByName(Heading,"Move handle",false,false,1),Setup));
+        SetSlotActiveSelf(FindChildByName(Heading,"Resize handle",false,false,1),Setup);
+        SetSlotActiveSelf(FindChildByName(Header,"Header underline",false,false,1),Setup);
         WriteDynamicValueVariable<bool>(Header,"Table/FieldEnabled",Setup);
         WriteDynamicValueVariable<bool>(Header,"Table/ButtonEnabled",Setup);
         WriteDynamicValueVariable<bool>(Header,"Table/Interaction",Setup);
@@ -230,8 +196,6 @@ where {
         WriteDynamicValueVariable<bool>(Title,"Table/ButtonEnabled",Setup);
         WriteDynamicValueVariable<bool>(Title,"Table/Interaction",Setup);
         SetSlotActiveSelf(Footer,Setup);
-        // Older tables can retain a hidden CSV button from the former label editor.
-        SetSlotActiveSelf(CsvToggle,Setup);
         SetSlotActiveSelf(CsvPanel,Open);
         SetSlotActiveSelf(Grid,Setup);
         // Cell input sits in front of the transparent header drag surface.
