@@ -552,9 +552,9 @@ def toolbar():
         }),
     ], [
         icon_toggle("edit", "Edit", "edit-mode.Value"),
-        icon_toggle("setup", "Settings", "setup-mode.Value"),
         icon_toggle("grabbable", "Grabbable", "grab.Enabled"),
         icon_toggle("receivable", "Receivable", "grab.Receivable"),
+        icon_toggle("setup", "Settings", "setup-mode.Value"),
     ])
     title = input_tile("title", "Title", FILL, "素材リスト", 23, "Left", edit_gate=True)
     return anchored("toolbar", "Toolbar", FILL, [
