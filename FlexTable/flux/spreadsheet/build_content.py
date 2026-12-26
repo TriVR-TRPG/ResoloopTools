@@ -522,7 +522,10 @@ def main():
         "add-disc": {"kind": "texture", "source": "spreadsheet-assets/insert-disc.png"},
         "edit-frame": {"kind": "texture", "source": "spreadsheet-assets/edit-frame.png"},
     },
-                **node("item", "Spreadsheet", [comp("object-root", "ObjectRoot"), comp("grab", "Grabbable")],
+                **node("item", "Spreadsheet", [
+                           comp("object-root", "ObjectRoot"),
+                           comp("grab", "Grabbable", {"Scalable": True}),
+                       ],
                        [node("materials", "Materials", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
                             node("guide-material-slot", "Guide material", [

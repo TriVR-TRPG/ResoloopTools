@@ -42,7 +42,10 @@
     },
     {
       "key": "grab",
-      "type": "[FrooxEngine]FrooxEngine.Grabbable"
+      "type": "[FrooxEngine]FrooxEngine.Grabbable",
+      "fields": {
+        "Scalable": true
+      }
     }
   ],
   "children": [
