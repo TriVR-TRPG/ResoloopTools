@@ -15,7 +15,8 @@ where {
         and IsInfinity_Double(Parsed.Value) == false then Parsed.Value else Zero;
     ShowTotal = ReadDynamicValueVariable<bool>(Target,"Table/Sum").Value;
     ResultText = if IsInfinity_Double(Total) or IsNaN_Double(Total) then "範囲外" else ToString_Double(Total);
-    Output = if ShowTotal then ResultText else if Mode == 2 then "Σ" else "";
+    SettingsOn = Mode == 2 or Mode == 3;
+    Output = if ShowTotal then ResultText else if SettingsOn then "Σ" else "";
     WriteTotal = WriteDynamicObjectVariable<string>(Target,"Table/Total",Output);
     CellTag = ConcatenateString(GetTag(ValueRow),ConcatenateString("_",GetTag(ValueCell)));
     CellBinding = ConcatenateString("Table/CellText_",CellTag);

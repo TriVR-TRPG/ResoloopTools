@@ -10,9 +10,25 @@
       "module": "TableLayout",
       "source": "TableLayout.pg",
       "bindings": {
-        "Canvas": {
+        "CellGrab": {
           "mode": "source",
-          "target": "$slot:canvas"
+          "target": "$slot:grab-cell"
+        },
+        "EmptyCell": {
+          "mode": "source",
+          "target": "$slot:empty-cell"
+        },
+        "TotalGrab": {
+          "mode": "source",
+          "target": "$slot:grab-total"
+        },
+        "EnableTotal": {
+          "mode": "source",
+          "target": "$slot:enable-total"
+        },
+        "DisableTotal": {
+          "mode": "source",
+          "target": "$slot:disable-total"
         },
         "Columns": {
           "mode": "source",
@@ -29,6 +45,10 @@
         "Footer": {
           "mode": "source",
           "target": "$slot:footer"
+        },
+        "CsvToggle": {
+          "mode": "source",
+          "target": "$slot:csv-open"
         },
         "CsvPanel": {
           "mode": "source",
@@ -175,9 +195,9 @@
           "mode": "source",
           "target": "$component:grid-pointer-button"
         },
-        "Item": {
+        "Canvas": {
           "mode": "source",
-          "target": "$slot:item"
+          "target": "$slot:canvas"
         },
         "Logic": {
           "mode": "source",
@@ -194,6 +214,10 @@
         "Mode": {
           "mode": "source",
           "target": "$member:mode.Value"
+        },
+        "PanelSize": {
+          "mode": "source",
+          "target": "$member:panel-size.Value"
         },
         "Extent": {
           "mode": "source",
@@ -282,6 +306,10 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
+        "PressedTotal": {
+          "mode": "source",
+          "target": "$member:pressed-total.Reference"
+        },
         "Logic": {
           "mode": "source",
           "target": "$slot:logic"

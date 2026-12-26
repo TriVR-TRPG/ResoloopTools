@@ -26,17 +26,81 @@ $previousRollForward = $env:DOTNET_ROLL_FORWARD
 if ($BuildOnly -and $Apply) { throw 'Choose either -BuildOnly or -Apply.' }
 if (!$BuildOnly -and !$Port) { throw 'Specify -Port for ResoniteLink.' }
 
-function Invoke-ResoLoop([string[]]$Command) {
-    $lines = & $resoloop @Command --json
+function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
+    # ResoLoop sends structured errors to stderr, including missing checkpoint targets.
+    $lines = & $resoloop @Command --json 2>&1 | ForEach-Object { "$_" }
     $answer = $lines | Where-Object { $_ -like '{"ok":*' } | Select-Object -Last 1
     if (!$answer) { throw "No JSON result from resoloop $($Command[0])." }
     $result = $answer | ConvertFrom-Json
     if (!$result.ok) {
+        if ($AllowMissingSlot -and $result.error.code -in 'SLOT_NOT_FOUND', 'SLOT_PATH_NOT_FOUND') {
+            return $null
+        }
         $details = $result.error.context.stderr
         if ($details) { throw "$($result.error.code) $($result.error.message)`n$details" }
         throw "$($result.error.code) $($result.error.message)"
     }
     $result.data
+}
+
+function Initialize-Header($AxisItem) {
+    # Previously created rows and columns don't inherit new template bindings.
+    $header = $AxisItem.children | Where-Object name -ceq 'Header'
+    if ($header.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField') {
+        Repair-TextInput $header
+    }
+    $binding = @($AxisItem.components | Where-Object { $_.members.VariableName.value -ceq 'Table/HeaderPlaceholder' })
+    if ($binding.Count) { return }
+    $text = @(($header.children | Where-Object name -ceq 'Text').components |
+        Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')
+    if ($text.Count -ne 1 -or !$text.members.NullContent.id) {
+        throw "Could not find the header text for '$($AxisItem.id)'."
+    }
+    $null = Invoke-ResoLoop @('component', 'add', $AxisItem.id, '[FrooxEngine]FrooxEngine.DynamicField<string>',
+        '--set', 'VariableName=Table/HeaderPlaceholder', '--set', "TargetField=$($text.members.NullContent.id)",
+        '--set', 'OverrideOnLink=false')
+}
+
+function Repair-TextInput($Tile, [switch]$Cell) {
+    $face = if ($Cell) { @($Tile.children | Where-Object name -ceq 'Input') } else { $Tile }
+    $field = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField')
+    $editors = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.TextEditor')
+    $label = @(($face.children | Where-Object name -ceq 'Text').components |
+        Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')
+    $active = @($editors | Where-Object id -eq $field.members.Editor.targetId)
+    if (@($face).Count -ne 1 -or $field.Count -ne 1 -or $label.Count -ne 1 -or
+        $active.Count -ne 1 -or $active.members.Text.targetId -ne $label.id) {
+        throw "Could not verify the input and editor for '$($Tile.id)'."
+    }
+    # UIX.TextField.OnAttach adds an editor before the manifest binds our own.
+    # Keep the editor bound to the native field on each header and cell.
+    if ($editors.Count -eq 2) {
+        $extra = $editors | Where-Object id -ne $active.id
+        $links = $extra.members.PSObject.Properties | Where-Object { $_.Value.targetId }
+        if (!$links -and !$extra.members.Text.targetId) {
+            $null = Invoke-ResoLoop @('component', 'remove', $extra.id, '--yes')
+        }
+    }
+    if (!$Cell) { return }
+    if ($active.members.FinishHandling.value -ne 'NullOnEmpty') {
+        $null = Invoke-ResoLoop @('component', 'set', $active.id, 'FinishHandling', 'NullOnEmpty')
+    }
+    # Old instances have a second Grab source that bypasses TextField's null check.
+    $proxy = @($face.components | Where-Object {
+        $_.type -eq '[FrooxEngine]FrooxEngine.ValueFieldProxySource<string>' -and
+        $_.members.Field.targetId -eq $label.members.Content.id
+    })
+    if ($proxy.Count -eq 1) {
+        $binding = @($Tile.components | Where-Object {
+            $_.type -eq '[FrooxEngine]FrooxEngine.DynamicField<bool>' -and
+            $_.members.VariableName.value -ceq 'Table/ProxyEnabled' -and
+            $_.members.TargetField.targetId -eq $proxy.members.Enabled.id
+        })
+        if ($binding.Count -eq 1) {
+            $null = Invoke-ResoLoop @('component', 'remove', $binding.id, '--yes')
+            $null = Invoke-ResoLoop @('component', 'remove', $proxy.id, '--yes')
+        }
+    }
 }
 
 Push-Location -LiteralPath $PSScriptRoot
@@ -82,7 +146,11 @@ try {
     $titleLabel = $title.children[0].children[0].components | Where-Object key -eq 'title-label-text'
     if (!$titleLabel) { throw 'Missing title label in the generated definition.' }
     $titleLabel.initialFields.Content = $Name
-    $manifest = 'content/.spreadsheet-deploy.json'
+    $workDir = Join-Path (Split-Path -Parent $PSScriptRoot) '.work/FlexTable'
+    $null = New-Item -ItemType Directory -Path $workDir -Force
+    # ResoLoop resolves texture paths relative to the deployment manifest.
+    Copy-Item -LiteralPath 'content/spreadsheet-assets' -Destination $workDir -Recurse -Force
+    $manifest = Join-Path $workDir '.spreadsheet-deploy.json'
     $document | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
 
     $state = '.resoloop/state/spreadsheet.json'
@@ -94,12 +162,18 @@ try {
     $strict = Invoke-ResoLoop @('validate', $manifest, '--strict', '--brief')
     if (!$strict.valid) { throw 'The deployment definition did not pass connected validation.' }
 
+    $existing = $null
     if (Test-Path -LiteralPath $state) {
         $saved = Get-Content -LiteralPath $state -Raw | ConvertFrom-Json
         if ($saved.slots.item) {
-            $existing = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0')
-            if ($existing.name -cne $Name) { throw 'The item in the checkpoint has a different name.' }
+            $existing = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0') -AllowMissingSlot
+            if ($existing -and $existing.name -cne $Name) { throw 'The item in the checkpoint has a different name.' }
         }
+    }
+    if (!$existing) {
+        $sameName = @(Invoke-ResoLoop @('find', '--name', $Name, '--exact'))
+        if ($sameName.Count) { throw "Found '$Name' outside the deployment checkpoint. Check the target before creating a duplicate." }
+        Write-Host "No existing '$Name' found. Planning a new table."
     }
     $plan = Invoke-ResoLoop @('diff', $manifest, '--state', $state, '--brief')
     $plan.operations | Select-Object action, kind, path | Format-Table -Wrap
@@ -107,10 +181,40 @@ try {
     if (!$plan.valid) { throw 'The deployment plan is invalid.' }
     if (!$Apply) { return }
 
-    $null = Invoke-ResoLoop @('apply', $manifest, '--state', $state, '--brief')
+    $applyArgs = @('apply', $manifest, '--state', $state, '--brief')
+    $removals = @($plan.operations | Where-Object action -eq 'delete')
+    $obsolete = @(
+        "component Root/$Name/Templates/Cell/@cell-template-binding-proxyenabled",
+        "component Root/$Name/Templates/Cell/Input/@cell-template-input-face-proxy",
+        "slot Root/$Name/State/Selected header",
+        "slot Root/$Name/Canvas/Settings footer/Text",
+        "slot Root/$Name/Canvas/Settings footer/Edit label"
+    )
+    if ($plan.deletes -gt 0 -and $removals.Count -eq $plan.deletes -and !($removals | Where-Object {
+        "$($_.kind) $($_.path)" -cnotin $obsolete
+    })) {
+        $applyArgs += '--prune', '--yes'
+    }
+    $null = Invoke-ResoLoop $applyArgs
     $repeat = Invoke-ResoLoop @('apply', $manifest, '--state', $state, '--brief')
     if ($repeat.slotsCreated -or $repeat.slotsUpdated -or $repeat.componentsAdded -or $repeat.componentsUpdated) {
         throw 'The content did not stabilize after apply.'
+    }
+
+    foreach ($key in 'column-template-header', 'row-template-header') {
+        $header = Invoke-ResoLoop @('inspect', ('$slot:' + $key), '--state', $state, '--depth', '1', '--members')
+        Repair-TextInput $header
+    }
+    $template = Invoke-ResoLoop @('inspect', '$slot:cell-template', '--state', $state, '--depth', '2', '--members')
+    Repair-TextInput $template -Cell
+    $columns = Invoke-ResoLoop @('inspect', '$slot:columns', '--state', $state, '--depth', '3', '--members')
+    foreach ($column in $columns.children) { Initialize-Header $column }
+    $rows = Invoke-ResoLoop @('inspect', '$slot:rows', '--state', $state, '--depth', '5', '--members')
+    foreach ($row in $rows.children) {
+        Initialize-Header $row
+        foreach ($cell in ($row.children | Where-Object name -ceq 'Cells').children) {
+            Repair-TextInput $cell -Cell
+        }
     }
 
     # The cell template must have its input events before the table creates the first cells.

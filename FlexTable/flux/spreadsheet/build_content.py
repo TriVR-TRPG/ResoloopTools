@@ -65,7 +65,11 @@ def anchored(key, name, shape, components=(), children=(), dynamic=False):
     if dynamic:
         bindings += [dynamic_field(key, "float2", field, key + "-rect." + field)
                      for field in ("OffsetMin", "OffsetMax")]
-    return node(key, name, [rect(key, shape, dynamic), *bindings], children)
+    # Keep the Canvas centered on the item. UIX children use rects for layout.
+    transform = {
+        "position": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1],
+    }
+    return node(key, name, [rect(key, shape, dynamic), *bindings], children, **transform)
 
 FILL = rect_fields(0, 0, 0, 0, (0, 0), (1, 1))
 DYNAMIC = rect_fields(0, -10, 10, 0)
@@ -92,10 +96,25 @@ def button(key, image_key, color, keeps_focus=False):
     return comp(key + "-button", "UIX.Button",
                 {"ColorDrivers": [colors], "ClearFocusOnPress": not keeps_focus})
 
+def check_button_colors(node):
+    for part in node["components"]:
+        if part["type"] != "[FrooxEngine]FrooxEngine.UIX.Button":
+            continue
+        # Table.pg drives both mode tints. The transparent drag surface has no visible button.
+        if part["key"] in ("edit-button", "setup-button", "grid-pointer-button"):
+            continue
+        drivers = part.get("fields", {}).get("ColorDrivers", [])
+        states = ("NormalColor", "HighlightColor", "PressColor")
+        if not any(d.get("ColorDrive") and all(d.get(s) for s in states)
+                   and len({tuple(d[s]) for s in states}) == 3 for d in drivers):
+            raise ValueError(f"{part['key']} needs distinct normal, hover and press colors on a ColorDrive")
+    for child in node["children"]:
+        check_button_colors(child)
+
 def label(key, value, color=INK, size=20, shape=FILL, align="Center", mutable=False, name="Text"):
     fields = {"Size": size, "Color": color, "HorizontalAlign": align,
               "VerticalAlign": "Middle", "InteractionTarget": False, "ParseRichText": False}
-    initial = {"Content": value} if mutable else None
+    initial = {"Content": value} if mutable and value is not None else None
     if not mutable:
         fields["Content"] = value
     return anchored(key, name, shape, [comp(key + "-text", "UIX.Text", fields, initial)])
@@ -116,28 +135,30 @@ def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dyn
         appearance.setdefault("initialFields", {})["Color"] = appearance["fields"].pop("Color")
     return anchored(key, name, shape, components, [text], dynamic)
 
+def editable_text(key, value, size, shape=FILL, align="Center", *, parse_rich_text=True):
+    text = label(key + "-label", value, size=size, shape=shape, align=align, mutable=True)
+    text["components"][-1]["fields"].update(ParseRichText=parse_rich_text, AutoSizeMin=0, VerticalAutoSize=True)
+    return text
+
 def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, edit_gate=False,
-               multiline=False, value_proxy=False):
+               multiline=False, cell=False):
     text_key = key + "-label-text"
     target = "$component:" + text_key
     input_key = key + "-input-face"
     face = anchored(input_key, "Input", FILL, [
         image(key, CELL, True, driven=True),
         button(input_key, key, CELL, keeps_focus=True),
-        comp(input_key + "-editor", "TextEditor", {"Text": target}),
+        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if cell else {})}),
         comp(input_key + "-input", "UIX.TextField", {
             "Editor": "$component:" + input_key + "-editor", "__text": target,
         }),
     ], [
-        label(key + "-label", value, size=size, shape=rect_fields(7, 2, -7, -2, (0, 0), (1, 1)),
-              align=align, mutable=True)
+        editable_text(key, value, size, rect_fields(7, 2, -7, -2, (0, 0), (1, 1)), align)
     ])
     if multiline:
         face["components"].append(comp(input_key + "-mask", "UIX.Mask", {"ShowMaskGraphic": True}))
         face["children"][0]["components"][-1]["fields"]["VerticalAlign"] = "Top"
-    if value_proxy:
-        face["components"].append(comp(input_key + "-proxy", "ValueFieldProxySource<string>",
-                                       {"Field": "$member:" + text_key + ".Content"}, {"Enabled": False}))
+    if cell:
         hover_key = input_key + "-edit-hover"
         clear = [0, 0, 0, 0]
         face["children"].insert(0, anchored(hover_key, "Edit hover", FILL, [
@@ -157,20 +178,19 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
         for part in face["components"]:
             if part["key"] == input_key + "-input":
                 part["initialFields"] = {"Enabled": False}
-            elif not value_proxy and part["key"] == key + "-image":
+            elif not cell and part["key"] == key + "-image":
                 part["fields"].pop("InteractionTarget")
                 part["initialFields"]["InteractionTarget"] = False
-            elif not value_proxy and part["key"] == input_key + "-button":
+            elif not cell and part["key"] == input_key + "-button":
                 part["initialFields"] = {"Enabled": False}
         result["components"].append(dynamic_field(key, "bool", "FieldEnabled", input_key + "-input.Enabled"))
-        if not value_proxy:
+        if not cell:
             result["components"] += [
                 dynamic_field(key, "bool", "ButtonEnabled", input_key + "-button.Enabled"),
                 dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
             ]
     result["components"].append(dynamic_field(key, "string", "Text", text_key + ".Content"))
-    if value_proxy:
-        result["components"].append(dynamic_field(key, "bool", "ProxyEnabled", input_key + "-proxy.Enabled"))
+    if cell:
         result["components"].append(dynamic_field(key, "bool", "EditHoverEnabled", hover_key + "-image.Enabled"))
     return result
 
@@ -184,6 +204,98 @@ def ensure_space(parent):
         parent["components"].insert(0, comp(prefix + "-space", "DynamicVariableSpace",
                                              {"SpaceName": "Table", "OnlyDirectBinding": True}))
 
+def total_button(key, name, color, has_value=False, grab_only=False):
+    control = button(key, key, color)
+    if grab_only:
+        set_grab_colors(control)
+    control["fields"]["SendSlotEvents"] = True
+    surface = anchored(key, name, FILL, [image(key, color, True, driven=True), control])
+    if has_value:
+        attach_value_source(surface, "Table/Total")
+    surface["components"] += [
+        comp(key + "-select", "ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>", {
+            "TargetReference": "$member:pressed-total.Reference", "SetReference": "$slot:" + key,
+        }),
+        comp(key + "-press", "ButtonDynamicImpulseTrigger", {
+            "Target": "$slot:logic", "PressedTag": "Table/TotalPressed",
+        }),
+    ]
+    return surface
+
+def attach_value_source(surface, variable_name):
+    # Add the driver after node() so Table/ resolves on the owning cell or axis.
+    key = surface["slot"]["key"]
+    surface["components"] += [
+        comp(key + "-source", "ValueProxySource<string>"),
+        comp(key + "-driver", "DynamicValueVariableDriver<string>", {
+            "VariableName": variable_name, "Target": "$member:" + key + "-source.Value", "DefaultValue": "",
+        }),
+    ]
+
+def set_grab_colors(control):
+    control["fields"]["ColorDrivers"][0].update(
+        HighlightColor=[0.6, 0.94, 0.83, 0.07], PressColor=[0.6, 0.94, 0.83, 0.13])
+
+def grab_surface(key, empty=False):
+    # Canvas looks for receivers on the hit button and its ancestors, even when
+    # disabled. Keep this read-only button outside the TextField's subtree.
+    clear = [0, 0, 0, 0]
+    control = button(key, key, clear)
+    set_grab_colors(control)
+    controls = [image(key, clear, True, driven=True), control]
+    if empty:
+        return anchored(key, "Empty cell", FILL, controls)
+    surface = anchored(key, "Grab cell", FILL, controls)
+    attach_value_source(surface, "Table/Text")
+    binding = dynamic_field(key, "string", "Binding", key + "-driver.VariableName")
+    binding["fields"]["VariableName"] = "Grab/Binding"
+    surface["components"] += [comp(key + "-space", "DynamicVariableSpace",
+                                   {"SpaceName": "Grab", "OnlyDirectBinding": True}), binding]
+    return surface
+
+def header_input(key, shape, size):
+    text = editable_text(key, None, size)
+    text["components"][-1]["fields"].update(HorizontalAutoSize=True, AutoSizeMax=size)
+    target = "$component:" + key + "-label-text"
+    face = image(key, HEADER, driven=True)
+    face["initialFields"]["InteractionTarget"] = face["fields"].pop("InteractionTarget")
+    control = button(key, key, CELL, keeps_focus=True)
+    control["initialFields"] = {"Enabled": False}
+    control["fields"]["ColorDrivers"][0].update(DisabledColor=HEADER)
+    return anchored(key, "Header", shape, [
+        face, control,
+        comp(key + "-editor", "TextEditor", {"Text": target, "FinishHandling": "NullOnWhitespace"}),
+        comp(key + "-input", "UIX.TextField", {
+            "Editor": "$component:" + key + "-editor", "__text": target,
+        }, {"Enabled": False}),
+        dynamic_field(key, "bool", "FieldEnabled", key + "-input.Enabled"),
+        dynamic_field(key, "bool", "ButtonEnabled", key + "-button.Enabled"),
+        dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
+    ], [text], dynamic=True)
+
+def structure_button(key, name, shape, target, *, delete=False, dynamic=False):
+    # The target is the axis item for insert/delete, or the list for append.
+    if delete:
+        glyph, bg, fg, sprite_key = "×", RED_BG, RED, "control-round"
+        hover, press = [0.49, 0.16, 0.21, 1], [0.66, 0.20, 0.24, 1]
+    else:
+        # The disc already contains the green fill and rim. Tint both together.
+        glyph, bg, fg, sprite_key = "+", [0.68, 0.76, 0.76, 1], TEAL, "insert-disc"
+        hover, press = [1, 1, 1, 1], [0.4, 0.52, 0.5, 1]
+    result = tile(key, name, shape, glyph, bg, fg, 22, control=True, dynamic=dynamic, sprite=sprite_key)
+    control = next(part for part in result["components"] if part["key"] == key + "-button")
+    control["fields"]["SendSlotEvents"] = True
+    control["fields"]["ColorDrivers"][0].update(HighlightColor=hover, PressColor=press)
+    events = {
+        "Target": "$slot:logic",
+        "PressedData": {"Tag": "Table/Delete" if delete else "Table/Insert", "Reference": "$slot:" + target},
+    }
+    if delete:
+        events["HoverLeaveData"] = {"Tag": "Table/CancelDelete", "Reference": "$slot:" + target}
+    result["components"].append(comp(key + "-press",
+                                     "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", events))
+    return result
+
 def axis_template(axis):
     col = axis == "column"
     key = axis + "-template"
@@ -192,18 +304,24 @@ def axis_template(axis):
     grip_shape = (rect_fields(-25, -41, -1, -1, (1, 1), (1, 1)) if col
                   else rect_fields(-43, 1, -1, 15, (0, 0), (0, 0)))
     # Column helpers align to the top/bottom of the class's full column rectangle.
-    add_shape = rect_fields(-15, 6, 15, 36) if col else rect_fields(-77, -15, -47, 15)
+    add_shape = rect_fields(-15, 6, 15, 36) if col else rect_fields(-97, -15, -67, 15)
+    move_shape = (rect_fields(1, -41, 19, -1) if col
+                  else rect_fields(-63, 1, -45, -1, (0, 0), (0, 1)))
+    underline = (rect_fields(21, -41, -27, -39, (0, 1), (1, 1)) if col
+                 else rect_fields(-43, 17, -1, 19, (0, 0), (0, 0)))
     delete_shape = (rect_fields(-15, -35, 15, -5, (.5, 0), (.5, 0)) if col
                     else rect_fields(78, -15, 108, 15, (1, .5), (1, .5)))
     sum_shape = (rect_fields(1, 1, -1, 41, (0, 0), (1, 0)) if col
                  else rect_fields(1, 1, 70, -1, (1, 0), (1, 1)))
     add_shape = add_shape if col else {**add_shape, "AnchorMin": [0, 1], "AnchorMax": [0, 1]}
-    header = tile(key + "-header", "Header", header_shape, "", size=20 if col else 18, mutable=True)
+    header = header_input(key + "-header", header_shape, 20 if col else 18)
     total = tile(key + "-total", "Total", sum_shape, "", GREEN, TEAL, mutable=True)
     setup = anchored(key + "-setup", "Setup tools", FILL, children=[
+        tile(key + "-move", "Move handle", move_shape, "⋮", HEADER, INK, 20),
+        anchored(key + "-underline", "Header underline", underline, [image(key + "-underline", EDIT_OUTLINE)]),
         tile(key + "-resize", "Resize handle", grip_shape, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13),
-        tile(key + "-insert", "Insert before", add_shape, "+", [1, 1, 1, 1], TEAL, 22, sprite="insert-disc"),
-        tile(key + "-delete", "Delete", delete_shape, "×", RED_BG, RED, 22, sprite="control-round"),
+        structure_button(key + "-insert", "Insert before", add_shape, key),
+        structure_button(key + "-delete", "Delete", delete_shape, key, delete=True),
     ])
     children = [header, total, setup]
     if not col:
@@ -213,6 +331,8 @@ def axis_template(axis):
         variable(key, "Sum", "bool", False),
     ], children, dynamic=True)
     attach_text_binding(result, key + "-header", "Header")
+    result["components"].append(dynamic_field(key, "string", "HeaderPlaceholder",
+                                              key + "-header-label-text.NullContent"))
     attach_text_binding(result, key + "-total", "Total")
     return result
 
@@ -286,6 +406,12 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
         "Target": "$member:canvas-component.Size",
         "WriteBack": False,
     }),
+    # Canvas dispatches a drop before the root Grabbable releases its grabber.
+    # Clear the hit target while holding the table, but not while holding a cell value.
+    comp("block-table-drop", "ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.Grabber>", {
+        "TargetReference": "$member:grab._grabber", "Reference": None, "Invert": True,
+        "Target": "$member:canvas-component.BlockAllInteractions",
+    }),
 ], [
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
         anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")]),
@@ -303,10 +429,8 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     anchored("rows", "Rows", FILL),
     tile("col-caption", "Row totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
     tile("row-caption", "Column totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
-    tile("last-column", "Add column at end", DYNAMIC, "+", [1, 1, 1, 1], TEAL, 22,
-         dynamic=True, sprite="insert-disc"),
-    tile("last-row", "Add row at end", DYNAMIC, "+", [1, 1, 1, 1], TEAL, 22,
-         dynamic=True, sprite="insert-disc"),
+    structure_button("last-column", "Add column at end", DYNAMIC, "columns", dynamic=True),
+    structure_button("last-row", "Add row at end", DYNAMIC, "rows", dynamic=True),
     anchored("grid-pointer", "Settings drag surface", DYNAMIC,
              [image("grid-pointer", [0, 0, 0, 0], True),
               comp("grid-pointer-button", "UIX.Button", {
@@ -326,8 +450,6 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
          sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
     anchored("footer", "Settings footer", DYNAMIC, children=[
-        label("footer-help", "削除は × をダブルクリック", MUTED, 16,
-              rect_fields(12, 0, -162, 0, (0, 0), (1, 1)), "Left"),
         tile("csv-open", "Toggle CSV", rect_fields(-150, 3, -12, -3, (1, 0), (1, 1)),
              "CSV取り込み", control=True, sprite="control-round"),
     ], dynamic=True),
@@ -343,9 +465,8 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     ], dynamic=True),
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
-CANVAS["slot"]["position"] = [197, -95, 0]
-CANVAS["slot"]["managedFields"] = []
-CELL_TEMPLATE = input_tile("cell-template", "Cell", DYNAMIC, "", dynamic=True, edit_gate=True, value_proxy=True)
+CANVAS["slot"]["scale"] = [0.001] * 3
+CELL_TEMPLATE = input_tile("cell-template", "Cell", DYNAMIC, None, dynamic=True, edit_gate=True, cell=True)
 for field in ("OffsetMin", "OffsetMax"):
     suffix = field.lower()
     state_key = "cell-template-" + suffix + "-value"
@@ -367,6 +488,10 @@ CELL_TEMPLATE["children"].append(node("cell-binding-setup", "Configure cell valu
 ]))
 TEMPLATES = node("templates", "Templates", children=[
     axis_template("column"), axis_template("row"), CELL_TEMPLATE,
+    grab_surface("grab-cell"), grab_surface("empty-cell", empty=True),
+    total_button("grab-total", "Grab total", [0, 0, 0, 0], has_value=True, grab_only=True),
+    total_button("enable-total", "Enable total", HEADER),
+    total_button("disable-total", "Disable total", GREEN, has_value=True),
 ])
 for entry in (CANVAS["children"][1], CANVAS["children"][-1]["children"][0], CELL_TEMPLATE):
     ensure_space(entry)
@@ -397,7 +522,10 @@ def main():
         "add-disc": {"kind": "texture", "source": "spreadsheet-assets/insert-disc.png"},
         "edit-frame": {"kind": "texture", "source": "spreadsheet-assets/edit-frame.png"},
     },
-                **node("item", "Spreadsheet", [comp("object-root", "ObjectRoot"), comp("grab", "Grabbable")],
+                **node("item", "Spreadsheet", [
+                           comp("object-root", "ObjectRoot"),
+                           comp("grab", "Grabbable", {"Scalable": True}),
+                       ],
                        [node("materials", "Materials", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
                             node("guide-material-slot", "Guide material", [
@@ -422,6 +550,7 @@ def main():
                         ]),
                         node("logic", "Logic"), node("state", "State", [
                             comp("mode", "ValueField<int>", initial={"Value": 0}),
+                            comp("pressed-total", "ReferenceField<[FrooxEngine]FrooxEngine.Slot>"),
                             comp("extent", "ValueField<float2>", initial={"Value": [168, 48]}),
                         ], [
                           node("csv-state", "CSV state", [
@@ -458,13 +587,16 @@ def main():
                               node("stage-columns", "Columns"), node("stage-rows", "Rows"),
                           ]),
                         ]), CANVAS, TEMPLATES],
-                       parent="Root", position=[0.0, 1.82, -1.56], scale=[0.00175] * 3,
-                       managedFields=[])}
+                       parent="Root", position=[0.0, 1.82, -1.56], scale=[1, 1, 1],
+                       managedFields=["scale"])}
+    check_button_colors(document)
     dump(PROJECT / "content" / "spreadsheet.json", document)
     modules = []
     add_module(modules, "TableLayout", {
-        "Canvas": "$slot:canvas", "Columns": "$slot:columns", "Rows": "$slot:rows",
-        "Title": "$slot:title", "Footer": "$slot:footer", "CsvPanel": "$slot:csv",
+        "CellGrab": "$slot:grab-cell", "EmptyCell": "$slot:empty-cell", "TotalGrab": "$slot:grab-total",
+        "EnableTotal": "$slot:enable-total", "DisableTotal": "$slot:disable-total",
+        "Columns": "$slot:columns", "Rows": "$slot:rows",
+        "Title": "$slot:title", "Footer": "$slot:footer", "CsvToggle": "$slot:csv-open", "CsvPanel": "$slot:csv",
         "Grid": "$slot:grid-pointer", "LastColumn": "$slot:last-column", "LastRow": "$slot:last-row",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
         "PanelSize": "$member:panel-size.Value", "Extent": "$member:extent.Value",
@@ -485,8 +617,9 @@ def main():
         "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
     })
     add_module(modules, "TablePointer", {
-        "Control": "$component:grid-pointer-button", "Item": "$slot:item", "Logic": "$slot:logic",
+        "Control": "$component:grid-pointer-button", "Canvas": "$slot:canvas", "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Mode": "$member:mode.Value",
+        "PanelSize": "$member:panel-size.Value",
         "Extent": "$member:extent.Value", "Held": "$member:grid-pointer-button.IsPressed",
         "Preview": "$member:preview.Value",
         "PreviewText": "$member:preview-text.Value",
@@ -514,6 +647,7 @@ def main():
         "modules": cell_modules,
     })
     main_bindings = {
+        "PressedTotal": "$member:pressed-total.Reference",
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",
         "ColumnTemplate": "$slot:column-template", "RowTemplate": "$slot:row-template",
