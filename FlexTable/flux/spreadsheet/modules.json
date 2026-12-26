@@ -46,13 +46,13 @@
           "mode": "source",
           "target": "$member:body-layout.PaddingTop"
         },
-        "DataWidth": {
+        "BodyRight": {
           "mode": "source",
-          "target": "$member:data-element.MinWidth"
+          "target": "$member:body-layout.PaddingRight"
         },
-        "DataHeight": {
+        "BodyBottom": {
           "mode": "source",
-          "target": "$member:data-element.MinHeight"
+          "target": "$member:body-layout.PaddingBottom"
         },
         "Title": {
           "mode": "source",
@@ -85,14 +85,6 @@
         "RowCaption": {
           "mode": "source",
           "target": "$slot:row-caption"
-        },
-        "PanelSize": {
-          "mode": "source",
-          "target": "$member:panel-size.Value"
-        },
-        "Extent": {
-          "mode": "source",
-          "target": "$member:extent.Value"
         },
         "Mode": {
           "mode": "source",
@@ -231,9 +223,37 @@
           "mode": "source",
           "target": "$member:panel-size.Value"
         },
-        "Extent": {
+        "DataSize": {
           "mode": "source",
-          "target": "$member:extent.Value"
+          "target": "$member:data-size.Value"
+        },
+        "PanelMinWidth": {
+          "mode": "source",
+          "target": "$member:panel-element.MinWidth"
+        },
+        "FirstX": {
+          "mode": "source",
+          "target": "$member:body-layout.PaddingLeft"
+        },
+        "RightPadding": {
+          "mode": "source",
+          "target": "$member:body-layout.PaddingRight"
+        },
+        "TopPadding": {
+          "mode": "source",
+          "target": "$member:body-layout.PaddingTop"
+        },
+        "ToolbarHeight": {
+          "mode": "source",
+          "target": "$member:toolbar-element.PreferredHeight"
+        },
+        "MinColumnWidth": {
+          "mode": "source",
+          "target": "$member:column-template-layout.MinWidth"
+        },
+        "MinRowHeight": {
+          "mode": "source",
+          "target": "$member:row-template-layout.MinHeight"
         },
         "Held": {
           "mode": "source",

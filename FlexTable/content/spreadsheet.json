@@ -279,16 +279,6 @@
         {
           "key": "pressed-total",
           "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
-        },
-        {
-          "key": "extent",
-          "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
-          "initialFields": {
-            "Value": [
-              168,
-              48
-            ]
-          }
         }
       ],
       "children": [
@@ -517,28 +507,28 @@
           },
           "initialFields": {
             "Size": [
-              456,
-              252
+              0,
+              0
             ]
+          }
+        },
+        {
+          "key": "canvas-fit",
+          "type": "[FrooxEngine]FrooxEngine.UIX.ContentSizeFitter",
+          "fields": {
+            "HorizontalFit": "PreferredSize",
+            "VerticalFit": "PreferredSize"
           }
         },
         {
           "key": "panel-size",
-          "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
-          "initialFields": {
-            "Value": [
-              456,
-              252
-            ]
-          }
+          "type": "[FrooxEngine]FrooxEngine.ValueField<float2>"
         },
         {
-          "key": "canvas-size-drive",
-          "type": "[FrooxEngine]FrooxEngine.ValueCopy<float2>",
+          "key": "panel-size-reader",
+          "type": "[FrooxEngine]FrooxEngine.UIX.RectSizeDriver",
           "fields": {
-            "Source": "$member:panel-size.Value",
-            "Target": "$member:canvas-component.Size",
-            "WriteBack": false
+            "TargetSize": "$member:panel-size.Value"
           }
         },
         {
@@ -549,6 +539,16 @@
             "Reference": null,
             "Invert": true,
             "Target": "$member:canvas-component.BlockAllInteractions"
+          }
+        },
+        {
+          "key": "canvas-layout",
+          "type": "[FrooxEngine]FrooxEngine.UIX.OverlappingLayout",
+          "fields": {
+            "HorizontalAlign": "Left",
+            "VerticalAlign": "Top",
+            "ForceExpandWidth": true,
+            "ForceExpandHeight": true
           }
         }
       ],
@@ -613,6 +613,10 @@
                 "PreserveAspect": false,
                 "NineSliceSizing": "FixedSize"
               }
+            },
+            {
+              "key": "backdrop-ignore",
+              "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
             }
           ],
           "children": [
@@ -799,6 +803,19 @@
                 "ForceExpandWidth": true,
                 "ForceExpandHeight": false
               }
+            },
+            {
+              "key": "panel-element",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinWidth": 320,
+                "MinHeight": -1,
+                "PreferredWidth": -1,
+                "PreferredHeight": -1,
+                "FlexibleWidth": -1,
+                "FlexibleHeight": -1,
+                "UseZeroMetrics": false
+              }
             }
           ],
           "children": [
@@ -865,13 +882,13 @@
                   "key": "toolbar-element",
                   "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                   "fields": {
-                    "UseZeroMetrics": true,
-                    "MinWidth": 0,
-                    "PreferredWidth": 0,
-                    "FlexibleWidth": 0,
-                    "MinHeight": 54,
-                    "PreferredHeight": 0,
-                    "FlexibleHeight": 0
+                    "MinWidth": -1,
+                    "MinHeight": -1,
+                    "PreferredWidth": -1,
+                    "PreferredHeight": 54,
+                    "FlexibleWidth": -1,
+                    "FlexibleHeight": -1,
+                    "UseZeroMetrics": false
                   }
                 }
               ],
@@ -980,13 +997,13 @@
                       "key": "title-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": -1,
+                        "PreferredHeight": -1,
                         "FlexibleWidth": 1,
-                        "MinHeight": 0,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -1248,13 +1265,13 @@
                       "key": "modes-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 168,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 0,
-                        "MinHeight": 0,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 0
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": 168,
+                        "PreferredHeight": -1,
+                        "FlexibleWidth": -1,
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -1609,20 +1626,9 @@
                   },
                   "initialFields": {
                     "PaddingLeft": 54,
-                    "PaddingTop": 42
-                  }
-                },
-                {
-                  "key": "body-element",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                  "fields": {
-                    "UseZeroMetrics": true,
-                    "MinWidth": 0,
-                    "PreferredWidth": 0,
-                    "FlexibleWidth": 0,
-                    "MinHeight": 0,
-                    "PreferredHeight": 0,
-                    "FlexibleHeight": 1
+                    "PaddingTop": 42,
+                    "PaddingRight": 12,
+                    "PaddingBottom": 12
                   }
                 }
               ],
@@ -1749,11 +1755,24 @@
                       }
                     },
                     {
-                      "key": "data-element",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                      "initialFields": {
-                        "MinWidth": 390,
-                        "MinHeight": 144
+                      "key": "data-size",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<float2>"
+                    },
+                    {
+                      "key": "data-size-reader",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectSizeDriver",
+                      "fields": {
+                        "TargetSize": "$member:data-size.Value"
+                      }
+                    },
+                    {
+                      "key": "data-layout",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.OverlappingLayout",
+                      "fields": {
+                        "HorizontalAlign": "Left",
+                        "VerticalAlign": "Top",
+                        "ForceExpandWidth": true,
+                        "ForceExpandHeight": true
                       }
                     }
                   ],
@@ -1794,11 +1813,11 @@
                             ],
                             "OffsetMin": [
                               0,
-                              -42
+                              0
                             ],
                             "OffsetMax": [
                               0,
-                              42
+                              0
                             ]
                           }
                         },
@@ -1930,6 +1949,10 @@
                               1
                             ]
                           }
+                        },
+                        {
+                          "key": "col-caption-ignore",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
                         }
                       ],
                       "children": [
@@ -2056,6 +2079,10 @@
                               1
                             ]
                           }
+                        },
+                        {
+                          "key": "row-caption-ignore",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
                         }
                       ],
                       "children": [
@@ -2235,6 +2262,10 @@
                               "Reference": "$slot:columns"
                             }
                           }
+                        },
+                        {
+                          "key": "last-column-ignore",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
                         }
                       ],
                       "children": [
@@ -2414,6 +2445,10 @@
                               "Reference": "$slot:rows"
                             }
                           }
+                        },
+                        {
+                          "key": "last-row-ignore",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
                         }
                       ],
                       "children": [
@@ -2550,13 +2585,13 @@
                   "key": "footer-element",
                   "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                   "fields": {
-                    "UseZeroMetrics": true,
-                    "MinWidth": 0,
-                    "PreferredWidth": 0,
-                    "FlexibleWidth": 0,
-                    "MinHeight": 45,
-                    "PreferredHeight": 0,
-                    "FlexibleHeight": 0
+                    "MinWidth": -1,
+                    "MinHeight": -1,
+                    "PreferredWidth": -1,
+                    "PreferredHeight": 45,
+                    "FlexibleWidth": -1,
+                    "FlexibleHeight": -1,
+                    "UseZeroMetrics": false
                   }
                 }
               ],
@@ -2664,13 +2699,13 @@
                       "key": "csv-open-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 138,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 0,
-                        "MinHeight": 0,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 0
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": 138,
+                        "PreferredHeight": -1,
+                        "FlexibleWidth": -1,
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -2792,13 +2827,13 @@
                   "key": "csv-element",
                   "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                   "fields": {
-                    "UseZeroMetrics": true,
-                    "MinWidth": 0,
-                    "PreferredWidth": 0,
-                    "FlexibleWidth": 0,
-                    "MinHeight": 220,
-                    "PreferredHeight": 0,
-                    "FlexibleHeight": 0
+                    "MinWidth": -1,
+                    "MinHeight": -1,
+                    "PreferredWidth": -1,
+                    "PreferredHeight": 220,
+                    "FlexibleWidth": -1,
+                    "FlexibleHeight": -1,
+                    "UseZeroMetrics": false
                   }
                 }
               ],
@@ -2937,13 +2972,13 @@
                           "key": "csv-options-element",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "UseZeroMetrics": true,
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
-                            "FlexibleWidth": 0,
-                            "MinHeight": 34,
-                            "PreferredHeight": 0,
-                            "FlexibleHeight": 0
+                            "MinWidth": -1,
+                            "MinHeight": -1,
+                            "PreferredWidth": -1,
+                            "PreferredHeight": 34,
+                            "FlexibleWidth": -1,
+                            "FlexibleHeight": -1,
+                            "UseZeroMetrics": false
                           }
                         }
                       ],
@@ -3048,13 +3083,13 @@
                               "key": "csv-header-element",
                               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                               "fields": {
-                                "UseZeroMetrics": true,
-                                "MinWidth": 248,
-                                "PreferredWidth": 0,
-                                "FlexibleWidth": 0,
-                                "MinHeight": 0,
-                                "PreferredHeight": 0,
-                                "FlexibleHeight": 0
+                                "MinWidth": -1,
+                                "MinHeight": -1,
+                                "PreferredWidth": 248,
+                                "PreferredHeight": -1,
+                                "FlexibleWidth": -1,
+                                "FlexibleHeight": -1,
+                                "UseZeroMetrics": false
                               }
                             }
                           ],
@@ -3198,13 +3233,13 @@
                           "key": "csv-value-element",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "UseZeroMetrics": true,
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
-                            "FlexibleWidth": 0,
-                            "MinHeight": 0,
-                            "PreferredHeight": 0,
-                            "FlexibleHeight": 1
+                            "MinWidth": -1,
+                            "MinHeight": -1,
+                            "PreferredWidth": -1,
+                            "PreferredHeight": -1,
+                            "FlexibleWidth": -1,
+                            "FlexibleHeight": 1,
+                            "UseZeroMetrics": false
                           }
                         }
                       ],
@@ -3470,13 +3505,13 @@
                           "key": "csv-preview-element",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "UseZeroMetrics": true,
                             "MinWidth": 0,
+                            "MinHeight": 0,
                             "PreferredWidth": 0,
-                            "FlexibleWidth": 0,
-                            "MinHeight": 38,
-                            "PreferredHeight": 0,
-                            "FlexibleHeight": 0
+                            "PreferredHeight": 38,
+                            "FlexibleWidth": -1,
+                            "FlexibleHeight": -1,
+                            "UseZeroMetrics": true
                           }
                         }
                       ],
@@ -3541,13 +3576,13 @@
                           "key": "csv-actions-element",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "UseZeroMetrics": true,
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
-                            "FlexibleWidth": 0,
-                            "MinHeight": 38,
-                            "PreferredHeight": 0,
-                            "FlexibleHeight": 0
+                            "MinWidth": -1,
+                            "MinHeight": -1,
+                            "PreferredWidth": -1,
+                            "PreferredHeight": 38,
+                            "FlexibleWidth": -1,
+                            "FlexibleHeight": -1,
+                            "UseZeroMetrics": false
                           }
                         }
                       ],
@@ -3620,13 +3655,13 @@
                               "key": "csv-status-element",
                               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                               "fields": {
-                                "UseZeroMetrics": true,
                                 "MinWidth": 0,
-                                "PreferredWidth": 0,
-                                "FlexibleWidth": 1,
                                 "MinHeight": 0,
-                                "PreferredHeight": 0,
-                                "FlexibleHeight": 0
+                                "PreferredWidth": 0,
+                                "PreferredHeight": -1,
+                                "FlexibleWidth": 1,
+                                "FlexibleHeight": -1,
+                                "UseZeroMetrics": true
                               }
                             }
                           ],
@@ -3732,13 +3767,13 @@
                               "key": "csv-apply-element",
                               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                               "fields": {
-                                "UseZeroMetrics": true,
-                                "MinWidth": 168,
-                                "PreferredWidth": 0,
-                                "FlexibleWidth": 0,
-                                "MinHeight": 0,
-                                "PreferredHeight": 0,
-                                "FlexibleHeight": 0
+                                "MinWidth": -1,
+                                "MinHeight": -1,
+                                "PreferredWidth": 168,
+                                "PreferredHeight": -1,
+                                "FlexibleWidth": -1,
+                                "FlexibleHeight": -1,
+                                "UseZeroMetrics": false
                               }
                             }
                           ],
@@ -3883,6 +3918,10 @@
               "initialFields": {
                 "Enabled": false
               }
+            },
+            {
+              "key": "edit-frame-ignore",
+              "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
             }
           ],
           "children": []
@@ -3981,6 +4020,10 @@
               "identityFields": [
                 "VariableName"
               ]
+            },
+            {
+              "key": "insert-guide-ignore",
+              "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
             }
           ],
           "children": [
@@ -4147,6 +4190,10 @@
               "identityFields": [
                 "VariableName"
               ]
+            },
+            {
+              "key": "resize-guide-ignore",
+              "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
             }
           ],
           "children": [
@@ -4313,6 +4360,10 @@
               "identityFields": [
                 "VariableName"
               ]
+            },
+            {
+              "key": "resize-wash-ignore",
+              "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
             }
           ],
           "children": []
@@ -4414,6 +4465,10 @@
               "identityFields": [
                 "VariableName"
               ]
+            },
+            {
+              "key": "drag-caption-ignore",
+              "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
             }
           ],
           "children": [
@@ -4569,14 +4624,25 @@
             },
             {
               "key": "column-template-layout",
-              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement"
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinWidth": 90,
+                "MinHeight": -1,
+                "PreferredHeight": -1,
+                "FlexibleWidth": -1,
+                "FlexibleHeight": -1,
+                "UseZeroMetrics": false
+              },
+              "initialFields": {
+                "PreferredWidth": 130
+              }
             },
             {
               "key": "column-template-width-drive",
               "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>",
               "fields": {
                 "Source": "$member:column-template-size.Value",
-                "Target": "$member:column-template-layout.MinWidth",
+                "Target": "$member:column-template-layout.PreferredWidth",
                 "WriteBack": false
               }
             },
@@ -4675,11 +4741,11 @@
                     ],
                     "OffsetMin": [
                       1,
-                      -41
+                      1
                     ],
                     "OffsetMax": [
                       -1,
-                      -1
+                      41
                     ]
                   }
                 },
@@ -4757,13 +4823,13 @@
                       "key": "column-template-move-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 18,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 0,
-                        "MinHeight": 0,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 0
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": 18,
+                        "PreferredHeight": -1,
+                        "FlexibleWidth": -1,
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -5000,13 +5066,13 @@
                       "key": "column-template-header-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": -1,
+                        "PreferredHeight": -1,
                         "FlexibleWidth": 1,
-                        "MinHeight": 0,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -5202,13 +5268,13 @@
                       "key": "column-template-resize-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 24,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 0,
-                        "MinHeight": 0,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 0
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": 24,
+                        "PreferredHeight": -1,
+                        "FlexibleWidth": -1,
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -5318,11 +5384,11 @@
                     ],
                     "OffsetMin": [
                       1,
-                      1
+                      -41
                     ],
                     "OffsetMax": [
                       -1,
-                      41
+                      -1
                     ]
                   }
                 },
@@ -5492,11 +5558,11 @@
                         ],
                         "OffsetMin": [
                           -15,
-                          6
+                          48
                         ],
                         "OffsetMax": [
                           15,
-                          36
+                          78
                         ]
                       }
                     },
@@ -5671,11 +5737,11 @@
                         ],
                         "OffsetMin": [
                           -15,
-                          -35
+                          -77
                         ],
                         "OffsetMax": [
                           15,
-                          -5
+                          -47
                         ]
                       }
                     },
@@ -5888,8 +5954,16 @@
             {
               "key": "row-template-layout",
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinWidth": -1,
+                "MinHeight": 42,
+                "PreferredWidth": -1,
+                "FlexibleWidth": -1,
+                "FlexibleHeight": -1,
+                "UseZeroMetrics": false
+              },
               "initialFields": {
-                "MinHeight": 48
+                "PreferredHeight": 48
               }
             },
             {
@@ -5897,7 +5971,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
               "fields": {
                 "VariableName": "Table/Size",
-                "TargetField": "$member:row-template-layout.MinHeight",
+                "TargetField": "$member:row-template-layout.PreferredHeight",
                 "OverrideOnLink": false
               },
               "identityFields": [
@@ -6222,13 +6296,13 @@
                       "key": "row-template-header-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 0,
-                        "MinHeight": 0,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 1
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": -1,
+                        "PreferredHeight": -1,
+                        "FlexibleWidth": -1,
+                        "FlexibleHeight": 1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -6424,13 +6498,13 @@
                       "key": "row-template-resize-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "UseZeroMetrics": true,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 0,
-                        "MinHeight": 14,
-                        "PreferredHeight": 0,
-                        "FlexibleHeight": 0
+                        "MinWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredWidth": -1,
+                        "PreferredHeight": 14,
+                        "FlexibleWidth": -1,
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
                       }
                     }
                   ],
@@ -7261,14 +7335,25 @@
             },
             {
               "key": "cell-template-layout",
-              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement"
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "fields": {
+                "MinWidth": 90,
+                "MinHeight": -1,
+                "PreferredHeight": -1,
+                "FlexibleWidth": -1,
+                "FlexibleHeight": -1,
+                "UseZeroMetrics": false
+              },
+              "initialFields": {
+                "PreferredWidth": 130
+              }
             },
             {
               "key": "cell-template-width",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<float>",
               "fields": {
                 "VariableName": "",
-                "Target": "$member:cell-template-layout.MinWidth",
+                "Target": "$member:cell-template-layout.PreferredWidth",
                 "DefaultValue": 130
               }
             }

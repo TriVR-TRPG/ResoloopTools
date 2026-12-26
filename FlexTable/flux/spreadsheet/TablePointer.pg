@@ -7,7 +7,14 @@ in Columns: Slot element
 in Rows: Slot element
 in Mode: int
 in PanelSize: float2
-in Extent: float2
+in DataSize: float2
+in PanelMinWidth: float
+in FirstX: float
+in RightPadding: float
+in TopPadding: float
+in ToolbarHeight: float
+in MinColumnWidth: float
+in MinRowHeight: float
 in Held: bool
 in Preview: float4 mutable
 in PreviewText: string mutable
@@ -29,18 +36,19 @@ out CaptionBackground: colorX
 out CaptionForeground: colorX
 where {
     ButtonControl: FrooxEngine.IButton = Control->as<FrooxEngine.IButton>;
-    FirstX = 106.0;
-    TopY = 88.0;
-    FirstY = 130.0;
-    Bounds = Unpack_Float2(V=Extent);
-    Right = Bounds.X;
-    Bottom = Bounds.Y;
+    // Read the rectangles produced by UIX. These coordinates only serve hit tests and guides.
+    FirstY = ToolbarHeight+TopPadding;
+    TopY = FirstY-42.0;
+    Bounds = Unpack_Float2(V=DataSize);
+    Right = FirstX+Bounds.X;
+    Bottom = FirstY+Bounds.Y;
     store Dragging: bool;
     store Resizing: bool;
     store DragAxis: int;
     store DragSlot: Slot;
     store OriginIndex: int;
     store ResizeOffset: float;
+    store ResizeRemainder: float;
     store DropIndex: int;
     store TrailStart: float;
     store ArmedSlot: Slot;
@@ -152,7 +160,6 @@ where {
         SetCue;
     };
     Send = DynamicImpulseTriggerWithValue<int4>("Table/Structure",Logic,true,Request);
-    ResizeLayout = DynamicImpulseTrigger("Table/ResizeLayout",Logic,true);
 
     // Native buttons send the cloned row/column itself. Resolve its current position at press time.
     ClearDelete = impulse { ArmedSlot <- GetChild(Columns,-1); };
@@ -207,6 +214,8 @@ where {
                 DropIndex <- Index;
                 If(Condition=OnResizeGrip,OnTrue=impulse {
                     ResizeOffset <- At-Size;
+                    // Keep the press-time geometry stable while UIX catches up with drag events.
+                    ResizeRemainder <- (if Axis == 1 then Right+RightPadding else Panel.Y)-Size;
                     Resizing <- true;
                     SetResizeGuide;
                 },OnFalse=impulse { Dragging <- true; });
@@ -224,20 +233,17 @@ where {
                     // travels half the size change, except at the panel's minimum width.
                     Old = ReadDynamicValueVariable<float>(DragSlot,"Table/Size").Value;
                     Relative = (if Axis == 1 then Point.X else -Point.Y)-ResizeOffset;
-                    Other = if Axis == 1 then Right+120.0-Old else Panel.Y-Old;
-                    Unclamped = 2.0*Relative+Other;
-                    Desired = if Axis == 1 then ValueMax<float>(Unclamped,Relative+320.0*0.5) else Unclamped;
-                    Minimum = if Axis == 1 then 90.0 else 42.0;
+                    Unclamped = 2.0*Relative+ResizeRemainder;
+                    Desired = if Axis == 1 then ValueMax<float>(Unclamped,Relative+PanelMinWidth*0.5) else Unclamped;
+                    Minimum = if Axis == 1 then MinColumnWidth else MinRowHeight;
                     Rounded = 2.0*Cast_int_To_float(FloorToInt_Float(Desired/2.0+0.5));
                     Proposed = ValueMax<float>(Minimum,Rounded);
                     If(Condition=Proposed != Old,OnTrue=impulse {
-                        // Proposed reads the old size. Capture the guide edge before changing it.
                         CueEdge <- TrailStart+Proposed;
                         WriteDynamicValueVariable<float>(DragSlot,"Table/Size",Proposed);
                         CueKind <- if Axis == 1 then 3.0 else 4.0;
                         CueStart <- TrailStart;
                         SetCue;
-                        ResizeLayout;
                     });
                 },OnFalse=impulse {
                     Scan;

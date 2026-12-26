@@ -1,4 +1,4 @@
-// Measure the data area. UIX layouts place the sections, headings, rows and cells.
+// UIX owns the geometry. This module switches controls and reserves space for visible tools.
 module TableLayout
 in CellGrab: Slot element
 in EmptyCell: Slot element
@@ -11,80 +11,23 @@ in Title: Slot element
 in Footer: Slot element
 in BodyLeft: float mutable
 in BodyTop: float mutable
-in DataWidth: float mutable
-in DataHeight: float mutable
+in BodyRight: float mutable
+in BodyBottom: float mutable
 in CsvPanel: Slot element
 in Grid: Slot element
 in LastColumn: Slot element
 in LastRow: Slot element
 in ColumnCaption: Slot element
 in RowCaption: Slot element
-in PanelSize: float2 mutable
-in Extent: float2 mutable
 in Mode: int
 in CsvOpen: bool
 where {
     Setup = Mode == 2 or Mode == 3;
     Edit = Mode == 1 or Mode == 3;
     Open = Setup and CsvOpen;
-    HeaderTop = if Setup then 88.0 else 54.0;
-    FirstY = HeaderTop+42.0;
-    FirstX = if Setup then 106.0 else 54.0;
-
-    local Width: float;
-    local Height: float;
-    local Right: float;
-    local Bottom: float;
     local RowSumsVisible: bool;
     local ColumnSumsVisible: bool;
-    local SizesValid: bool;
-    Foot = Bottom+(if ColumnSumsVisible then 42.0 else 0.0);
-    FooterY = Foot+38.0;
 
-    Measure = impulse {
-        SizesValid <- ChildrenCount(Columns) > 0 and ChildrenCount(Rows) > 0;
-        Right <- FirstX;
-        Bottom <- FirstY;
-        RowSumsVisible <- Setup;
-        ColumnSumsVisible <- Setup;
-        switch For(Count=ChildrenCount(Columns))
-        | LoopIteration ColumnIndex |> impulse {
-            Column = GetChild(Columns,ColumnIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Column,"Table/Size");
-            SizesValid <- SizesValid and Size.FoundValue and Size.Value > 0.0;
-            Right <- Right+Size.Value;
-            If(Condition=ReadDynamicValueVariable<bool>(Column,"Table/Sum").Value,
-               OnTrue=impulse { ColumnSumsVisible <- true; });
-        };
-        switch For(Count=ChildrenCount(Rows))
-        | LoopIteration RowIndex |> impulse {
-            Row = GetChild(Rows,RowIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Row,"Table/Size");
-            SizesValid <- SizesValid and Size.FoundValue and Size.Value > 0.0;
-            Bottom <- Bottom+Size.Value;
-            If(Condition=ReadDynamicValueVariable<bool>(Row,"Table/Sum").Value,
-               OnTrue=impulse { RowSumsVisible <- true; });
-        };
-    };
-
-    ApplyLayout = impulse {
-        Extent <- pack(Right+0.0,Bottom+0.0);
-        Width <- ValueMax<float>(320.0,Right+(if Setup then 120.0 else if RowSumsVisible then 82.0 else 12.0));
-        Height <- if Open then FooterY+265.0 else if Setup then FooterY+45.0 else Foot+12.0;
-        PanelSize <- pack(Width+0.0,Height+0.0);
-
-        // The toolbar occupies the first 54 units. Leave spare width at the
-        // right for totals and the minimum panel width, without stretching columns.
-        BodyLeft <- FirstX;
-        BodyTop <- FirstY-54.0;
-        DataWidth <- Right-FirstX;
-        DataHeight <- Bottom-FirstY;
-    };
-    Reflow = impulse {
-        Measure;
-        // On load, keep the last saved size until the axis dimensions are available.
-        If(Condition=SizesValid,OnTrue=ApplyLayout);
-    };
     // Install the same read-only surfaces on saved instances and new rows.
     local AxisItem: Slot;
     local Surface: Slot;
@@ -136,15 +79,19 @@ where {
         RefreshTotalButton;
     };
     RefreshControls = impulse {
+        RowSumsVisible <- Setup;
+        ColumnSumsVisible <- Setup;
         switch For(Count=ChildrenCount(Columns))
         | LoopIteration ColumnIndex |> impulse {
             AxisItem <- GetChild(Columns,ColumnIndex.Iteration);
+            If(Condition=Enabled,OnTrue=impulse { ColumnSumsVisible <- true; });
             RefreshAxis;
         };
         switch For(Count=ChildrenCount(Rows))
         | LoopIteration RowIndex |> impulse {
             Row = GetChild(Rows,RowIndex.Iteration);
             AxisItem <- Row;
+            If(Condition=Enabled,OnTrue=impulse { RowSumsVisible <- true; });
             RefreshAxis;
             Cells = FindChildByName(Row,"Cells",false,false,1);
             switch For(Count=ChildrenCount(Cells))
@@ -204,15 +151,12 @@ where {
         SetSlotActiveSelf(LastRow,Setup);
         SetSlotActiveSelf(ColumnCaption,RowSumsVisible);
         SetSlotActiveSelf(RowCaption,ColumnSumsVisible);
+        // These are gutters for controls outside the data area. The layouts determine its size.
+        BodyLeft <- if Setup then 106.0 else 54.0;
+        BodyTop <- if Setup then 76.0 else 42.0;
+        BodyRight <- if Setup then 120.0 else if RowSumsVisible then 82.0 else 12.0;
+        BodyBottom <- if Setup then 80.0 else if ColumnSumsVisible then 54.0 else 12.0;
     };
-    FullLayout = impulse {
-        Measure;
-        If(Condition=SizesValid,OnTrue=impulse {
-            RefreshControls;
-            ApplyLayout;
-        });
-    };
-    OnStart(OnlyHost=true,Trigger=FullLayout);
-    DynamicImpulseReceiver(Tag="Table/Layout",OnTriggered=FullLayout);
-    DynamicImpulseReceiver(Tag="Table/ResizeLayout",OnTriggered=Reflow);
+    OnStart(OnlyHost=true,Trigger=RefreshControls);
+    DynamicImpulseReceiver(Tag="Table/Layout",OnTriggered=RefreshControls);
 }
