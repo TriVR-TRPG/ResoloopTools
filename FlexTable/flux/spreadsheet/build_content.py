@@ -554,7 +554,7 @@ def main():
         "CellGrab": "$slot:grab-cell", "EmptyCell": "$slot:empty-cell", "TotalGrab": "$slot:grab-total",
         "EnableTotal": "$slot:enable-total", "DisableTotal": "$slot:disable-total",
         "Canvas": "$slot:canvas", "Columns": "$slot:columns", "Rows": "$slot:rows",
-        "Title": "$slot:title", "Footer": "$slot:footer", "CsvPanel": "$slot:csv",
+        "Title": "$slot:title", "Footer": "$slot:footer", "CsvToggle": "$slot:csv-open", "CsvPanel": "$slot:csv",
         "Grid": "$slot:grid-pointer", "LastColumn": "$slot:last-column", "LastRow": "$slot:last-row",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
         "PanelSize": "$member:panel-size.Value", "Extent": "$member:extent.Value",

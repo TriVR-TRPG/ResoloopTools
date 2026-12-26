@@ -10,6 +10,7 @@ in Columns: Slot element
 in Rows: Slot element
 in Title: Slot element
 in Footer: Slot element
+in CsvToggle: Slot element
 in CsvPanel: Slot element
 in Grid: Slot element
 in LastColumn: Slot element
@@ -257,6 +258,8 @@ where {
         WriteDynamicValueVariable<bool>(Title,"Table/ButtonEnabled",Setup);
         WriteDynamicValueVariable<bool>(Title,"Table/Interaction",Setup);
         SetSlotActiveSelf(Footer,Setup);
+        // Older tables can retain a hidden CSV button from the former label editor.
+        SetSlotActiveSelf(CsvToggle,Setup);
         SetSlotActiveSelf(CsvPanel,Open);
         SetSlotActiveSelf(Grid,Setup);
         // Cell input sits in front of the transparent header drag surface.

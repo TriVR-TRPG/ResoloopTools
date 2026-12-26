@@ -50,6 +50,10 @@
           "mode": "source",
           "target": "$slot:footer"
         },
+        "CsvToggle": {
+          "mode": "source",
+          "target": "$slot:csv-open"
+        },
         "CsvPanel": {
           "mode": "source",
           "target": "$slot:csv"
