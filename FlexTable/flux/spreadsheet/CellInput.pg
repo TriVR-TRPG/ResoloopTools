@@ -4,8 +4,8 @@ in Editor: FrooxEngine.TextEditor element
 in Logic: Slot element
 in Cell: Slot element
 where {
-    Changed = DynamicImpulseTriggerWithObject<Slot>("Table/CellChanged",Logic,true,Cell);
+    // Paste also raises EditingFinished. NullOnEmpty only converts "" to null,
+    // which has the same numeric contribution, so finish needs no second pass.
     TextEditorEvents(Editor=Editor->asDrivenGlobal,
-        EditingChanged=Changed,
-        EditingFinished=Changed);
+        EditingChanged=DynamicImpulseTriggerWithObject<Slot>("Table/CellChanged",Logic,true,Cell));
 }

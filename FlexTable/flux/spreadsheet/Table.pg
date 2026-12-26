@@ -14,6 +14,8 @@ in SettingsOn: bool
 in CsvOpen: bool mutable
 in NextColumn: int mutable
 in NextRow: int mutable
+in HasRowTotals: bool
+in HasColumnTotals: bool
 where {
     local Axis: Slot;
     local AddingColumn: bool;
@@ -92,8 +94,9 @@ where {
     Placeholder = ConcatenateString("<color=#91B2B8>",ConcatenateString(Label,"</color>"));
     // Keep stable tags for cell bindings and positional slot names for the fallback.
     local FirstChanged: int;
+    local ChangedCount: int;
     RenumberAxis = impulse {
-        switch For(Count=ExistingCount-FirstChanged)
+        switch For(Count=ChangedCount)
         | LoopIteration Index |> impulse {
             Position = FirstChanged+Index.Iteration;
             Item = GetChild(Axis,Position);
@@ -104,18 +107,6 @@ where {
                 WriteDynamicObjectVariable<string>(Item,"Table/HeaderPlaceholder",Placeholder);
             });
         };
-    };
-    ConfigureCellBinding = impulse {
-        // Text belongs to one cell. Width is shared by all cells with the same column tag.
-        Setup = FindChildByName(ConfiguredCell,"Configure cell value",false,false,1);
-        CellTag = ConcatenateString(GetTag(CellRow),ConcatenateString("_",GetTag(ConfiguredCell)));
-        Binding = ConcatenateString("Table/CellText_",CellTag);
-        Failed = impulse { StageFailed <- true; };
-        SetWidthName = WriteDynamicObjectVariable<string>(Setup,"Table/WidthName",
-            ConcatenateString("Widths/",GetTag(ConfiguredCell)),
-            OnSuccess=DestroySlot(Setup,true,true),OnNotFound=Failed,OnFailed=Failed);
-        WriteDynamicObjectVariable<string>(Setup,"Table/CellBindingName",Binding,
-            OnSuccess=SetWidthName,OnNotFound=Failed,OnFailed=Failed);
     };
     CreateCell = impulse {
         CellList = FindChildByName(CellRow,"Cells",false,false,1);
@@ -128,7 +119,10 @@ where {
             SetTag(ConfiguredCell,Key);
             SetSlotName(ConfiguredCell,Key);
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
-            If(Condition=CsvStaging == false,OnTrue=ConfigureCellBinding);
+            // Table/Text stays local to the cell. Only the width depends on its column.
+            Failed = impulse { StageFailed <- true; };
+            WriteDynamicObjectVariable<string>(ConfiguredCell,"Table/WidthName",ConcatenateString("Widths/",Key),
+                OnNotFound=Failed,OnFailed=Failed);
         },OnFalse=impulse { StageFailed <- true; });
     };
     CreateAxisItem = impulse {
@@ -218,36 +212,23 @@ where {
     DynamicImpulseReceiver(Tag="Table/PublishCsv",OnTriggered=impulse {
         If(Condition=SettingsOn and CsvOpen and ChildrenCount(StageColumns) > 0 and ChildrenCount(StageRows) > 0,
           OnTrue=impulse {
-            // CSV fills the template bindings first, before the populated cells get their permanent names.
-            StageFailed <- false;
+            NextColumn <- ChildrenCount(StageColumns);
+            NextRow <- ChildrenCount(StageRows)+1;
+            DestroySlotChildren(Rows,true,true);
+            DestroySlotChildren(Columns,true,true);
+            switch For(Count=ChildrenCount(StageColumns))
+            | LoopIteration MoveColumn |> SetParent(GetChild(StageColumns,0),Columns,false);
             switch For(Count=ChildrenCount(StageRows))
-            | LoopIteration RowIndex |> impulse {
-                CellRow <- GetChild(StageRows,RowIndex.Iteration);
-                Cells = FindChildByName(CellRow,"Cells",false,false,1);
-                switch For(Count=ChildrenCount(Cells))
-                | LoopIteration CellIndex |> impulse {
-                    ConfiguredCell <- GetChild(Cells,CellIndex.Iteration);
-                    ConfigureCellBinding;
-                };
-            };
-            If(Condition=StageFailed,OnTrue=StageError,OnFalse=impulse {
-                NextColumn <- ChildrenCount(StageColumns);
-                NextRow <- ChildrenCount(StageRows)+1;
-                DestroySlotChildren(Rows,true,true);
-                DestroySlotChildren(Columns,true,true);
-                switch For(Count=ChildrenCount(StageColumns))
-                | LoopIteration MoveColumn |> SetParent(GetChild(StageColumns,0),Columns,false);
-                switch For(Count=ChildrenCount(StageRows))
-                | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
-                CsvOpen <- false;
-                DynamicImpulseTrigger("Table/CsvPublished",Logic,true);
-            });
+            | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
+            CsvOpen <- false;
+            DynamicImpulseTrigger("Table/CsvPublished",Logic,true);
         });
     });
 
     // Deletion and reordering can change sums on the other axis (including rounding).
-    RefreshOpposite = DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,
-        if AddingColumn then Rows else Columns);
+    RefreshOpposite = If(Condition=if AddingColumn then HasRowTotals else HasColumnTotals,
+        OnTrue=DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,
+            if AddingColumn then Rows else Columns));
     // x: action (1 insert, 2 delete, 3 reorder); y: axis (1 col, 2 row);
     // z: boundary for insertion; otherwise index of source. w: drop boundary.
     switch DynamicImpulseReceiverWithValue<int4>(Tag="Table/Structure")
@@ -261,10 +242,14 @@ where {
             FirstChanged <- Boundary;
             If(Condition=Operation.X == 1,OnTrue=impulse {
                 CreateAxisItem;
-                If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=RenumberAxis);
+                If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=impulse {
+                    ChangedCount <- ExistingCount-FirstChanged;
+                    RenumberAxis;
+                });
             });
             If(Condition=Operation.X == 2 and ExistingCount > 1 and IsNull<Slot>(SourceItem) == false,OnTrue=impulse {
                 DeleteAxisItem;
+                ChangedCount <- ExistingCount-FirstChanged;
                 RenumberAxis;
                 RefreshOpposite;
             });
@@ -272,6 +257,8 @@ where {
                 If(Condition=AND_Bool(Operation.W != Operation.Z,Operation.W != Operation.Z+1),OnTrue=impulse {
                     Boundary <- Operation.W;
                     FirstChanged <- ValueMin<int>(Operation.Z,Operation.W);
+                    // W is a boundary before removal, so forward moves land at W-1.
+                    ChangedCount <- (if Operation.W > Operation.Z then Operation.W else Operation.Z+1)-FirstChanged;
                     PositionItem;
                     SetSlotOrderOffset(SourceItem,TargetOrder);
                     If(Condition=AddingColumn,OnTrue=impulse { MovingIndex <- Operation.Z; CellColumn <- SourceItem; SyncColumnOrder; });

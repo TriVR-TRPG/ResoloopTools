@@ -159,10 +159,6 @@
       "module": "TablePointer",
       "source": "TablePointer.pg",
       "bindings": {
-        "Canvas": {
-          "mode": "source",
-          "target": "$slot:canvas"
-        },
         "Logic": {
           "mode": "source",
           "target": "$slot:logic"
@@ -294,6 +290,14 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
+        "HasRowTotals": {
+          "mode": "source",
+          "target": "$member:row-totals.Value"
+        },
+        "HasColumnTotals": {
+          "mode": "source",
+          "target": "$member:column-totals.Value"
+        },
         "Logic": {
           "mode": "source",
           "target": "$slot:logic"

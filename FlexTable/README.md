@@ -56,7 +56,7 @@ $config = @{
 | `flux/spreadsheet/build_content.py` | UIXのLayout、編集・設定のDVとDriver、アセット参照、テンプレート、Fluxの接続定義 |
 | `Table.pg` | 行・列・セルの生成や構造変更 |
 | `TableLayout.pg` | 設定・合計の表示に応じた余白、合計見出しとCSV欄の表示 |
-| `HandleInput.pg` | 行と列のテンプレートに配置し、移動・リサイズのボタンイベントを表に渡す |
+| `HandleInput.pg` | 行と列のテンプレートに配置し、ドラッグ中のCanvas内座標を表に渡す |
 | `TablePointer.pg` | 表全体で共有するドラッグ、リサイズ、ガイドの処理 |
 | `TableCsv.pg` | CSVプレビュー・確定 |
 | `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |

@@ -348,16 +348,28 @@ def structure_button(key, name, shape, target, *, delete=False):
                                      "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", events))
     return result
 
-def drag_handle(key, shape, glyph, size, *, resize=False):
+def drag_handle(axis, shape, glyph, size, *, resize=False):
+    key = axis + ("-resize" if resize else "-move")
     name = "Resize handle" if resize else "Move handle"
     bg, fg = (BLUE_BG, BLUE) if resize else (HEADER, INK)
     handle = tile(key, name, shape, glyph, bg, fg, size, control=True)
     control = next(part for part in handle["components"] if part["key"] == key + "-button")
     # Keep the original button pressed when dragging beyond its rectangle.
-    control["fields"].update(PassThroughHorizontalMovement=False, PassThroughVerticalMovement=False)
+    control["fields"].update(SendSlotEvents=True, PassThroughHorizontalMovement=False, PassThroughVerticalMovement=False)
+    def event(tag):
+        return {"Tag": "Table/" + tag, "Reference": "$slot:" + axis}
+
+    events = {
+        "Target": "$slot:logic",
+        "PressedData": event("ResizeBegin" if resize else "MoveBegin"),
+        "ReleasedData": event("ResizeEnd" if resize else "MoveEnd"),
+    }
     if resize:
+        events.update(HoverEnterData=event("ResizeHover"), HoverLeaveData=event("ResizeLeave"))
         control["fields"]["ColorDrivers"][0].update(
             HighlightColor=[0.15, 0.36, 0.58, 1], PressColor=[0.19, 0.46, 0.72, 1])
+    handle["components"].append(comp(key + "-events",
+        "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", events))
     return handle
 
 def axis_template(axis):
@@ -367,7 +379,7 @@ def axis_template(axis):
                     else rect_fields(-43, 1, -1, -1, (0, 0), (0, 1)))
     # Inactive grips leave the entire heading available to its persistent editor.
     header = header_input(key + "-header", 20 if col else 18)
-    grip = drag_handle(key + "-resize", FILL, "↔" if col else "↕", 16 if col else 13, resize=True)
+    grip = drag_handle(key, FILL, "↔" if col else "↕", 16 if col else 13, resize=True)
     heading = anchored(key + "-heading", "Heading", header_shape,
                        [stack(key + "-heading", vertical=not col, Spacing=2)], [
         layout_item(header, **({"FlexibleWidth": 1} if col else {"FlexibleHeight": 1})),
@@ -391,6 +403,7 @@ def axis_template(axis):
         tools.append("$slot-member:" + key + "-move.IsActive")
     components = [
         variable(key, "Sum", "bool", False),
+        dynamic_field(key, "float2", "ResizePoint", key + "-resize-button.PressPoint"),
         *mode_drivers(key + "-tools", "Settings", *tools),
         comp(key + "-show-sum", "ValueCopy<bool>", {
             "Source": sum_field, "Target": "$slot-member:" + key + "-total.IsActive", "WriteBack": False,
@@ -400,7 +413,7 @@ def axis_template(axis):
         }),
     ]
     if col:
-        move = drag_handle(key + "-move", FILL, "⋮", 20)
+        move = drag_handle(key, FILL, "⋮", 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
         # Publish the stored width under a stable column tag in this Canvas.
         components += [
@@ -417,7 +430,7 @@ def axis_template(axis):
         ]
     else:
         move_shape = rect_fields(-63, 1, -45, -1, (0, 0), (0, 1))
-        setup["children"].append(drag_handle(key + "-move", move_shape, "⋮", 20))
+        setup["children"].append(drag_handle(key, move_shape, "⋮", 20))
         # Tab navigation follows the slot tree, starting with the row heading.
         children.insert(1, anchored(key + "-cells", "Cells", FILL, [stack(key + "-cells", vertical=False)]))
         components += [
@@ -678,11 +691,8 @@ CELL_TEMPLATE["components"] += [
     comp("cell-template-width", "DynamicValueVariableDriver<float>", {
         "VariableName": "", "Target": "$member:cell-template-layout.PreferredWidth", "DefaultValue": COLUMN_WIDTH,
     }),
+    dynamic_field("cell-template", "string", "WidthName", "cell-template-width.VariableName"),
 ]
-CELL_TEMPLATE["children"].append(node("cell-binding-setup", "Configure cell value", [
-    dynamic_field("cell-binding-setup", "string", "CellBindingName", "cell-template-binding-text.VariableName"),
-    dynamic_field("cell-binding-setup", "string", "WidthName", "cell-template-width.VariableName"),
-]))
 TEMPLATES = node("templates", "Templates", children=[
     axis_template("column"), axis_template("row"), CELL_TEMPLATE,
 ])
@@ -817,7 +827,7 @@ def main():
         "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
     })
     add_module(modules, "TablePointer", {
-        "Canvas": "$slot:canvas", "Logic": "$slot:logic",
+        "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "SettingsOn": "$member:setup-mode.Value",
         "PanelSize": "$member:panel-size.Value",
         "DataSize": "$member:data-size.Value", "PanelMinWidth": "$member:panel-element.MinWidth",
@@ -864,6 +874,7 @@ def main():
         "modules": cell_modules,
     })
     main_bindings = {
+        **total_flags,
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",
         "ColumnTemplate": "$slot:column-template", "RowTemplate": "$slot:row-template",
