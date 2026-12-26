@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:tpl_hud_card_flux",
+  "worldState": "../.resoloop/state/trpg_desktop_hud.json",
+  "deployState": "../.resoloop/flux-state/desktop-hud-card.json",
+  "modules": [
+    {
+      "name": "hud_card_visual",
+      "source": "HudCardVisual.pg",
+      "module": "HudCardVisual",
+      "bindings": {
+        "LocalIsGM": {
+          "mode": "source",
+          "target": "$member:w_is_gm_vf.Value"
+        },
+        "LocalIsFocused": {
+          "mode": "source",
+          "target": "$member:st_is_focused_vf.Value"
+        },
+        "LocalCardBg": {
+          "mode": "source",
+          "target": "$member:st_card_bg_vf.Value"
+        },
+        "CardSlot": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_card"
+        },
+        "ChrId": {
+          "mode": "source",
+          "target": "$member:tc_chr_id_dv.Value"
+        },
+        "ChrName": {
+          "mode": "source",
+          "target": "$member:tc_chr_name_vf.Value"
+        },
+        "ChrHideName": {
+          "mode": "source",
+          "target": "$member:tc_chr_hide_vf.Value"
+        },
+        "ChrColor": {
+          "mode": "source",
+          "target": "$member:tc_chr_col_vf.Value"
+        },
+        "ChrTurnState": {
+          "mode": "source",
+          "target": "$member:tc_chr_turn_vf.Value"
+        },
+        "ChrHasStateColor": {
+          "mode": "source",
+          "target": "$member:tc_chr_has_sc_vf.Value"
+        },
+        "ChrStateColor": {
+          "mode": "source",
+          "target": "$member:tc_chr_sc_vf.Value"
+        },
+        "ChrEffVariantName": {
+          "mode": "source",
+          "target": "$member:tc_chr_var_vf.Value"
+        },
+        "ChrVis": {
+          "mode": "source",
+          "target": "$member:tc_chr_vis_vf.Value"
+        },
+        "ChrSlotRef": {
+          "mode": "source",
+          "target": "$member:tc_chr_slot_dv.Reference"
+        },
+        "GrpName": {
+          "mode": "source",
+          "target": "$member:tc_grp_name_vf.Value"
+        },
+        "GrpColor": {
+          "mode": "source",
+          "target": "$member:tc_grp_col_vf.Value"
+        },
+        "UserName": {
+          "mode": "source",
+          "target": "$member:tc_uname_vf.Value"
+        },
+        "HasUserIcon": {
+          "mode": "source",
+          "target": "$member:tc_uicon_has_vf.Value"
+        },
+        "WorldListRev": {
+          "mode": "source",
+          "target": "$member:w_list_rev_vf.Value"
+        },
+        "LocalRolesRev": {
+          "mode": "source",
+          "target": "$member:w_roles_rev_vf.Value"
+        },
+        "CardActive": {
+          "mode": "drive",
+          "target": "$member:tc_drv_active.Value"
+        },
+        "CardHidden": {
+          "mode": "drive",
+          "target": "$member:tc_drv_hidden.Value"
+        },
+        "FrameColor": {
+          "mode": "drive",
+          "target": "$member:tc_drv_frame_col.Value"
+        },
+        "CardBgOut": {
+          "mode": "drive",
+          "target": "$member:tc_drv_card_bg.Value"
+        },
+        "DispName": {
+          "mode": "drive",
+          "target": "$member:tc_drv_disp_name.Value"
+        },
+        "DispSub": {
+          "mode": "drive",
+          "target": "$member:tc_drv_disp_sub.Value"
+        },
+        "SubActive": {
+          "mode": "drive",
+          "target": "$member:tc_drv_sub_act.Value"
+        },
+        "DispSubColor": {
+          "mode": "drive",
+          "target": "$member:tc_drv_disp_sub_col.Value"
+        },
+        "IconInitial": {
+          "mode": "drive",
+          "target": "$member:tc_drv_icon_init.Value"
+        },
+        "TurnActive": {
+          "mode": "drive",
+          "target": "$member:tc_drv_turn_act.Value"
+        },
+        "TurnText": {
+          "mode": "drive",
+          "target": "$member:tc_drv_turn_txt.Value"
+        },
+        "TurnBg": {
+          "mode": "drive",
+          "target": "$member:tc_drv_turn_bg.Value"
+        },
+        "TurnFg": {
+          "mode": "drive",
+          "target": "$member:tc_drv_turn_fg.Value"
+        },
+        "UserRowActive": {
+          "mode": "drive",
+          "target": "$member:tc_drv_urow_act.Value"
+        },
+        "UserIconFrameActive": {
+          "mode": "drive",
+          "target": "$member:tc_drv_uicon_frm_act.Value"
+        },
+        "UserIconRawActive": {
+          "mode": "drive",
+          "target": "$member:tc_drv_uicon_raw_act.Value"
+        },
+        "UserNameText": {
+          "mode": "drive",
+          "target": "$member:tc_drv_uname_txt.Value"
+        }
+      }
+    }
+  ]
+}

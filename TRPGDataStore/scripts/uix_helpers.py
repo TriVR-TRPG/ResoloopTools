@@ -13,6 +13,7 @@ WORKSPACE_CONTAINERS = {
     "character_sheet": "CharacterSheet",
     "initiative": "InitiativeTracker",
     "token": "CharacterToken",
+    "desktop_hud": "DesktopHud",
     "tokens": "Tokens",
     "figures": "Figures",
 }

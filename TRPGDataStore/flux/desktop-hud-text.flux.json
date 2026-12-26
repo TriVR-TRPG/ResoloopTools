@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:tpl_hud_text_flux",
+  "worldState": "../.resoloop/state/trpg_desktop_hud.json",
+  "deployState": "../.resoloop/flux-state/desktop-hud-text.json",
+  "modules": [
+    {
+      "name": "hud_text_visual",
+      "source": "HudTextVisual.pg",
+      "module": "HudTextVisual",
+      "bindings": {
+        "CanView": {
+          "mode": "source",
+          "target": "$member:tt_can_view_vf.Value"
+        },
+        "StatType": {
+          "mode": "source",
+          "target": "$member:tt_type_dv.Value"
+        },
+        "StatName": {
+          "mode": "source",
+          "target": "$member:tt_name_vf.Value"
+        },
+        "ValueText": {
+          "mode": "source",
+          "target": "$member:tt_vtxt_vf.Value"
+        },
+        "IntVal": {
+          "mode": "source",
+          "target": "$member:tt_ival_vf.Value"
+        },
+        "FltVal": {
+          "mode": "source",
+          "target": "$member:tt_fval_vf.Value"
+        },
+        "BoolVal": {
+          "mode": "source",
+          "target": "$member:tt_bval_vf.Value"
+        },
+        "ColorPreset": {
+          "mode": "source",
+          "target": "$member:tt_colpre_dv.Value"
+        },
+        "SizePreset": {
+          "mode": "source",
+          "target": "$member:tt_size_dv.Value"
+        },
+        "ShowLabel": {
+          "mode": "source",
+          "target": "$member:tt_showlbl_dv.Value"
+        },
+        "TrueText": {
+          "mode": "source",
+          "target": "$member:tt_true_dv.Value"
+        },
+        "FalseText": {
+          "mode": "source",
+          "target": "$member:tt_false_dv.Value"
+        },
+        "HideEmpty": {
+          "mode": "source",
+          "target": "$member:tt_he_dv.Value"
+        },
+        "UseStateColor": {
+          "mode": "source",
+          "target": "$member:tt_usc_dv.Value"
+        },
+        "ChrHasStateColor": {
+          "mode": "source",
+          "target": "$member:tt_chr_hsc_vf.Value"
+        },
+        "ChrStateColor": {
+          "mode": "source",
+          "target": "$member:tt_chr_sc_vf.Value"
+        },
+        "RowActive": {
+          "mode": "drive",
+          "target": "$member:tt_drv_act.Value"
+        },
+        "RowHidden": {
+          "mode": "drive",
+          "target": "$member:tt_drv_hid.Value"
+        },
+        "DisplayText": {
+          "mode": "drive",
+          "target": "$member:tt_drv_txt.Value"
+        },
+        "TextColor": {
+          "mode": "drive",
+          "target": "$member:tt_drv_col.Value"
+        },
+        "RowHeight": {
+          "mode": "drive",
+          "target": "$member:tt_drv_row_h.Value"
+        },
+        "FontSize": {
+          "mode": "drive",
+          "target": "$member:tt_drv_fsz.Value"
+        }
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ Resonite 内の TRPG セッション向け汎用データ保持・同期シス�
 | `TRPGCharacterSheet` | `content/character-sheet.json` + `flux/CharacterSheetCore.pg`, `flux/FigureCapture.pg`, `flux/FigureOffsetEditor.pg`, `flux/FigureTransfer.pg`, `flux/VariantUI.pg`, `flux/IconCropEditor.pg` (`flux/character-sheet.flux.json`) | **手元キャラシ (1 キャラ専用 View)**。`TRPGCharacterPanel` の右ペイン相当（`Grabbable`・編集・ロックアイコン、アクティブアイコン表示、コマ呼び出し・HUD 切替・手番サイクルボタン、5 型ステータス、メモ、チャットパレット、差分セット＋アイコン切り抜き＋4 面図＋3D フィギュア撮影・位置調整・オーブ出力／読込対応の「外見」タブ、`DV` タブ。キャラ複製・削除は除外）を単体パネル化。ヘッダに所属グループ名・色を表示し、`キャラ選択` ピッカー（内に `自分` 自動接続ボタンを搭載）でキャラを切り替え可能。 |
 | `TRPGCharacterToken` | `content/token.json` + `flux/TokenCore.pg`, `flux/TokenShapeCollider.pg`, `flux/TokenFigureSync.pg` (`flux/token.flux.json`) | **連携コマ（アクリルスタンド風＋3Dフィギュア＆差分セット自動同期対応）**。ワールドに配置したテンプレート（`World/TRPG.Token.Template`）をパネル／手元キャラシから複製生成（配置先 `World/TRPG.Token.SpawnRoot` = `Root/TRPGTools/Tokens`）。**3 層同心円台座**（グループ色外枠リング＋透過 50% **状態リング**＋透過 50% **手番サークル**[なし:非表示(既定) / 未行動:青 / 手番:緑 / 行動済:黒]）を備え、`EffIconId` / `EffStandingId` / `EffFigureId` の ID ルーティングでアクティブな差分セットを 0-RTT 表示。4 面図立ち絵優先（任意アス比・透過シルエット形状コライダー＆絵の上端 `ShapeTopFrac` 自動検出による頭上 HUD 高さ最適化・90° スナップ・状態カラー乗算ティント）＆アイコンフォールバック・3D フィギュア自動複製同期（土台上面〜上端の円柱コライダー）・頭上 HUD（手番 `番`/`済` バッジ・主要 2 数値ゲージ・中立状態ピル・シート側 `HUD:ON/OFF` 切替）・GM/PL 限定可視性同期・HUD 真上に展開するクイック操作ポップオーバー（`⚙`、手番 4 ボタン含む）を搭載。 |
 | `TRPGInitiativeTracker` | `content/initiative.json` + `flux/InitiativeCore.pg` (`flux/initiative.flux.json`) | **イニシアチブ表 (サンプル View)**。`World/TRPG.Chr.List` を走査して指定ステータス名（既定 `イニシアチブ`）で降順ソート表示し、ラウンド／手番送りに連動して各キャラの `TRPGChr/TurnState`（未行動[青]・手番[緑]・行動済[黒]）を自動更新するトラッカー。 |
+| `TRPGDesktopHud` | `content/desktop-hud.json` + `flux/DesktopHud.pg`, `flux/HudCardVisual.pg`, `flux/HudBarVisual.pg`, `flux/HudTextVisual.pg`, `flux/HudBadgeVisual.pg` (`flux/desktop-hud*.flux.json`) | **デスクトップ画面固定 HUD ＋ ワールド設置設定パネル (View)**。デスクトップ視点（`PositionAtUser` + `RenderTransformOverride`）上に複数キャラクターの半透明 HUD カードを縦並びで常時オーバーレイ表示。設定パネルから共有の表示キャラ・キャラ別表示項目一覧・項目別カスタマイズ（バー／テキスト／バッジ・色・サイズ・ラベル表示・空/0/偽で非表示・状態カラー上書き・Bool 表示文字）を設定でき、表示位置（2×2 コーナー＋非表示、既定：左上）・全体スケール・右下操作説明パネル表示はユーザーローカル設定。非フォーカス時のカーソルホバー直接操作（F6／自由カーソル）および `Ctrl+Shift+左クリック` フォーカス操作（`空白をCtrl+左クリック` で解除）、キャラアイコン＋ユーザーアイコン/名前表示、手番サイクル＆数値 ±1 直接操作に対応。 |
 
 ## ディレクトリ構成
 
@@ -70,6 +71,7 @@ python3 scripts/gen_panel.py
 python3 scripts/gen_character_sheet.py
 python3 scripts/gen_token.py
 python3 scripts/gen_initiative.py
+python3 scripts/gen_desktop_hud.py
 
 resoloop flux check flux/StoreCore.pg --project flux
 resoloop flux check flux/VariantEvaluator.pg --project flux
@@ -85,6 +87,11 @@ resoloop flux check flux/TokenCore.pg --project flux
 resoloop flux check flux/TokenShapeCollider.pg --project flux
 resoloop flux check flux/TokenFigureSync.pg --project flux
 resoloop flux check flux/InitiativeCore.pg --project flux
+resoloop flux check flux/DesktopHud.pg --project flux
+resoloop flux check flux/HudCardVisual.pg --project flux
+resoloop flux check flux/HudBarVisual.pg --project flux
+resoloop flux check flux/HudTextVisual.pg --project flux
+resoloop flux check flux/HudBadgeVisual.pg --project flux
 
 # 2. 配置先親スロット (Root/TRPGTools/<Item>) と World/TRPG.Token.SpawnRoot を先に作成 → 各アイテムを適用
 resoloop apply content/workspace.json --brief --json
@@ -100,6 +107,7 @@ resoloop apply content/panel.json --brief --json
 resoloop apply content/character-sheet.json --brief --json
 resoloop apply content/token.json --brief --json
 resoloop apply content/initiative.json --brief --json
+resoloop apply content/desktop-hud.json --brief --json
 
 # TextField.OnAttach() 由来の重複 TextEditor をクローン前に除去
 python3 scripts/clean_text_editors.py
@@ -108,6 +116,11 @@ resoloop flux deploy-manifest flux/panel.flux.json --json
 resoloop flux deploy-manifest flux/character-sheet.flux.json --json
 resoloop flux deploy-manifest flux/token.flux.json --json
 resoloop flux deploy-manifest flux/initiative.flux.json --json
+resoloop flux deploy-manifest flux/desktop-hud-card.flux.json --json
+resoloop flux deploy-manifest flux/desktop-hud-bar.flux.json --json
+resoloop flux deploy-manifest flux/desktop-hud-text.flux.json --json
+resoloop flux deploy-manifest flux/desktop-hud-badge.flux.json --json
+resoloop flux deploy-manifest flux/desktop-hud.flux.json --json
 
 # クローン済み行も含めて最終確認
 python3 scripts/clean_text_editors.py

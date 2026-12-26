@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:tpl_hud_bar_flux",
+  "worldState": "../.resoloop/state/trpg_desktop_hud.json",
+  "deployState": "../.resoloop/flux-state/desktop-hud-bar.json",
+  "modules": [
+    {
+      "name": "hud_bar_visual",
+      "source": "HudBarVisual.pg",
+      "module": "HudBarVisual",
+      "bindings": {
+        "LocalIsFocused": {
+          "mode": "source",
+          "target": "$member:st_is_focused_vf.Value"
+        },
+        "IsFloat": {
+          "mode": "source",
+          "target": "$member:tb_isflt_dv.Value"
+        },
+        "BarColorIdx": {
+          "mode": "source",
+          "target": "$member:tb_colidx_dv.Value"
+        },
+        "ColorPreset": {
+          "mode": "source",
+          "target": "$member:tb_colpre_dv.Value"
+        },
+        "SizePreset": {
+          "mode": "source",
+          "target": "$member:tb_size_dv.Value"
+        },
+        "ShowLabel": {
+          "mode": "source",
+          "target": "$member:tb_showlbl_dv.Value"
+        },
+        "HideEmpty": {
+          "mode": "source",
+          "target": "$member:tb_he_dv.Value"
+        },
+        "UseStateColor": {
+          "mode": "source",
+          "target": "$member:tb_usc_dv.Value"
+        },
+        "ChrHasStateColor": {
+          "mode": "source",
+          "target": "$member:tb_chr_hsc_vf.Value"
+        },
+        "ChrStateColor": {
+          "mode": "source",
+          "target": "$member:tb_chr_sc_vf.Value"
+        },
+        "CanView": {
+          "mode": "source",
+          "target": "$member:tb_can_view_vf.Value"
+        },
+        "IntVal": {
+          "mode": "source",
+          "target": "$member:tb_ival_vf.Value"
+        },
+        "IntMax": {
+          "mode": "source",
+          "target": "$member:tb_imax_vf.Value"
+        },
+        "FltVal": {
+          "mode": "source",
+          "target": "$member:tb_fval_vf.Value"
+        },
+        "FltMax": {
+          "mode": "source",
+          "target": "$member:tb_fmax_vf.Value"
+        },
+        "ShowMax": {
+          "mode": "source",
+          "target": "$member:tb_smax_vf.Value"
+        },
+        "RowActive": {
+          "mode": "drive",
+          "target": "$member:tb_drv_row_act.Value"
+        },
+        "RowHidden": {
+          "mode": "drive",
+          "target": "$member:tb_drv_row_hid.Value"
+        },
+        "OpsActive": {
+          "mode": "drive",
+          "target": "$member:tb_drv_ops_act.Value"
+        },
+        "FillAnchorMax": {
+          "mode": "drive",
+          "target": "$member:tb_drv_fill_max.Value"
+        },
+        "FillColor": {
+          "mode": "drive",
+          "target": "$member:tb_drv_fill_col.Value"
+        },
+        "RowHeight": {
+          "mode": "drive",
+          "target": "$member:tb_drv_row_h.Value"
+        },
+        "LabelSize": {
+          "mode": "drive",
+          "target": "$member:tb_drv_lbl_sz.Value"
+        },
+        "ValueSize": {
+          "mode": "drive",
+          "target": "$member:tb_drv_val_sz.Value"
+        },
+        "ShowLabelOut": {
+          "mode": "drive",
+          "target": "$member:tb_drv_lbl_act.Value"
+        }
+      }
+    }
+  ]
+}

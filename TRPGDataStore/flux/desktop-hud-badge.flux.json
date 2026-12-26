@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:tpl_hud_badge_flux",
+  "worldState": "../.resoloop/state/trpg_desktop_hud.json",
+  "deployState": "../.resoloop/flux-state/desktop-hud-badge.json",
+  "modules": [
+    {
+      "name": "hud_badge_visual",
+      "source": "HudBadgeVisual.pg",
+      "module": "HudBadgeVisual",
+      "bindings": {
+        "CanView": {
+          "mode": "source",
+          "target": "$member:tbg_can_view_vf.Value"
+        },
+        "StatType": {
+          "mode": "source",
+          "target": "$member:tbg_type_dv.Value"
+        },
+        "StatName": {
+          "mode": "source",
+          "target": "$member:tbg_name_vf.Value"
+        },
+        "ValueText": {
+          "mode": "source",
+          "target": "$member:tbg_vtxt_vf.Value"
+        },
+        "IntVal": {
+          "mode": "source",
+          "target": "$member:tbg_ival_vf.Value"
+        },
+        "FltVal": {
+          "mode": "source",
+          "target": "$member:tbg_fval_vf.Value"
+        },
+        "BoolVal": {
+          "mode": "source",
+          "target": "$member:tbg_bval_vf.Value"
+        },
+        "ColorPreset": {
+          "mode": "source",
+          "target": "$member:tbg_colpre_dv.Value"
+        },
+        "SizePreset": {
+          "mode": "source",
+          "target": "$member:tbg_size_dv.Value"
+        },
+        "ShowLabel": {
+          "mode": "source",
+          "target": "$member:tbg_showlbl_dv.Value"
+        },
+        "TrueText": {
+          "mode": "source",
+          "target": "$member:tbg_true_dv.Value"
+        },
+        "FalseText": {
+          "mode": "source",
+          "target": "$member:tbg_false_dv.Value"
+        },
+        "HideEmpty": {
+          "mode": "source",
+          "target": "$member:tbg_he_dv.Value"
+        },
+        "UseStateColor": {
+          "mode": "source",
+          "target": "$member:tbg_usc_dv.Value"
+        },
+        "ChrHasStateColor": {
+          "mode": "source",
+          "target": "$member:tbg_chr_hsc_vf.Value"
+        },
+        "ChrStateColor": {
+          "mode": "source",
+          "target": "$member:tbg_chr_sc_vf.Value"
+        },
+        "BadgeActive": {
+          "mode": "drive",
+          "target": "$member:tbg_drv_act.Value"
+        },
+        "BadgeHidden": {
+          "mode": "drive",
+          "target": "$member:tbg_drv_hid.Value"
+        },
+        "DisplayText": {
+          "mode": "drive",
+          "target": "$member:tbg_drv_txt.Value"
+        },
+        "BgColor": {
+          "mode": "drive",
+          "target": "$member:tbg_drv_bg_col.Value"
+        },
+        "RowHeight": {
+          "mode": "drive",
+          "target": "$member:tbg_drv_row_h.Value"
+        },
+        "FontSize": {
+          "mode": "drive",
+          "target": "$member:tbg_drv_fsz.Value"
+        }
+      }
+    }
+  ]
+}
