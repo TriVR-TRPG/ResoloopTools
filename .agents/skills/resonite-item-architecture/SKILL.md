@@ -1,6 +1,6 @@
 ---
 name: resonite-item-architecture
-description: ResoniteアイテムのSlot階層、Component・ProtoFluxの役割、複製用テンプレートを設計・整理するときや、既存UIX部品やTextureRefEditorを再利用・移植するときに使う。
+description: ResoniteアイテムのSlot階層、Component・ProtoFluxの役割、複製用テンプレートを設計・整理する。TextureRefEditorなどのUIX部品を再利用・移植するときや、TextEditorの重複、Grab・Pasteやボタンの操作判定を調べるときにも使う。
 ---
 
 # Resoniteアイテムの構造設計と部品の再利用
@@ -24,6 +24,7 @@ description: ResoniteアイテムのSlot階層、Component・ProtoFluxの役割�
 ## UIXと複製用テンプレート
 
 - 幅や内容が変わるパネルは、セクションの `VerticalLayout`、行の `HorizontalLayout`、伸縮や最小サイズの `LayoutElement` などで構成する。各軸を親Layout、子のContentFit、固定値、Driverのどれが制御するか決める。開閉するパネルは、固定する辺と伸縮する辺を明示する。
+- 入力欄の複製、操作モードの切り替え、ボタンの反応を調べるときは、[UIXの入力と操作判定](references/ui-reuse.md#uixの入力と操作判定)を参照する。
 - 既存UIXを移すときは親のRectTransform・Layout・保存Rootを決め、入力、描画順、押下範囲、参照を保つ。`TextureRefEditor` など内部イベントを持つ部品は、配線を観察してから移す。[既存UIXの移植手順](references/ui-reuse.md)を参照する。
 - 保存時に原型を隠す場合は、**保管用の親Slotを非アクティブにし、原型自身は複製先で必要な有効状態にする。** 保管用 `GrabBlock`、編集UI、生成専用Fluxは生成物に必要な場合だけ複製範囲へ含める。[テンプレートの確認手順](references/ui-reuse.md#複製用テンプレート)を参照する。
 
