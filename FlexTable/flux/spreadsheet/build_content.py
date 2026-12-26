@@ -96,6 +96,21 @@ def button(key, image_key, color, keeps_focus=False):
     return comp(key + "-button", "UIX.Button",
                 {"ColorDrivers": [colors], "ClearFocusOnPress": not keeps_focus})
 
+def check_button_colors(node):
+    for part in node["components"]:
+        if part["type"] != "[FrooxEngine]FrooxEngine.UIX.Button":
+            continue
+        # Table.pg drives both mode tints. The transparent drag surface has no visible button.
+        if part["key"] in ("edit-button", "setup-button", "grid-pointer-button"):
+            continue
+        drivers = part.get("fields", {}).get("ColorDrivers", [])
+        states = ("NormalColor", "HighlightColor", "PressColor")
+        if not any(d.get("ColorDrive") and all(d.get(s) for s in states)
+                   and len({tuple(d[s]) for s in states}) == 3 for d in drivers):
+            raise ValueError(f"{part['key']} needs distinct normal, hover and press colors on a ColorDrive")
+    for child in node["children"]:
+        check_button_colors(child)
+
 def label(key, value, color=INK, size=20, shape=FILL, align="Center", mutable=False, name="Text"):
     fields = {"Size": size, "Color": color, "HorizontalAlign": align,
               "VerticalAlign": "Middle", "InteractionTarget": False, "ParseRichText": False}
@@ -258,6 +273,29 @@ def header_input(key, shape, size):
         dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
     ], [text], dynamic=True)
 
+def structure_button(key, name, shape, target, *, delete=False, dynamic=False):
+    # The target is the axis item for insert/delete, or the list for append.
+    if delete:
+        glyph, bg, fg, sprite_key = "×", RED_BG, RED, "control-round"
+        hover, press = [0.49, 0.16, 0.21, 1], [0.66, 0.20, 0.24, 1]
+    else:
+        # The disc already contains the green fill and rim. Tint both together.
+        glyph, bg, fg, sprite_key = "+", [0.68, 0.76, 0.76, 1], TEAL, "insert-disc"
+        hover, press = [1, 1, 1, 1], [0.4, 0.52, 0.5, 1]
+    result = tile(key, name, shape, glyph, bg, fg, 22, control=True, dynamic=dynamic, sprite=sprite_key)
+    control = next(part for part in result["components"] if part["key"] == key + "-button")
+    control["fields"]["SendSlotEvents"] = True
+    control["fields"]["ColorDrivers"][0].update(HighlightColor=hover, PressColor=press)
+    events = {
+        "Target": "$slot:logic",
+        "PressedData": {"Tag": "Table/Delete" if delete else "Table/Insert", "Reference": "$slot:" + target},
+    }
+    if delete:
+        events["HoverLeaveData"] = {"Tag": "Table/CancelDelete", "Reference": "$slot:" + target}
+    result["components"].append(comp(key + "-press",
+                                     "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", events))
+    return result
+
 def axis_template(axis):
     col = axis == "column"
     key = axis + "-template"
@@ -282,8 +320,8 @@ def axis_template(axis):
         tile(key + "-move", "Move handle", move_shape, "⋮", HEADER, INK, 20),
         anchored(key + "-underline", "Header underline", underline, [image(key + "-underline", EDIT_OUTLINE)]),
         tile(key + "-resize", "Resize handle", grip_shape, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13),
-        tile(key + "-insert", "Insert before", add_shape, "+", [1, 1, 1, 1], TEAL, 22, sprite="insert-disc"),
-        tile(key + "-delete", "Delete", delete_shape, "×", RED_BG, RED, 22, sprite="control-round"),
+        structure_button(key + "-insert", "Insert before", add_shape, key),
+        structure_button(key + "-delete", "Delete", delete_shape, key, delete=True),
     ])
     children = [header, total, setup]
     if not col:
@@ -391,10 +429,8 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     anchored("rows", "Rows", FILL),
     tile("col-caption", "Row totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
     tile("row-caption", "Column totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
-    tile("last-column", "Add column at end", DYNAMIC, "+", [1, 1, 1, 1], TEAL, 22,
-         dynamic=True, sprite="insert-disc"),
-    tile("last-row", "Add row at end", DYNAMIC, "+", [1, 1, 1, 1], TEAL, 22,
-         dynamic=True, sprite="insert-disc"),
+    structure_button("last-column", "Add column at end", DYNAMIC, "columns", dynamic=True),
+    structure_button("last-row", "Add row at end", DYNAMIC, "rows", dynamic=True),
     anchored("grid-pointer", "Settings drag surface", DYNAMIC,
              [image("grid-pointer", [0, 0, 0, 0], True),
               comp("grid-pointer-button", "UIX.Button", {
@@ -551,6 +587,7 @@ def main():
                         ]), CANVAS, TEMPLATES],
                        parent="Root", position=[0.0, 1.82, -1.56], scale=[0.00175] * 3,
                        managedFields=[])}
+    check_button_colors(document)
     dump(PROJECT / "content" / "spreadsheet.json", document)
     modules = []
     add_module(modules, "TableLayout", {
