@@ -146,7 +146,9 @@ where {
     SetResizeGuide = impulse {
         DragAxis <- Axis;
         TrailStart <- Start;
-        Header = ReadDynamicObjectVariable<string>(GetChild(List,Index),"Table/Header").Value;
+        ItemSlot = GetChild(List,Index);
+        Label = ReadDynamicObjectVariable<string>(ItemSlot,"Table/Header").Value;
+        Header = if StringLength(Label) > 0 then Label else GetSlotName(ItemSlot);
         CaptionValue <- ConcatenateString(Header,if Axis == 1 then "列の幅" else "行目の高さ");
         WriteCaption;
         CueKind <- if Axis == 1 then 3.0 else 4.0;
@@ -229,7 +231,8 @@ where {
                     Scan;
                     DropIndex <- Gap;
                     If(Condition=Gap != OriginIndex and Gap != OriginIndex+1,OnTrue=impulse {
-                        Header = ReadDynamicObjectVariable<string>(DragSlot,"Table/Header").Value;
+                        Label = ReadDynamicObjectVariable<string>(DragSlot,"Table/Header").Value;
+                        Header = if StringLength(Label) > 0 then Label else GetSlotName(DragSlot);
                         CaptionValue <- ConcatenateString(Header,if Axis == 1 then "列をここへ" else "行目をここへ");
                         WriteCaption;
                         CueKind <- if Axis == 1 then 1.0 else 2.0;

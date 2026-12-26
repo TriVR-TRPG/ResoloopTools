@@ -21,6 +21,9 @@ in CsvButton: FrooxEngine.UIX.Button element
 in FooterHelp: Slot element
 in CsvToggle: Slot element
 in LabelBar: Slot element
+in LabelTile: Slot element
+in LabelEditor: FrooxEngine.TextEditor element
+in LabelPlaceholder: string mutable
 in LabelSelection: Slot mutable
 in LabelTarget: string mutable
 in LabelInput: string mutable
@@ -63,6 +66,7 @@ where {
     CsvControl: FrooxEngine.IButton = CsvButton->as<FrooxEngine.IButton>;
     SaveControl: FrooxEngine.IButton = LabelSave->as<FrooxEngine.IButton>;
     CancelControl: FrooxEngine.IButton = LabelCancel->as<FrooxEngine.IButton>;
+    LabelFocus: FrooxEngine.IFocusable = LabelEditor->as<FrooxEngine.IFocusable>;
 
     local Axis: Slot;
     local AddingColumn: bool;
@@ -131,9 +135,9 @@ where {
             BuildLabel;
             If(Condition=GetSlotName(Item) != Label,OnTrue=SetSlotName(Item,Label));
             Custom = ReadDynamicObjectVariable<string>(Item,"Table/CustomLabel").Value;
-            Display = if StringLength(Custom) > 0 then Custom else Label;
-            If(Condition=ReadDynamicObjectVariable<string>(Item,"Table/Header").Value != Display,
-                OnTrue=WriteDynamicObjectVariable<string>(Item,"Table/Header",Display));
+            WriteDynamicObjectVariable<string>(Item,"Table/HeaderPlaceholder",Label);
+            WriteDynamicObjectVariable<string>(Item,"Table/Header",
+                if StringLength(Custom) > 0 then Custom else NullString());
         };
     };
     ConfigureCellBinding = impulse {
@@ -175,7 +179,8 @@ where {
             SetTag(NewItem,Label);
             SetSlotName(NewItem,Label);
             SetSlotOrderOffset(NewItem,TargetOrder);
-            WriteDynamicObjectVariable<string>(NewItem,"Table/Header",Label);
+            WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Label);
+            WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
                 If(Condition=CsvStaging == false,OnTrue=impulse { NextColumn <- NextColumn+1; });
                 CellColumn <- NewItem;
@@ -220,44 +225,58 @@ where {
         DynamicImpulseTrigger("Table/CsvStageFailed",Logic,true);
     };
 
-    // One shared editor leaves the header hit area available for drags and resizing.
+    // Only the clicked header hosts the editor. Release it before deleting or moving axes.
     CloseLabel = impulse {
+        LabelSelection <- GetChild(Columns,-1);
+        If(Condition=HasLocalFocus(LabelFocus),OnTrue=DefocusFocusable(LabelFocus));
         SetSlotActiveSelf(LabelBar,false);
+        If(Condition=GetParentSlot(LabelTile) != LabelBar,OnTrue=impulse {
+            SetParent(LabelTile,LabelBar,false);
+            SetLocalTransform(Instance=LabelTile);
+        });
         SetSlotActiveSelf(FooterHelp,true);
         SetSlotActiveSelf(CsvToggle,true);
-        LabelSelection <- GetChild(Columns,-1);
-        LabelInput <- "";
+        LabelInput <- NullString();
     };
     switch DynamicImpulseReceiverWithValue<int2>(Tag="Table/SelectLabel")
     | OnTriggered Request |> impulse {
         Selection = Unpack_Int2(Request.Value);
         IsColumn = Selection.X == 1;
         Selected = GetChild(if IsColumn then Columns else Rows,Selection.Y);
-        If(Condition=SettingsOn and IsNull<Slot>(Selected) == false,OnTrue=impulse {
+        Header = FindChildByName(Selected,"Header",false,false,1);
+        If(Condition=SettingsOn and IsNull<Slot>(Header) == false,OnTrue=impulse {
             LabelSelection <- Selected;
             Custom = ReadDynamicObjectVariable<string>(Selected,"Table/CustomLabel").Value;
-            LabelInput <- if StringLength(Custom) > 0 then Custom else "";
+            LabelPlaceholder <- GetSlotName(Selected);
+            LabelInput <- if StringLength(Custom) > 0 then Custom else NullString();
             LabelTarget <- ConcatenateString(GetSlotName(Selected),if IsColumn then "列\n空欄で自動" else "行目\n空欄で自動");
+            SetParent(LabelTile,Header,false);
+            SetLocalTransform(Instance=LabelTile);
+            SetSlotOrderOffset(LabelTile,Cast_int_To_long(1));
             SetSlotActiveSelf(FooterHelp,false);
             SetSlotActiveSelf(CsvToggle,false);
             SetSlotActiveSelf(LabelBar,true);
+            FocusFocusable(LabelFocus);
         });
     };
     local SavedLabel: string;
     UpdateHeader = impulse {
         WriteDynamicObjectVariable<string>(LabelSelection,"Table/Header",
-            if StringLength(SavedLabel) > 0 then SavedLabel else GetSlotName(LabelSelection));
+            if StringLength(SavedLabel) > 0 then SavedLabel else NullString());
         CloseLabel;
     };
     SaveLabel = impulse {
         Parent = GetParentSlot(LabelSelection);
         If(Condition=SettingsOn and (Parent == Columns or Parent == Rows),OnTrue=impulse {
-            SavedLabel <- TrimString(ReplaceSubstring(ReplaceSubstring(LabelInput,"\r"," "),"\n"," "));
+            SavedLabel <- if StringLength(LabelInput) > 0
+                then TrimString(ReplaceSubstring(ReplaceSubstring(LabelInput,"\r"," "),"\n"," ")) else "";
             WriteOrCreateDynamicObjectVariable<string>(Target=LabelSelection,Path="Table/CustomLabel",
                 CreateDirectlyOnTarget=true,CreateNonPersistent=false,Value=SavedLabel,
                 OnCreated=UpdateHeader,OnWritten=UpdateHeader);
         });
     };
+    TextEditorEvents(Editor=LabelEditor->asDrivenGlobal,
+        EditingFinished=SaveLabel,SubmitPressed=SaveLabel);
     // Shared writes run only on the initiating input user's event.
     ButtonEvents(Button=SaveControl->asDrivenGlobal,Pressed=SaveLabel);
     ButtonEvents(Button=CancelControl->asDrivenGlobal,Pressed=CloseLabel);

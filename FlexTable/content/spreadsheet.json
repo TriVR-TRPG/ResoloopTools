@@ -2966,7 +2966,7 @@
                     "VerticalAlign": "Middle",
                     "InteractionTarget": false,
                     "ParseRichText": false,
-                    "Content": "見出しを押してラベル編集\n削除は × をダブルクリック"
+                    "Content": "見出しを押して直接編集\n削除は × をダブルクリック"
                   }
                 }
               ],
@@ -3217,15 +3217,15 @@
                           0
                         ],
                         "AnchorMax": [
-                          0,
+                          1,
                           1
                         ],
                         "OffsetMin": [
-                          8,
+                          12,
                           0
                         ],
                         "OffsetMax": [
-                          92,
+                          -144,
                           0
                         ]
                       }
@@ -3234,14 +3234,14 @@
                       "key": "label-target-text",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
-                        "Size": 14,
+                        "Size": 15,
                         "Color": [
                           0.6,
                           0.94,
                           0.83,
                           1
                         ],
-                        "HorizontalAlign": "Center",
+                        "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
                         "ParseRichText": false
@@ -3288,12 +3288,12 @@
                           1
                         ],
                         "OffsetMin": [
-                          96,
-                          3
+                          0,
+                          0
                         ],
                         "OffsetMax": [
-                          -144,
-                          -3
+                          0,
+                          0
                         ]
                       }
                     },
@@ -3411,7 +3411,8 @@
                           "key": "label-value-input-face-editor",
                           "type": "[FrooxEngine]FrooxEngine.TextEditor",
                           "fields": {
-                            "Text": "$component:label-value-label-text"
+                            "Text": "$component:label-value-label-text",
+                            "FinishHandling": "NullOnEmpty"
                           }
                         },
                         {
@@ -3479,13 +3480,14 @@
                                   0.96,
                                   1
                                 ],
-                                "HorizontalAlign": "Left",
+                                "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "InteractionTarget": false,
-                                "ParseRichText": false
-                              },
-                              "initialFields": {
-                                "Content": ""
+                                "ParseRichText": false,
+                                "HorizontalAutoSize": true,
+                                "VerticalAutoSize": true,
+                                "AutoSizeMin": 6,
+                                "AutoSizeMax": 18
                               }
                             }
                           ],
@@ -3591,7 +3593,7 @@
                             ]
                           }
                         ],
-                        "ClearFocusOnPress": true
+                        "ClearFocusOnPress": false
                       }
                     }
                   ],
@@ -3759,7 +3761,7 @@
                             ]
                           }
                         ],
-                        "ClearFocusOnPress": true
+                        "ClearFocusOnPress": false
                       }
                     }
                   ],
@@ -4775,6 +4777,18 @@
               ]
             },
             {
+              "key": "column-template-binding-headerplaceholder",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+              "fields": {
+                "VariableName": "Table/HeaderPlaceholder",
+                "TargetField": "$member:column-template-header-label-text.NullContent",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
               "key": "column-template-binding-total",
               "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
               "fields": {
@@ -4910,9 +4924,6 @@
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6,
                         "AutoSizeMax": 20
-                      },
-                      "initialFields": {
-                        "Content": ""
                       }
                     }
                   ],
@@ -5592,6 +5603,18 @@
               ]
             },
             {
+              "key": "row-template-binding-headerplaceholder",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+              "fields": {
+                "VariableName": "Table/HeaderPlaceholder",
+                "TargetField": "$member:row-template-header-label-text.NullContent",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
               "key": "row-template-binding-total",
               "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
               "fields": {
@@ -5774,9 +5797,6 @@
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 6,
                         "AutoSizeMax": 18
-                      },
-                      "initialFields": {
-                        "Content": ""
                       }
                     }
                   ],

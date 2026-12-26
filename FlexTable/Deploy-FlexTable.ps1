@@ -43,6 +43,21 @@ function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
     $result.data
 }
 
+function Initialize-HeaderPlaceholder($AxisItem) {
+    # Previously created rows and columns don't inherit new template bindings.
+    $binding = @($AxisItem.components | Where-Object { $_.members.VariableName.value -ceq 'Table/HeaderPlaceholder' })
+    if ($binding.Count) { return }
+    $header = $AxisItem.children | Where-Object name -ceq 'Header'
+    $text = @(($header.children | Where-Object name -ceq 'Text').components |
+        Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')
+    if ($text.Count -ne 1 -or !$text.members.NullContent.id) {
+        throw "Could not find the header text for '$($AxisItem.id)'."
+    }
+    $null = Invoke-ResoLoop @('component', 'add', $AxisItem.id, '[FrooxEngine]FrooxEngine.DynamicField<string>',
+        '--set', 'VariableName=Table/HeaderPlaceholder', '--set', "TargetField=$($text.members.NullContent.id)",
+        '--set', 'OverrideOnLink=false')
+}
+
 function Repair-TextInput($Tile, [switch]$Cell) {
     $face = @($Tile.children | Where-Object name -ceq 'Input')
     $field = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField')
@@ -182,8 +197,11 @@ try {
     Repair-TextInput $labelInput
     $template = Invoke-ResoLoop @('inspect', '$slot:cell-template', '--state', $state, '--depth', '2', '--members')
     Repair-TextInput $template -Cell
+    $columns = Invoke-ResoLoop @('inspect', '$slot:columns', '--state', $state, '--depth', '3', '--members')
+    foreach ($column in $columns.children) { Initialize-HeaderPlaceholder $column }
     $rows = Invoke-ResoLoop @('inspect', '$slot:rows', '--state', $state, '--depth', '5', '--members')
     foreach ($row in $rows.children) {
+        Initialize-HeaderPlaceholder $row
         foreach ($cell in ($row.children | Where-Object name -ceq 'Cells').children) {
             Repair-TextInput $cell -Cell
         }

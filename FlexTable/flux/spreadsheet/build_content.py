@@ -106,11 +106,11 @@ def label(key, value, color=INK, size=20, shape=FILL, align="Center", mutable=Fa
 
 def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dynamic=False,
          mutable=False, sprite=None, material=None, enabled=None,
-         driven_bg=False, driven_fg=False):
+         driven_bg=False, driven_fg=False, keeps_focus=False):
     components = [image(key, bg, control, material=material, initial_enabled=enabled,
                         driven=control or driven_bg, sprite=sprite)]
     if control:
-        action = button(key, key, bg)
+        action = button(key, key, bg, keeps_focus=keeps_focus)
         if driven_bg:
             action["fields"]["ColorDrivers"] = [{"ColorDrive": None}]
         components.append(action)
@@ -121,14 +121,14 @@ def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dyn
     return anchored(key, name, shape, components, [text], dynamic)
 
 def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, edit_gate=False,
-               multiline=False, cell=False):
+               multiline=False, cell=False, header=False):
     text_key = key + "-label-text"
     target = "$component:" + text_key
     input_key = key + "-input-face"
     face = anchored(input_key, "Input", FILL, [
         image(key, CELL, True, driven=True),
         button(input_key, key, CELL, keeps_focus=True),
-        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if cell else {})}),
+        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if cell or header else {})}),
         comp(input_key + "-input", "UIX.TextField", {
             "Editor": "$component:" + input_key + "-editor", "__text": target,
         }),
@@ -136,6 +136,9 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
         label(key + "-label", value, size=size, shape=rect_fields(7, 2, -7, -2, (0, 0), (1, 1)),
               align=align, mutable=True)
     ])
+    if header:
+        face["children"][0]["components"][-1]["fields"].update(
+            HorizontalAutoSize=True, VerticalAutoSize=True, AutoSizeMin=6, AutoSizeMax=size)
     if multiline:
         face["components"].append(comp(input_key + "-mask", "UIX.Mask", {"ShowMaskGraphic": True}))
         face["children"][0]["components"][-1]["fields"]["VerticalAlign"] = "Top"
@@ -248,7 +251,7 @@ def axis_template(axis):
     sum_shape = (rect_fields(1, 1, -1, 41, (0, 0), (1, 0)) if col
                  else rect_fields(1, 1, 70, -1, (1, 0), (1, 1)))
     add_shape = add_shape if col else {**add_shape, "AnchorMin": [0, 1], "AnchorMax": [0, 1]}
-    header = tile(key + "-header", "Header", header_shape, "", size=20 if col else 18, mutable=True)
+    header = tile(key + "-header", "Header", header_shape, None, size=20 if col else 18, mutable=True)
     header["children"][0]["components"][-1]["fields"].update(
         HorizontalAutoSize=True, VerticalAutoSize=True, AutoSizeMin=6, AutoSizeMax=20 if col else 18)
     total = tile(key + "-total", "Total", sum_shape, "", GREEN, TEAL, mutable=True)
@@ -265,6 +268,8 @@ def axis_template(axis):
         variable(key, "Sum", "bool", False),
     ], children, dynamic=True)
     attach_text_binding(result, key + "-header", "Header")
+    result["components"].append(dynamic_field(key, "string", "HeaderPlaceholder",
+                                              key + "-header-label-text.NullContent"))
     attach_text_binding(result, key + "-total", "Total")
     return result
 
@@ -384,17 +389,18 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
          sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
     anchored("footer", "Settings footer", DYNAMIC, children=[
-        label("footer-help", "見出しを押してラベル編集\n削除は × をダブルクリック", MUTED, 14,
+        label("footer-help", "見出しを押して直接編集\n削除は × をダブルクリック", MUTED, 14,
               rect_fields(12, 0, -162, 0, (0, 0), (1, 1)), "Left"),
         tile("csv-open", "Toggle CSV", rect_fields(-150, 3, -12, -3, (1, 0), (1, 1)),
              "CSV取り込み", control=True, sprite="control-round"),
         anchored("label-bar", "Edit label", FILL, children=[
-            label("label-target", "", TEAL, 14, rect_fields(8, 0, 92, 0, (0, 0), (0, 1)), mutable=True),
-            input_tile("label-value", "Label", rect_fields(96, 3, -144, -3, (0, 0), (1, 1)), "", 18, "Left"),
+            label("label-target", "", TEAL, 15, rect_fields(12, 0, -144, 0, (0, 0), (1, 1)), "Left", mutable=True),
+            # Moved into the selected Header while editing, parked here when idle.
+            input_tile("label-value", "Label", FILL, None, 18, header=True),
             tile("label-save", "Save label", rect_fields(-138, 3, -78, -3, (1, 0), (1, 1)),
-                 "保存", GREEN, TEAL, 17, control=True, sprite="control-round"),
+                 "保存", GREEN, TEAL, 17, control=True, sprite="control-round", keeps_focus=True),
             tile("label-cancel", "Cancel label", rect_fields(-72, 3, -12, -3, (1, 0), (1, 1)),
-                 "取消", size=17, control=True, sprite="control-round"),
+                 "取消", size=17, control=True, sprite="control-round", keeps_focus=True),
         ]),
     ], dynamic=True),
     anchored("csv", "CSV import", DYNAMIC, [image("csv", HEADER)], [
@@ -603,6 +609,8 @@ def main():
         "CsvButton": "$component:csv-open-button",
         "FooterHelp": "$slot:footer-help", "CsvToggle": "$slot:csv-open", "LabelBar": "$slot:label-bar",
         "LabelSelection": "$member:label-selection.Reference",
+        "LabelTile": "$slot:label-value", "LabelEditor": "$component:label-value-input-face-editor",
+        "LabelPlaceholder": "$member:label-value-label-text.NullContent",
         "LabelTarget": "$member:label-target-text.Content", "LabelInput": "$member:label-value-label-text.Content",
         "LabelSave": "$component:label-save-button", "LabelCancel": "$component:label-cancel-button",
         "EditHover": "$member:edit-button.IsHovering", "EditPressed": "$member:edit-button.IsPressed",

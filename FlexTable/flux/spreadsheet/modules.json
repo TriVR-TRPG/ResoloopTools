@@ -390,6 +390,18 @@
           "mode": "source",
           "target": "$member:label-selection.Reference"
         },
+        "LabelTile": {
+          "mode": "source",
+          "target": "$slot:label-value"
+        },
+        "LabelEditor": {
+          "mode": "source",
+          "target": "$component:label-value-input-face-editor"
+        },
+        "LabelPlaceholder": {
+          "mode": "source",
+          "target": "$member:label-value-label-text.NullContent"
+        },
         "LabelTarget": {
           "mode": "source",
           "target": "$member:label-target-text.Content"
