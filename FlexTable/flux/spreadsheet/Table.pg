@@ -74,6 +74,15 @@ where {
     Before = GetSlotOrderOffset(GetChild(Axis,Boundary-1));
     After = GetSlotOrderOffset(GetChild(Axis,Boundary));
     Step = Cast_int_To_long(1024);
+    // HorizontalLayout follows sibling order. Mirror changed column offsets, including rebases.
+    SyncColumnOrder = impulse {
+        switch For(Count=ChildrenCount(Rows))
+        | LoopIteration RowIndex |> impulse {
+            Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
+            Cell = FindChildByTag(Cells,GetTag(CellColumn),1);
+            If(Condition=IsNull<Slot>(Cell) == false,OnTrue=SetSlotOrderOffset(Cell,GetSlotOrderOffset(CellColumn)));
+        };
+    };
     // Move the current order into a disjoint range, then normalize in place.
     Rebase = impulse {
         Floor = Step*Cast_int_To_long(ExistingCount);
@@ -86,7 +95,9 @@ where {
         };
         switch For(Count=ExistingCount)
         | LoopIteration Part |> impulse {
-            SetSlotOrderOffset(GetChild(Axis,Part.Iteration),Step*Cast_int_To_long(Part.Iteration));
+            CellColumn <- GetChild(Axis,Part.Iteration);
+            SetSlotOrderOffset(CellColumn,Step*Cast_int_To_long(Part.Iteration));
+            If(Condition=AddingColumn,OnTrue=SyncColumnOrder);
         };
     };
     PositionItem = impulse {
@@ -124,19 +135,16 @@ where {
         };
     };
     ConfigureCellBinding = impulse {
-        // The native text and geometry fields must stay independent when a row is duplicated.
+        // Text belongs to one cell. Width is shared by all cells with the same column tag.
         Setup = FindChildByName(ConfiguredCell,"Configure cell value",false,false,1);
         CellTag = ConcatenateString(GetTag(CellRow),ConcatenateString("_",GetTag(ConfiguredCell)));
         Binding = ConcatenateString("Table/CellText_",CellTag);
         Failed = impulse { StageFailed <- true; };
-        SetMaxName = WriteDynamicObjectVariable<string>(Setup,"Table/CellMaxName",
-            ConcatenateString("Table/CellOffsetMax_",CellTag),
+        SetWidthName = WriteDynamicObjectVariable<string>(Setup,"Table/WidthName",
+            ConcatenateString("Widths/",GetTag(ConfiguredCell)),
             OnSuccess=DestroySlot(Setup,true,true),OnNotFound=Failed,OnFailed=Failed);
-        SetMinName = WriteDynamicObjectVariable<string>(Setup,"Table/CellMinName",
-            ConcatenateString("Table/CellOffsetMin_",CellTag),
-            OnSuccess=SetMaxName,OnNotFound=Failed,OnFailed=Failed);
         WriteDynamicObjectVariable<string>(Setup,"Table/CellBindingName",Binding,
-            OnSuccess=SetMinName,OnNotFound=Failed,OnFailed=Failed);
+            OnSuccess=SetWidthName,OnNotFound=Failed,OnFailed=Failed);
     };
     CreateCell = impulse {
         CellList = FindChildByName(CellRow,"Cells",false,false,1);
@@ -147,6 +155,7 @@ where {
             Key = GetTag(CellColumn);
             SetTag(ConfiguredCell,Key);
             SetSlotName(ConfiguredCell,Key);
+            SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
             If(Condition=CsvStaging == false,OnTrue=ConfigureCellBinding);
         },OnFalse=impulse { StageFailed <- true; });
     };
@@ -165,6 +174,8 @@ where {
             WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Label);
             WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
+                WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("Widths/",GetTag(NewItem)),
+                    OnNotFound=impulse { StageFailed <- true; },OnFailed=impulse { StageFailed <- true; });
                 If(Condition=CsvStaging == false,OnTrue=impulse { NextColumn <- NextColumn+1; });
                 CellColumn <- NewItem;
                 RowList = if CsvStaging then StageRows else Rows;
@@ -312,6 +323,7 @@ where {
                     Boundary <- Operation.W;
                     PositionItem;
                     SetSlotOrderOffset(SourceItem,TargetOrder);
+                    If(Condition=AddingColumn,OnTrue=impulse { CellColumn <- SourceItem; SyncColumnOrder; });
                 });
             });
             If(Condition=Operation.X >= 1 and Operation.X <= 3,OnTrue=RenumberAxis);

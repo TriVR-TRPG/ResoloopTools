@@ -72,7 +72,16 @@ def anchored(key, name, shape, components=(), children=(), dynamic=False):
     return node(key, name, [rect(key, shape, dynamic), *bindings], children, **transform)
 
 FILL = rect_fields(0, 0, 0, 0, (0, 0), (1, 1))
+CELL_FACE = rect_fields(1, 1, -1, -1, (0, 0), (1, 1))
 DYNAMIC = rect_fields(0, -10, 10, 0)
+COLUMN_WIDTH = 130
+ROW_HEIGHT = 48
+
+def stack(key, vertical):
+    return comp(key + "-layout", "UIX.VerticalLayout" if vertical else "UIX.HorizontalLayout", {
+        "HorizontalAlign": "Left", "VerticalAlign": "Top", "Spacing": 0,
+        "ForceExpandWidth": vertical, "ForceExpandHeight": not vertical,
+    })
 
 def image(key, color, hit=False, material=None, initial_enabled=None, driven=False, sprite=None):
     fields = {"InteractionTarget": hit}
@@ -145,7 +154,7 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
     text_key = key + "-label-text"
     target = "$component:" + text_key
     input_key = key + "-input-face"
-    face = anchored(input_key, "Input", FILL, [
+    face = anchored(input_key, "Input", CELL_FACE if cell else FILL, [
         image(key, CELL, True, driven=True),
         button(input_key, key, CELL, keeps_focus=True),
         comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if cell else {})}),
@@ -244,8 +253,8 @@ def grab_surface(key, empty=False):
     set_grab_colors(control)
     controls = [image(key, clear, True, driven=True), control]
     if empty:
-        return anchored(key, "Empty cell", FILL, controls)
-    surface = anchored(key, "Grab cell", FILL, controls)
+        return anchored(key, "Empty cell", CELL_FACE, controls)
+    surface = anchored(key, "Grab cell", CELL_FACE, controls)
     attach_value_source(surface, "Table/Text")
     binding = dynamic_field(key, "string", "Binding", key + "-driver.VariableName")
     binding["fields"]["VariableName"] = "Grab/Binding"
@@ -324,12 +333,24 @@ def axis_template(axis):
         structure_button(key + "-delete", "Delete", delete_shape, key, delete=True),
     ])
     children = [header, total, setup]
-    if not col:
-        children.insert(0, anchored(key + "-cells", "Cells", FILL))
-    result = anchored(key, "Column" if col else "Row", DYNAMIC, [
-        variable(key, "Size", "float", 130 if col else 48),
-        variable(key, "Sum", "bool", False),
-    ], children, dynamic=True)
+    components = [variable(key, "Sum", "bool", False)]
+    if col:
+        # Publish the stored width under a stable column tag in this Canvas.
+        components += [
+            variable(key, "Size", "float", COLUMN_WIDTH),
+            comp(key + "-width", "DynamicField<float>", {
+                "VariableName": "", "TargetField": "$member:" + key + "-size.Value", "OverrideOnLink": False,
+            }),
+            dynamic_field(key, "string", "WidthName", key + "-width.VariableName"),
+        ]
+    else:
+        children.insert(0, anchored(key + "-cells", "Cells", FILL, [stack(key + "-cells", vertical=False)]))
+        components += [
+            comp(key + "-layout", "UIX.LayoutElement", initial={"MinHeight": ROW_HEIGHT}),
+            dynamic_field(key, "float", "Size", key + "-layout.MinHeight"),
+        ]
+    result = anchored(key, "Column" if col else "Row", DYNAMIC if col else FILL,
+                      components, children, dynamic=col)
     attach_text_binding(result, key + "-header", "Header")
     result["components"].append(dynamic_field(key, "string", "HeaderPlaceholder",
                                               key + "-header-label-text.NullContent"))
@@ -397,6 +418,7 @@ def write_rgba_png(path, size, rows):
 INITIAL_PANEL_SIZE = [394, 190]
 
 CANVAS = anchored("canvas", "Canvas", FILL, [
+    comp("column-widths", "DynamicVariableSpace", {"SpaceName": "Widths", "OnlyDirectBinding": True}),
     comp("canvas-component", "UIX.Canvas",
          {"AcceptRemoteTouch": True, "AcceptPhysicalTouch": True, "IgnoreTouchesFromBehind": True},
          {"Size": INITIAL_PANEL_SIZE}),
@@ -426,7 +448,7 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     tile("setup", "Settings", rect_fields(-92, -48, -12, -10, (1, 1), (1, 1)), "設定", control=True,
          mutable=True, sprite="control-round", driven_bg=True),
     anchored("columns", "Columns", FILL),
-    anchored("rows", "Rows", FILL),
+    anchored("rows", "Rows", DYNAMIC, [stack("rows", vertical=True)], dynamic=True),
     tile("col-caption", "Row totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
     tile("row-caption", "Column totals heading", DYNAMIC, "合計", HEADER, MUTED, 16, dynamic=True),
     structure_button("last-column", "Add column at end", DYNAMIC, "columns", dynamic=True),
@@ -466,25 +488,16 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
-CELL_TEMPLATE = input_tile("cell-template", "Cell", DYNAMIC, None, dynamic=True, edit_gate=True, cell=True)
-for field in ("OffsetMin", "OffsetMax"):
-    suffix = field.lower()
-    state_key = "cell-template-" + suffix + "-value"
-    binding_key = "cell-template-binding-" + suffix
-    binding = next(part for part in CELL_TEMPLATE["components"] if part["key"] == binding_key)
-    binding["fields"]["TargetField"] = "$member:" + state_key + ".Value"
-    CELL_TEMPLATE["components"] += [
-        comp(state_key, "ValueField<float2>", initial={"Value": DYNAMIC[field]}),
-        comp("cell-template-" + suffix + "-drive", "ValueCopy<float2>", {
-            "Source": "$member:" + state_key + ".Value",
-            "Target": "$member:cell-template-rect." + field,
-            "WriteBack": False,
-        }),
-    ]
+CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
+CELL_TEMPLATE["components"] += [
+    comp("cell-template-layout", "UIX.LayoutElement"),
+    comp("cell-template-width", "DynamicValueVariableDriver<float>", {
+        "VariableName": "", "Target": "$member:cell-template-layout.MinWidth", "DefaultValue": COLUMN_WIDTH,
+    }),
+]
 CELL_TEMPLATE["children"].append(node("cell-binding-setup", "Configure cell value", [
     dynamic_field("cell-binding-setup", "string", "CellBindingName", "cell-template-binding-text.VariableName"),
-    dynamic_field("cell-binding-setup", "string", "CellMinName", "cell-template-binding-offsetmin.VariableName"),
-    dynamic_field("cell-binding-setup", "string", "CellMaxName", "cell-template-binding-offsetmax.VariableName"),
+    dynamic_field("cell-binding-setup", "string", "WidthName", "cell-template-width.VariableName"),
 ]))
 TEMPLATES = node("templates", "Templates", children=[
     axis_template("column"), axis_template("row"), CELL_TEMPLATE,

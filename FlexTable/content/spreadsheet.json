@@ -500,6 +500,14 @@
       },
       "components": [
         {
+          "key": "column-widths",
+          "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+          "fields": {
+            "SpaceName": "Widths",
+            "OnlyDirectBinding": true
+          }
+        },
+        {
           "key": "canvas-component",
           "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
           "fields": {
@@ -1390,26 +1398,71 @@
           },
           "components": [
             {
+              "key": "rows-space",
+              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+              "fields": {
+                "SpaceName": "Table",
+                "OnlyDirectBinding": true
+              }
+            },
+            {
               "key": "rows-rect",
               "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
               "fields": {
                 "AnchorMin": [
                   0,
-                  0
-                ],
-                "AnchorMax": [
-                  1,
                   1
                 ],
+                "AnchorMax": [
+                  0,
+                  1
+                ]
+              },
+              "initialFields": {
                 "OffsetMin": [
                   0,
-                  0
+                  -10
                 ],
                 "OffsetMax": [
-                  0,
+                  10,
                   0
                 ]
               }
+            },
+            {
+              "key": "rows-layout",
+              "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
+              "fields": {
+                "HorizontalAlign": "Left",
+                "VerticalAlign": "Top",
+                "Spacing": 0,
+                "ForceExpandWidth": true,
+                "ForceExpandHeight": false
+              }
+            },
+            {
+              "key": "rows-binding-offsetmin",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
+              "fields": {
+                "VariableName": "Table/OffsetMin",
+                "TargetField": "$member:rows-rect.OffsetMin",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
+              "key": "rows-binding-offsetmax",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
+              "fields": {
+                "VariableName": "Table/OffsetMax",
+                "TargetField": "$member:rows-rect.OffsetMax",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
             }
           ],
           "children": []
@@ -4069,6 +4122,16 @@
               }
             },
             {
+              "key": "column-template-sum",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "Table/Sum"
+              },
+              "initialFields": {
+                "Value": false
+              }
+            },
+            {
               "key": "column-template-size",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
               "fields": {
@@ -4079,14 +4142,25 @@
               }
             },
             {
-              "key": "column-template-sum",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "key": "column-template-width",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
               "fields": {
-                "VariableName": "Table/Sum"
-              },
-              "initialFields": {
-                "Value": false
+                "VariableName": "",
+                "TargetField": "$member:column-template-size.Value",
+                "OverrideOnLink": false
               }
+            },
+            {
+              "key": "column-template-binding-widthname",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+              "fields": {
+                "VariableName": "Table/WidthName",
+                "TargetField": "$member:column-template-width.VariableName",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
             },
             {
               "key": "column-template-binding-offsetmin",
@@ -5298,32 +5372,20 @@
               "fields": {
                 "AnchorMin": [
                   0,
-                  1
+                  0
                 ],
                 "AnchorMax": [
-                  0,
+                  1,
                   1
-                ]
-              },
-              "initialFields": {
+                ],
                 "OffsetMin": [
                   0,
-                  -10
+                  0
                 ],
                 "OffsetMax": [
-                  10,
+                  0,
                   0
                 ]
-              }
-            },
-            {
-              "key": "row-template-size",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
-              "fields": {
-                "VariableName": "Table/Size"
-              },
-              "initialFields": {
-                "Value": 48
               }
             },
             {
@@ -5337,23 +5399,18 @@
               }
             },
             {
-              "key": "row-template-binding-offsetmin",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-              "fields": {
-                "VariableName": "Table/OffsetMin",
-                "TargetField": "$member:row-template-rect.OffsetMin",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
+              "key": "row-template-layout",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+              "initialFields": {
+                "MinHeight": 48
+              }
             },
             {
-              "key": "row-template-binding-offsetmax",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
+              "key": "row-template-binding-size",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
               "fields": {
-                "VariableName": "Table/OffsetMax",
-                "TargetField": "$member:row-template-rect.OffsetMax",
+                "VariableName": "Table/Size",
+                "TargetField": "$member:row-template-layout.MinHeight",
                 "OverrideOnLink": false
               },
               "identityFields": [
@@ -5440,6 +5497,17 @@
                       0,
                       0
                     ]
+                  }
+                },
+                {
+                  "key": "row-template-cells-layout",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+                  "fields": {
+                    "HorizontalAlign": "Left",
+                    "VerticalAlign": "Top",
+                    "Spacing": 0,
+                    "ForceExpandWidth": false,
+                    "ForceExpandHeight": true
                   }
                 }
               ],
@@ -6593,47 +6661,21 @@
               "fields": {
                 "AnchorMin": [
                   0,
-                  1
+                  0
                 ],
                 "AnchorMax": [
-                  0,
+                  1,
                   1
-                ]
-              },
-              "initialFields": {
+                ],
                 "OffsetMin": [
                   0,
-                  -10
+                  0
                 ],
                 "OffsetMax": [
-                  10,
+                  0,
                   0
                 ]
               }
-            },
-            {
-              "key": "cell-template-binding-offsetmin",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-              "fields": {
-                "VariableName": "Table/OffsetMin",
-                "TargetField": "$member:cell-template-offsetmin-value.Value",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "cell-template-binding-offsetmax",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-              "fields": {
-                "VariableName": "Table/OffsetMax",
-                "TargetField": "$member:cell-template-offsetmax-value.Value",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
             },
             {
               "key": "cell-template-binding-fieldenabled",
@@ -6672,41 +6714,16 @@
               ]
             },
             {
-              "key": "cell-template-offsetmin-value",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
-              "initialFields": {
-                "Value": [
-                  0,
-                  -10
-                ]
-              }
+              "key": "cell-template-layout",
+              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement"
             },
             {
-              "key": "cell-template-offsetmin-drive",
-              "type": "[FrooxEngine]FrooxEngine.ValueCopy<float2>",
+              "key": "cell-template-width",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<float>",
               "fields": {
-                "Source": "$member:cell-template-offsetmin-value.Value",
-                "Target": "$member:cell-template-rect.OffsetMin",
-                "WriteBack": false
-              }
-            },
-            {
-              "key": "cell-template-offsetmax-value",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
-              "initialFields": {
-                "Value": [
-                  10,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "cell-template-offsetmax-drive",
-              "type": "[FrooxEngine]FrooxEngine.ValueCopy<float2>",
-              "fields": {
-                "Source": "$member:cell-template-offsetmax-value.Value",
-                "Target": "$member:cell-template-rect.OffsetMax",
-                "WriteBack": false
+                "VariableName": "",
+                "Target": "$member:cell-template-layout.MinWidth",
+                "DefaultValue": 130
               }
             }
           ],
@@ -6746,12 +6763,12 @@
                       1
                     ],
                     "OffsetMin": [
-                      0,
-                      0
+                      1,
+                      1
                     ],
                     "OffsetMax": [
-                      0,
-                      0
+                      -1,
+                      -1
                     ]
                   }
                 },
@@ -7015,23 +7032,11 @@
                   ]
                 },
                 {
-                  "key": "cell-binding-setup-binding-cellminname",
+                  "key": "cell-binding-setup-binding-widthname",
                   "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                   "fields": {
-                    "VariableName": "Table/CellMinName",
-                    "TargetField": "$member:cell-template-binding-offsetmin.VariableName",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
-                },
-                {
-                  "key": "cell-binding-setup-binding-cellmaxname",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-                  "fields": {
-                    "VariableName": "Table/CellMaxName",
-                    "TargetField": "$member:cell-template-binding-offsetmax.VariableName",
+                    "VariableName": "Table/WidthName",
+                    "TargetField": "$member:cell-template-width.VariableName",
                     "OverrideOnLink": false
                   },
                   "identityFields": [
@@ -7078,12 +7083,12 @@
                   1
                 ],
                 "OffsetMin": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "OffsetMax": [
-                  0,
-                  0
+                  -1,
+                  -1
                 ]
               }
             },
@@ -7210,12 +7215,12 @@
                   1
                 ],
                 "OffsetMin": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "OffsetMax": [
-                  0,
-                  0
+                  -1,
+                  -1
                 ]
               }
             },

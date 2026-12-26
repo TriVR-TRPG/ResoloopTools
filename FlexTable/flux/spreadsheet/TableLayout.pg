@@ -33,7 +33,6 @@ where {
     local Right: float;
     local Bottom: float;
     local X: float;
-    local Y: float;
     local RowSumsVisible: bool;
     local ColumnSumsVisible: bool;
     local SizesValid: bool;
@@ -92,36 +91,11 @@ where {
             SetBox;
             X <- X+Size;
         };
-        Y <- FirstY;
-        switch For(Count=ChildrenCount(Rows))
-        | LoopIteration RowIndex |> impulse {
-            Row = GetChild(Rows,RowIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Row,"Table/Size").Value;
-            CellList = FindChildByName(Row,"Cells",false,false,1);
-            Box <- Row;
-            BoxMin <- pack(FirstX,-Y-Size);
-            BoxMax <- pack(Right+0.0,-Y);
-            SetBox;
-            X <- 0.0;
-            switch For(Count=ChildrenCount(Columns))
-            | LoopIteration ColumnIndex |> impulse {
-                Column = GetChild(Columns,ColumnIndex.Iteration);
-                Cell = FindChildByTag(CellList,GetTag(Column),1);
-                CellWidth = ReadDynamicValueVariable<float>(Column,"Table/Size").Value;
-                If(Condition=IsNull<Slot>(Cell) == false,OnTrue=impulse {
-                    CellTag = ConcatenateString(GetTag(Row),ConcatenateString("_",GetTag(Cell)));
-                    // A newly named binding can take an update to register under its new name.
-                    CellMin = pack(X+1.0,-Size+1.0);
-                    CellMax = pack(X+CellWidth-1.0,-1.0);
-                    WriteDynamicValueVariable<float2>(Cell,ConcatenateString("Table/CellOffsetMin_",CellTag),CellMin,
-                        OnNotFound=WriteDynamicValueVariable<float2>(Cell,"Table/OffsetMin",CellMin));
-                    WriteDynamicValueVariable<float2>(Cell,ConcatenateString("Table/CellOffsetMax_",CellTag),CellMax,
-                        OnNotFound=WriteDynamicValueVariable<float2>(Cell,"Table/OffsetMax",CellMax));
-                });
-                X <- X+CellWidth;
-            };
-            Y <- Y+Size;
-        };
+        // UIX stacks rows and cells inside the data area, excluding headers and totals.
+        Box <- Rows;
+        BoxMin <- pack(FirstX,-Bottom);
+        BoxMax <- pack(Right+0.0,-FirstY);
+        SetBox;
 
         Box <- ColumnCaption; BoxMin <- pack(Right+1.0,-FirstY+1.0);
         BoxMax <- pack(Right+70.0,-HeaderTop-1.0); SetBox;
