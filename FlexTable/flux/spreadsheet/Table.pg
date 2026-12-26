@@ -113,6 +113,8 @@ where {
     BuildLabel = If(Condition=AddingColumn,OnTrue=BuildColumnLabel,OnFalse=impulse {
         Label <- ToString_Int(SequenceId);
     });
+    // Only NullContent gets the tint. User labels, slot names and binding tags stay plain.
+    Placeholder = ConcatenateString("<color=#91B2B8>",ConcatenateString(Label,"</color>"));
     // Keep stable tags for cell bindings and positional slot names for the fallback.
     local FirstChanged: int;
     RenumberAxis = impulse {
@@ -124,7 +126,7 @@ where {
             BuildLabel;
             If(Condition=GetSlotName(Item) != Label,OnTrue=impulse {
                 SetSlotName(Item,Label);
-                WriteDynamicObjectVariable<string>(Item,"Table/HeaderPlaceholder",Label);
+                WriteDynamicObjectVariable<string>(Item,"Table/HeaderPlaceholder",Placeholder);
             });
         };
     };
@@ -167,7 +169,7 @@ where {
             SetTag(NewItem,Label);
             SetSlotName(NewItem,Label);
             SetSlotOrderOffset(NewItem,TargetOrder);
-            WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Label);
+            WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Placeholder);
             WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
                 WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("Widths/",GetTag(NewItem)),
