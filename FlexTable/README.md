@@ -21,7 +21,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 .\Deploy-FlexTable.ps1 -BuildOnly -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
 ```
 
-UI定義と画像を再生成し、6つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
+UI定義と画像を再生成し、7つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
 
 ## Gitから取得したソースで生成する
 
@@ -56,7 +56,8 @@ $config = @{
 | `flux/spreadsheet/build_content.py` | UIXのLayout、編集・設定のDVとDriver、アセット参照、テンプレート、Fluxの接続定義 |
 | `Table.pg` | 行・列・セルの生成や構造変更 |
 | `TableLayout.pg` | 設定・合計の表示に応じた余白、合計見出しとCSV欄の表示 |
-| `TablePointer.pg` | 設定モードのドラッグ、リサイズ、ガイド |
+| `HandleInput.pg` | 行と列のテンプレートに配置し、移動・リサイズのボタンイベントを表に渡す |
+| `TablePointer.pg` | 表全体で共有するドラッグ、リサイズ、ガイドの処理 |
 | `TableCsv.pg` | CSVプレビュー・確定 |
 | `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |
 | `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |

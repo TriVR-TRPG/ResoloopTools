@@ -5,7 +5,6 @@ in HasColumnTotals: bool
 in SettingsOn: bool
 in CsvOpen: bool mutable
 in CsvPanel: Slot element
-in Grid: Slot element
 in ColumnCaption: Slot element
 in RowCaption: Slot element
 out BodyLeft: float
@@ -29,7 +28,6 @@ where {
         If(Condition=SettingsOn == false,OnTrue=impulse { CsvOpen <- false; });
     });
     OnStart(OnlyHost=true,Trigger=impulse {
-        SetSlotOrderOffset(Grid,Cast_int_To_long(-1));
         SetSlotActiveSelf(ColumnCaption,ShowRight);
         SetSlotActiveSelf(RowCaption,ShowBottom);
         SetSlotActiveSelf(CsvPanel,Open);

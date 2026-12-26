@@ -159,9 +159,6 @@ def check_button_colors(node):
     for part in node["components"]:
         if part["type"] != "[FrooxEngine]FrooxEngine.UIX.Button":
             continue
-        # The settings drag surface has no visible button.
-        if part["key"] == "grid-pointer-button":
-            continue
         drivers = part.get("fields", {}).get("ColorDrivers", [])
         states = ("NormalColor", "HighlightColor", "PressColor")
         if not any(d.get("ColorDrive") and all(d.get(s) for s in states)
@@ -351,6 +348,18 @@ def structure_button(key, name, shape, target, *, delete=False):
                                      "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", events))
     return result
 
+def drag_handle(key, shape, glyph, size, *, resize=False):
+    name = "Resize handle" if resize else "Move handle"
+    bg, fg = (BLUE_BG, BLUE) if resize else (HEADER, INK)
+    handle = tile(key, name, shape, glyph, bg, fg, size, control=True)
+    control = next(part for part in handle["components"] if part["key"] == key + "-button")
+    # Keep the original button pressed when dragging beyond its rectangle.
+    control["fields"].update(PassThroughHorizontalMovement=False, PassThroughVerticalMovement=False)
+    if resize:
+        control["fields"]["ColorDrivers"][0].update(
+            HighlightColor=[0.15, 0.36, 0.58, 1], PressColor=[0.19, 0.46, 0.72, 1])
+    return handle
+
 def axis_template(axis):
     col = axis == "column"
     key = axis + "-template"
@@ -358,7 +367,7 @@ def axis_template(axis):
                     else rect_fields(-43, 1, -1, -1, (0, 0), (0, 1)))
     # Inactive grips leave the entire heading available to its persistent editor.
     header = header_input(key + "-header", 20 if col else 18)
-    grip = tile(key + "-resize", "Resize handle", FILL, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13)
+    grip = drag_handle(key + "-resize", FILL, "↔" if col else "↕", 16 if col else 13, resize=True)
     heading = anchored(key + "-heading", "Heading", header_shape,
                        [stack(key + "-heading", vertical=not col, Spacing=2)], [
         layout_item(header, **({"FlexibleWidth": 1} if col else {"FlexibleHeight": 1})),
@@ -391,7 +400,7 @@ def axis_template(axis):
         }),
     ]
     if col:
-        move = tile(key + "-move", "Move handle", FILL, "⋮", HEADER, INK, 20)
+        move = drag_handle(key + "-move", FILL, "⋮", 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
         # Publish the stored width under a stable column tag in this Canvas.
         components += [
@@ -408,8 +417,9 @@ def axis_template(axis):
         ]
     else:
         move_shape = rect_fields(-63, 1, -45, -1, (0, 0), (0, 1))
-        setup["children"].append(tile(key + "-move", "Move handle", move_shape, "⋮", HEADER, INK, 20))
-        children.insert(0, anchored(key + "-cells", "Cells", FILL, [stack(key + "-cells", vertical=False)]))
+        setup["children"].append(drag_handle(key + "-move", move_shape, "⋮", 20))
+        # Tab navigation follows the slot tree, starting with the row heading.
+        children.insert(1, anchored(key + "-cells", "Cells", FILL, [stack(key + "-cells", vertical=False)]))
         components += [
             layout_element(key + "-layout", MinHeight=MIN_ROW_HEIGHT, initial={"PreferredHeight": ROW_HEIGHT}),
             dynamic_field(key, "float", "Size", key + "-layout.PreferredHeight"),
@@ -572,17 +582,9 @@ def table_body():
             structure_button("last-row", "Add row at end", rect_fields(-97, -15, -67, 15, (0, 0), (0, 0)), "rows"),
         ]),
     ])
-    drag = anchored("grid-pointer", "Settings drag surface", rect_fields(0, 0, 0, 4, (0, 0), (1, 1)), [
-        comp("grid-pointer-ignore", "UIX.IgnoreLayout"),
-        image("grid-pointer", [0, 0, 0, 0], True),
-        comp("grid-pointer-button", "UIX.Button", {
-            "ColorDrivers": [{"ColorDrive": None}],
-            "PassThroughHorizontalMovement": False, "PassThroughVerticalMovement": False,
-        }),
-    ])
     layout = stack("body", vertical=False, ForceExpandHeight=False)
     layout["initialFields"] = {"PaddingLeft": 54, "PaddingTop": 42, "PaddingRight": 12, "PaddingBottom": 12}
-    return anchored("body", "Table body", FILL, [layout], [drag, data])
+    return anchored("body", "Table body", FILL, [layout], [data])
 
 def csv_panel():
     header = anchored("csv-options", "CSV options", FILL, [
@@ -630,7 +632,7 @@ def panel():
 CANVAS = anchored("canvas", "Canvas", FILL, [
     *mode_drivers("edit-border", "Edit", "$member:edit-frame-image.Enabled"),
     *mode_drivers("setup-tools", "Settings", "$member:settings-surface-image.Enabled",
-                  "$slot-member:grid-pointer.IsActive", "$slot-member:footer.IsActive",
+                  "$slot-member:footer.IsActive",
                   "$slot-member:last-column.IsActive", "$slot-member:last-row.IsActive"),
     comp("column-widths", "DynamicVariableSpace", {"SpaceName": "Widths", "OnlyDirectBinding": True}),
     comp("canvas-component", "UIX.Canvas",
@@ -794,7 +796,7 @@ def main():
     total_flags = {"HasRowTotals": "$member:row-totals.Value", "HasColumnTotals": "$member:column-totals.Value"}
     add_module(modules, "TableLayout", {
         **total_flags, "SettingsOn": "$member:setup-mode.Value", "CsvOpen": "$member:csv-open-state.Value",
-        "CsvPanel": "$slot:csv", "Grid": "$slot:grid-pointer",
+        "CsvPanel": "$slot:csv",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
     }, {
         "BodyLeft": "$member:body-layout.PaddingLeft", "BodyTop": "$member:body-layout.PaddingTop",
@@ -815,14 +817,13 @@ def main():
         "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
     })
     add_module(modules, "TablePointer", {
-        "Control": "$component:grid-pointer-button", "Canvas": "$slot:canvas", "Logic": "$slot:logic",
+        "Canvas": "$slot:canvas", "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "SettingsOn": "$member:setup-mode.Value",
         "PanelSize": "$member:panel-size.Value",
         "DataSize": "$member:data-size.Value", "PanelMinWidth": "$member:panel-element.MinWidth",
         "FirstX": "$member:body-layout.PaddingLeft", "RightPadding": "$member:body-layout.PaddingRight",
         "TopPadding": "$member:body-layout.PaddingTop", "ToolbarHeight": "$member:toolbar-element.PreferredHeight",
         "MinColumnWidth": "$member:column-template-layout.MinWidth", "MinRowHeight": "$member:row-template-layout.MinHeight",
-        "Held": "$member:grid-pointer-button.IsPressed",
         "Preview": "$member:preview.Value",
         "PreviewText": "$member:preview-text.Value",
     }, {
@@ -839,6 +840,19 @@ def main():
         "CaptionBackground": "$member:drag-caption-image.Tint",
         "CaptionForeground": "$member:drag-caption-label-text.Color",
     })
+    for axis in ("column", "row"):
+        handles = []
+        template = axis + "-template"
+        add_module(handles, "HandleInput", {
+            "Move": "$component:" + template + "-move-button",
+            "Resize": "$component:" + template + "-resize-button",
+            "Logic": "$slot:logic",
+        })
+        dump(MODULES / (axis + "-modules.json"), {
+            "schemaVersion": "1", "projectDirectory": ".", "parent": "$slot:" + template,
+            "worldState": STATE, "deployState": "../../.resoloop/flux-state/spreadsheet-" + axis + ".json",
+            "modules": handles,
+        })
     cell_modules = []
     add_module(cell_modules, "CellInput", {
         "Cell": "$slot:cell-template",

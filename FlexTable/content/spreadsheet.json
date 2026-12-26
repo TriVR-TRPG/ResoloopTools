@@ -673,7 +673,6 @@
           "fields": {
             "Drives": [
               "$member:settings-surface-image.Enabled",
-              "$slot-member:grid-pointer.IsActive",
               "$slot-member:footer.IsActive",
               "$slot-member:last-column.IsActive",
               "$slot-member:last-row.IsActive"
@@ -2333,83 +2332,6 @@
                 }
               ],
               "children": [
-                {
-                  "slot": {
-                    "key": "grid-pointer",
-                    "name": "Settings drag surface",
-                    "position": [
-                      0,
-                      0,
-                      0
-                    ],
-                    "rotation": [
-                      0,
-                      0,
-                      0,
-                      1
-                    ],
-                    "scale": [
-                      1,
-                      1,
-                      1
-                    ]
-                  },
-                  "components": [
-                    {
-                      "key": "grid-pointer-rect",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                      "fields": {
-                        "AnchorMin": [
-                          0,
-                          0
-                        ],
-                        "AnchorMax": [
-                          1,
-                          1
-                        ],
-                        "OffsetMin": [
-                          0,
-                          0
-                        ],
-                        "OffsetMax": [
-                          0,
-                          4
-                        ]
-                      }
-                    },
-                    {
-                      "key": "grid-pointer-ignore",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout"
-                    },
-                    {
-                      "key": "grid-pointer-image",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                      "fields": {
-                        "InteractionTarget": true,
-                        "Tint": [
-                          0,
-                          0,
-                          0,
-                          0
-                        ]
-                      }
-                    },
-                    {
-                      "key": "grid-pointer-button",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-                      "fields": {
-                        "ColorDrivers": [
-                          {
-                            "ColorDrive": null
-                          }
-                        ],
-                        "PassThroughHorizontalMovement": false,
-                        "PassThroughVerticalMovement": false
-                      }
-                    }
-                  ],
-                  "children": []
-                },
                 {
                   "slot": {
                     "key": "data",
@@ -5639,13 +5561,54 @@
                       "key": "column-template-move-image",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
-                        "InteractionTarget": false,
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
                         "Tint": [
                           0.151,
                           0.194,
                           0.217,
                           1
                         ]
+                      }
+                    },
+                    {
+                      "key": "column-template-move-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:column-template-move-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "PassThroughHorizontalMovement": false,
+                        "PassThroughVerticalMovement": false
                       }
                     },
                     {
@@ -6064,13 +6027,54 @@
                       "key": "column-template-resize-image",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
-                        "InteractionTarget": false,
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
                         "Tint": [
                           0.11,
                           0.24,
                           0.39,
                           1
                         ]
+                      }
+                    },
+                    {
+                      "key": "column-template-resize-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:column-template-resize-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.11,
+                              0.24,
+                              0.39,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.15,
+                              0.36,
+                              0.58,
+                              1
+                            ],
+                            "PressColor": [
+                              0.19,
+                              0.46,
+                              0.72,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.11,
+                              0.24,
+                              0.39,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "PassThroughHorizontalMovement": false,
+                        "PassThroughVerticalMovement": false
                       }
                     },
                     {
@@ -7108,64 +7112,6 @@
           "children": [
             {
               "slot": {
-                "key": "row-template-cells",
-                "name": "Cells",
-                "position": [
-                  0,
-                  0,
-                  0
-                ],
-                "rotation": [
-                  0,
-                  0,
-                  0,
-                  1
-                ],
-                "scale": [
-                  1,
-                  1,
-                  1
-                ]
-              },
-              "components": [
-                {
-                  "key": "row-template-cells-rect",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                  "fields": {
-                    "AnchorMin": [
-                      0,
-                      0
-                    ],
-                    "AnchorMax": [
-                      1,
-                      1
-                    ],
-                    "OffsetMin": [
-                      0,
-                      0
-                    ],
-                    "OffsetMax": [
-                      0,
-                      0
-                    ]
-                  }
-                },
-                {
-                  "key": "row-template-cells-layout",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
-                  "fields": {
-                    "HorizontalAlign": "Left",
-                    "VerticalAlign": "Top",
-                    "Spacing": 0,
-                    "ForceExpandWidth": false,
-                    "ForceExpandHeight": true
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "row-template-heading",
                 "name": "Heading",
                 "position": [
@@ -7555,13 +7501,54 @@
                       "key": "row-template-resize-image",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
-                        "InteractionTarget": false,
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
                         "Tint": [
                           0.11,
                           0.24,
                           0.39,
                           1
                         ]
+                      }
+                    },
+                    {
+                      "key": "row-template-resize-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:row-template-resize-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.11,
+                              0.24,
+                              0.39,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.15,
+                              0.36,
+                              0.58,
+                              1
+                            ],
+                            "PressColor": [
+                              0.19,
+                              0.46,
+                              0.72,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.11,
+                              0.24,
+                              0.39,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "PassThroughHorizontalMovement": false,
+                        "PassThroughVerticalMovement": false
                       }
                     },
                     {
@@ -7647,6 +7634,64 @@
                   ]
                 }
               ]
+            },
+            {
+              "slot": {
+                "key": "row-template-cells",
+                "name": "Cells",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "row-template-cells-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "row-template-cells-layout",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+                  "fields": {
+                    "HorizontalAlign": "Left",
+                    "VerticalAlign": "Top",
+                    "Spacing": 0,
+                    "ForceExpandWidth": false,
+                    "ForceExpandHeight": true
+                  }
+                }
+              ],
+              "children": []
             },
             {
               "slot": {
@@ -8474,13 +8519,54 @@
                       "key": "row-template-move-image",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
-                        "InteractionTarget": false,
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
                         "Tint": [
                           0.151,
                           0.194,
                           0.217,
                           1
                         ]
+                      }
+                    },
+                    {
+                      "key": "row-template-move-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:row-template-move-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "PassThroughHorizontalMovement": false,
+                        "PassThroughVerticalMovement": false
                       }
                     }
                   ],

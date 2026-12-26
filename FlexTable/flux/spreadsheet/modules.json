@@ -30,10 +30,6 @@
           "mode": "source",
           "target": "$slot:csv"
         },
-        "Grid": {
-          "mode": "source",
-          "target": "$slot:grid-pointer"
-        },
         "ColumnCaption": {
           "mode": "source",
           "target": "$slot:col-caption"
@@ -163,10 +159,6 @@
       "module": "TablePointer",
       "source": "TablePointer.pg",
       "bindings": {
-        "Control": {
-          "mode": "source",
-          "target": "$component:grid-pointer-button"
-        },
         "Canvas": {
           "mode": "source",
           "target": "$slot:canvas"
@@ -222,10 +214,6 @@
         "MinRowHeight": {
           "mode": "source",
           "target": "$member:row-template-layout.MinHeight"
-        },
-        "Held": {
-          "mode": "source",
-          "target": "$member:grid-pointer-button.IsPressed"
         },
         "Preview": {
           "mode": "source",

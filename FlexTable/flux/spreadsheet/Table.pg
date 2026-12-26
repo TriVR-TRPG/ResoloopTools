@@ -289,6 +289,8 @@ where {
         Input = FindChildByName(CellTemplate,"Input",false,false,1);
         SetSlotOrderOffset(FindChildByName(Input,"Edit hover",false,false,1),Cast_int_To_long(-1));
         SetSlotOrderOffset(FindChildByName(CellTemplate,"Read only",false,false,1),Cast_int_To_long(1));
+        SetSlotOrderOffset(FindChildByName(RowTemplate,"Heading",false,false,1),Cast_int_To_long(-2));
+        SetSlotOrderOffset(FindChildByName(RowTemplate,"Cells",false,false,1),Cast_int_To_long(-1));
         SetSlotActiveSelf(Templates,false);
         SetSlotActiveSelf(Stage,false);
         Axis <- Columns;

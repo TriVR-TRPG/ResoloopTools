@@ -119,7 +119,8 @@ try {
     & $Python @pythonArgs 'flux/spreadsheet/build_content.py'
     if ($LASTEXITCODE -ne 0) { throw 'UI generation failed.' }
 
-    $modules = @('flux/spreadsheet/cell-modules.json', 'flux/spreadsheet/modules.json')
+    $modules = @('flux/spreadsheet/cell-modules.json', 'flux/spreadsheet/column-modules.json',
+                 'flux/spreadsheet/row-modules.json', 'flux/spreadsheet/modules.json')
     $validatedUi = Invoke-ResoLoop @('validate', 'content/spreadsheet.json', '--brief')
     if (!$validatedUi.valid) { throw 'The generated UI definition is invalid.' }
     $validatedModules = foreach ($module in $modules) {
@@ -129,8 +130,11 @@ try {
     }
     if ($BuildOnly) {
         $build = New-Item -ItemType Directory -Path 'build' -Force
+        $built = [Collections.Generic.HashSet[string]]::new()
         foreach ($module in $validatedModules) {
             foreach ($entry in $module.modules) {
+                # Both axis templates use the same HandleInput source.
+                if (!$built.Add($entry.source)) { continue }
                 $output = Join-Path $build.FullName ($entry.name + '.brson')
                 $null = Invoke-ResoLoop @('flux', 'build', $entry.source, '--project', $module.projectDirectory, '--out', $output)
                 Write-Output "Built $($entry.name) -> build/$($entry.name).brson"
@@ -220,7 +224,7 @@ try {
         }
     }
 
-    # The cell template must have its input events before the table creates the first cells.
+    # Install the input events before Table clones the templates.
     foreach ($module in $modules) {
         $deployed = Invoke-ResoLoop @('flux', 'deploy-manifest', $module, '--state', $state)
         $deployed.modules | Select-Object name, action | Format-Table

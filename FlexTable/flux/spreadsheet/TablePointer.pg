@@ -1,6 +1,5 @@
-// A single settings surface keeps the press captured as the pointer leaves a heading.
+// The originating handle captures the pointer. Geometry and drag state are shared.
 module TablePointer
-in Control: FrooxEngine.UIX.Button element
 in Canvas: Slot element
 in Logic: Slot element
 in Columns: Slot element
@@ -15,7 +14,6 @@ in TopPadding: float
 in ToolbarHeight: float
 in MinColumnWidth: float
 in MinRowHeight: float
-in Held: bool
 in Preview: float4 mutable
 in PreviewText: string mutable
 out InsertVisible: bool
@@ -35,7 +33,6 @@ out CaptionText: string
 out CaptionBackground: colorX
 out CaptionForeground: colorX
 where {
-    ButtonControl: FrooxEngine.IButton = Control->as<FrooxEngine.IButton>;
     // Read the rectangles produced by UIX. These coordinates only serve hit tests and guides.
     FirstY = ToolbarHeight+TopPadding;
     TopY = FirstY-42.0;
@@ -132,8 +129,6 @@ where {
     HeaderAxis = if PointerY >= TopY and PointerY < FirstY and PointerX >= FirstX and PointerX < Right then 1
         else if PointerX >= DataLeft and PointerX < FirstX and PointerY >= FirstY and PointerY < Bottom then 2
         else 0;
-    OnMoveGrip = if Axis == 1 then At < Start+20.0 else PointerX < FirstX-44.0;
-    OnResizeGrip = if Axis == 1 then At >= Start+Size-25.0 else PointerX >= FirstX-44.0 and At >= Start+Size-15.0;
     Hide = If(Condition=Cue.X != 0.0,OnTrue=impulse { Preview <- pack(0.0,0.0,0.0,0.0); });
     WriteCaption = If(Condition=PreviewText != CaptionValue,OnTrue=impulse { PreviewText <- CaptionValue; });
     SetCue = If(Condition=Cue.X != CueKind or Cue.Y != CueEdge or Cue.Z != CueStart,OnTrue=impulse {
@@ -188,9 +183,8 @@ where {
         If(Condition=Leave.Value == ArmedSlot,OnTrue=ClearDelete);
     };
 
-    switch ButtonEvents(Button=ButtonControl->asDrivenGlobal)
-    | Pressed Event |> impulse {
-        Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
+    local ResizePress: bool;
+    BeginDrag = impulse {
         Hide;
         Dragging <- false;
         Resizing <- false;
@@ -198,12 +192,12 @@ where {
         Axis <- HeaderAxis;
         If(Condition=SettingsOn and Axis > 0,OnTrue=impulse {
             Scan;
-            If(Condition=Index >= 0 and (OnMoveGrip or OnResizeGrip),OnTrue=impulse {
+            If(Condition=Index >= 0,OnTrue=impulse {
                 DragAxis <- Axis;
                 DragSlot <- GetChild(List,Index);
                 OriginIndex <- Index;
                 DropIndex <- Index;
-                If(Condition=OnResizeGrip,OnTrue=impulse {
+                If(Condition=ResizePress,OnTrue=impulse {
                     TrailStart <- Start;
                     ResizeOffset <- At-Size;
                     // Keep the press-time geometry stable while UIX catches up with drag events.
@@ -213,10 +207,23 @@ where {
                 },OnFalse=impulse { Dragging <- true; });
             });
         });
-    }
-    | Pressing Event |> impulse {
+    };
+    switch DynamicImpulseReceiverWithValue<float3>(Tag="Table/MoveBegin")
+    | OnTriggered Event |> impulse {
+        Pointer <- GlobalPointToLocal(Canvas,Event.Value);
+        ResizePress <- false;
+        BeginDrag;
+    };
+    switch DynamicImpulseReceiverWithValue<float3>(Tag="Table/ResizeBegin")
+    | OnTriggered Event |> impulse {
+        Pointer <- GlobalPointToLocal(Canvas,Event.Value);
+        ResizePress <- true;
+        BeginDrag;
+    };
+    switch DynamicImpulseReceiverWithValue<float3>(Tag="Table/Drag")
+    | OnTriggered Event |> impulse {
         If(Condition=SettingsOn and (Dragging or Resizing),OnTrue=impulse {
-            Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
+            Pointer <- GlobalPointToLocal(Canvas,Event.Value);
             Axis <- DragAxis;
             CurrentList = if Axis == 1 then Columns else Rows;
             If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
@@ -262,8 +269,8 @@ where {
                 });
             },OnFalse=impulse { Dragging <- false; Resizing <- false; Hide; });
         });
-    }
-    | Released |> impulse {
+    };
+    DynamicImpulseReceiver(Tag="Table/DragEnd",OnTriggered=impulse {
         If(Condition=SettingsOn and Dragging,OnTrue=impulse {
             CurrentList = if DragAxis == 1 then Columns else Rows;
             If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
@@ -276,20 +283,21 @@ where {
         Dragging <- false;
         Resizing <- false;
         Hide;
-    }
-    | HoverStay Event |> impulse {
-        If(Condition=SettingsOn and Held == false and Dragging == false and Resizing == false,OnTrue=impulse {
-            Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
+    });
+    switch DynamicImpulseReceiverWithValue<float3>(Tag="Table/ResizeHover")
+    | OnTriggered Event |> impulse {
+        If(Condition=SettingsOn and Dragging == false and Resizing == false,OnTrue=impulse {
+            Pointer <- GlobalPointToLocal(Canvas,Event.Value);
             Axis <- HeaderAxis;
             If(Condition=Axis > 0,OnTrue=impulse {
                 Scan;
-                If(Condition=Index >= 0 and OnResizeGrip,OnTrue=SetResizeGuide,OnFalse=Hide);
+                If(Condition=Index >= 0,OnTrue=SetResizeGuide,OnFalse=Hide);
             },OnFalse=Hide);
         });
-    }
-    | HoverLeave |> impulse {
-        If(Condition=Held == false and Dragging == false and Resizing == false,OnTrue=Hide);
     };
+    DynamicImpulseReceiver(Tag="Table/ResizeLeave",OnTriggered=impulse {
+        If(Condition=Dragging == false and Resizing == false,OnTrue=Hide);
+    });
     FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=SettingsOn,OnChanged=impulse {
         Dragging <- false;
         Resizing <- false;

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:column-template",
+  "worldState": "../../.resoloop/state/spreadsheet.json",
+  "deployState": "../../.resoloop/flux-state/spreadsheet-column.json",
+  "modules": [
+    {
+      "name": "HandleInput",
+      "module": "HandleInput",
+      "source": "HandleInput.pg",
+      "bindings": {
+        "Move": {
+          "mode": "source",
+          "target": "$component:column-template-move-button"
+        },
+        "Resize": {
+          "mode": "source",
+          "target": "$component:column-template-resize-button"
+        },
+        "Logic": {
+          "mode": "source",
+          "target": "$slot:logic"
+        }
+      }
+    }
+  ]
+}

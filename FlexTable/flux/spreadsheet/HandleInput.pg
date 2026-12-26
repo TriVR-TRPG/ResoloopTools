@@ -1,0 +1,20 @@
+// Clone just the two native event subscriptions with each row or column.
+module HandleInput
+in Move: FrooxEngine.UIX.Button element
+in Resize: FrooxEngine.UIX.Button element
+in Logic: Slot element
+where {
+    MoveButton: FrooxEngine.IButton = Move->as<FrooxEngine.IButton>;
+    ResizeButton: FrooxEngine.IButton = Resize->as<FrooxEngine.IButton>;
+    Finish = DynamicImpulseTrigger("Table/DragEnd",Logic,true);
+    switch ButtonEvents(Button=MoveButton->asDrivenGlobal)
+    | Pressed Event |> DynamicImpulseTriggerWithValue<float3>("Table/MoveBegin",Logic,true,Event.GlobalPoint)
+    | Pressing Event |> DynamicImpulseTriggerWithValue<float3>("Table/Drag",Logic,true,Event.GlobalPoint)
+    | Released |> Finish;
+    switch ButtonEvents(Button=ResizeButton->asDrivenGlobal)
+    | Pressed Event |> DynamicImpulseTriggerWithValue<float3>("Table/ResizeBegin",Logic,true,Event.GlobalPoint)
+    | Pressing Event |> DynamicImpulseTriggerWithValue<float3>("Table/Drag",Logic,true,Event.GlobalPoint)
+    | Released |> Finish
+    | HoverStay Event |> DynamicImpulseTriggerWithValue<float3>("Table/ResizeHover",Logic,true,Event.GlobalPoint)
+    | HoverLeave |> DynamicImpulseTrigger("Table/ResizeLeave",Logic,true);
+}
