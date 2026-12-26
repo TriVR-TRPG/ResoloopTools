@@ -2991,7 +2991,13 @@
                                   }
                                 ],
                                 "ClearFocusOnPress": true,
-                                "SendSlotEvents": true
+                                "SendSlotEvents": true,
+                                "BaseColor": [
+                                  0.6,
+                                  0.94,
+                                  0.83,
+                                  1
+                                ]
                               }
                             },
                             {
@@ -3170,7 +3176,13 @@
                                   }
                                 ],
                                 "ClearFocusOnPress": true,
-                                "SendSlotEvents": true
+                                "SendSlotEvents": true,
+                                "BaseColor": [
+                                  0.6,
+                                  0.94,
+                                  0.83,
+                                  1
+                                ]
                               }
                             },
                             {
@@ -6473,7 +6485,13 @@
                           }
                         ],
                         "ClearFocusOnPress": true,
-                        "SendSlotEvents": true
+                        "SendSlotEvents": true,
+                        "BaseColor": [
+                          0.6,
+                          0.94,
+                          0.83,
+                          1
+                        ]
                       }
                     },
                     {
@@ -7958,7 +7976,13 @@
                           }
                         ],
                         "ClearFocusOnPress": true,
-                        "SendSlotEvents": true
+                        "SendSlotEvents": true,
+                        "BaseColor": [
+                          0.6,
+                          0.94,
+                          0.83,
+                          1
+                        ]
                       }
                     },
                     {

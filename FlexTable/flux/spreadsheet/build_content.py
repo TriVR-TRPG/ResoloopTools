@@ -333,12 +333,13 @@ def structure_button(key, name, shape, target, *, delete=False):
         glyph, bg, fg, sprite_key = "×", RED_BG, RED, "control-round"
         hover, press = [0.49, 0.16, 0.21, 1], [0.66, 0.20, 0.24, 1]
     else:
-        # The disc already contains the green fill and rim. Tint both together.
         glyph, bg, fg, sprite_key = "+", [0.68, 0.76, 0.76, 1], TEAL, "insert-disc"
         hover, press = [1, 1, 1, 1], [0.4, 0.52, 0.5, 1]
     result = tile(key, name, shape, glyph, bg, fg, 22, control=True, sprite=sprite_key)
     control = next(part for part in result["components"] if part["key"] == key + "-button")
     control["fields"]["SendSlotEvents"] = True
+    if not delete:
+        control["fields"]["BaseColor"] = TEAL
     control["fields"]["ColorDrivers"][0].update(HighlightColor=hover, PressColor=press)
     events = {
         "Target": "$slot:logic",
@@ -439,17 +440,15 @@ def sprite(key, name, texture_key, fixed_size=None):
     return node(key + "-slot", name, [comp(key, "SpriteProvider", fields)])
 
 def write_insert_disc(path):
-    # Transparent, antialiased UI glyph. The plus stays editable UIX text.
     size = 64
-    rows = bytearray()
-    for y in range(size):
-        rows.append(0)
-        for x in range(size):
-            radius = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5
-            fill = (157, 237, 218) if radius >= 28.8 else (23, 62, 54)
-            alpha = round(255 * min(1, max(0, 31.5 - radius)))
-            rows.extend((*fill, alpha))
-    write_rgba_png(path, size, rows)
+
+    def coverage(x, y):
+        # One tint for the solid rim and translucent center. The plus is UIX text.
+        radius = ((x - size / 2) ** 2 + (y - size / 2) ** 2) ** 0.5
+        rim = min(1, max(0, radius - 28.3))
+        return min(1, 31.5 - radius) * (0.10 + 0.90 * rim)
+
+    write_white_mask(path, size, coverage)
 
 def write_receive_icon(path):
     # White strokes on transparency, with the same 128 px canvas as the world icons.
@@ -465,34 +464,32 @@ def write_receive_icon(path):
         t = max(0, min(1, t))
         return ((x - x1 - t * dx) ** 2 + (y - y1 - t * dy) ** 2) ** 0.5
 
-    size = 128
+    def coverage(x, y):
+        return 8.5 - min(distance(x, y, *line) for line in strokes)
+
+    write_white_mask(path, 128, coverage)
+
+def write_rounded_mask(path, size, radius, inset=0, stroke=None):
+    corner = size / 2 - inset - radius
+
+    def coverage(x, y):
+        edge_x = abs(x - size / 2) - corner
+        edge_y = abs(y - size / 2) - corner
+        distance = (max(edge_x, 0) ** 2 + max(edge_y, 0) ** 2) ** 0.5
+        distance += min(max(edge_x, edge_y), 0) - radius
+        outer = 0.5 - distance
+        return outer if stroke is None else min(outer, 0.5 + distance + stroke)
+
+    write_white_mask(path, size, coverage)
+
+def write_white_mask(path, size, coverage):
     rows = bytearray()
     for y in range(size):
         rows.append(0)
         for x in range(size):
-            nearest = min(distance(x + 0.5, y + 0.5, *line) for line in strokes)
-            alpha = round(255 * min(1, max(0, 8.5 - nearest)))
+            alpha = round(255 * min(1, max(0, coverage(x + 0.5, y + 0.5))))
             rows.extend((255, 255, 255, alpha))
-    write_rgba_png(path, size, rows)
 
-def write_edit_frame(path):
-    # Use a transparent center so the frame can sit above the table without masking any cells.
-    size = 128
-    radius = 23.0
-    stroke = 2.5
-    rows = bytearray()
-    for y in range(size):
-        rows.append(0)
-        for x in range(size):
-            edge_x = abs(x + 0.5 - size / 2) - (size / 2 - radius)
-            edge_y = abs(y + 0.5 - size / 2) - (size / 2 - radius)
-            distance = (max(edge_x, 0) ** 2 + max(edge_y, 0) ** 2) ** 0.5
-            distance += min(max(edge_x, edge_y), 0) - radius
-            coverage = min(1, max(0, 0.5 - distance), max(0, 0.5 + distance + stroke))
-            rows.extend((255, 255, 255, round(255 * coverage)))
-    write_rgba_png(path, size, rows)
-
-def write_rgba_png(path, size, rows):
     def chunk(kind, payload):
         checksum = zlib.crc32(kind + payload)
         return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", checksum)
@@ -706,9 +703,11 @@ def add_module(modules, name, inputs, outputs=(), *, parent=None, depends=()):
     modules.append(result)
 
 def main():
-    write_insert_disc(PROJECT / "content" / "spreadsheet-assets" / "insert-disc.png")
-    write_edit_frame(PROJECT / "content" / "spreadsheet-assets" / "edit-frame.png")
-    write_receive_icon(PROJECT / "content" / "spreadsheet-assets" / "receive-icon.png")
+    assets = PROJECT / "content" / "spreadsheet-assets"
+    write_rounded_mask(assets / "ui-round-fill.png", 256, radius=53, inset=11.25)
+    write_insert_disc(assets / "insert-disc.png")
+    write_rounded_mask(assets / "edit-frame.png", 128, radius=23, stroke=2.5)
+    write_receive_icon(assets / "receive-icon.png")
     document = {"schemaVersion": "1", "ownership": {"key": "hamadori-spreadsheet"}, "assets": {
         "round-mask": {"kind": "texture", "source": "spreadsheet-assets/ui-round-fill.png"},
         "add-disc": {"kind": "texture", "source": "spreadsheet-assets/insert-disc.png"},
