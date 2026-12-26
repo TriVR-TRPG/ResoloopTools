@@ -120,6 +120,11 @@ def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dyn
         appearance.setdefault("initialFields", {})["Color"] = appearance["fields"].pop("Color")
     return anchored(key, name, shape, components, [text], dynamic)
 
+def editable_text(key, value, size, shape=FILL, align="Center"):
+    text = label(key + "-label", value, size=size, shape=shape, align=align, mutable=True)
+    text["components"][-1]["fields"].update(AutoSizeMin=0, VerticalAutoSize=True)
+    return text
+
 def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, edit_gate=False,
                multiline=False, cell=False):
     text_key = key + "-label-text"
@@ -133,8 +138,7 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
             "Editor": "$component:" + input_key + "-editor", "__text": target,
         }),
     ], [
-        label(key + "-label", value, size=size, shape=rect_fields(7, 2, -7, -2, (0, 0), (1, 1)),
-              align=align, mutable=True)
+        editable_text(key, value, size, rect_fields(7, 2, -7, -2, (0, 0), (1, 1)), align)
     ])
     if multiline:
         face["components"].append(comp(input_key + "-mask", "UIX.Mask", {"ShowMaskGraphic": True}))
@@ -235,9 +239,8 @@ def grab_surface(key, empty=False):
     return surface
 
 def header_input(key, shape, size):
-    text = label(key + "-label", None, size=size, mutable=True)
-    text["components"][-1]["fields"].update(
-        HorizontalAutoSize=True, VerticalAutoSize=True, AutoSizeMin=6, AutoSizeMax=size)
+    text = editable_text(key, None, size)
+    text["components"][-1]["fields"].update(HorizontalAutoSize=True, AutoSizeMax=size)
     target = "$component:" + key + "-label-text"
     face = image(key, HEADER, driven=True)
     face["initialFields"]["InteractionTarget"] = face["fields"].pop("InteractionTarget")

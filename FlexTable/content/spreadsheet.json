@@ -1000,7 +1000,9 @@
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false
+                        "ParseRichText": false,
+                        "AutoSizeMin": 0,
+                        "VerticalAutoSize": true
                       },
                       "initialFields": {
                         "Content": "素材リスト"
@@ -3401,7 +3403,9 @@
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Top",
                             "InteractionTarget": false,
-                            "ParseRichText": false
+                            "ParseRichText": false,
+                            "AutoSizeMin": 0,
+                            "VerticalAutoSize": true
                           },
                           "initialFields": {
                             "Content": ""
@@ -4277,9 +4281,9 @@
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
                         "ParseRichText": false,
-                        "HorizontalAutoSize": true,
+                        "AutoSizeMin": 0,
                         "VerticalAutoSize": true,
-                        "AutoSizeMin": 6,
+                        "HorizontalAutoSize": true,
                         "AutoSizeMax": 20
                       }
                     }
@@ -5466,9 +5470,9 @@
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
                         "ParseRichText": false,
-                        "HorizontalAutoSize": true,
+                        "AutoSizeMin": 0,
                         "VerticalAutoSize": true,
-                        "AutoSizeMin": 6,
+                        "HorizontalAutoSize": true,
                         "AutoSizeMax": 18
                       }
                     }
@@ -6645,7 +6649,9 @@
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false
+                        "ParseRichText": false,
+                        "AutoSizeMin": 0,
+                        "VerticalAutoSize": true
                       }
                     }
                   ],
