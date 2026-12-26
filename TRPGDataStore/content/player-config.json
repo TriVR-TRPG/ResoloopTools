@@ -506,17 +506,6 @@
               }
             },
             {
-              "key": "pc_uov_act_int",
-              "type": "[FrooxEngine]FrooxEngine.ValueUserOverride<int>",
-              "fields": {
-                "Default": 0,
-                "CreateOverrideOnWrite": true,
-                "ClearOnUserLeave": true,
-                "PersistentOverrides": false,
-                "Target": "$member:pc_vf_act_int.Value"
-              }
-            },
-            {
               "key": "pc_dv_edit_mode",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
               "fields": {
@@ -610,32 +599,10 @@
               }
             },
             {
-              "key": "pc_uov_act_uid",
-              "type": "[FrooxEngine]FrooxEngine.ValueUserOverride<string>",
-              "fields": {
-                "Default": "",
-                "CreateOverrideOnWrite": true,
-                "ClearOnUserLeave": true,
-                "PersistentOverrides": false,
-                "Target": "$member:pc_vf_act_uid.Value"
-              }
-            },
-            {
               "key": "pc_vf_act_uname",
               "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
               "initialFields": {
                 "Value": ""
-              }
-            },
-            {
-              "key": "pc_uov_act_uname",
-              "type": "[FrooxEngine]FrooxEngine.ValueUserOverride<string>",
-              "fields": {
-                "Default": "",
-                "CreateOverrideOnWrite": true,
-                "ClearOnUserLeave": true,
-                "PersistentOverrides": false,
-                "Target": "$member:pc_vf_act_uname.Value"
               }
             },
             {

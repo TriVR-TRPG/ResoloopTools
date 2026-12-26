@@ -811,7 +811,7 @@ where {
                                                             DestroyOriginal=true,
                                                             AssetsSlot=_newAssets,
                                                             GrabbableHandling=ComponentHandling.NeverAdd,
-                                                            ColliderHandling=ComponentHandling.NeverAdd,
+                                                            ColliderHandling=ComponentHandling.AlwaysAdd,
                                                             Undoable=false
                                                         )
                                                         | OnBaked B |> impulse {
@@ -886,8 +886,28 @@ where {
                                                                             Scale=Pack_Float3(X=_s, Y=_s, Z=_s)
                                                                         );
 
+                                                                        // Re-measure exact rotated/scaled bounds in _newIso (token-base) space to eliminate
+                                                                        // conservative |cos|+|sin| AABB inflation and guarantee exact XZ centering & Y=0 grounding.
+                                                                        _fitBb = ComputeBoundingBox(Instance=_baked, IncludeInactive=true, CoordinateSpace=_newIso, OnlyWithTag="");
+                                                                        _fitBp = BoundingBoxProperties(Bounds=_fitBb);
+                                                                        _fitMin = Unpack_Float3(V=_fitBp.Min);
+                                                                        _fitCtr = Unpack_Float3(V=_fitBp.Center);
+                                                                        _fitSz = Unpack_Float3(V=_fitBp.Size);
+                                                                        _fitOk = _fitBp.Valid and (not _fitBp.Empty) and (_fitSz.Y > 0.001);
+                                                                        if _fitOk then impulse {
+                                                                            _curP = Unpack_Float3(V=LocalTransform(Instance=_baked).LocalPosition);
+                                                                            SetLocalPosition(
+                                                                                Instance=_baked,
+                                                                                Position=Pack_Float3(
+                                                                                    X=_curP.X - _fitCtr.X,
+                                                                                    Y=_curP.Y - _fitMin.Y,
+                                                                                    Z=_curP.Z - _fitCtr.Z
+                                                                                )
+                                                                            );
+                                                                        };
+
                                                                         // Move Assets (StaticMesh) under _baked so _baked is 100% self-contained
-                                                                        // (mesh + materials + textures + normalized LocalTransform) and auto-nulls
+                                                                        // (mesh + materials + textures + MeshCollider + normalized LocalTransform) and auto-nulls
                                                                         // TRPGChr/FigureSlot immediately if SimpleAvatarProtection removes _baked on user leave.
                                                                         if not IsNull<Slot>(_newAssets) then impulse {
                                                                             SetParent(Instance=_newAssets, NewParent=_baked, PreserveGlobalPosition=false);
@@ -895,12 +915,12 @@ where {
                                                                         SetSlotActiveSelf(Instance=_baked, Active=false);
                                                                         SetSlotActiveSelf(Instance=_newIso, Active=false);
 
-                                                                        _figW = _rotSpanX * _s;
-                                                                        _figH = _szU.Y * _s;
-                                                                        _figD = _rotSpanZ * _s;
-                                                                        _colW = if _figW > 0.08 then _figW else 0.08;
-                                                                        _colH = if _figH > 0.08 then _figH else 0.08;
-                                                                        _colD = if _figD > 0.08 then _figD else 0.08;
+                                                                        _figW = if _fitOk then _fitSz.X else (_rotSpanX * _s);
+                                                                        _figH = if _fitOk then _fitSz.Y else (_szU.Y * _s);
+                                                                        _figD = if _fitOk then _fitSz.Z else (_rotSpanZ * _s);
+                                                                        _colW = if _figW > 0.04 then _figW else 0.04;
+                                                                        _colH = if _figH > 0.04 then _figH else 0.04;
+                                                                        _colD = if _figD > 0.04 then _figD else 0.04;
 
                                                                         _aPx <- if _targetChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
                                                                         _oldMaster <- _targetChr->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;

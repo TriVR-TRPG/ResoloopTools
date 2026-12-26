@@ -3543,24 +3543,10 @@ def build_state_slot(
                     {"key": "rf_sel_chr_slot", "type": t_rf(SLOT_T)},
                     {"key": "rf_null_slot", "type": t_rf(SLOT_T)},
                     {"key": "vf_active_tab", "type": t_vf("int"), "initialFields": {"Value": 0}},
+                    # Same-callstack button action registers (no UserOverride so Button*Set -> ButtonDynamicImpulseTrigger reads fresh value synchronously without 1-frame lag)
                     {"key": "rf_act_slot", "type": t_rf(SLOT_T)},
-                    {
-                        "key": "uov_act_slot",
-                        "type": t_ruo(SLOT_T),
-                        "fields": {"CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:rf_act_slot.Reference"},
-                    },
                     {"key": "vf_act_int", "type": t_vf("int"), "initialFields": {"Value": 0}},
-                    {
-                        "key": "uov_act_int",
-                        "type": t_vuo("int"),
-                        "fields": {"Default": 0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_act_int.Value"},
-                    },
                     {"key": "vf_act_float", "type": t_vf("float"), "initialFields": {"Value": 0.0}},
-                    {
-                        "key": "uov_act_float",
-                        "type": t_vuo("float"),
-                        "fields": {"Default": 0.0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:vf_act_float.Value"},
-                    },
                     {"key": "rf_del_target", "type": t_rf(SLOT_T)},
                     {
                         "key": "uov_del_target",
@@ -4235,8 +4221,6 @@ def build_tpl_fig_offset_editor() -> dict:
                             }
                         ],
                     },
-                    _ed_byid_drv("ed_bind_bsz", "BindBoxSize", "ed_bsz", "float3", "FigureBoxSize", "$member:ed_fig_col.Size", [0.16, 0.28, 0.16]),
-                    _ed_byid_drv("ed_bind_bctr", "BindBoxCenter", "ed_bctr", "float3", "FigureBoxCenter", "$member:ed_fig_col.Offset", [0.0, 0.14, 0.0]),
                     _ed_byid_drv("ed_bind_col", "BindColor", "ed_col", "colorX", "Color", "$member:ed_mat_ring.AlbedoColor", [0.38, 0.82, 0.98, 0.85]),
                 ],
             },
@@ -4295,8 +4279,7 @@ def build_tpl_fig_offset_editor() -> dict:
                                     {
                                         "key": "ed_fig_col",
                                         "type": T_BOX_COL,
-                                        "initialFields": {"Size": [0.16, 0.28, 0.16], "Offset": [0.0, 0.14, 0.0]},
-                                        "fields": {"Type": "NoCollision", "CharacterCollider": False},
+                                        "fields": {"Size": [0.04, 0.015, 0.04], "Offset": [0.0, 0.0075, 0.0], "Type": "NoCollision", "CharacterCollider": False},
                                     },
                                 ],
                                 "children": [

@@ -390,6 +390,29 @@ where {
     };
 
     // --- 3. Host-serialized async character clone queue (DuplicateChr & custom ChrGroup/Template AddChr) ---
+    // Pure Sync helpers keep DuplicateSlot / SetParent strictly out of AsyncSequence (prevents SyncOperationSequence rebuild/runtime failure).
+    _cloneChrSync = impulse {
+        _dupSlot <- NullSlot;
+        if not IsNull<Slot>(_dupSrc) then impulse {
+            switch DuplicateSlot(Template=_dupSrc, OverrideParent=StagingSlot)
+            | Next D3 |> impulse {
+                _dupSlot <- D3.Duplicate;
+            };
+        };
+    };
+
+    _finishCloneChrSync = impulse {
+        if (not IsNull<Slot>(_dupSlot)) and (not IsNull<Slot>(_dupParent)) then impulse {
+            SetSlotActiveSelf(Instance=_dupSlot, Active=true);
+            SetParent(Instance=_dupSlot, NewParent=_dupParent, PreserveGlobalPosition=false);
+            _bumpRev;
+        } else if not IsNull<Slot>(_dupSlot) then impulse {
+            _cSlot <- _dupSlot;
+            _removeChrKeys;
+            DestroySlot(Instance=_dupSlot, PreserveAssets=false);
+        };
+    };
+
     // Drains DupQueue sequentially on HostUser so concurrent requests never collide or drop.
     _doHostCloneChr = impulse {
         if (not _dupBusy) and (not IsNull<Slot>(DupQueue)) and (DupQueue->ChildrenCount > 0) then impulse {
@@ -397,6 +420,8 @@ where {
             StartAsyncTask(TaskStart=impulse {
                 switch AsyncWhile(Condition=(not IsNull<Slot>(DupQueue)) and (DupQueue->ChildrenCount > 0))
                 | LoopIteration |> impulse {
+                    // Wait 1+ frames so DynamicVariableSpace.OnStart / UpdateLinking completes on HostUser for remote-client DupReq slots
+                    bind _waitReq = DelaySecondsFloat(Duration=0.05).Next;
                     _dupReqSlot <- DupQueue->GetChild(0);
                     if not IsNull<Slot>(_dupReqSlot) then impulse {
                         _dupSrc <- _dupReqSlot->~read<Slot>("DupReq/Src").Value;
@@ -406,8 +431,7 @@ where {
                             _dupIsCopy <- IsNull<Slot>(_dupReqPar);
                             _dupParent <- if _dupIsCopy then _dupSrc->GetParentSlot else _dupReqPar;
                             if not IsNull<Slot>(_dupParent) then impulse {
-                                bind _d3 = DuplicateSlot(Template=_dupSrc, OverrideParent=StagingSlot).Next;
-                                _dupSlot <- _d3.Duplicate;
+                                _cloneChrSync;
                                 if not IsNull<Slot>(_dupSlot) then impulse {
                                     bind _waitIso = DelaySecondsFloat(Duration=0.05).Next;
                                     if not IsNull<Slot>(_dupSlot) and not IsNull<Slot>(_dupParent) and not IsNull<Slot>(_dupSrc) then impulse {
@@ -437,17 +461,7 @@ where {
                                         );
                                         _reindexChrChildren;
                                         bind _waitFmt = DelaySecondsFloat(Duration=0.15).Next;
-                                        if not IsNull<Slot>(_dupSlot) and not IsNull<Slot>(_dupParent) then impulse {
-                                            bind _act3 = SetSlotActiveSelf(Instance=_dupSlot, Active=true).Next;
-                                            bind _mv3 = SetParent(Instance=_dupSlot, NewParent=_dupParent, PreserveGlobalPosition=false).Next;
-                                            _bumpRev;
-                                        } else impulse {
-                                            if not IsNull<Slot>(_dupSlot) then impulse {
-                                                _cSlot <- _dupSlot;
-                                                _removeChrKeys;
-                                                DestroySlot(Instance=_dupSlot, PreserveAssets=false);
-                                            };
-                                        };
+                                        _finishCloneChrSync;
                                     } else impulse {
                                         if not IsNull<Slot>(_dupSlot) then impulse {
                                             DestroySlot(Instance=_dupSlot, PreserveAssets=false);

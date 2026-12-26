@@ -256,7 +256,7 @@ def build_shared_assets(prefix: str, include_topbar_icons: bool = False) -> dict
                             "fields": {
                                 "URL": f"$asset:{icon_key}",
                                 "PreferredProfile": "sRGB",
-                                "MipMaps": True,
+                                "MipMaps": False,
                             },
                         }
                     ],
