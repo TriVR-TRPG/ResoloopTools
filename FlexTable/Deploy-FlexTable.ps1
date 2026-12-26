@@ -123,7 +123,11 @@ try {
     $titleLabel = $title.children[0].children[0].components | Where-Object key -eq 'title-label-text'
     if (!$titleLabel) { throw 'Missing title label in the generated definition.' }
     $titleLabel.initialFields.Content = $Name
-    $manifest = 'content/.spreadsheet-deploy.json'
+    $workDir = Join-Path (Split-Path -Parent $PSScriptRoot) '.work/FlexTable'
+    $null = New-Item -ItemType Directory -Path $workDir -Force
+    # ResoLoop resolves texture paths relative to the deployment manifest.
+    Copy-Item -LiteralPath 'content/spreadsheet-assets' -Destination $workDir -Recurse -Force
+    $manifest = Join-Path $workDir '.spreadsheet-deploy.json'
     $document | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
 
     $state = '.resoloop/state/spreadsheet.json'

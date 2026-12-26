@@ -1,3 +1,6 @@
+# Local working files
+/.work/
+
 # ResoLoop / Flux-SDK local state & build outputs
 .resoloop/
 .resoloop.json
