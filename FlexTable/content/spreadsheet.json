@@ -275,10 +275,6 @@
           "initialFields": {
             "Value": 0
           }
-        },
-        {
-          "key": "pressed-total",
-          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
         }
       ],
       "children": [
@@ -8083,22 +8079,6 @@
                 "Target": "$member:grab-total-source.Value",
                 "DefaultValue": ""
               }
-            },
-            {
-              "key": "grab-total-select",
-              "type": "[FrooxEngine]FrooxEngine.ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>",
-              "fields": {
-                "TargetReference": "$member:pressed-total.Reference",
-                "SetReference": "$slot:grab-total"
-              }
-            },
-            {
-              "key": "grab-total-press",
-              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
-              "fields": {
-                "Target": "$slot:logic",
-                "PressedTag": "Table/TotalPressed"
-              }
             }
           ],
           "children": []
@@ -8201,19 +8181,14 @@
               }
             },
             {
-              "key": "enable-total-select",
-              "type": "[FrooxEngine]FrooxEngine.ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>",
-              "fields": {
-                "TargetReference": "$member:pressed-total.Reference",
-                "SetReference": "$slot:enable-total"
-              }
-            },
-            {
               "key": "enable-total-press",
-              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
               "fields": {
                 "Target": "$slot:logic",
-                "PressedTag": "Table/TotalPressed"
+                "PressedData": {
+                  "Tag": "Table/TotalPressed",
+                  "Reference": "$slot:enable-total"
+                }
               }
             }
           ],
@@ -8330,19 +8305,14 @@
               }
             },
             {
-              "key": "disable-total-select",
-              "type": "[FrooxEngine]FrooxEngine.ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>",
-              "fields": {
-                "TargetReference": "$member:pressed-total.Reference",
-                "SetReference": "$slot:disable-total"
-              }
-            },
-            {
               "key": "disable-total-press",
-              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
               "fields": {
                 "Target": "$slot:logic",
-                "PressedTag": "Table/TotalPressed"
+                "PressedData": {
+                  "Tag": "Table/TotalPressed",
+                  "Reference": "$slot:disable-total"
+                }
               }
             }
           ],

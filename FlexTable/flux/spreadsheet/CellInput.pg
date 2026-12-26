@@ -2,8 +2,10 @@
 module CellInput
 in Editor: FrooxEngine.TextEditor element
 in Logic: Slot element
+in Cell: Slot element
 where {
+    Changed = DynamicImpulseTriggerWithObject<Slot>("Table/CellChanged",Logic,true,Cell);
     TextEditorEvents(Editor=Editor->asDrivenGlobal,
-        EditingChanged=DynamicImpulseTrigger("Table/Totals",Logic,true),
-        EditingFinished=DynamicImpulseTrigger("Table/Totals",Logic,true));
+        EditingChanged=Changed,
+        EditingFinished=Changed);
 }

@@ -2,7 +2,6 @@
 // second press fills an inactive staging area, then publishes the checked data.
 module TableCsv
 in Logic: Slot element
-in StageColumns: Slot element
 in StageRows: Slot element
 in Mode: int
 in CsvOpen: bool
@@ -45,6 +44,7 @@ where {
     local Invalid: bool;
     local Apply: bool;
     local FillFailed: bool;
+    local LineCells: Slot;
     local Sample: string;
     store Dimensions: int2;
 
@@ -64,10 +64,11 @@ where {
 
     Emit = impulse {
         If(Condition=Apply and Line >= FirstDataLine,OnTrue=impulse {
-            Row = GetChild(StageRows,Line-FirstDataLine);
-            Key = GetTag(GetChild(StageColumns,Column));
-            Cells = FindChildByName(Row,"Cells",false,false,1);
-            Cell = FindChildByTag(Cells,Key,1);
+            // Staging creates cells in CSV order. Resolve the row only once per record.
+            If(Condition=Column == 0,OnTrue=impulse {
+                LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
+            });
+            Cell = GetChild(LineCells,Column);
             WriteDynamicObjectVariable<string>(Cell,"Table/Text",if TokenLength <= 0 then NullString() else CellValue,
                 OnNotFound=impulse { FillFailed <- true; },OnFailed=impulse { FillFailed <- true; });
         });

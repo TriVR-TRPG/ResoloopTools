@@ -10,6 +10,10 @@
       "module": "CellInput",
       "source": "CellInput.pg",
       "bindings": {
+        "Cell": {
+          "mode": "source",
+          "target": "$slot:cell-template"
+        },
         "Editor": {
           "mode": "source",
           "target": "$component:cell-template-input-face-editor"

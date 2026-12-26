@@ -10,6 +10,10 @@
       "module": "TableLayout",
       "source": "TableLayout.pg",
       "bindings": {
+        "Logic": {
+          "mode": "source",
+          "target": "$slot:logic"
+        },
         "CellGrab": {
           "mode": "source",
           "target": "$slot:grab-cell"
@@ -108,10 +112,6 @@
         "Rows": {
           "mode": "source",
           "target": "$slot:rows"
-        },
-        "Mode": {
-          "mode": "source",
-          "target": "$member:mode.Value"
         }
       }
     },
@@ -123,10 +123,6 @@
         "Logic": {
           "mode": "source",
           "target": "$slot:logic"
-        },
-        "StageColumns": {
-          "mode": "source",
-          "target": "$slot:stage-columns"
         },
         "StageRows": {
           "mode": "source",
@@ -338,10 +334,6 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
-        "PressedTotal": {
-          "mode": "source",
-          "target": "$member:pressed-total.Reference"
-        },
         "Logic": {
           "mode": "source",
           "target": "$slot:logic"

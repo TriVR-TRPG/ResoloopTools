@@ -253,14 +253,12 @@ def total_button(key, name, color, has_value=False, grab_only=False):
     surface = anchored(key, name, FILL, [image(key, color, True, driven=True), control])
     if has_value:
         attach_value_source(surface, "Table/Total")
-    surface["components"] += [
-        comp(key + "-select", "ButtonReferenceSet<[FrooxEngine]FrooxEngine.Slot>", {
-            "TargetReference": "$member:pressed-total.Reference", "SetReference": "$slot:" + key,
-        }),
-        comp(key + "-press", "ButtonDynamicImpulseTrigger", {
-            "Target": "$slot:logic", "PressedTag": "Table/TotalPressed",
-        }),
-    ]
+    if not grab_only:
+        surface["components"].append(comp(key + "-press",
+            "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
+                "Target": "$slot:logic",
+                "PressedData": {"Tag": "Table/TotalPressed", "Reference": "$slot:" + key},
+            }))
     return surface
 
 def attach_value_source(surface, variable_name):
@@ -647,7 +645,6 @@ def main():
                         ]),
                         node("logic", "Logic"), node("state", "State", [
                             comp("mode", "ValueField<int>", initial={"Value": 0}),
-                            comp("pressed-total", "ReferenceField<[FrooxEngine]FrooxEngine.Slot>"),
                         ], [
                           node("csv-state", "CSV state", [
                             comp("csv-open-state", "ValueField<bool>", initial={"Value": False}),
@@ -689,6 +686,7 @@ def main():
     dump(PROJECT / "content" / "spreadsheet.json", document)
     modules = []
     add_module(modules, "TableLayout", {
+        "Logic": "$slot:logic",
         "CellGrab": "$slot:grab-cell", "EmptyCell": "$slot:empty-cell", "TotalGrab": "$slot:grab-total",
         "EnableTotal": "$slot:enable-total", "DisableTotal": "$slot:disable-total",
         "Columns": "$slot:columns", "Rows": "$slot:rows",
@@ -700,10 +698,10 @@ def main():
         "Mode": "$member:mode.Value", "CsvOpen": "$member:csv-open-state.Value",
     })
     add_module(modules, "TableTotals", {
-        "Columns": "$slot:columns", "Rows": "$slot:rows", "Mode": "$member:mode.Value",
+        "Columns": "$slot:columns", "Rows": "$slot:rows",
     })
     add_module(modules, "TableCsv", {
-        "Logic": "$slot:logic", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
+        "Logic": "$slot:logic", "StageRows": "$slot:stage-rows",
         "Mode": "$member:mode.Value", "CsvOpen": "$member:csv-open-state.Value",
         "SkipHeader": "$member:csv-skip.Value", "Source": "$member:csv-value-label-text.Content",
         "PreviewSource": "$member:csv-preview-source.Value", "PreviewReady": "$member:csv-preview-ready.Value",
@@ -740,6 +738,7 @@ def main():
     })
     cell_modules = []
     add_module(cell_modules, "CellInput", {
+        "Cell": "$slot:cell-template",
         "Editor": "$component:cell-template-input-face-editor", "Logic": "$slot:logic",
     })
     dump(MODULES / "cell-modules.json", {
@@ -748,7 +747,6 @@ def main():
         "modules": cell_modules,
     })
     main_bindings = {
-        "PressedTotal": "$member:pressed-total.Reference",
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",
         "ColumnTemplate": "$slot:column-template", "RowTemplate": "$slot:row-template",
