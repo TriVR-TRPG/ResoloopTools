@@ -135,9 +135,9 @@ def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dyn
         appearance.setdefault("initialFields", {})["Color"] = appearance["fields"].pop("Color")
     return anchored(key, name, shape, components, [text], dynamic)
 
-def editable_text(key, value, size, shape=FILL, align="Center"):
+def editable_text(key, value, size, shape=FILL, align="Center", *, parse_rich_text=True):
     text = label(key + "-label", value, size=size, shape=shape, align=align, mutable=True)
-    text["components"][-1]["fields"].update(AutoSizeMin=0, VerticalAutoSize=True)
+    text["components"][-1]["fields"].update(ParseRichText=parse_rich_text, AutoSizeMin=0, VerticalAutoSize=True)
     return text
 
 def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, edit_gate=False,

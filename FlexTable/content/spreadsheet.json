@@ -1000,7 +1000,7 @@
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false,
+                        "ParseRichText": true,
                         "AutoSizeMin": 0,
                         "VerticalAutoSize": true
                       },
@@ -3505,7 +3505,7 @@
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Top",
                             "InteractionTarget": false,
-                            "ParseRichText": false,
+                            "ParseRichText": true,
                             "AutoSizeMin": 0,
                             "VerticalAutoSize": true
                           },
@@ -4382,7 +4382,7 @@
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false,
+                        "ParseRichText": true,
                         "AutoSizeMin": 0,
                         "VerticalAutoSize": true,
                         "HorizontalAutoSize": true,
@@ -5677,7 +5677,7 @@
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false,
+                        "ParseRichText": true,
                         "AutoSizeMin": 0,
                         "VerticalAutoSize": true,
                         "HorizontalAutoSize": true,
@@ -6963,7 +6963,7 @@
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false,
+                        "ParseRichText": true,
                         "AutoSizeMin": 0,
                         "VerticalAutoSize": true
                       }
