@@ -84,11 +84,13 @@ where {
         });
     };
 
-    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellChanged")
-    | OnTriggered Changed |> impulse {
-        Cell = Changed.Value;
+    // UIX sets Text.Content and raises EditingChanged before DynamicField
+    // publishes the new Table/Text. Keep the cell local to this edit and
+    // resolve its current row and column after the variable update.
+    local Cell: Slot;
+    RefreshCell = impulse {
         Row = GetParentSlot(GetParentSlot(Cell));
-        If(Condition=(HasRowTotals or HasColumnTotals) and GetParentSlot(Row) == Rows,OnTrue=impulse {
+        If(Condition=IsNull<Slot>(Cell) == false and GetParentSlot(Row) == Rows,OnTrue=impulse {
             If(Condition=HasRowTotals,OnTrue=impulse {
                 Target <- Row;
                 If(Condition=ShowTotal,OnTrue=Recalculate);
@@ -99,6 +101,12 @@ where {
             });
         });
     };
+
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellChanged")
+    | OnTriggered Changed |> If(Condition=HasRowTotals or HasColumnTotals,OnTrue=impulse {
+        Cell <- Changed.Value;
+        StartAsyncTask(TaskStart=DelayUpdates(Updates=1,Next=RefreshCell));
+    });
 
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/Recalculate")
     | OnTriggered Request |> impulse {
