@@ -919,10 +919,19 @@ where {
                         _selValid <- true;
                         _curSelSlot <- _cSlot;
                     };
+                    _grpId <- "";
+                    _pList = _cSlot->GetParentSlot;
+                    if not IsNull<Slot>(_pList) then impulse {
+                        _pGrp = _pList->GetParentSlot;
+                        if not IsNull<Slot>(_pGrp) then impulse {
+                            _grpId <- _pGrp->~read<string>("TRPGChrGroup/Id").Value;
+                        };
+                    };
                     bind _dCr = DuplicateSlot(Template=TplPnlChrRow, OverrideParent=StagingSlot).Next;
                     _newSlot <- _dCr.Duplicate;
                     if not IsNull<Slot>(_newSlot) then impulse {
                         _newSlot->~write("Row/Id", _cId);
+                        _newSlot->~write("Row/GrpId", _grpId);
                         _newSlot->~write("Row/DataSlot", _cSlot);
                         _newSlot->~write("Row/IsOn", true);
                         _newSlot->~write("Row/IsSel", _cId == _curSelId);
@@ -938,6 +947,7 @@ where {
             | LoopIteration Fg |> impulse {
                 _gSlot <- _gList->GetChild(Fg.Iteration);
                 if not IsNull<Slot>(_gSlot) then impulse {
+                    _grpId <- _gSlot->~read<string>("TRPGChrGroup/Id").Value;
                     _cList <- _gSlot->~read<Slot>("TRPGChrGroup/List").Value;
                     if not IsNull<Slot>(_cList) then impulse {
                         switch For(Count=_cList->ChildrenCount, Reverse=false)
@@ -961,6 +971,7 @@ where {
                                         _newSlot <- _dCr2.Duplicate;
                                         if not IsNull<Slot>(_newSlot) then impulse {
                                             _newSlot->~write("Row/Id", _cId);
+                                            _newSlot->~write("Row/GrpId", _grpId);
                                             _newSlot->~write("Row/DataSlot", _cSlot);
                                             _newSlot->~write("Row/IsOn", false);
                                             _newSlot->~write("Row/IsSel", _cId == _curSelId);

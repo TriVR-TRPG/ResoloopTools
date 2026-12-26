@@ -9369,8 +9369,8 @@
               "key": "pcr_le",
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
               "fields": {
-                "MinHeight": 36.0,
-                "PreferredHeight": 36.0
+                "MinHeight": 44.0,
+                "PreferredHeight": 44.0
               }
             },
             {
@@ -9480,8 +9480,8 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                   "fields": {
                     "FlexibleWidth": 0.0,
-                    "MinHeight": 36.0,
-                    "PreferredHeight": 36.0,
+                    "MinHeight": 44.0,
+                    "PreferredHeight": 44.0,
                     "MinWidth": 46.0,
                     "PreferredWidth": 46.0
                   }
@@ -9669,8 +9669,8 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                   "fields": {
                     "FlexibleWidth": 1.0,
-                    "MinHeight": 36.0,
-                    "PreferredHeight": 36.0
+                    "MinHeight": 44.0,
+                    "PreferredHeight": 44.0
                   }
                 },
                 {
@@ -9719,6 +9719,19 @@
                   }
                 },
                 {
+                  "key": "pcr_sel_hlay",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+                  "fields": {
+                    "PaddingTop": 4.0,
+                    "PaddingBottom": 4.0,
+                    "PaddingLeft": 5.0,
+                    "PaddingRight": 6.0,
+                    "Spacing": 6.0,
+                    "ForceExpandWidth": false,
+                    "ForceExpandHeight": true
+                  }
+                },
+                {
                   "key": "pcr_sel_set_id",
                   "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
                   "fields": {
@@ -9763,12 +9776,12 @@
               "children": [
                 {
                   "slot": {
-                    "key": "pcr_sel_lbl",
-                    "name": "Label"
+                    "key": "pcr_icon_frame",
+                    "name": "IconFrame"
                   },
                   "components": [
                     {
-                      "key": "pcr_sel_lbl_rect",
+                      "key": "pcr_icon_rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
                         "AnchorMin": [
@@ -9780,12 +9793,12 @@
                           1.0
                         ],
                         "OffsetMin": [
-                          3,
-                          1
+                          0.0,
+                          0.0
                         ],
                         "OffsetMax": [
-                          -3,
-                          -1
+                          0.0,
+                          0.0
                         ],
                         "Pivot": [
                           0.5,
@@ -9794,26 +9807,267 @@
                       }
                     },
                     {
-                      "key": "pcr_sel_txt",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "key": "pcr_icon_le",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "Size": 14.5,
-                        "Color": [
-                          0.96,
-                          0.97,
+                        "MinWidth": 36.0,
+                        "PreferredWidth": 36.0
+                      }
+                    },
+                    {
+                      "key": "pcr_icon_bg",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": false,
+                        "Sprite": "$component:sprite_panel_sm",
+                        "NineSliceSizing": "FixedSize",
+                        "Tint": [
+                          0.06,
+                          0.08,
+                          0.12,
+                          0.92
+                        ]
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "pcr_icon_raw_slot",
+                        "name": "IconRaw",
+                        "managedFields": [
+                          "position",
+                          "rotation",
+                          "scale"
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "pcr_icon_raw_rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.0,
+                              0.0
+                            ],
+                            "AnchorMax": [
+                              1.0,
+                              1.0
+                            ],
+                            "OffsetMin": [
+                              2.0,
+                              2.0
+                            ],
+                            "OffsetMax": [
+                              -2.0,
+                              -2.0
+                            ],
+                            "Pivot": [
+                              0.5,
+                              0.5
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pcr_icon_raw",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RawImage",
+                          "fields": {
+                            "Tint": [
+                              1.0,
+                              1.0,
+                              1.0,
+                              1.0
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "pcr_meta",
+                    "name": "MetaCol"
+                  },
+                  "components": [
+                    {
+                      "key": "pcr_meta_rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0.0,
+                          0.0
+                        ],
+                        "AnchorMax": [
                           1.0,
                           1.0
                         ],
-                        "HorizontalAlign": "Center",
-                        "VerticalAlign": "Middle",
-                        "InteractionTarget": false,
-                        "HorizontalAutoSize": true,
-                        "AutoSizeMin": 8.0,
-                        "AutoSizeMax": 14.5
-                      },
-                      "initialFields": {
-                        "Content": "Character"
+                        "OffsetMin": [
+                          0.0,
+                          0.0
+                        ],
+                        "OffsetMax": [
+                          0.0,
+                          0.0
+                        ],
+                        "Pivot": [
+                          0.5,
+                          0.5
+                        ]
                       }
+                    },
+                    {
+                      "key": "pcr_meta_le",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                      "fields": {
+                        "FlexibleWidth": 1.0
+                      }
+                    },
+                    {
+                      "key": "pcr_meta_vlay",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
+                      "fields": {
+                        "Spacing": 1.0,
+                        "ForceExpandWidth": true,
+                        "ForceExpandHeight": false
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "pcr_sel_lbl",
+                        "name": "Label"
+                      },
+                      "components": [
+                        {
+                          "key": "pcr_sel_lbl_rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.0,
+                              0.0
+                            ],
+                            "AnchorMax": [
+                              1.0,
+                              1.0
+                            ],
+                            "OffsetMin": [
+                              0.0,
+                              0.0
+                            ],
+                            "OffsetMax": [
+                              0.0,
+                              0.0
+                            ],
+                            "Pivot": [
+                              0.5,
+                              0.5
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pcr_sel_lbl_le",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                          "fields": {
+                            "MinHeight": 20.0,
+                            "PreferredHeight": 20.0
+                          }
+                        },
+                        {
+                          "key": "pcr_sel_txt",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 13.5,
+                            "Color": [
+                              0.96,
+                              0.97,
+                              1.0,
+                              1.0
+                            ],
+                            "HorizontalAlign": "Left",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "HorizontalAutoSize": true,
+                            "AutoSizeMin": 9.0,
+                            "AutoSizeMax": 13.5
+                          },
+                          "initialFields": {
+                            "Content": "Character"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {
+                        "key": "pcr_grp_slot",
+                        "name": "Group",
+                        "managedFields": [
+                          "position",
+                          "rotation",
+                          "scale"
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "pcr_grp_rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.0,
+                              0.0
+                            ],
+                            "AnchorMax": [
+                              1.0,
+                              1.0
+                            ],
+                            "OffsetMin": [
+                              0.0,
+                              0.0
+                            ],
+                            "OffsetMax": [
+                              0.0,
+                              0.0
+                            ],
+                            "Pivot": [
+                              0.5,
+                              0.5
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pcr_grp_le",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                          "fields": {
+                            "MinHeight": 14.0,
+                            "PreferredHeight": 14.0
+                          }
+                        },
+                        {
+                          "key": "pcr_grp_txt",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 10.5,
+                            "HorizontalAlign": "Left",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "HorizontalAutoSize": true,
+                            "AutoSizeMin": 8.0,
+                            "AutoSizeMax": 10.5
+                          },
+                          "initialFields": {
+                            "Color": [
+                              0.74,
+                              0.8,
+                              0.9,
+                              1.0
+                            ],
+                            "Content": ""
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -9861,8 +10115,8 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                   "fields": {
                     "FlexibleWidth": 0.0,
-                    "MinHeight": 36.0,
-                    "PreferredHeight": 36.0,
+                    "MinHeight": 44.0,
+                    "PreferredHeight": 44.0,
                     "MinWidth": 28.0,
                     "PreferredWidth": 28.0
                   }
@@ -10043,8 +10297,8 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                   "fields": {
                     "FlexibleWidth": 0.0,
-                    "MinHeight": 36.0,
-                    "PreferredHeight": 36.0,
+                    "MinHeight": 44.0,
+                    "PreferredHeight": 44.0,
                     "MinWidth": 28.0,
                     "PreferredWidth": 28.0
                   }
@@ -10210,6 +10464,20 @@
                       }
                     },
                     {
+                      "key": "pcr_gid_dv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                      "fields": {
+                        "VariableName": "Row/GrpId",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ],
+                      "initialFields": {
+                        "Value": ""
+                      }
+                    },
+                    {
                       "key": "pcr_slot_dv",
                       "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                       "fields": {
@@ -10259,6 +10527,23 @@
                         "Reference": "",
                         "Invert": true,
                         "Target": "$member:pcr_has_vf.Value"
+                      }
+                    },
+                    {
+                      "key": "pcr_ghas_vf",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                      "initialFields": {
+                        "Value": false
+                      }
+                    },
+                    {
+                      "key": "pcr_ghas_eq",
+                      "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                      "fields": {
+                        "TargetValue": "$member:pcr_gid_dv.Value",
+                        "Reference": "",
+                        "Invert": true,
+                        "Target": "$member:pcr_ghas_vf.Value"
                       }
                     }
                   ]
@@ -10491,6 +10776,250 @@
                 },
                 {
                   "slot": {
+                    "key": "pcr_b_eicon",
+                    "name": "EffIcon"
+                  },
+                  "components": [
+                    {
+                      "key": "pcr_eicon_vf",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
+                      "initialFields": {
+                        "Value": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_eicon_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
+                      "fields": {
+                        "Target": "$member:pcr_eicon_vf.Value",
+                        "DefaultValue": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_eicon_fmt",
+                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                      "fields": {
+                        "Sources": [
+                          "$member:pcr_id_dv.Value"
+                        ],
+                        "Text": "$member:pcr_eicon_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_eicon_gate",
+                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                      "fields": {
+                        "FalseValue": "",
+                        "TrueValue": "World/TRPG.Chr.ById.{0}.EffIconId",
+                        "TargetField": "$member:pcr_eicon_fmt.Format"
+                      }
+                    },
+                    {
+                      "key": "pcr_eicon_gcp",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                      "fields": {
+                        "Source": "$member:pcr_has_vf.Value",
+                        "Target": "$member:pcr_eicon_gate.State",
+                        "WriteBack": false
+                      }
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "pcr_b_icon_tex",
+                    "name": "ChrIconTex"
+                  },
+                  "components": [
+                    {
+                      "key": "pcr_eicon_has_vf",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                      "initialFields": {
+                        "Value": false
+                      }
+                    },
+                    {
+                      "key": "pcr_eicon_has_eq",
+                      "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                      "fields": {
+                        "TargetValue": "$member:pcr_eicon_vf.Value",
+                        "Reference": "",
+                        "Invert": true,
+                        "Target": "$member:pcr_eicon_has_vf.Value"
+                      }
+                    },
+                    {
+                      "key": "pcr_icon_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariableDriver<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "Target": "$member:pcr_icon_raw.Texture"
+                      }
+                    },
+                    {
+                      "key": "pcr_icon_fmt",
+                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                      "fields": {
+                        "Sources": [
+                          "$member:pcr_eicon_vf.Value"
+                        ],
+                        "Text": "$member:pcr_icon_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_icon_gate",
+                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                      "fields": {
+                        "FalseValue": "",
+                        "TrueValue": "World/TRPG.Chr.ById.{0}.Image",
+                        "TargetField": "$member:pcr_icon_fmt.Format"
+                      }
+                    },
+                    {
+                      "key": "pcr_icon_gcp",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                      "fields": {
+                        "Source": "$member:pcr_eicon_has_vf.Value",
+                        "Target": "$member:pcr_icon_gate.State",
+                        "WriteBack": false
+                      }
+                    },
+                    {
+                      "key": "pcr_icon_vis_eq",
+                      "type": "[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                      "fields": {
+                        "TargetReference": "$member:pcr_icon_raw.Texture",
+                        "Invert": true,
+                        "Target": "$slot-member:pcr_icon_raw_slot.IsActive"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "pcr_b_gname",
+                    "name": "GrpName"
+                  },
+                  "components": [
+                    {
+                      "key": "pcr_gname_vf",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
+                      "initialFields": {
+                        "Value": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_gname_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
+                      "fields": {
+                        "Target": "$member:pcr_gname_vf.Value",
+                        "DefaultValue": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_gname_fmt",
+                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                      "fields": {
+                        "Sources": [
+                          "$member:pcr_gid_dv.Value"
+                        ],
+                        "Text": "$member:pcr_gname_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_gname_gate",
+                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                      "fields": {
+                        "FalseValue": "",
+                        "TrueValue": "World/TRPG.Chr.ById.{0}.Name",
+                        "TargetField": "$member:pcr_gname_fmt.Format"
+                      }
+                    },
+                    {
+                      "key": "pcr_gname_gcp",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                      "fields": {
+                        "Source": "$member:pcr_ghas_vf.Value",
+                        "Target": "$member:pcr_gname_gate.State",
+                        "WriteBack": false
+                      }
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "pcr_b_gcol",
+                    "name": "GrpColor"
+                  },
+                  "components": [
+                    {
+                      "key": "pcr_gcol_vf",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<colorX>",
+                      "initialFields": {
+                        "Value": [
+                          0.74,
+                          0.8,
+                          0.9,
+                          1.0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "pcr_gcol_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "Target": "$member:pcr_gcol_vf.Value",
+                        "DefaultValue": [
+                          0.74,
+                          0.8,
+                          0.9,
+                          1.0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "pcr_gcol_fmt",
+                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                      "fields": {
+                        "Sources": [
+                          "$member:pcr_gid_dv.Value"
+                        ],
+                        "Text": "$member:pcr_gcol_drv.VariableName"
+                      },
+                      "initialFields": {
+                        "Format": ""
+                      }
+                    },
+                    {
+                      "key": "pcr_gcol_gate",
+                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                      "fields": {
+                        "FalseValue": "",
+                        "TrueValue": "World/TRPG.Chr.ById.{0}.Color",
+                        "TargetField": "$member:pcr_gcol_fmt.Format"
+                      }
+                    },
+                    {
+                      "key": "pcr_gcol_gcp",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                      "fields": {
+                        "Source": "$member:pcr_ghas_vf.Value",
+                        "Target": "$member:pcr_gcol_gate.State",
+                        "WriteBack": false
+                      }
+                    }
+                  ]
+                },
+                {
+                  "slot": {
                     "key": "pcr_logic",
                     "name": "Logic"
                   },
@@ -10546,6 +11075,34 @@
                         "Source": "$member:pcr_mask_vf.Value",
                         "Target": "$member:pcr_nm_drv.State",
                         "WriteBack": false
+                      }
+                    },
+                    {
+                      "key": "pcr_grp_txt_cp",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<string>",
+                      "fields": {
+                        "Source": "$member:pcr_gname_vf.Value",
+                        "Target": "$member:pcr_grp_txt.Content",
+                        "WriteBack": false
+                      }
+                    },
+                    {
+                      "key": "pcr_grp_col_cp",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<colorX>",
+                      "fields": {
+                        "Source": "$member:pcr_gcol_vf.Value",
+                        "Target": "$member:pcr_grp_txt.Color",
+                        "WriteBack": false
+                      }
+                    },
+                    {
+                      "key": "pcr_grp_act_eq",
+                      "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                      "fields": {
+                        "TargetValue": "$member:pcr_gname_vf.Value",
+                        "Reference": "",
+                        "Invert": true,
+                        "Target": "$slot-member:pcr_grp_slot.IsActive"
                       }
                     },
                     {

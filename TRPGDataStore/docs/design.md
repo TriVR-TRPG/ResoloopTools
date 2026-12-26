@@ -100,7 +100,7 @@
 | --- | --- | --- |
 | `TRPGChr/Cmd.AddGroup` | *(なし)* | `ChrGroup` テンプレートを複製・ID 採番・`ById` 登録・`Revision++` |
 | `TRPGChr/Cmd.AddChr` | `groupSlot` | 対象グループへ `Chr` 追加（通常作成時は HP プリセット差分 3 種を自動付与、`Template` 設定時はそれを複製し配下 ID も再帰採番）・`Revision++` |
-| `TRPGChr/Cmd.DuplicateChr` | `chrSlot` | 既存 `Chr` を丸ごと複製し全子要素（`ChrVariant` 含む）の ID を再採番、`TurnState` を `0` へ初期化（Host 側 `DupQueue` による順次直列消化）・`Revision++` |
+| `TRPGChr/Cmd.DuplicateChr` | `chrSlot` | 既存 `Chr` を丸ごと複製し（表示名 `TRPGChr/Name` は元キャラと同一を維持、内部パス用 `SafeName` のみ連番付与で一意化）、全子要素（`ChrVariant` 含む）の ID を再採番、本体および各 `ChrVariant` の外部 3D フィギュアマスター（`FigureMaster`）を独立複製（`FigureOffset`・メタデータ維持）、`TurnState` を `0` へ初期化（Host 側 `DupQueue` による順次直列消化）・`Revision++` |
 | `TRPGChr/Cmd.AddStatGroup` | `chrSlot` | 対象キャラへ `StatGroup` 追加・`Revision++` |
 | `TRPGChr/Cmd.AddCommand` | `chrSlot` | 対象キャラの `CommandList` へ `ChrCmd` 追加・`ById` 登録・クライアント別 `TRPGChrStore/LastCreated` へ返却・`Revision++` |
 | `TRPGChr/Cmd.AddVariant` | `chrSlot` | 対象キャラの `VariantList` へ `ChrVariant` 追加・`ById` 登録・`Revision++` |
