@@ -1,0 +1,122 @@
+module HudCardVisual
+
+// External shared/local live inputs (outside template -> preserved across DuplicateSlot)
+in LocalIsGM: bool
+in LocalIsFocused: bool
+in LocalCardBg: colorX
+
+// Internal per-card live inputs (inside TplHudCard -> remapped on DuplicateSlot)
+in CardSlot: Slot element
+in ChrId: string
+in ChrName: string
+in ChrHideName: bool
+in ChrColor: colorX
+in ChrTurnState: int
+in ChrHasStateColor: bool
+in ChrStateColor: colorX
+in ChrEffVariantName: string
+in ChrVis: int
+in ChrSlotRef: Slot
+in GrpName: string
+in GrpColor: colorX
+in UserName: string
+in HasUserIcon: bool
+in WorldListRev: int
+in LocalRolesRev: int
+
+// Internal per-card visual outputs
+out CardActive: bool
+out CardHidden: bool
+out FrameColor: colorX
+out CardBgOut: colorX
+out DispName: string
+out DispSub: string
+out SubActive: bool
+out DispSubColor: colorX
+out IconInitial: string
+out TurnActive: bool
+out TurnText: string
+out TurnBg: colorX
+out TurnFg: colorX
+out UserRowActive: bool
+out UserIconFrameActive: bool
+out UserIconRawActive: bool
+out UserNameText: string
+
+where {
+    local _allowed: bool;
+    store _localAllowed: bool;
+
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+
+    // Re-evaluate Restricted(2) AllowedPLs locally whenever roles/list change or card starts
+    _evalAllowed = impulse {
+        _allowed <- false;
+        if not IsNull<Slot>(ChrSlotRef) then impulse {
+            _apls = ChrSlotRef->~read<FrooxEngine.SyncFieldList<int>>("TRPGChr/AllowedPLs").Value;
+            if not IsNull<FrooxEngine.SyncFieldList<int>>(_apls) then impulse {
+                switch For(Count=Count<FrooxEngine.SyncFieldList<int>, int>(_apls), Reverse=false)
+                | LoopIteration Fap |> impulse {
+                    _pl = GetAtValue<FrooxEngine.SyncFieldList<int>, int>(Collection=_apls, Index=Fap.Iteration);
+                    if CardSlot->~read<bool>(ConcatenateString("World/TRPG.IsPL.", ToString_Int(V=_pl))).Value then impulse {
+                        _allowed <- true;
+                    };
+                };
+            };
+        };
+        _localAllowed <- _allowed;
+    };
+
+    OnStart(OnlyHost=false, Trigger=_evalAllowed);
+    FireOnLocalValueChange<int>(Value=WorldListRev, OnChange=_evalAllowed);
+    FireOnLocalValueChange<int>(Value=LocalRolesRev, OnChange=_evalAllowed);
+    FireOnLocalValueChange<int>(Value=ChrVis, OnChange=_evalAllowed);
+
+    _hasChr = StringLength(A=ChrId) > 0;
+    _canSee = _hasChr and (LocalIsGM or (ChrVis == 0) or ((ChrVis == 2) and _localAllowed));
+    CardActive = _canSee;
+    CardHidden = not _canSee;
+
+    // Resonite player user icon (hide square border frame when icon exists) + username to its right
+    _hasUName = _hasChr and (StringLength(A=UserName) > 0);
+    UserRowActive = _hasChr and (HasUserIcon or _hasUName);
+    UserIconFrameActive = not HasUserIcon;
+    UserIconRawActive = _hasChr and HasUserIcon;
+    UserNameText = UserName;
+
+    _hideNm = _hasChr and ChrHideName and (not LocalIsGM);
+
+    // Left accent bar always uses the character's own color (not state color)
+    _rawFrameCol = if not _hasChr
+        then Pack_ColorX(R=0.32, G=0.40, B=0.52, A=0.65, Profile=_srgb)
+        else ChrColor;
+    _fc = Unpack_ColorX(V=_rawFrameCol);
+    FrameColor = Pack_ColorX(R=_fc.R, G=_fc.G, B=_fc.B, A=if LocalIsFocused then 0.95 else 0.55, Profile=_fc.Profile);
+    CardBgOut = LocalCardBg;
+
+    DispName = if not _hasChr then "未選択"
+        else if _hideNm then "???"
+        else if StringLength(A=ChrName) > 0 then ChrName else ChrId;
+
+    // Group name only (no appearance variant suffix)
+    _hasGrp = StringLength(A=GrpName) > 0;
+    SubActive = _hasGrp;
+    DispSub = if _hasGrp then GrpName else "";
+    DispSubColor = if _hasChr then GrpColor else Pack_ColorX(R=0.74, G=0.80, B=0.90, A=1.0, Profile=_srgb);
+
+    IconInitial = if not _hasChr then "?" else if _hideNm then "?" else "★";
+
+    TurnActive = _hasChr;
+    TurnText = if ChrTurnState == 1 then "未"
+        else if ChrTurnState == 2 then "番"
+        else if ChrTurnState == 3 then "済"
+        else "−";
+    TurnBg = if ChrTurnState == 1 then Pack_ColorX(R=0.14, G=0.34, B=0.60, A=0.52, Profile=_srgb)
+        else if ChrTurnState == 2 then Pack_ColorX(R=0.14, G=0.54, B=0.28, A=0.52, Profile=_srgb)
+        else if ChrTurnState == 3 then Pack_ColorX(R=0.10, G=0.12, B=0.18, A=0.48, Profile=_srgb)
+        else Pack_ColorX(R=0.16, G=0.20, B=0.28, A=if LocalIsFocused then 0.42 else 0.0, Profile=_srgb);
+    TurnFg = if ChrTurnState == 1 then Pack_ColorX(R=0.62, G=0.84, B=1.0, A=1.0, Profile=_srgb)
+        else if ChrTurnState == 2 then Pack_ColorX(R=0.64, G=1.0, B=0.72, A=1.0, Profile=_srgb)
+        else if ChrTurnState == 3 then Pack_ColorX(R=0.55, G=0.58, B=0.65, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.68, G=0.74, B=0.82, A=if LocalIsFocused then 1.0 else 0.0, Profile=_srgb);
+}

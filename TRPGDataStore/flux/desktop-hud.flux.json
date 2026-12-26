@@ -1,0 +1,572 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:root",
+  "worldState": "../.resoloop/state/trpg_desktop_hud.json",
+  "deployState": "../.resoloop/flux-state/desktop-hud.json",
+  "modules": [
+    {
+      "name": "desktop_hud",
+      "source": "DesktopHud.pg",
+      "module": "DesktopHud",
+      "bindings": {
+        "HudRoot": {
+          "mode": "source",
+          "target": "$slot:root"
+        },
+        "NullSlot": {
+          "mode": "source",
+          "target": "$member:null_slot_rf.Reference"
+        },
+        "StagingSlot": {
+          "mode": "source",
+          "target": "$slot:sh_staging"
+        },
+        "EntriesSlot": {
+          "mode": "source",
+          "target": "$slot:sh_entries"
+        },
+        "StatConfigsSlot": {
+          "mode": "source",
+          "target": "$slot:sh_stat_cfgs"
+        },
+        "HudCardList": {
+          "mode": "source",
+          "target": "$slot:hud_card_list"
+        },
+        "PnlChrList": {
+          "mode": "source",
+          "target": "$slot:pnl_chr_list"
+        },
+        "PnlStatList": {
+          "mode": "source",
+          "target": "$slot:pnl_stat_list"
+        },
+        "TplHudEntry": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_entry"
+        },
+        "TplHudStatCfg": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_stat_cfg"
+        },
+        "TplHudCard": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_card"
+        },
+        "TplHudStatBar": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_stat_bar"
+        },
+        "TplHudStatText": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_stat_text"
+        },
+        "TplHudBadgeRow": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_badge_row"
+        },
+        "TplHudStatBadge": {
+          "mode": "source",
+          "target": "$slot:tpl_hud_stat_badge"
+        },
+        "TplPnlChrRow": {
+          "mode": "source",
+          "target": "$slot:tpl_pnl_chr_row"
+        },
+        "TplPnlStatRow": {
+          "mode": "source",
+          "target": "$slot:tpl_pnl_stat_row"
+        },
+        "WorldRev": {
+          "mode": "source",
+          "target": "$member:w_rev_vf.Value"
+        },
+        "WorldListRev": {
+          "mode": "source",
+          "target": "$member:w_list_rev_vf.Value"
+        },
+        "PLRev": {
+          "mode": "source",
+          "target": "$member:w_pl_rev_vf.Value"
+        },
+        "LocalRolesRev": {
+          "mode": "source",
+          "target": "$member:w_roles_rev_vf.Value"
+        },
+        "LocalIsGM": {
+          "mode": "source",
+          "target": "$member:w_is_gm_vf.Value"
+        },
+        "ConfigRev": {
+          "mode": "source",
+          "target": "$member:sh_cfg_rev_vf.Value"
+        },
+        "PanelSelChrId": {
+          "mode": "source",
+          "target": "$member:sh_sel_chr_id_vf.Value"
+        },
+        "PanelSelChrSlot": {
+          "mode": "source",
+          "target": "$member:sh_sel_chr_slot_rf.Reference"
+        },
+        "PanelSelStatId": {
+          "mode": "source",
+          "target": "$member:sh_sel_stat_id_vf.Value"
+        },
+        "PanelSelStatType": {
+          "mode": "source",
+          "target": "$member:sh_sel_stat_type_vf.Value"
+        },
+        "PanelSelStatName": {
+          "mode": "source",
+          "target": "$member:sh_sel_stat_name_vf.Value"
+        },
+        "EditStyle": {
+          "mode": "source",
+          "target": "$member:sh_ed_style_vf.Value"
+        },
+        "EditColor": {
+          "mode": "source",
+          "target": "$member:sh_ed_color_vf.Value"
+        },
+        "EditSize": {
+          "mode": "source",
+          "target": "$member:sh_ed_size_vf.Value"
+        },
+        "EditShowLabel": {
+          "mode": "source",
+          "target": "$member:sh_ed_label_vf.Value"
+        },
+        "EditTrueText": {
+          "mode": "source",
+          "target": "$member:sh_ed_true_vf.Value"
+        },
+        "EditFalseText": {
+          "mode": "source",
+          "target": "$member:sh_ed_false_vf.Value"
+        },
+        "EditHideEmpty": {
+          "mode": "source",
+          "target": "$member:sh_ed_he_vf.Value"
+        },
+        "EditUseStateColor": {
+          "mode": "source",
+          "target": "$member:sh_ed_usc_vf.Value"
+        },
+        "ActionSlot": {
+          "mode": "source",
+          "target": "$member:sh_act_slot_rf.Reference"
+        },
+        "ActionStr": {
+          "mode": "source",
+          "target": "$member:sh_act_str_vf.Value"
+        },
+        "ReqPacket": {
+          "mode": "source",
+          "target": "$member:sh_req_pkt_vf.Value"
+        },
+        "InputTrueText": {
+          "mode": "source",
+          "target": "$member:inp_bool_true_txt.Content"
+        },
+        "InputFalseText": {
+          "mode": "source",
+          "target": "$member:inp_bool_false_txt.Content"
+        },
+        "InputTrueEditor": {
+          "mode": "source",
+          "target": "$component:inp_bool_true_editor"
+        },
+        "InputFalseEditor": {
+          "mode": "source",
+          "target": "$component:inp_bool_false_editor"
+        },
+        "StCorner": {
+          "mode": "source",
+          "target": "$member:st_corner_vf.Value"
+        },
+        "StScale": {
+          "mode": "source",
+          "target": "$member:st_scale_vf.Value"
+        },
+        "StShowHelp": {
+          "mode": "source",
+          "target": "$member:st_show_help_vf.Value"
+        },
+        "BtnRefresh": {
+          "mode": "source",
+          "target": "$component:btn_pnl_refresh_btn"
+        },
+        "BtnStatAllOn": {
+          "mode": "source",
+          "target": "$component:btn_stat_all_on_btn"
+        },
+        "BtnStatAllOff": {
+          "mode": "source",
+          "target": "$component:btn_stat_all_off_btn"
+        },
+        "BtnCorner0": {
+          "mode": "source",
+          "target": "$component:btn_cor_0_btn"
+        },
+        "BtnCorner1": {
+          "mode": "source",
+          "target": "$component:btn_cor_1_btn"
+        },
+        "BtnCorner2": {
+          "mode": "source",
+          "target": "$component:btn_cor_2_btn"
+        },
+        "BtnCorner3": {
+          "mode": "source",
+          "target": "$component:btn_cor_3_btn"
+        },
+        "BtnCorner4": {
+          "mode": "source",
+          "target": "$component:btn_cor_4_btn"
+        },
+        "BtnScDec": {
+          "mode": "source",
+          "target": "$component:btn_sc_dec_btn"
+        },
+        "BtnScInc": {
+          "mode": "source",
+          "target": "$component:btn_sc_inc_btn"
+        },
+        "BtnScP0": {
+          "mode": "source",
+          "target": "$component:btn_sc_p0_btn"
+        },
+        "BtnScP1": {
+          "mode": "source",
+          "target": "$component:btn_sc_p1_btn"
+        },
+        "BtnScP2": {
+          "mode": "source",
+          "target": "$component:btn_sc_p2_btn"
+        },
+        "BtnScP3": {
+          "mode": "source",
+          "target": "$component:btn_sc_p3_btn"
+        },
+        "BtnHelpOn": {
+          "mode": "source",
+          "target": "$component:btn_help_on_btn"
+        },
+        "BtnHelpOff": {
+          "mode": "source",
+          "target": "$component:btn_help_off_btn"
+        },
+        "BtnEdSt0": {
+          "mode": "source",
+          "target": "$component:btn_ed_st_0_btn"
+        },
+        "BtnEdSt1": {
+          "mode": "source",
+          "target": "$component:btn_ed_st_1_btn"
+        },
+        "BtnEdSt2": {
+          "mode": "source",
+          "target": "$component:btn_ed_st_2_btn"
+        },
+        "BtnEdCol0": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_0_btn"
+        },
+        "BtnEdCol1": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_1_btn"
+        },
+        "BtnEdCol2": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_2_btn"
+        },
+        "BtnEdCol3": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_3_btn"
+        },
+        "BtnEdCol4": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_4_btn"
+        },
+        "BtnEdCol5": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_5_btn"
+        },
+        "BtnEdCol6": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_6_btn"
+        },
+        "BtnEdCol7": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_7_btn"
+        },
+        "BtnEdCol8": {
+          "mode": "source",
+          "target": "$component:btn_ed_col_8_btn"
+        },
+        "BtnEdSz0": {
+          "mode": "source",
+          "target": "$component:btn_ed_sz_0_btn"
+        },
+        "BtnEdSz1": {
+          "mode": "source",
+          "target": "$component:btn_ed_sz_1_btn"
+        },
+        "BtnEdSz2": {
+          "mode": "source",
+          "target": "$component:btn_ed_sz_2_btn"
+        },
+        "BtnEdLbl": {
+          "mode": "source",
+          "target": "$component:btn_ed_lbl_btn"
+        },
+        "BtnEdHe": {
+          "mode": "source",
+          "target": "$component:btn_ed_he_btn"
+        },
+        "BtnEdUsc": {
+          "mode": "source",
+          "target": "$component:btn_ed_usc_btn"
+        },
+        "BtnBoolApply": {
+          "mode": "source",
+          "target": "$component:btn_bool_apply_btn"
+        },
+        "BtnBoolHideFalse": {
+          "mode": "source",
+          "target": "$component:btn_bool_hide_f_btn"
+        },
+        "AnchorScale": {
+          "mode": "drive",
+          "target": "$member:drv_anchor_scale.Value"
+        },
+        "CanvasSize": {
+          "mode": "drive",
+          "target": "$member:drv_canvas_size.Value"
+        },
+        "PlaneScale": {
+          "mode": "drive",
+          "target": "$member:drv_plane_scale.Value"
+        },
+        "PlaneActive": {
+          "mode": "drive",
+          "target": "$member:drv_plane_active.Value"
+        },
+        "PauEnabled": {
+          "mode": "drive",
+          "target": "$member:drv_pau_enabled.Value"
+        },
+        "CatcherActive": {
+          "mode": "drive",
+          "target": "$member:drv_catcher_active.Value"
+        },
+        "LocalIsFocusedOut": {
+          "mode": "drive",
+          "target": "$member:st_is_focused_vf.Value"
+        },
+        "LocalCardBgOut": {
+          "mode": "drive",
+          "target": "$member:st_card_bg_vf.Value"
+        },
+        "HelpActive": {
+          "mode": "drive",
+          "target": "$member:drv_help_act.Value"
+        },
+        "HelpOffset": {
+          "mode": "drive",
+          "target": "$member:drv_help_off.Value"
+        },
+        "HelpText": {
+          "mode": "drive",
+          "target": "$member:drv_help_txt.Value"
+        },
+        "HelpTextColor": {
+          "mode": "drive",
+          "target": "$member:drv_help_tcol.Value"
+        },
+        "HelpOnCol": {
+          "mode": "drive",
+          "target": "$member:drv_help_on_col.Value"
+        },
+        "HelpOffCol": {
+          "mode": "drive",
+          "target": "$member:drv_help_off_col.Value"
+        },
+        "DockAnchorMin": {
+          "mode": "drive",
+          "target": "$member:drv_dock_amin.Value"
+        },
+        "DockAnchorMax": {
+          "mode": "drive",
+          "target": "$member:drv_dock_amax.Value"
+        },
+        "DockPivot": {
+          "mode": "drive",
+          "target": "$member:drv_dock_piv.Value"
+        },
+        "DockOffsetMin": {
+          "mode": "drive",
+          "target": "$member:drv_dock_omin.Value"
+        },
+        "DockOffsetMax": {
+          "mode": "drive",
+          "target": "$member:drv_dock_omax.Value"
+        },
+        "DockScale": {
+          "mode": "drive",
+          "target": "$member:drv_dock_scale.Value"
+        },
+        "PnlCountText": {
+          "mode": "drive",
+          "target": "$member:drv_pnl_cnt.Value"
+        },
+        "PnlRightTitle": {
+          "mode": "drive",
+          "target": "$member:drv_pnl_rtitle.Value"
+        },
+        "Cor0Col": {
+          "mode": "drive",
+          "target": "$member:drv_cor0_col.Value"
+        },
+        "Cor1Col": {
+          "mode": "drive",
+          "target": "$member:drv_cor1_col.Value"
+        },
+        "Cor2Col": {
+          "mode": "drive",
+          "target": "$member:drv_cor2_col.Value"
+        },
+        "Cor3Col": {
+          "mode": "drive",
+          "target": "$member:drv_cor3_col.Value"
+        },
+        "Cor4Col": {
+          "mode": "drive",
+          "target": "$member:drv_cor4_col.Value"
+        },
+        "ScaleText": {
+          "mode": "drive",
+          "target": "$member:drv_sc_txt.Value"
+        },
+        "ScP0Col": {
+          "mode": "drive",
+          "target": "$member:drv_scp0_col.Value"
+        },
+        "ScP1Col": {
+          "mode": "drive",
+          "target": "$member:drv_scp1_col.Value"
+        },
+        "ScP2Col": {
+          "mode": "drive",
+          "target": "$member:drv_scp2_col.Value"
+        },
+        "ScP3Col": {
+          "mode": "drive",
+          "target": "$member:drv_scp3_col.Value"
+        },
+        "EdActive": {
+          "mode": "drive",
+          "target": "$member:drv_ed_act.Value"
+        },
+        "EdTitle": {
+          "mode": "drive",
+          "target": "$member:drv_ed_title.Value"
+        },
+        "EdBarActive": {
+          "mode": "drive",
+          "target": "$member:drv_ed_bar_act.Value"
+        },
+        "EdBoolActive": {
+          "mode": "drive",
+          "target": "$member:drv_ed_bool_act.Value"
+        },
+        "EdSt0Col": {
+          "mode": "drive",
+          "target": "$member:drv_ed_st0.Value"
+        },
+        "EdSt1Col": {
+          "mode": "drive",
+          "target": "$member:drv_ed_st1.Value"
+        },
+        "EdSt2Col": {
+          "mode": "drive",
+          "target": "$member:drv_ed_st2.Value"
+        },
+        "EdSz0Col": {
+          "mode": "drive",
+          "target": "$member:drv_ed_sz0.Value"
+        },
+        "EdSz1Col": {
+          "mode": "drive",
+          "target": "$member:drv_ed_sz1.Value"
+        },
+        "EdSz2Col": {
+          "mode": "drive",
+          "target": "$member:drv_ed_sz2.Value"
+        },
+        "EdLblCol": {
+          "mode": "drive",
+          "target": "$member:drv_ed_lbl_col.Value"
+        },
+        "EdLblTxt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_lbl_txt.Value"
+        },
+        "EdHeCol": {
+          "mode": "drive",
+          "target": "$member:drv_ed_he_col.Value"
+        },
+        "EdHeTxt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_he_txt.Value"
+        },
+        "EdUscCol": {
+          "mode": "drive",
+          "target": "$member:drv_ed_usc_col.Value"
+        },
+        "EdUscTxt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_usc_txt.Value"
+        },
+        "EdCol0Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col0.Value"
+        },
+        "EdCol1Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col1.Value"
+        },
+        "EdCol2Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col2.Value"
+        },
+        "EdCol3Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col3.Value"
+        },
+        "EdCol4Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col4.Value"
+        },
+        "EdCol5Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col5.Value"
+        },
+        "EdCol6Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col6.Value"
+        },
+        "EdCol7Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col7.Value"
+        },
+        "EdCol8Txt": {
+          "mode": "drive",
+          "target": "$member:drv_ed_col8.Value"
+        }
+      }
+    }
+  ]
+}

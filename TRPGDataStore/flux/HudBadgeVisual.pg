@@ -1,0 +1,71 @@
+module HudBadgeVisual
+
+// Internal per-badge live inputs (remapped on DuplicateSlot)
+in CanView: bool
+in StatType: int
+in StatName: string
+in ValueText: string
+in IntVal: int
+in FltVal: float
+in BoolVal: bool
+in ColorPreset: int
+in SizePreset: int
+in ShowLabel: bool
+in TrueText: string
+in FalseText: string
+in HideEmpty: bool
+in UseStateColor: bool
+in ChrHasStateColor: bool
+in ChrStateColor: colorX
+
+// Internal per-badge outputs
+out BadgeActive: bool
+out BadgeHidden: bool
+out DisplayText: string
+out BgColor: colorX
+out RowHeight: float
+out FontSize: float
+
+where {
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+
+    _rawVal = if StatType == 3
+        then (if BoolVal then TrueText else FalseText)
+        else ValueText;
+    _hasTxt = StringLength(A=_rawVal) > 0;
+
+    // Empty/0/false check across all stat types
+    _isEmpty = if StatType == 0 then (IntVal == 0)
+        else if StatType == 4 then ((FltVal > -0.0001) and (FltVal < 0.0001))
+        else if StatType == 3 then (not BoolVal)
+        else (StringLength(A=ValueText) == 0);
+
+    _hideBoolBlank = (StatType == 3) and (not _hasTxt);
+    _active = CanView and (not _hideBoolBlank) and ((not HideEmpty) or (not _isEmpty));
+    BadgeActive = _active;
+    BadgeHidden = not _active;
+
+    _dispVal = if _hasTxt then _rawVal else "−";
+    DisplayText = if ShowLabel and (StringLength(A=StatName) > 0)
+        then ConcatenateString(StatName, ConcatenateString(" ", _dispVal))
+        else _dispVal;
+
+    RowHeight = if SizePreset == 0 then 19.0 else if SizePreset == 2 then 27.0 else 22.0;
+    FontSize = if SizePreset == 0 then 10.5 else if SizePreset == 2 then 14.0 else 12.0;
+
+    // Translucent badge backgrounds (text stays opaque white)
+    _baseBg = if ColorPreset == 1 then Pack_ColorX(R=0.14, G=0.54, B=0.28, A=0.50, Profile=_srgb)
+        else if ColorPreset == 2 then Pack_ColorX(R=0.14, G=0.44, B=0.72, A=0.50, Profile=_srgb)
+        else if ColorPreset == 3 then Pack_ColorX(R=0.46, G=0.30, B=0.68, A=0.50, Profile=_srgb)
+        else if ColorPreset == 4 then Pack_ColorX(R=0.72, G=0.18, B=0.22, A=0.54, Profile=_srgb)
+        else if ColorPreset == 5 then Pack_ColorX(R=0.74, G=0.42, B=0.14, A=0.52, Profile=_srgb)
+        else if ColorPreset == 6 then Pack_ColorX(R=0.66, G=0.52, B=0.12, A=0.52, Profile=_srgb)
+        else if ColorPreset == 7 then Pack_ColorX(R=0.14, G=0.54, B=0.60, A=0.50, Profile=_srgb)
+        else if ColorPreset == 8 then Pack_ColorX(R=0.34, G=0.38, B=0.46, A=0.48, Profile=_srgb)
+        else Pack_ColorX(R=0.12, G=0.18, B=0.28, A=0.48, Profile=_srgb);
+
+    // Optional state color override (translucent badge fill)
+    _sc = Unpack_ColorX(V=ChrStateColor);
+    _scBg = Pack_ColorX(R=_sc.R, G=_sc.G, B=_sc.B, A=0.56, Profile=_sc.Profile);
+    BgColor = if UseStateColor and ChrHasStateColor then _scBg else _baseBg;
+}

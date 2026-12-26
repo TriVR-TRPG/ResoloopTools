@@ -1,0 +1,1558 @@
+module DesktopHud
+
+// Root, Templates & World/TRPGDataStore live inputs
+in HudRoot: Slot element
+in NullSlot: Slot
+in StagingSlot: Slot element
+in EntriesSlot: Slot element
+in StatConfigsSlot: Slot element
+in HudCardList: Slot element
+in PnlChrList: Slot element
+in PnlStatList: Slot element
+in TplHudEntry: Slot element
+in TplHudStatCfg: Slot element
+in TplHudCard: Slot element
+in TplHudStatBar: Slot element
+in TplHudStatText: Slot element
+in TplHudBadgeRow: Slot element
+in TplHudStatBadge: Slot element
+in TplPnlChrRow: Slot element
+in TplPnlStatRow: Slot element
+
+in WorldRev: int
+in WorldListRev: int
+in PLRev: int
+in LocalRolesRev: int
+in LocalIsGM: bool
+
+// Shared world-synced config state (identical for all users)
+in ConfigRev: int mutable
+in PanelSelChrId: string mutable
+in PanelSelChrSlot: Slot mutable
+in PanelSelStatId: string mutable
+in PanelSelStatType: int mutable
+in PanelSelStatName: string mutable
+in EditStyle: int mutable
+in EditColor: int mutable
+in EditSize: int mutable
+in EditShowLabel: bool mutable
+in EditTrueText: string mutable
+in EditFalseText: string mutable
+in EditHideEmpty: bool mutable
+in EditUseStateColor: bool mutable
+in ActionSlot: Slot
+in ActionStr: string
+in ReqPacket: string mutable
+
+// Bool wording text inputs on ConfigPanel
+in InputTrueText: string mutable
+in InputFalseText: string mutable
+in InputTrueEditor: FrooxEngine.TextEditor element
+in InputFalseEditor: FrooxEngine.TextEditor element
+
+// Per-client LOCAL position, scale & help overlay settings (ValueUserOverride)
+in StCorner: int mutable
+in StScale: float mutable
+in StShowHelp: bool mutable
+
+// Static panel buttons
+in BtnRefresh: FrooxEngine.UIX.Button element
+in BtnStatAllOn: FrooxEngine.UIX.Button element
+in BtnStatAllOff: FrooxEngine.UIX.Button element
+in BtnCorner0: FrooxEngine.UIX.Button element
+in BtnCorner1: FrooxEngine.UIX.Button element
+in BtnCorner2: FrooxEngine.UIX.Button element
+in BtnCorner3: FrooxEngine.UIX.Button element
+in BtnCorner4: FrooxEngine.UIX.Button element
+in BtnScDec: FrooxEngine.UIX.Button element
+in BtnScInc: FrooxEngine.UIX.Button element
+in BtnScP0: FrooxEngine.UIX.Button element
+in BtnScP1: FrooxEngine.UIX.Button element
+in BtnScP2: FrooxEngine.UIX.Button element
+in BtnScP3: FrooxEngine.UIX.Button element
+in BtnHelpOn: FrooxEngine.UIX.Button element
+in BtnHelpOff: FrooxEngine.UIX.Button element
+
+// Customization editor buttons
+in BtnEdSt0: FrooxEngine.UIX.Button element
+in BtnEdSt1: FrooxEngine.UIX.Button element
+in BtnEdSt2: FrooxEngine.UIX.Button element
+in BtnEdCol0: FrooxEngine.UIX.Button element
+in BtnEdCol1: FrooxEngine.UIX.Button element
+in BtnEdCol2: FrooxEngine.UIX.Button element
+in BtnEdCol3: FrooxEngine.UIX.Button element
+in BtnEdCol4: FrooxEngine.UIX.Button element
+in BtnEdCol5: FrooxEngine.UIX.Button element
+in BtnEdCol6: FrooxEngine.UIX.Button element
+in BtnEdCol7: FrooxEngine.UIX.Button element
+in BtnEdCol8: FrooxEngine.UIX.Button element
+in BtnEdSz0: FrooxEngine.UIX.Button element
+in BtnEdSz1: FrooxEngine.UIX.Button element
+in BtnEdSz2: FrooxEngine.UIX.Button element
+in BtnEdLbl: FrooxEngine.UIX.Button element
+in BtnEdHe: FrooxEngine.UIX.Button element
+in BtnEdUsc: FrooxEngine.UIX.Button element
+in BtnBoolApply: FrooxEngine.UIX.Button element
+in BtnBoolHideFalse: FrooxEngine.UIX.Button element
+
+// Outputs: viewport fit, UI-Focus & shared card visuals
+out AnchorScale: float3
+out CanvasSize: float2
+out PlaneScale: float3
+out PlaneActive: bool
+out PauEnabled: bool
+out CatcherActive: bool
+out LocalIsFocusedOut: bool
+out LocalCardBgOut: colorX
+out HelpActive: bool
+out HelpOffset: float2
+out HelpText: string
+out HelpTextColor: colorX
+out HelpOnCol: colorX
+out HelpOffCol: colorX
+
+// Outputs: corner dock layout
+out DockAnchorMin: float2
+out DockAnchorMax: float2
+out DockPivot: float2
+out DockOffsetMin: float2
+out DockOffsetMax: float2
+out DockScale: float3
+
+// Outputs: config panel headers & per-user corner/scale highlights
+out PnlCountText: string
+out PnlRightTitle: string
+out Cor0Col: colorX
+out Cor1Col: colorX
+out Cor2Col: colorX
+out Cor3Col: colorX
+out Cor4Col: colorX
+out ScaleText: string
+out ScP0Col: colorX
+out ScP1Col: colorX
+out ScP2Col: colorX
+out ScP3Col: colorX
+
+// Outputs: customization editor panel state
+out EdActive: bool
+out EdTitle: string
+out EdBarActive: bool
+out EdBoolActive: bool
+out EdSt0Col: colorX
+out EdSt1Col: colorX
+out EdSt2Col: colorX
+out EdSz0Col: colorX
+out EdSz1Col: colorX
+out EdSz2Col: colorX
+out EdLblCol: colorX
+out EdLblTxt: string
+out EdHeCol: colorX
+out EdHeTxt: string
+out EdUscCol: colorX
+out EdUscTxt: string
+out EdCol0Txt: string
+out EdCol1Txt: string
+out EdCol2Txt: string
+out EdCol3Txt: string
+out EdCol4Txt: string
+out EdCol5Txt: string
+out EdCol6Txt: string
+out EdCol7Txt: string
+out EdCol8Txt: string
+
+where {
+    local _gList: Slot;
+    local _gSlot: Slot;
+    local _cList: Slot;
+    local _cSlot: Slot;
+    local _cId: string;
+    local _sgList: Slot;
+    local _sgSlot: Slot;
+    local _sgId: string;
+    local _stList: Slot;
+    local _stSlot: Slot;
+    local _stId: string;
+    local _stType: int;
+    local _stName: string;
+    local _eSlot: Slot;
+    local _eId: string;
+    local _eChrSlot: Slot;
+    local _eStats: string;
+    local _foundEntry: Slot;
+    local _targetChrId: string;
+    local _targetChrSlot: Slot;
+    local _resolvedChrSlot: Slot;
+    local _defaultStats: string;
+    local _numCnt: int;
+    local _txtCnt: int;
+    local _newSlot: Slot;
+    local _statsBox: Slot;
+    local _badgeRow: Slot;
+    local _badgeCnt: int;
+    local _barIdx: int;
+    local _grpId: string;
+    local _idx: int;
+    local _nbr: Slot;
+    local _tok: string;
+    local _shiftSlot: Slot;
+    local _shiftDelta: int;
+    local _iVal: int;
+    local _iMin: int;
+    local _iMax: int;
+    local _fVal: float;
+    local _fMin: float;
+    local _fMax: float;
+    local _minStop: bool;
+    local _maxStop: bool;
+    local _initCnt: int;
+    local _firstChrId: string;
+    local _firstChrSlot: Slot;
+    local _selValid: bool;
+    local _allStats: string;
+    local _reqCmd: string;
+    local _reqArg: string;
+    local _pkt: string;
+    local _rSlot: Slot;
+    local _rId: string;
+    local _curSelId: string;
+    local _curSelSlot: Slot;
+    local _nextStats: string;
+
+    // Stat customization helper locals
+    local _cfgSlot: Slot;
+    local _foundCfg: Slot;
+    local _cfgStatId: string;
+    local _cfgStatType: int;
+    local _cfgStyle: int;
+    local _cfgColor: int;
+    local _cfgSize: int;
+    local _cfgShowLabel: bool;
+    local _cfgTrue: string;
+    local _cfgFalse: string;
+    local _cfgHideEmpty: bool;
+    local _cfgUseSC: bool;
+    local _cfgSum: string;
+    local _curStatId: string;
+    local _curStatType: int;
+    local _curStatName: string;
+    local _firstStatId: string;
+    local _firstStatType: int;
+    local _firstStatName: string;
+    local _statSelValid: bool;
+    local _syncBoolInputs: bool;
+    local _newIntVal: int;
+    local _safeT: string;
+    local _safeF: string;
+
+    _localUser = LocalUser();
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+
+    // =========================================================================
+    // 1. Desktop Viewport Fit & UI-Focus (Method 1: Ctrl+LeftClick, no laser)
+    // =========================================================================
+    _rawFov = DesktopFOV();
+    _fov = if (_rawFov > 1.0) and (_rawFov < 179.0) then _rawFov else 75.0;
+
+    _rawAspect = LocalWindowAspectRatio();
+    _aspect = if (_rawAspect > 0.1) and (_rawAspect < 10.0) then _rawAspect else 1.7777778;
+
+    _viewScale = Unpack_Float3(V=ViewScale());
+    _s = if (_viewScale.X > 0.001) and (_viewScale.X < 1000.0) then _viewScale.X else 1.0;
+
+    _scVal = if (StScale >= 0.49) and (StScale <= 2.01) then StScale else 1.0;
+    _virtH = 1080.0 / _scVal;
+
+    AnchorScale = Pack_Float3(X=_s, Y=_s, Z=_s);
+    CanvasSize = Pack_Float2(X=_virtH * _aspect, Y=_virtH);
+
+    _halfRad = _fov * 0.00872664626;
+    _h = (1.1 * Tan_Float(N=_halfRad)) / _virtH;
+    PlaneScale = Pack_Float3(X=_h, Y=_h, Z=_h);
+
+    _ctrl = UserActiveViewTargettingController(User=_localUser);
+    _uiCtrl = ObjectCast<FrooxEngine.IViewTargettingController,FrooxEngine.UI_TargettingController>(_ctrl);
+    _isUiFocused = not IsNull<FrooxEngine.UI_TargettingController>(_uiCtrl);
+
+    _ctrlHeld = KeyHeld(Key=Key.Control);
+    _shiftHeld = KeyHeld(Key=Key.Shift);
+    _isVr = UserVR_Active(User=_localUser);
+    _hudHidden = StCorner == 4;
+    _hasEntries = EntriesSlot->ChildrenCount > 0;
+
+    PlaneActive = (not _isVr) and (not _hudHidden) and _hasEntries;
+    PauEnabled = not _isUiFocused;
+    CatcherActive = _ctrlHeld and _shiftHeld and (not _isUiFocused) and (not _hudHidden) and _hasEntries;
+    LocalIsFocusedOut = _isUiFocused;
+    LocalCardBgOut = Pack_ColorX(R=0.04, G=0.06, B=0.10, A=if _isUiFocused then 0.75 else 0.34, Profile=_srgb);
+    HelpActive = StShowHelp;
+    HelpOffset = Pack_Float2(X=if StCorner == 2 then -288.0 else -24.0, Y=24.0);
+    HelpText = if _isUiFocused then "空白をCtrl+左クリック : 戻る" else "Ctrl+Shift+左クリック : HUDフォーカス";
+    HelpTextColor = if _isUiFocused
+        then Pack_ColorX(R=0.38, G=0.82, B=0.98, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.80, G=0.86, B=0.94, A=1.0, Profile=_srgb);
+
+    _isTop = (StCorner == 1) or (StCorner == 3);
+    _isRight = (StCorner == 2) or (StCorner == 3);
+    _ax = if _isRight then 1.0 else 0.0;
+    _ay = if _isTop then 1.0 else 0.0;
+    DockAnchorMin = Pack_Float2(X=_ax, Y=_ay);
+    DockAnchorMax = Pack_Float2(X=_ax, Y=_ay);
+    DockPivot = Pack_Float2(X=_ax, Y=_ay);
+    DockOffsetMin = Pack_Float2(X=if _isRight then -276.0 else 24.0, Y=if _isTop then -24.0 else 24.0);
+    DockOffsetMax = Pack_Float2(X=if _isRight then -24.0 else 276.0, Y=if _isTop then -24.0 else 24.0);
+
+    DockScale = Pack_Float3(X=1.0, Y=1.0, Z=1.0);
+
+    // Panel header & per-user corner highlights
+    _pBtnNorm = Pack_ColorX(R=0.17, G=0.20, B=0.28, A=1.0, Profile=_srgb);
+    _pBtnAct = Pack_ColorX(R=0.16, G=0.40, B=0.54, A=1.0, Profile=_srgb);
+    _pBtnOn = Pack_ColorX(R=0.14, G=0.48, B=0.30, A=1.0, Profile=_srgb);
+
+    PnlCountText = ConcatenateString("HUD表示中: ", ConcatenateString(ToString_Int(V=EntriesSlot->ChildrenCount), "キャラ"));
+    _selChrNm = if IsNull<Slot>(PanelSelChrSlot) then "" else PanelSelChrSlot->~read<string>("TRPGChr/Name").Value;
+    PnlRightTitle = if StringLength(A=_selChrNm) > 0
+        then ConcatenateString(_selChrNm, " の表示項目")
+        else "左からキャラを選択";
+
+    Cor0Col = if StCorner == 0 then _pBtnAct else _pBtnNorm;
+    Cor1Col = if StCorner == 1 then _pBtnAct else _pBtnNorm;
+    Cor2Col = if StCorner == 2 then _pBtnAct else _pBtnNorm;
+    Cor3Col = if StCorner == 3 then _pBtnAct else _pBtnNorm;
+    Cor4Col = if StCorner == 4 then _pBtnAct else _pBtnNorm;
+
+    ScaleText = ConcatenateString(ToString_Float(V=Round_Float(N=_scVal * 100.0), Format="0"), "%");
+    ScP0Col = if (_scVal > 0.74) and (_scVal < 0.76) then _pBtnAct else _pBtnNorm;
+    ScP1Col = if (_scVal > 0.99) and (_scVal < 1.01) then _pBtnAct else _pBtnNorm;
+    ScP2Col = if (_scVal > 1.24) and (_scVal < 1.26) then _pBtnAct else _pBtnNorm;
+    ScP3Col = if (_scVal > 1.49) and (_scVal < 1.51) then _pBtnAct else _pBtnNorm;
+    HelpOnCol = if StShowHelp then _pBtnAct else _pBtnNorm;
+    HelpOffCol = if StShowHelp then _pBtnNorm else _pBtnAct;
+
+    // Customization editor panel reactive outputs
+    _hasEdStat = (StringLength(A=PanelSelStatId) > 0) and (PanelSelStatType >= 0);
+    _edIsNum = (PanelSelStatType == 0) or (PanelSelStatType == 4);
+    _edIsBool = PanelSelStatType == 3;
+    EdActive = _hasEdStat;
+    _edTypeLbl = if _edIsNum then "（数値）" else if _edIsBool then "（フラグ）" else "（テキスト）";
+    EdTitle = if _hasEdStat
+        then ConcatenateString("カスタマイズ: ", ConcatenateString(PanelSelStatName, _edTypeLbl))
+        else "右のボタンで項目の表示をカスタマイズ";
+    EdBarActive = _edIsNum;
+    EdBoolActive = _edIsBool;
+
+    EdSt0Col = if EditStyle == 0 then _pBtnAct else _pBtnNorm;
+    EdSt1Col = if EditStyle == 1 then _pBtnAct else _pBtnNorm;
+    EdSt2Col = if EditStyle == 2 then _pBtnAct else _pBtnNorm;
+    EdSz0Col = if EditSize == 0 then _pBtnAct else _pBtnNorm;
+    EdSz1Col = if EditSize == 1 then _pBtnAct else _pBtnNorm;
+    EdSz2Col = if EditSize == 2 then _pBtnAct else _pBtnNorm;
+    EdLblCol = if EditShowLabel then _pBtnOn else _pBtnNorm;
+    EdLblTxt = if EditShowLabel then "ラベル: 表示" else "ラベル: 値のみ";
+    EdHeCol = if EditHideEmpty then _pBtnOn else _pBtnNorm;
+    EdHeTxt = if EditHideEmpty then "空/0/偽で非表示: ON" else "空/0/偽で非表示: OFF";
+    EdUscCol = if EditUseStateColor then _pBtnOn else _pBtnNorm;
+    EdUscTxt = if EditUseStateColor then "状態カラー上書き: ON" else "状態カラー上書き: OFF";
+
+    EdCol0Txt = if EditColor == 0 then "★自動" else "自動";
+    EdCol1Txt = if EditColor == 1 then "★緑" else "緑";
+    EdCol2Txt = if EditColor == 2 then "★青" else "青";
+    EdCol3Txt = if EditColor == 3 then "★紫" else "紫";
+    EdCol4Txt = if EditColor == 4 then "★赤" else "赤";
+    EdCol5Txt = if EditColor == 5 then "★橙" else "橙";
+    EdCol6Txt = if EditColor == 6 then "★黄" else "黄";
+    EdCol7Txt = if EditColor == 7 then "★水" else "水";
+    EdCol8Txt = if EditColor == 8 then "★灰" else "灰";
+
+    // =========================================================================
+    // 2. Host Helpers (Lookup, StatCfg Load/Ensure/Format, Entry Creation)
+    // =========================================================================
+    _findChrSlotById = impulse {
+        _resolvedChrSlot <- NullSlot;
+        if StringLength(A=_targetChrId) > 0 then impulse {
+            _gList <- HudRoot->~read<Slot>("World/TRPG.Chr.List").Value;
+            if not IsNull<Slot>(_gList) then impulse {
+                switch For(Count=_gList->ChildrenCount, Reverse=false)
+                | LoopIteration Fgf |> impulse {
+                    _gSlot <- _gList->GetChild(Fgf.Iteration);
+                    if (not IsNull<Slot>(_gSlot)) and IsNull<Slot>(_resolvedChrSlot) then impulse {
+                        _cList <- _gSlot->~read<Slot>("TRPGChrGroup/List").Value;
+                        if not IsNull<Slot>(_cList) then impulse {
+                            switch For(Count=_cList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fcf |> impulse {
+                                _cSlot <- _cList->GetChild(Fcf.Iteration);
+                                if (not IsNull<Slot>(_cSlot)) and IsNull<Slot>(_resolvedChrSlot) then impulse {
+                                    _cId <- _cSlot->~read<string>("TRPGChr/Id").Value;
+                                    if _cId == _targetChrId then impulse {
+                                        _resolvedChrSlot <- _cSlot;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+
+    _findEntryByChrId = impulse {
+        _foundEntry <- NullSlot;
+        if StringLength(A=_targetChrId) > 0 then impulse {
+            switch For(Count=EntriesSlot->ChildrenCount, Reverse=false)
+            | LoopIteration Fe |> impulse {
+                _eSlot <- EntriesSlot->GetChild(Fe.Iteration);
+                if (not IsNull<Slot>(_eSlot)) and IsNull<Slot>(_foundEntry) then impulse {
+                    _eId <- _eSlot->~read<string>("HudEntry/ChrId").Value;
+                    if _eId == _targetChrId then impulse {
+                        _foundEntry <- _eSlot;
+                    };
+                };
+            };
+        };
+    };
+
+    // Load per-stat customization (or defaults for _cfgStatType)
+    _loadStatCfg = impulse {
+        _foundCfg <- NullSlot;
+        _isNumDef = (_cfgStatType == 0) or (_cfgStatType == 4);
+        _cfgStyle <- if _isNumDef then 0 else 1;
+        _cfgColor <- 0;
+        _cfgSize <- 1;
+        _cfgShowLabel <- true;
+        _cfgTrue <- "ON";
+        _cfgFalse <- "OFF";
+        _cfgHideEmpty <- false;
+        _cfgUseSC <- false;
+
+        if StringLength(A=_cfgStatId) > 0 then impulse {
+            switch For(Count=StatConfigsSlot->ChildrenCount, Reverse=false)
+            | LoopIteration Fsc |> impulse {
+                _cfgSlot <- StatConfigsSlot->GetChild(Fsc.Iteration);
+                if (not IsNull<Slot>(_cfgSlot)) and IsNull<Slot>(_foundCfg) then impulse {
+                    _rId <- _cfgSlot->~read<string>("StatCfg/StatId").Value;
+                    if _rId == _cfgStatId then impulse {
+                        _foundCfg <- _cfgSlot;
+                        _cfgStyle <- _cfgSlot->~read<int>("StatCfg/Style").Value;
+                        _cfgColor <- _cfgSlot->~read<int>("StatCfg/Color").Value;
+                        _cfgSize <- _cfgSlot->~read<int>("StatCfg/Size").Value;
+                        _cfgShowLabel <- _cfgSlot->~read<bool>("StatCfg/ShowLabel").Value;
+                        _cfgTrue <- _cfgSlot->~read<string>("StatCfg/TrueText").Value;
+                        _cfgFalse <- _cfgSlot->~read<string>("StatCfg/FalseText").Value;
+                        _cfgHideEmpty <- _cfgSlot->~read<bool>("StatCfg/HideEmpty").Value;
+                        _cfgUseSC <- _cfgSlot->~read<bool>("StatCfg/UseStateColor").Value;
+                    };
+                };
+            };
+        };
+
+        // Non-numeric stats cannot use bar style
+        if (not _isNumDef) and (_cfgStyle == 0) then impulse {
+            _cfgStyle <- 1;
+        };
+    };
+
+    // Ensure a StatCfg record exists under StatConfigsSlot for _cfgStatId
+    _ensureStatCfg = impulse {
+        _loadStatCfg;
+        if IsNull<Slot>(_foundCfg) and (StringLength(A=_cfgStatId) > 0) then impulse {
+            bind _dCfg = DuplicateSlot(Template=TplHudStatCfg, OverrideParent=StatConfigsSlot).Next;
+            _newSlot <- _dCfg.Duplicate;
+            if not IsNull<Slot>(_newSlot) then impulse {
+                SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                _newSlot->~write("StatCfg/StatId", _cfgStatId);
+                _newSlot->~write("StatCfg/Style", _cfgStyle);
+                _newSlot->~write("StatCfg/Color", _cfgColor);
+                _newSlot->~write("StatCfg/Size", _cfgSize);
+                _newSlot->~write("StatCfg/ShowLabel", _cfgShowLabel);
+                _newSlot->~write("StatCfg/TrueText", _cfgTrue);
+                _newSlot->~write("StatCfg/FalseText", _cfgFalse);
+                _newSlot->~write("StatCfg/HideEmpty", _cfgHideEmpty);
+                _newSlot->~write("StatCfg/UseStateColor", _cfgUseSC);
+                _foundCfg <- _newSlot;
+            };
+        };
+    };
+
+    // Format compact Japanese summary string for right-pane row customize button
+    _fmtCfgSummary = impulse {
+        _stS = if _cfgStyle == 0 then "バー" else if _cfgStyle == 2 then "バッジ" else "文字";
+        _clS = if _cfgColor == 1 then "・緑"
+            else if _cfgColor == 2 then "・青"
+            else if _cfgColor == 3 then "・紫"
+            else if _cfgColor == 4 then "・赤"
+            else if _cfgColor == 5 then "・橙"
+            else if _cfgColor == 6 then "・黄"
+            else if _cfgColor == 7 then "・水"
+            else if _cfgColor == 8 then "・灰"
+            else "";
+        _szS = if _cfgSize == 0 then "・小" else if _cfgSize == 2 then "・大" else "";
+        _lbS = if _cfgShowLabel then "" else "・値";
+        _heS = if _cfgHideEmpty then "・空隠" else "";
+        _scS = if _cfgUseSC then "・状色" else "";
+        _cfgSum <- ConcatenateString(_stS, ConcatenateString(_clS, ConcatenateString(_szS, ConcatenateString(_lbS, ConcatenateString(_heS, _scS)))));
+    };
+
+    // Publish currently selected stat's customization into SharedState/Edit*
+    _syncEditorState = impulse {
+        PanelSelStatId <- _curStatId;
+        PanelSelStatType <- _curStatType;
+        PanelSelStatName <- _curStatName;
+        if (StringLength(A=_curStatId) > 0) and (_curStatType >= 0) then impulse {
+            _cfgStatId <- _curStatId;
+            _cfgStatType <- _curStatType;
+            _loadStatCfg;
+            EditStyle <- _cfgStyle;
+            EditColor <- _cfgColor;
+            EditSize <- _cfgSize;
+            EditShowLabel <- _cfgShowLabel;
+            EditTrueText <- _cfgTrue;
+            EditFalseText <- _cfgFalse;
+            EditHideEmpty <- _cfgHideEmpty;
+            EditUseStateColor <- _cfgUseSC;
+            if _syncBoolInputs then impulse {
+                InputTrueText <- _cfgTrue;
+                InputFalseText <- _cfgFalse;
+            };
+        };
+    };
+
+    _buildDefaultStats = impulse {
+        _defaultStats <- "|";
+        _numCnt <- 0;
+        _txtCnt <- 0;
+        if not IsNull<Slot>(_targetChrSlot) then impulse {
+            _sgList <- _targetChrSlot->~read<Slot>("TRPGChr/List").Value;
+            if not IsNull<Slot>(_sgList) then impulse {
+                switch For(Count=_sgList->ChildrenCount, Reverse=false)
+                | LoopIteration Fsg |> impulse {
+                    _sgSlot <- _sgList->GetChild(Fsg.Iteration);
+                    if not IsNull<Slot>(_sgSlot) then impulse {
+                        _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                        if not IsNull<Slot>(_stList) then impulse {
+                            switch For(Count=_stList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fst |> impulse {
+                                _stSlot <- _stList->GetChild(Fst.Iteration);
+                                if not IsNull<Slot>(_stSlot) then impulse {
+                                    _stId <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
+                                    _stType <- _stSlot->~read<int>("TRPGChrStat/Type").Value;
+                                    if StringLength(A=_stId) > 0 then impulse {
+                                        if ((_stType == 0) or (_stType == 4)) and (_numCnt < 2) then impulse {
+                                            _defaultStats <- ConcatenateString(_defaultStats, ConcatenateString(_stId, "|"));
+                                            _numCnt <- _numCnt + 1;
+                                        } else if ((_stType == 1) or (_stType == 2)) and (_txtCnt < 1) then impulse {
+                                            _defaultStats <- ConcatenateString(_defaultStats, ConcatenateString(_stId, "|"));
+                                            _txtCnt <- _txtCnt + 1;
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+
+    _createEntry = impulse {
+        if (StringLength(A=_targetChrId) > 0) and (not IsNull<Slot>(_targetChrSlot)) then impulse {
+            _buildDefaultStats;
+            bind _dE = DuplicateSlot(Template=TplHudEntry, OverrideParent=EntriesSlot).Next;
+            _newSlot <- _dE.Duplicate;
+            if not IsNull<Slot>(_newSlot) then impulse {
+                SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                _newSlot->~write("HudEntry/ChrId", _targetChrId);
+                _newSlot->~write("HudEntry/ChrSlot", _targetChrSlot);
+                _newSlot->~write("HudEntry/SelectedStats", _defaultStats);
+                _foundEntry <- _newSlot;
+            };
+        };
+    };
+
+    // =========================================================================
+    // 3. Host-Serialized Rebuilds & In-Place Panel Updates
+    // =========================================================================
+    _rebuildHudCards = impulse {
+        switch For(Count=HudCardList->ChildrenCount, Reverse=true)
+        | LoopIteration Fclr |> impulse {
+            DestroySlot(Instance=HudCardList->GetChild(Fclr.Iteration), PreserveAssets=false);
+        };
+
+        switch For(Count=EntriesSlot->ChildrenCount, Reverse=false)
+        | LoopIteration Fe |> impulse {
+            _eSlot <- EntriesSlot->GetChild(Fe.Iteration);
+            if not IsNull<Slot>(_eSlot) then impulse {
+                _eId <- _eSlot->~read<string>("HudEntry/ChrId").Value;
+                _eChrSlot <- _eSlot->~read<Slot>("HudEntry/ChrSlot").Value;
+                _eStats <- _eSlot->~read<string>("HudEntry/SelectedStats").Value;
+                if (StringLength(A=_eId) > 0) and (not IsNull<Slot>(_eChrSlot)) then impulse {
+                    _grpId <- "";
+                    _pList = _eChrSlot->GetParentSlot;
+                    if not IsNull<Slot>(_pList) then impulse {
+                        _pGrp = _pList->GetParentSlot;
+                        if not IsNull<Slot>(_pGrp) then impulse {
+                            _grpId <- _pGrp->~read<string>("TRPGChrGroup/Id").Value;
+                        };
+                    };
+
+                    bind _dC = DuplicateSlot(Template=TplHudCard, OverrideParent=StagingSlot).Next;
+                    _newSlot <- _dC.Duplicate;
+                    if not IsNull<Slot>(_newSlot) then impulse {
+                        _newSlot->~write("Card/ChrId", _eId);
+                        _newSlot->~write("Card/GrpId", _grpId);
+                        _newSlot->~write("Card/ChrSlot", _eChrSlot);
+                        _statsBox <- _newSlot->~read<Slot>("Card/StatsBox").Value;
+                        SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                        bind _mvC = SetParent(Instance=_newSlot, NewParent=HudCardList, PreserveGlobalPosition=false).Next;
+
+                        _barIdx <- 0;
+                        _badgeRow <- NullSlot;
+                        _badgeCnt <- 0;
+                        if not IsNull<Slot>(_statsBox) then impulse {
+                            _sgList <- _eChrSlot->~read<Slot>("TRPGChr/List").Value;
+                            if not IsNull<Slot>(_sgList) then impulse {
+                                switch For(Count=_sgList->ChildrenCount, Reverse=false)
+                                | LoopIteration Fsg |> impulse {
+                                    _sgSlot <- _sgList->GetChild(Fsg.Iteration);
+                                    if not IsNull<Slot>(_sgSlot) then impulse {
+                                        _sgId <- _sgSlot->~read<string>("TRPGChrStatGroup/Id").Value;
+                                        _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                                        if not IsNull<Slot>(_stList) then impulse {
+                                            switch For(Count=_stList->ChildrenCount, Reverse=false)
+                                            | LoopIteration Fst |> impulse {
+                                                _stSlot <- _stList->GetChild(Fst.Iteration);
+                                                if not IsNull<Slot>(_stSlot) then impulse {
+                                                    _stId <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
+                                                    _stType <- _stSlot->~read<int>("TRPGChrStat/Type").Value;
+                                                    _tok <- ConcatenateString("|", ConcatenateString(_stId, "|"));
+                                                    if (StringLength(A=_stId) > 0) and Contains(Str=_eStats, Substring=_tok) then impulse {
+                                                        _cfgStatId <- _stId;
+                                                        _cfgStatType <- _stType;
+                                                        _loadStatCfg;
+
+                                                        if _cfgStyle == 0 then impulse {
+                                                            // Bar style (numeric stats)
+                                                            _badgeRow <- NullSlot;
+                                                            _badgeCnt <- 0;
+                                                            bind _dB = DuplicateSlot(Template=TplHudStatBar, OverrideParent=StagingSlot).Next;
+                                                            _newSlot <- _dB.Duplicate;
+                                                            if not IsNull<Slot>(_newSlot) then impulse {
+                                                                _newSlot->~write("Stat/Id", _stId);
+                                                                _newSlot->~write("Stat/SgId", _sgId);
+                                                                _newSlot->~write("Stat/ChrId", _eId);
+                                                                _newSlot->~write("Stat/Slot", _stSlot);
+                                                                _newSlot->~write("Stat/IsFloat", _stType == 4);
+                                                                _newSlot->~write("Stat/ColorIdx", _barIdx);
+                                                                _newSlot->~write("Stat/ColorPreset", _cfgColor);
+                                                                _newSlot->~write("Stat/Size", _cfgSize);
+                                                                _newSlot->~write("Stat/ShowLabel", _cfgShowLabel);
+                                                                _newSlot->~write("Stat/HideEmpty", _cfgHideEmpty);
+                                                                _newSlot->~write("Stat/UseStateColor", _cfgUseSC);
+                                                                _barIdx <- _barIdx + 1;
+                                                                SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                                                                SetParent(Instance=_newSlot, NewParent=_statsBox, PreserveGlobalPosition=false);
+                                                            };
+                                                        } else if _cfgStyle == 2 then impulse {
+                                                            // Horizontal badge style (grouped up to 3 per row)
+                                                            if IsNull<Slot>(_badgeRow) or (_badgeCnt >= 3) then impulse {
+                                                                bind _dBr = DuplicateSlot(Template=TplHudBadgeRow, OverrideParent=StagingSlot).Next;
+                                                                _badgeRow <- _dBr.Duplicate;
+                                                                _badgeCnt <- 0;
+                                                                if not IsNull<Slot>(_badgeRow) then impulse {
+                                                                    SetSlotActiveSelf(Instance=_badgeRow, Active=true);
+                                                                    SetParent(Instance=_badgeRow, NewParent=_statsBox, PreserveGlobalPosition=false);
+                                                                };
+                                                            };
+                                                            if not IsNull<Slot>(_badgeRow) then impulse {
+                                                                bind _dBg = DuplicateSlot(Template=TplHudStatBadge, OverrideParent=StagingSlot).Next;
+                                                                _newSlot <- _dBg.Duplicate;
+                                                                if not IsNull<Slot>(_newSlot) then impulse {
+                                                                    _newSlot->~write("Stat/Id", _stId);
+                                                                    _newSlot->~write("Stat/SgId", _sgId);
+                                                                    _newSlot->~write("Stat/ChrId", _eId);
+                                                                    _newSlot->~write("Stat/Type", _stType);
+                                                                    _newSlot->~write("Stat/ColorPreset", _cfgColor);
+                                                                    _newSlot->~write("Stat/Size", _cfgSize);
+                                                                    _newSlot->~write("Stat/ShowLabel", _cfgShowLabel);
+                                                                    _newSlot->~write("Stat/TrueText", _cfgTrue);
+                                                                    _newSlot->~write("Stat/FalseText", _cfgFalse);
+                                                                    _newSlot->~write("Stat/HideEmpty", _cfgHideEmpty);
+                                                                    _newSlot->~write("Stat/UseStateColor", _cfgUseSC);
+                                                                    SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                                                                    SetParent(Instance=_newSlot, NewParent=_badgeRow, PreserveGlobalPosition=false);
+                                                                    _badgeCnt <- _badgeCnt + 1;
+                                                                };
+                                                            };
+                                                        } else impulse {
+                                                            // Text row style (all stat types)
+                                                            _badgeRow <- NullSlot;
+                                                            _badgeCnt <- 0;
+                                                            bind _dT = DuplicateSlot(Template=TplHudStatText, OverrideParent=StagingSlot).Next;
+                                                            _newSlot <- _dT.Duplicate;
+                                                            if not IsNull<Slot>(_newSlot) then impulse {
+                                                                _newSlot->~write("Stat/Id", _stId);
+                                                                _newSlot->~write("Stat/SgId", _sgId);
+                                                                _newSlot->~write("Stat/ChrId", _eId);
+                                                                _newSlot->~write("Stat/Type", _stType);
+                                                                _newSlot->~write("Stat/ColorPreset", _cfgColor);
+                                                                _newSlot->~write("Stat/Size", _cfgSize);
+                                                                _newSlot->~write("Stat/ShowLabel", _cfgShowLabel);
+                                                                _newSlot->~write("Stat/TrueText", _cfgTrue);
+                                                                _newSlot->~write("Stat/FalseText", _cfgFalse);
+                                                                _newSlot->~write("Stat/HideEmpty", _cfgHideEmpty);
+                                                                _newSlot->~write("Stat/UseStateColor", _cfgUseSC);
+                                                                SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                                                                SetParent(Instance=_newSlot, NewParent=_statsBox, PreserveGlobalPosition=false);
+                                                            };
+                                                        };
+                                                    };
+                                                };
+                                            };
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+
+    // Update right-pane row checkmarks in-place (zero flicker, preserves scroll!)
+    _syncPanelRightChecks = impulse {
+        switch For(Count=PnlStatList->ChildrenCount, Reverse=false)
+        | LoopIteration Fr |> impulse {
+            _rSlot <- PnlStatList->GetChild(Fr.Iteration);
+            if not IsNull<Slot>(_rSlot) then impulse {
+                _rId <- _rSlot->~read<string>("Row/Id").Value;
+                _tok <- ConcatenateString("|", ConcatenateString(_rId, "|"));
+                _rSlot->~write("Row/IsSelected", (StringLength(A=_rId) > 0) and Contains(Str=_nextStats, Substring=_tok));
+            };
+        };
+    };
+
+    // Update right-pane editing highlight & summary in-place (zero flicker!)
+    _syncPanelRightEditState = impulse {
+        switch For(Count=PnlStatList->ChildrenCount, Reverse=false)
+        | LoopIteration Fre |> impulse {
+            _rSlot <- PnlStatList->GetChild(Fre.Iteration);
+            if not IsNull<Slot>(_rSlot) then impulse {
+                _rId <- _rSlot->~read<string>("Row/Id").Value;
+                _rSlot->~write("Row/IsEditing", _rId == _curStatId);
+                if _rId == _curStatId then impulse {
+                    _rSlot->~write("Row/KindLabel", _cfgSum);
+                };
+            };
+        };
+    };
+
+    // Update left-pane selection highlight in-place
+    _syncPanelLeftSel = impulse {
+        switch For(Count=PnlChrList->ChildrenCount, Reverse=false)
+        | LoopIteration Fl |> impulse {
+            _rSlot <- PnlChrList->GetChild(Fl.Iteration);
+            if not IsNull<Slot>(_rSlot) then impulse {
+                _rId <- _rSlot->~read<string>("Row/Id").Value;
+                _rSlot->~write("Row/IsSel", _rId == _curSelId);
+            };
+        };
+    };
+
+    // Full right-pane rebuild using _curSelId / _curSelSlot
+    _rebuildPanelRight = impulse {
+        switch For(Count=PnlStatList->ChildrenCount, Reverse=true)
+        | LoopIteration FclrR |> impulse {
+            DestroySlot(Instance=PnlStatList->GetChild(FclrR.Iteration), PreserveAssets=false);
+        };
+
+        _curStatId <- PanelSelStatId;
+        _curStatType <- -1;
+        _curStatName <- "";
+        _firstStatId <- "";
+        _firstStatType <- -1;
+        _firstStatName <- "";
+        _statSelValid <- false;
+
+        if (StringLength(A=_curSelId) > 0) and (not IsNull<Slot>(_curSelSlot)) then impulse {
+            _targetChrId <- _curSelId;
+            _findEntryByChrId;
+            _eStats <- if IsNull<Slot>(_foundEntry) then "" else _foundEntry->~read<string>("HudEntry/SelectedStats").Value;
+
+            _sgList <- _curSelSlot->~read<Slot>("TRPGChr/List").Value;
+            if not IsNull<Slot>(_sgList) then impulse {
+                switch For(Count=_sgList->ChildrenCount, Reverse=false)
+                | LoopIteration Fsg |> impulse {
+                    _sgSlot <- _sgList->GetChild(Fsg.Iteration);
+                    if not IsNull<Slot>(_sgSlot) then impulse {
+                        _sgId <- _sgSlot->~read<string>("TRPGChrStatGroup/Id").Value;
+                        _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                        if not IsNull<Slot>(_stList) then impulse {
+                            switch For(Count=_stList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fst |> impulse {
+                                _stSlot <- _stList->GetChild(Fst.Iteration);
+                                if not IsNull<Slot>(_stSlot) then impulse {
+                                    _stId <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
+                                    _stType <- _stSlot->~read<int>("TRPGChrStat/Type").Value;
+                                    _stName <- _stSlot->~read<string>("TRPGChrStat/Name").Value;
+                                    if StringLength(A=_stId) > 0 then impulse {
+                                        if StringLength(A=_firstStatId) == 0 then impulse {
+                                            _firstStatId <- _stId;
+                                            _firstStatType <- _stType;
+                                            _firstStatName <- _stName;
+                                        };
+                                        if _stId == _curStatId then impulse {
+                                            _statSelValid <- true;
+                                            _curStatType <- _stType;
+                                            _curStatName <- _stName;
+                                        };
+
+                                        _cfgStatId <- _stId;
+                                        _cfgStatType <- _stType;
+                                        _loadStatCfg;
+                                        _fmtCfgSummary;
+
+                                        _tok <- ConcatenateString("|", ConcatenateString(_stId, "|"));
+                                        _isSel = Contains(Str=_eStats, Substring=_tok);
+                                        bind _dSr = DuplicateSlot(Template=TplPnlStatRow, OverrideParent=StagingSlot).Next;
+                                        _newSlot <- _dSr.Duplicate;
+                                        if not IsNull<Slot>(_newSlot) then impulse {
+                                            _newSlot->~write("Row/Id", _stId);
+                                            _newSlot->~write("Row/SgId", _sgId);
+                                            _newSlot->~write("Row/IsSelected", _isSel);
+                                            _newSlot->~write("Row/IsEditing", _stId == _curStatId);
+                                            _newSlot->~write("Row/KindLabel", _cfgSum);
+                                            SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                                            SetParent(Instance=_newSlot, NewParent=PnlStatList, PreserveGlobalPosition=false);
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+
+        if (not _statSelValid) and (StringLength(A=_firstStatId) > 0) then impulse {
+            _curStatId <- _firstStatId;
+            _curStatType <- _firstStatType;
+            _curStatName <- _firstStatName;
+        };
+        if (not _statSelValid) and (StringLength(A=_firstStatId) == 0) then impulse {
+            _curStatId <- "";
+            _curStatType <- -1;
+            _curStatName <- "";
+        };
+
+        _syncBoolInputs <- true;
+        _syncEditorState;
+        _fmtCfgSummary;
+        _syncPanelRightEditState;
+    };
+
+    // Resolve stat metadata (_curStatType / _curStatName) inside _curSelSlot for _curStatId
+    _resolveStatInSelectedChr = impulse {
+        _curStatType <- -1;
+        _curStatName <- "";
+        if (StringLength(A=_curStatId) > 0) and (not IsNull<Slot>(_curSelSlot)) then impulse {
+            _sgList <- _curSelSlot->~read<Slot>("TRPGChr/List").Value;
+            if not IsNull<Slot>(_sgList) then impulse {
+                switch For(Count=_sgList->ChildrenCount, Reverse=false)
+                | LoopIteration Fsg2 |> impulse {
+                    _sgSlot <- _sgList->GetChild(Fsg2.Iteration);
+                    if (not IsNull<Slot>(_sgSlot)) and (_curStatType < 0) then impulse {
+                        _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                        if not IsNull<Slot>(_stList) then impulse {
+                            switch For(Count=_stList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fst2 |> impulse {
+                                _stSlot <- _stList->GetChild(Fst2.Iteration);
+                                if (not IsNull<Slot>(_stSlot)) and (_curStatType < 0) then impulse {
+                                    _stId <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
+                                    if _stId == _curStatId then impulse {
+                                        _curStatType <- _stSlot->~read<int>("TRPGChrStat/Type").Value;
+                                        _curStatName <- _stSlot->~read<string>("TRPGChrStat/Name").Value;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+
+    // Full left-pane rebuild
+    _rebuildPanelLeft = impulse {
+        switch For(Count=PnlChrList->ChildrenCount, Reverse=true)
+        | LoopIteration FclrL |> impulse {
+            DestroySlot(Instance=PnlChrList->GetChild(FclrL.Iteration), PreserveAssets=false);
+        };
+
+        switch For(Count=EntriesSlot->ChildrenCount, Reverse=true)
+        | LoopIteration Fpr |> impulse {
+            _eSlot <- EntriesSlot->GetChild(Fpr.Iteration);
+            if not IsNull<Slot>(_eSlot) then impulse {
+                _eChrSlot <- _eSlot->~read<Slot>("HudEntry/ChrSlot").Value;
+                if IsNull<Slot>(_eChrSlot) then impulse {
+                    DestroySlot(Instance=_eSlot, PreserveAssets=false);
+                };
+            };
+        };
+
+        _firstChrId <- "";
+        _firstChrSlot <- NullSlot;
+        _selValid <- false;
+
+        _gList <- HudRoot->~read<Slot>("World/TRPG.Chr.List").Value;
+
+        switch For(Count=EntriesSlot->ChildrenCount, Reverse=false)
+        | LoopIteration Fen |> impulse {
+            _eSlot <- EntriesSlot->GetChild(Fen.Iteration);
+            if not IsNull<Slot>(_eSlot) then impulse {
+                _cId <- _eSlot->~read<string>("HudEntry/ChrId").Value;
+                _cSlot <- _eSlot->~read<Slot>("HudEntry/ChrSlot").Value;
+                if (StringLength(A=_cId) > 0) and (not IsNull<Slot>(_cSlot)) then impulse {
+                    if StringLength(A=_firstChrId) == 0 then impulse {
+                        _firstChrId <- _cId;
+                        _firstChrSlot <- _cSlot;
+                    };
+                    if _cId == _curSelId then impulse {
+                        _selValid <- true;
+                        _curSelSlot <- _cSlot;
+                    };
+                    bind _dCr = DuplicateSlot(Template=TplPnlChrRow, OverrideParent=StagingSlot).Next;
+                    _newSlot <- _dCr.Duplicate;
+                    if not IsNull<Slot>(_newSlot) then impulse {
+                        _newSlot->~write("Row/Id", _cId);
+                        _newSlot->~write("Row/DataSlot", _cSlot);
+                        _newSlot->~write("Row/IsOn", true);
+                        _newSlot->~write("Row/IsSel", _cId == _curSelId);
+                        SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                        SetParent(Instance=_newSlot, NewParent=PnlChrList, PreserveGlobalPosition=false);
+                    };
+                };
+            };
+        };
+
+        if not IsNull<Slot>(_gList) then impulse {
+            switch For(Count=_gList->ChildrenCount, Reverse=false)
+            | LoopIteration Fg |> impulse {
+                _gSlot <- _gList->GetChild(Fg.Iteration);
+                if not IsNull<Slot>(_gSlot) then impulse {
+                    _cList <- _gSlot->~read<Slot>("TRPGChrGroup/List").Value;
+                    if not IsNull<Slot>(_cList) then impulse {
+                        switch For(Count=_cList->ChildrenCount, Reverse=false)
+                        | LoopIteration Fc |> impulse {
+                            _cSlot <- _cList->GetChild(Fc.Iteration);
+                            if not IsNull<Slot>(_cSlot) then impulse {
+                                _cId <- _cSlot->~read<string>("TRPGChr/Id").Value;
+                                if StringLength(A=_cId) > 0 then impulse {
+                                    if StringLength(A=_firstChrId) == 0 then impulse {
+                                        _firstChrId <- _cId;
+                                        _firstChrSlot <- _cSlot;
+                                    };
+                                    _targetChrId <- _cId;
+                                    _findEntryByChrId;
+                                    if IsNull<Slot>(_foundEntry) then impulse {
+                                        if _cId == _curSelId then impulse {
+                                            _selValid <- true;
+                                            _curSelSlot <- _cSlot;
+                                        };
+                                        bind _dCr2 = DuplicateSlot(Template=TplPnlChrRow, OverrideParent=StagingSlot).Next;
+                                        _newSlot <- _dCr2.Duplicate;
+                                        if not IsNull<Slot>(_newSlot) then impulse {
+                                            _newSlot->~write("Row/Id", _cId);
+                                            _newSlot->~write("Row/DataSlot", _cSlot);
+                                            _newSlot->~write("Row/IsOn", false);
+                                            _newSlot->~write("Row/IsSel", _cId == _curSelId);
+                                            SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                                            SetParent(Instance=_newSlot, NewParent=PnlChrList, PreserveGlobalPosition=false);
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+
+        if (not _selValid) and (StringLength(A=_firstChrId) > 0) then impulse {
+            _curSelId <- _firstChrId;
+            _curSelSlot <- _firstChrSlot;
+            PanelSelChrId <- _curSelId;
+            PanelSelChrSlot <- _curSelSlot;
+            _syncPanelLeftSel;
+        };
+    };
+
+    _rebuildAllHost = impulse {
+        if EntriesSlot->ChildrenCount == 0 then impulse {
+            _initCnt <- 0;
+            _gList <- HudRoot->~read<Slot>("World/TRPG.Chr.List").Value;
+            if not IsNull<Slot>(_gList) then impulse {
+                switch For(Count=_gList->ChildrenCount, Reverse=false)
+                | LoopIteration Fgi |> impulse {
+                    _gSlot <- _gList->GetChild(Fgi.Iteration);
+                    if not IsNull<Slot>(_gSlot) then impulse {
+                        _cList <- _gSlot->~read<Slot>("TRPGChrGroup/List").Value;
+                        if not IsNull<Slot>(_cList) then impulse {
+                            switch For(Count=_cList->ChildrenCount, Reverse=false)
+                            | LoopIteration Fci |> impulse {
+                                _cSlot <- _cList->GetChild(Fci.Iteration);
+                                if (not IsNull<Slot>(_cSlot)) and (_initCnt < 4) then impulse {
+                                    _cId <- _cSlot->~read<string>("TRPGChr/Id").Value;
+                                    if StringLength(A=_cId) > 0 then impulse {
+                                        _targetChrId <- _cId;
+                                        _targetChrSlot <- _cSlot;
+                                        _createEntry;
+                                        _initCnt <- _initCnt + 1;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+
+        _curSelId <- PanelSelChrId;
+        _curSelSlot <- PanelSelChrSlot;
+        _rebuildPanelLeft;
+        _rebuildPanelRight;
+        _rebuildHudCards;
+    };
+
+    // =========================================================================
+    // 4. Host-Serialized Atomic Request Handler
+    // Packet format: "<8hex>|<2-char cmd>|<arg>"
+    // =========================================================================
+    _applyEditedCfgAndRebuild = impulse {
+        _syncBoolInputs <- false;
+        _syncEditorState;
+        _fmtCfgSummary;
+        _syncPanelRightEditState;
+        _rebuildHudCards;
+    };
+
+    _handleHostReq = impulse {
+        _pkt <- ReqPacket;
+        if StringLength(A=_pkt) >= 12 then impulse {
+            _reqCmd <- Substring(Str=_pkt, StartIndex=9, Length=2);
+            _argLen = StringLength(A=_pkt) - 12;
+            _reqArg <- if _argLen > 0 then Substring(Str=_pkt, StartIndex=12, Length=_argLen) else "";
+
+            if _reqCmd == "SC" then impulse {
+                _targetChrId <- _reqArg;
+                _findChrSlotById;
+                if not IsNull<Slot>(_resolvedChrSlot) then impulse {
+                    _curSelId <- _reqArg;
+                    _curSelSlot <- _resolvedChrSlot;
+                    PanelSelChrId <- _curSelId;
+                    PanelSelChrSlot <- _curSelSlot;
+                    _syncPanelLeftSel;
+                    _rebuildPanelRight;
+                };
+            } else if _reqCmd == "TC" then impulse {
+                _targetChrId <- _reqArg;
+                _findChrSlotById;
+                if not IsNull<Slot>(_resolvedChrSlot) then impulse {
+                    _targetChrSlot <- _resolvedChrSlot;
+                    _findEntryByChrId;
+                    if not IsNull<Slot>(_foundEntry) then impulse {
+                        DestroySlot(Instance=_foundEntry, PreserveAssets=false);
+                    } else impulse {
+                        _createEntry;
+                    };
+                    _curSelId <- _reqArg;
+                    _curSelSlot <- _resolvedChrSlot;
+                    PanelSelChrId <- _curSelId;
+                    PanelSelChrSlot <- _curSelSlot;
+                    _rebuildPanelLeft;
+                    _rebuildPanelRight;
+                    _rebuildHudCards;
+                };
+            } else if _reqCmd == "MU" then impulse {
+                _targetChrId <- _reqArg;
+                _findEntryByChrId;
+                if not IsNull<Slot>(_foundEntry) then impulse {
+                    _idx <- _foundEntry->IndexOfChild;
+                    if _idx > 0 then impulse {
+                        _nbr <- EntriesSlot->GetChild(_idx - 1);
+                        if not IsNull<Slot>(_nbr) then impulse {
+                            SetChildIndex(Instance=_foundEntry, Index=_idx - 1);
+                            _curSelId <- PanelSelChrId;
+                            _curSelSlot <- PanelSelChrSlot;
+                            _rebuildPanelLeft;
+                            _rebuildHudCards;
+                        };
+                    };
+                };
+            } else if _reqCmd == "MD" then impulse {
+                _targetChrId <- _reqArg;
+                _findEntryByChrId;
+                if not IsNull<Slot>(_foundEntry) then impulse {
+                    _idx <- _foundEntry->IndexOfChild;
+                    if _idx < (EntriesSlot->ChildrenCount - 1) then impulse {
+                        _nbr <- EntriesSlot->GetChild(_idx + 1);
+                        if not IsNull<Slot>(_nbr) then impulse {
+                            SetChildIndex(Instance=_foundEntry, Index=_idx + 1);
+                            _curSelId <- PanelSelChrId;
+                            _curSelSlot <- PanelSelChrSlot;
+                            _rebuildPanelLeft;
+                            _rebuildHudCards;
+                        };
+                    };
+                };
+            } else if _reqCmd == "TS" then impulse {
+                _curSelId <- PanelSelChrId;
+                _curSelSlot <- PanelSelChrSlot;
+                if (StringLength(A=_reqArg) > 0) and (StringLength(A=_curSelId) > 0) and (not IsNull<Slot>(_curSelSlot)) then impulse {
+                    _targetChrId <- _curSelId;
+                    _targetChrSlot <- _curSelSlot;
+                    _findEntryByChrId;
+                    if IsNull<Slot>(_foundEntry) then impulse {
+                        _nextStats <- ConcatenateString("|", ConcatenateString(_reqArg, "|"));
+                        bind _dE2 = DuplicateSlot(Template=TplHudEntry, OverrideParent=EntriesSlot).Next;
+                        _newSlot <- _dE2.Duplicate;
+                        if not IsNull<Slot>(_newSlot) then impulse {
+                            SetSlotActiveSelf(Instance=_newSlot, Active=true);
+                            _newSlot->~write("HudEntry/ChrId", _curSelId);
+                            _newSlot->~write("HudEntry/ChrSlot", _curSelSlot);
+                            _newSlot->~write("HudEntry/SelectedStats", _nextStats);
+                        };
+                        _syncPanelRightChecks;
+                        _rebuildPanelLeft;
+                        _rebuildHudCards;
+                    } else impulse {
+                        _eStats <- _foundEntry->~read<string>("HudEntry/SelectedStats").Value;
+                        _tok <- ConcatenateString("|", ConcatenateString(_reqArg, "|"));
+                        if Contains(Str=_eStats, Substring=_tok) then impulse {
+                            _nextStats <- ReplaceFirstSubstring(Str=_eStats, SearchFor=_tok, ReplaceWith="|");
+                        } else impulse {
+                            _base = if StringLength(A=_eStats) > 0 then _eStats else "|";
+                            _nextStats <- ConcatenateString(_base, ConcatenateString(_reqArg, "|"));
+                        };
+                        _foundEntry->~write("HudEntry/SelectedStats", _nextStats);
+                        _syncPanelRightChecks;
+                        _rebuildHudCards;
+                    };
+                };
+            } else if _reqCmd == "SS" then impulse {
+                // Select stat for customization (zero HUD rebuild, zero right-pane flicker!)
+                _curSelSlot <- PanelSelChrSlot;
+                _curStatId <- _reqArg;
+                _resolveStatInSelectedChr;
+                if _curStatType >= 0 then impulse {
+                    _syncBoolInputs <- true;
+                    _syncEditorState;
+                    _fmtCfgSummary;
+                    _syncPanelRightEditState;
+                };
+            } else if _reqCmd == "ST" then impulse {
+                // Change style (0=Bar, 1=Text, 2=Badge)
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType >= 0) then impulse {
+                    _newIntVal <- if _reqArg == "0" then 0 else if _reqArg == "2" then 2 else 1;
+                    _isNumSt = (_curStatType == 0) or (_curStatType == 4);
+                    if (_newIntVal != 0) or _isNumSt then impulse {
+                        _cfgStatId <- _curStatId;
+                        _cfgStatType <- _curStatType;
+                        _ensureStatCfg;
+                        if not IsNull<Slot>(_foundCfg) then impulse {
+                            _foundCfg->~write("StatCfg/Style", _newIntVal);
+                        };
+                        _applyEditedCfgAndRebuild;
+                    };
+                };
+            } else if _reqCmd == "CL" then impulse {
+                // Change color preset (0..8)
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType >= 0) then impulse {
+                    _newIntVal <- if _reqArg == "1" then 1
+                        else if _reqArg == "2" then 2
+                        else if _reqArg == "3" then 3
+                        else if _reqArg == "4" then 4
+                        else if _reqArg == "5" then 5
+                        else if _reqArg == "6" then 6
+                        else if _reqArg == "7" then 7
+                        else if _reqArg == "8" then 8
+                        else 0;
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/Color", _newIntVal);
+                    };
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "SZ" then impulse {
+                // Change size preset (0=Small, 1=Medium, 2=Large)
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType >= 0) then impulse {
+                    _newIntVal <- if _reqArg == "0" then 0 else if _reqArg == "2" then 2 else 1;
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/Size", _newIntVal);
+                    };
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "LB" then impulse {
+                // Toggle label visibility
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType >= 0) then impulse {
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/ShowLabel", not _cfgShowLabel);
+                    };
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "HE" then impulse {
+                // Toggle HideEmpty (hide stat when null/empty/0/false)
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType >= 0) then impulse {
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/HideEmpty", not _cfgHideEmpty);
+                    };
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "UC" then impulse {
+                // Toggle UseStateColor (override stat color with character's active state color)
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType >= 0) then impulse {
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/UseStateColor", not _cfgUseSC);
+                    };
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "BT" then impulse {
+                // Update bool TrueText
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType == 3) then impulse {
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/TrueText", _reqArg);
+                    };
+                    InputTrueText <- _reqArg;
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "BF" then impulse {
+                // Update bool FalseText (empty string = hide when false!)
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType == 3) then impulse {
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/FalseText", _reqArg);
+                    };
+                    InputFalseText <- _reqArg;
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "BA" then impulse {
+                // Apply both current True/False inputs from panel
+                _curStatId <- PanelSelStatId;
+                _curStatType <- PanelSelStatType;
+                _curStatName <- PanelSelStatName;
+                if (StringLength(A=_curStatId) > 0) and (_curStatType == 3) then impulse {
+                    _safeT <- if StringLength(A=InputTrueText) > 0 then InputTrueText else "";
+                    _safeF <- if StringLength(A=InputFalseText) > 0 then InputFalseText else "";
+                    _cfgStatId <- _curStatId;
+                    _cfgStatType <- _curStatType;
+                    _ensureStatCfg;
+                    if not IsNull<Slot>(_foundCfg) then impulse {
+                        _foundCfg->~write("StatCfg/TrueText", _safeT);
+                        _foundCfg->~write("StatCfg/FalseText", _safeF);
+                    };
+                    _applyEditedCfgAndRebuild;
+                };
+            } else if _reqCmd == "AO" then impulse {
+                _curSelId <- PanelSelChrId;
+                _curSelSlot <- PanelSelChrSlot;
+                if (StringLength(A=_curSelId) > 0) and (not IsNull<Slot>(_curSelSlot)) then impulse {
+                    _allStats <- "|";
+                    _sgList <- _curSelSlot->~read<Slot>("TRPGChr/List").Value;
+                    if not IsNull<Slot>(_sgList) then impulse {
+                        switch For(Count=_sgList->ChildrenCount, Reverse=false)
+                        | LoopIteration Fsg |> impulse {
+                            _sgSlot <- _sgList->GetChild(Fsg.Iteration);
+                            if not IsNull<Slot>(_sgSlot) then impulse {
+                                _stList <- _sgSlot->~read<Slot>("TRPGChrStatGroup/List").Value;
+                                if not IsNull<Slot>(_stList) then impulse {
+                                    switch For(Count=_stList->ChildrenCount, Reverse=false)
+                                    | LoopIteration Fst |> impulse {
+                                        _stSlot <- _stList->GetChild(Fst.Iteration);
+                                        if not IsNull<Slot>(_stSlot) then impulse {
+                                            _stId <- _stSlot->~read<string>("TRPGChrStat/Id").Value;
+                                            if StringLength(A=_stId) > 0 then impulse {
+                                                _allStats <- ConcatenateString(_allStats, ConcatenateString(_stId, "|"));
+                                            };
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                    _targetChrId <- _curSelId;
+                    _targetChrSlot <- _curSelSlot;
+                    _findEntryByChrId;
+                    _wasNew = IsNull<Slot>(_foundEntry);
+                    if _wasNew then impulse {
+                        _createEntry;
+                    };
+                    if not IsNull<Slot>(_foundEntry) then impulse {
+                        _foundEntry->~write("HudEntry/SelectedStats", _allStats);
+                    };
+                    _nextStats <- _allStats;
+                    _syncPanelRightChecks;
+                    if _wasNew then _rebuildPanelLeft;
+                    _rebuildHudCards;
+                };
+            } else if _reqCmd == "AF" then impulse {
+                _curSelId <- PanelSelChrId;
+                if StringLength(A=_curSelId) > 0 then impulse {
+                    _targetChrId <- _curSelId;
+                    _findEntryByChrId;
+                    if not IsNull<Slot>(_foundEntry) then impulse {
+                        _nextStats <- "|";
+                        _foundEntry->~write("HudEntry/SelectedStats", _nextStats);
+                        _syncPanelRightChecks;
+                        _rebuildHudCards;
+                    };
+                };
+            } else if _reqCmd == "RF" then impulse {
+                _curSelId <- PanelSelChrId;
+                _curSelSlot <- PanelSelChrSlot;
+                _rebuildPanelLeft;
+                _rebuildPanelRight;
+                _rebuildHudCards;
+            };
+
+            ConfigRev <- ConfigRev + 1;
+        };
+    };
+
+    OnStart(OnlyHost=true, Trigger=_rebuildAllHost);
+    FireOnObjectValueChange<string>(OnlyForUser=HostUser, Value=ReqPacket, OnChanged=_handleHostReq);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=WorldRev, OnChanged=impulse {
+        _curSelId <- PanelSelChrId;
+        _curSelSlot <- PanelSelChrSlot;
+        _rebuildPanelLeft;
+        _rebuildPanelRight;
+        _rebuildHudCards;
+    });
+
+    // =========================================================================
+    // 5. Client-Side Atomic Request Emitters (from dynamic panel row triggers)
+    // =========================================================================
+    _emitReq = impulse {
+        _rndHex = ToString_Int(V=RandomInt(Min=0, Max=2147483647), Format="x8");
+        ReqPacket <- ConcatenateString(_rndHex, ConcatenateString("|", ConcatenateString(_reqCmd, ConcatenateString("|", _reqArg))));
+    };
+
+    switch ~receive("Hud/Act.SelectChr")
+    | OnTriggered |> impulse {
+        if StringLength(A=ActionStr) > 0 then impulse { _reqCmd <- "SC"; _reqArg <- ActionStr; _emitReq; };
+    };
+    switch ~receive("Hud/Act.ToggleChr")
+    | OnTriggered |> impulse {
+        if StringLength(A=ActionStr) > 0 then impulse { _reqCmd <- "TC"; _reqArg <- ActionStr; _emitReq; };
+    };
+    switch ~receive("Hud/Act.MoveChrUp")
+    | OnTriggered |> impulse {
+        if StringLength(A=ActionStr) > 0 then impulse { _reqCmd <- "MU"; _reqArg <- ActionStr; _emitReq; };
+    };
+    switch ~receive("Hud/Act.MoveChrDown")
+    | OnTriggered |> impulse {
+        if StringLength(A=ActionStr) > 0 then impulse { _reqCmd <- "MD"; _reqArg <- ActionStr; _emitReq; };
+    };
+    switch ~receive("Hud/Act.ToggleStat")
+    | OnTriggered |> impulse {
+        if StringLength(A=ActionStr) > 0 then impulse { _reqCmd <- "TS"; _reqArg <- ActionStr; _emitReq; };
+    };
+    switch ~receive("Hud/Act.SelectStat")
+    | OnTriggered |> impulse {
+        if StringLength(A=ActionStr) > 0 then impulse { _reqCmd <- "SS"; _reqArg <- ActionStr; _emitReq; };
+    };
+
+    // =========================================================================
+    // 6. Integrated HUD Operations (±1 & Turn Cycle from ANY card/bar)
+    // =========================================================================
+    _doShiftStat = impulse {
+        if not IsNull<Slot>(_shiftSlot) then impulse {
+            _stType <- _shiftSlot->~read<int>("TRPGChrStat/Type").Value;
+            _minStop <- _shiftSlot->~read<bool>("TRPGChrStat/IsMinStop").Value;
+            _maxStop <- _shiftSlot->~read<bool>("TRPGChrStat/IsMaxStop").Value;
+            if _stType == 0 then impulse {
+                _iVal <- _shiftSlot->~read<int>("TRPGChrStat/Value").Value;
+                _iMin <- _shiftSlot->~read<int>("TRPGChrStat/Min").Value;
+                _iMax <- _shiftSlot->~read<int>("TRPGChrStat/Max").Value;
+                _iNext = _iVal + _shiftDelta;
+                _iC1 = if _minStop and (_iNext < _iMin) then _iMin else _iNext;
+                _iC2 = if _maxStop and (_iC1 > _iMax) then _iMax else _iC1;
+                _shiftSlot->~write("TRPGChrStat/Value", _iC2);
+            } else if _stType == 4 then impulse {
+                _fVal <- _shiftSlot->~read<float>("TRPGChrStat/Value").Value;
+                _fMin <- _shiftSlot->~read<float>("TRPGChrStat/Min").Value;
+                _fMax <- _shiftSlot->~read<float>("TRPGChrStat/Max").Value;
+                _dSum = Cast_float_To_double(Input=_fVal) + Cast_float_To_double(Input=Cast_int_To_float(_shiftDelta));
+                _fNext = Cast_double_To_float(Input=Round_Double(N=_dSum * 1000.0d) / 1000.0d);
+                _fC1 = if _minStop and (_fNext < _fMin) then _fMin else _fNext;
+                _fC2 = if _maxStop and (_fC1 > _fMax) then _fMax else _fC1;
+                _shiftSlot->~write("TRPGChrStat/Value", _fC2);
+            };
+        };
+    };
+
+    switch ~receive("Hud/Act.StatDec")
+    | OnTriggered |> impulse {
+        if not IsNull<Slot>(ActionSlot) then impulse { _shiftSlot <- ActionSlot; _shiftDelta <- -1; _doShiftStat; };
+    };
+    switch ~receive("Hud/Act.StatInc")
+    | OnTriggered |> impulse {
+        if not IsNull<Slot>(ActionSlot) then impulse { _shiftSlot <- ActionSlot; _shiftDelta <- 1; _doShiftStat; };
+    };
+    switch ~receive("Hud/Act.CycleTurn")
+    | OnTriggered |> impulse {
+        if not IsNull<Slot>(ActionSlot) then impulse {
+            _curTurn = ActionSlot->~read<int>("TRPGChr/TurnState").Value;
+            _nextTurn = if _curTurn >= 3 then 0 else _curTurn + 1;
+            ActionSlot->~write("TRPGChr/TurnState", _nextTurn);
+        };
+    };
+
+    // =========================================================================
+    // 7. Static Config Panel & Customization Buttons + Bool TextEditors
+    // =========================================================================
+    _bRef = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnRefresh);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bRef), Pressed=impulse { _reqCmd <- "RF"; _reqArg <- ""; _emitReq; });
+
+    _bAllOn = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnStatAllOn);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bAllOn), Pressed=impulse { _reqCmd <- "AO"; _reqArg <- ""; _emitReq; });
+
+    _bAllOff = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnStatAllOff);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bAllOff), Pressed=impulse { _reqCmd <- "AF"; _reqArg <- ""; _emitReq; });
+
+    // Customization: Style
+    _bEdSt0 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdSt0);
+    _bEdSt1 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdSt1);
+    _bEdSt2 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdSt2);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdSt0), Pressed=impulse { _reqCmd <- "ST"; _reqArg <- "0"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdSt1), Pressed=impulse { _reqCmd <- "ST"; _reqArg <- "1"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdSt2), Pressed=impulse { _reqCmd <- "ST"; _reqArg <- "2"; _emitReq; });
+
+    // Customization: Color (0..8)
+    _bEdCol0 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol0);
+    _bEdCol1 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol1);
+    _bEdCol2 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol2);
+    _bEdCol3 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol3);
+    _bEdCol4 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol4);
+    _bEdCol5 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol5);
+    _bEdCol6 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol6);
+    _bEdCol7 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol7);
+    _bEdCol8 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdCol8);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol0), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "0"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol1), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "1"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol2), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "2"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol3), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "3"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol4), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "4"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol5), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "5"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol6), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "6"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol7), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "7"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdCol8), Pressed=impulse { _reqCmd <- "CL"; _reqArg <- "8"; _emitReq; });
+
+    // Customization: Size, Label, HideEmpty & UseStateColor
+    _bEdSz0 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdSz0);
+    _bEdSz1 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdSz1);
+    _bEdSz2 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdSz2);
+    _bEdLbl = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdLbl);
+    _bEdHe = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdHe);
+    _bEdUsc = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnEdUsc);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdSz0), Pressed=impulse { _reqCmd <- "SZ"; _reqArg <- "0"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdSz1), Pressed=impulse { _reqCmd <- "SZ"; _reqArg <- "1"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdSz2), Pressed=impulse { _reqCmd <- "SZ"; _reqArg <- "2"; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdLbl), Pressed=impulse { _reqCmd <- "LB"; _reqArg <- ""; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdHe), Pressed=impulse { _reqCmd <- "HE"; _reqArg <- ""; _emitReq; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bEdUsc), Pressed=impulse { _reqCmd <- "UC"; _reqArg <- ""; _emitReq; });
+
+    // Customization: Bool wording TextEditors & Apply/Hide buttons
+    TextEditorEvents(Editor=asDrivenGlobal<FrooxEngine.TextEditor>(InputTrueEditor), EditingFinished=impulse {
+        _reqCmd <- "BT";
+        _reqArg <- if StringLength(A=InputTrueText) > 0 then InputTrueText else "";
+        _emitReq;
+    });
+    TextEditorEvents(Editor=asDrivenGlobal<FrooxEngine.TextEditor>(InputFalseEditor), EditingFinished=impulse {
+        _reqCmd <- "BF";
+        _reqArg <- if StringLength(A=InputFalseText) > 0 then InputFalseText else "";
+        _emitReq;
+    });
+    _bBoolApply = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnBoolApply);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bBoolApply), Pressed=impulse { _reqCmd <- "BA"; _reqArg <- ""; _emitReq; });
+    _bBoolHideF = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnBoolHideFalse);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bBoolHideF), Pressed=impulse { _reqCmd <- "BF"; _reqArg <- ""; _emitReq; });
+
+    // Per-user HUD position (ValueUserOverride-backed StCorner)
+    _bCor0 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnCorner0);
+    _bCor1 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnCorner1);
+    _bCor2 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnCorner2);
+    _bCor3 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnCorner3);
+    _bCor4 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnCorner4);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bCor0), Pressed=impulse { StCorner <- 0; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bCor1), Pressed=impulse { StCorner <- 1; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bCor2), Pressed=impulse { StCorner <- 2; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bCor3), Pressed=impulse { StCorner <- 3; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bCor4), Pressed=impulse { StCorner <- 4; });
+
+    // Per-user HUD scale (ValueUserOverride-backed StScale, range 0.50..2.00)
+    _bScDec = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnScDec);
+    _bScInc = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnScInc);
+    _bScP0 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnScP0);
+    _bScP1 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnScP1);
+    _bScP2 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnScP2);
+    _bScP3 = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnScP3);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bScDec), Pressed=impulse {
+        _nDec = Round_Float(N=(_scVal - 0.1) * 100.0) / 100.0;
+        StScale <- if _nDec < 0.5 then 0.5 else _nDec;
+    });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bScInc), Pressed=impulse {
+        _nInc = Round_Float(N=(_scVal + 0.1) * 100.0) / 100.0;
+        StScale <- if _nInc > 2.0 then 2.0 else _nInc;
+    });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bScP0), Pressed=impulse { StScale <- 0.75; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bScP1), Pressed=impulse { StScale <- 1.0; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bScP2), Pressed=impulse { StScale <- 1.25; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bScP3), Pressed=impulse { StScale <- 1.5; });
+
+    // Per-user help overlay toggle (ValueUserOverride-backed StShowHelp)
+    _bHelpOn = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnHelpOn);
+    _bHelpOff = ObjectCast<FrooxEngine.UIX.Button,IButton>(BtnHelpOff);
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bHelpOn), Pressed=impulse { StShowHelp <- true; });
+    ButtonEvents(Button=asDrivenGlobal<IButton>(_bHelpOff), Pressed=impulse { StShowHelp <- false; });
+}

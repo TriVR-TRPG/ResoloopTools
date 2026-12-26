@@ -159,6 +159,28 @@
     },
     {
       "slot": {
+        "key": "ws_desktop_hud",
+        "name": "DesktopHud",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "slot": {
         "key": "ws_tokens",
         "name": "Tokens",
         "position": [
@@ -260,6 +282,10 @@
         },
         {
           "target": "$slot:ws_token",
+          "exists": true
+        },
+        {
+          "target": "$slot:ws_desktop_hud",
           "exists": true
         },
         {

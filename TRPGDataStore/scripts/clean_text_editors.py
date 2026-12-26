@@ -166,6 +166,7 @@ def main():
         "TRPGCharacterSheet": (BASE / ".resoloop/state/trpg_character_sheet.json", "pnl_root"),
         "TRPGCharacterToken": (BASE / ".resoloop/state/trpg_character_token.json", "tok_root"),
         "TRPGInitiativeTracker": (BASE / ".resoloop/state/trpg_initiative_tracker.json", "ini_root"),
+        "TRPGDesktopHud": (BASE / ".resoloop/state/trpg_desktop_hud.json", "root"),
     }
     roots = {}
     for name, (st_path, key) in state_map.items():

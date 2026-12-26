@@ -1,0 +1,83 @@
+module HudBarVisual
+
+// External local focus flag (preserved across DuplicateSlot)
+in LocalIsFocused: bool
+
+// Internal per-bar live inputs (remapped on DuplicateSlot)
+in IsFloat: bool
+in BarColorIdx: int
+in ColorPreset: int
+in SizePreset: int
+in ShowLabel: bool
+in HideEmpty: bool
+in UseStateColor: bool
+in ChrHasStateColor: bool
+in ChrStateColor: colorX
+in CanView: bool
+in IntVal: int
+in IntMax: int
+in FltVal: float
+in FltMax: float
+in ShowMax: bool
+
+// Internal per-bar outputs
+out RowActive: bool
+out RowHidden: bool
+out OpsActive: bool
+out FillAnchorMax: float2
+out FillColor: colorX
+out RowHeight: float
+out LabelSize: float
+out ValueSize: float
+out ShowLabelOut: bool
+
+where {
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+
+    _isZero = if IsFloat
+        then ((FltVal > -0.0001) and (FltVal < 0.0001))
+        else (IntVal == 0);
+    _active = CanView and ((not HideEmpty) or (not _isZero));
+    RowActive = _active;
+    RowHidden = not _active;
+    OpsActive = _active;
+    ShowLabelOut = ShowLabel;
+
+    // Size presets: 0=Small, 1=Medium(default), 2=Large
+    RowHeight = if SizePreset == 0 then 19.0 else if SizePreset == 2 then 30.0 else 24.0;
+    LabelSize = if SizePreset == 0 then 11.0 else if SizePreset == 2 then 15.0 else 13.0;
+    ValueSize = if SizePreset == 0 then 11.5 else if SizePreset == 2 then 16.0 else 13.5;
+
+    _cur = if IsFloat then FltVal else Cast_int_To_float(IntVal);
+    _max = if IsFloat then FltMax else Cast_int_To_float(IntMax);
+    _hasFx = CanView and ShowMax and (_max > 0.0);
+    _ratio = if _hasFx then Clamp01_Float(N=_cur / _max) else 1.0;
+
+    FillAnchorMax = Pack_Float2(X=_ratio, Y=1.0);
+
+    // Auto palette (ColorPreset == 0): Bar 0 dynamic HP ratio color, others distinct rotation
+    _hpCol = if (not _hasFx) or (_ratio > 0.5) then Pack_ColorX(R=0.16, G=0.62, B=0.30, A=0.55, Profile=_srgb)
+        else if _ratio > 0.25 then Pack_ColorX(R=0.68, G=0.54, B=0.12, A=0.55, Profile=_srgb)
+        else Pack_ColorX(R=0.74, G=0.18, B=0.20, A=0.60, Profile=_srgb);
+    _mod = BarColorIdx - ((BarColorIdx / 4) * 4);
+    _autoCol = if _mod == 0 then _hpCol
+        else if _mod == 1 then Pack_ColorX(R=0.16, G=0.50, B=0.78, A=0.55, Profile=_srgb)
+        else if _mod == 2 then Pack_ColorX(R=0.50, G=0.34, B=0.74, A=0.55, Profile=_srgb)
+        else Pack_ColorX(R=0.18, G=0.58, B=0.62, A=0.55, Profile=_srgb);
+
+    // Custom color presets (1..8)
+    _baseFill = if ColorPreset == 1 then Pack_ColorX(R=0.16, G=0.62, B=0.30, A=0.56, Profile=_srgb)
+        else if ColorPreset == 2 then Pack_ColorX(R=0.16, G=0.50, B=0.78, A=0.56, Profile=_srgb)
+        else if ColorPreset == 3 then Pack_ColorX(R=0.50, G=0.34, B=0.74, A=0.56, Profile=_srgb)
+        else if ColorPreset == 4 then Pack_ColorX(R=0.76, G=0.20, B=0.22, A=0.60, Profile=_srgb)
+        else if ColorPreset == 5 then Pack_ColorX(R=0.80, G=0.46, B=0.14, A=0.58, Profile=_srgb)
+        else if ColorPreset == 6 then Pack_ColorX(R=0.72, G=0.58, B=0.12, A=0.58, Profile=_srgb)
+        else if ColorPreset == 7 then Pack_ColorX(R=0.16, G=0.62, B=0.68, A=0.56, Profile=_srgb)
+        else if ColorPreset == 8 then Pack_ColorX(R=0.42, G=0.46, B=0.54, A=0.54, Profile=_srgb)
+        else _autoCol;
+
+    // Optional state color override
+    _sc = Unpack_ColorX(V=ChrStateColor);
+    _scFill = Pack_ColorX(R=_sc.R, G=_sc.G, B=_sc.B, A=0.60, Profile=_sc.Profile);
+    FillColor = if UseStateColor and ChrHasStateColor then _scFill else _baseFill;
+}
