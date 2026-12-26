@@ -26,12 +26,16 @@ $previousRollForward = $env:DOTNET_ROLL_FORWARD
 if ($BuildOnly -and $Apply) { throw 'Choose either -BuildOnly or -Apply.' }
 if (!$BuildOnly -and !$Port) { throw 'Specify -Port for ResoniteLink.' }
 
-function Invoke-ResoLoop([string[]]$Command) {
-    $lines = & $resoloop @Command --json
+function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
+    # ResoLoop sends structured errors to stderr, including missing checkpoint targets.
+    $lines = & $resoloop @Command --json 2>&1 | ForEach-Object { "$_" }
     $answer = $lines | Where-Object { $_ -like '{"ok":*' } | Select-Object -Last 1
     if (!$answer) { throw "No JSON result from resoloop $($Command[0])." }
     $result = $answer | ConvertFrom-Json
     if (!$result.ok) {
+        if ($AllowMissingSlot -and $result.error.code -in 'SLOT_NOT_FOUND', 'SLOT_PATH_NOT_FOUND') {
+            return $null
+        }
         $details = $result.error.context.stderr
         if ($details) { throw "$($result.error.code) $($result.error.message)`n$details" }
         throw "$($result.error.code) $($result.error.message)"
@@ -140,12 +144,18 @@ try {
     $strict = Invoke-ResoLoop @('validate', $manifest, '--strict', '--brief')
     if (!$strict.valid) { throw 'The deployment definition did not pass connected validation.' }
 
+    $existing = $null
     if (Test-Path -LiteralPath $state) {
         $saved = Get-Content -LiteralPath $state -Raw | ConvertFrom-Json
         if ($saved.slots.item) {
-            $existing = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0')
-            if ($existing.name -cne $Name) { throw 'The item in the checkpoint has a different name.' }
+            $existing = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0') -AllowMissingSlot
+            if ($existing -and $existing.name -cne $Name) { throw 'The item in the checkpoint has a different name.' }
         }
+    }
+    if (!$existing) {
+        $sameName = @(Invoke-ResoLoop @('find', '--name', $Name, '--exact'))
+        if ($sameName.Count) { throw "Found '$Name' outside the deployment checkpoint. Check the target before creating a duplicate." }
+        Write-Host "No existing '$Name' found. Planning a new table."
     }
     $plan = Invoke-ResoLoop @('diff', $manifest, '--state', $state, '--brief')
     $plan.operations | Select-Object action, kind, path | Format-Table -Wrap
