@@ -199,7 +199,7 @@
               "fields": {
                 "URL": "$asset:icon_edit",
                 "PreferredProfile": "sRGB",
-                "MipMaps": true
+                "MipMaps": false
               }
             }
           ]
@@ -216,7 +216,7 @@
               "fields": {
                 "URL": "$asset:icon_lock_open",
                 "PreferredProfile": "sRGB",
-                "MipMaps": true
+                "MipMaps": false
               }
             }
           ]
@@ -233,7 +233,7 @@
               "fields": {
                 "URL": "$asset:icon_lock_closed",
                 "PreferredProfile": "sRGB",
-                "MipMaps": true
+                "MipMaps": false
               }
             }
           ]
@@ -250,7 +250,7 @@
               "fields": {
                 "URL": "$asset:icon_grab_on",
                 "PreferredProfile": "sRGB",
-                "MipMaps": true
+                "MipMaps": false
               }
             }
           ]
@@ -267,7 +267,7 @@
               "fields": {
                 "URL": "$asset:icon_grab_off",
                 "PreferredProfile": "sRGB",
-                "MipMaps": true
+                "MipMaps": false
               }
             }
           ]
@@ -284,7 +284,7 @@
               "fields": {
                 "URL": "$asset:icon_token",
                 "PreferredProfile": "sRGB",
-                "MipMaps": true
+                "MipMaps": false
               }
             }
           ]
@@ -394,16 +394,6 @@
               "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
             },
             {
-              "key": "uov_act_slot",
-              "type": "[FrooxEngine]FrooxEngine.ReferenceUserOverride<[FrooxEngine]FrooxEngine.Slot>",
-              "fields": {
-                "CreateOverrideOnWrite": true,
-                "ClearOnUserLeave": true,
-                "PersistentOverrides": false,
-                "Target": "$member:rf_act_slot.Reference"
-              }
-            },
-            {
               "key": "vf_act_int",
               "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
               "initialFields": {
@@ -411,32 +401,10 @@
               }
             },
             {
-              "key": "uov_act_int",
-              "type": "[FrooxEngine]FrooxEngine.ValueUserOverride<int>",
-              "fields": {
-                "Default": 0,
-                "CreateOverrideOnWrite": true,
-                "ClearOnUserLeave": true,
-                "PersistentOverrides": false,
-                "Target": "$member:vf_act_int.Value"
-              }
-            },
-            {
               "key": "vf_act_float",
               "type": "[FrooxEngine]FrooxEngine.ValueField<float>",
               "initialFields": {
                 "Value": 0.0
-              }
-            },
-            {
-              "key": "uov_act_float",
-              "type": "[FrooxEngine]FrooxEngine.ValueUserOverride<float>",
-              "fields": {
-                "Default": 0.0,
-                "CreateOverrideOnWrite": true,
-                "ClearOnUserLeave": true,
-                "PersistentOverrides": false,
-                "Target": "$member:vf_act_float.Value"
               }
             },
             {
@@ -43988,104 +43956,6 @@
                 },
                 {
                   "slot": {
-                    "key": "ed_bind_bsz",
-                    "name": "BindBoxSize"
-                  },
-                  "components": [
-                    {
-                      "key": "ed_bsz_drv",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<float3>",
-                      "fields": {
-                        "Target": "$member:ed_fig_col.Size",
-                        "DefaultValue": [
-                          0.16,
-                          0.28,
-                          0.16
-                        ]
-                      }
-                    },
-                    {
-                      "key": "ed_bsz_fmt",
-                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
-                      "fields": {
-                        "Format": "",
-                        "Sources": [
-                          "$member:ed_chrid_dv.Value"
-                        ],
-                        "Text": "$member:ed_bsz_drv.VariableName"
-                      }
-                    },
-                    {
-                      "key": "ed_bsz_gate",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                      "fields": {
-                        "FalseValue": "",
-                        "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxSize",
-                        "TargetField": "$member:ed_bsz_fmt.Format"
-                      }
-                    },
-                    {
-                      "key": "ed_bsz_gcp",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Source": "$member:ed_has_id_vf.Value",
-                        "Target": "$member:ed_bsz_gate.State",
-                        "WriteBack": false
-                      }
-                    }
-                  ]
-                },
-                {
-                  "slot": {
-                    "key": "ed_bind_bctr",
-                    "name": "BindBoxCenter"
-                  },
-                  "components": [
-                    {
-                      "key": "ed_bctr_drv",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<float3>",
-                      "fields": {
-                        "Target": "$member:ed_fig_col.Offset",
-                        "DefaultValue": [
-                          0.0,
-                          0.14,
-                          0.0
-                        ]
-                      }
-                    },
-                    {
-                      "key": "ed_bctr_fmt",
-                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
-                      "fields": {
-                        "Format": "",
-                        "Sources": [
-                          "$member:ed_chrid_dv.Value"
-                        ],
-                        "Text": "$member:ed_bctr_drv.VariableName"
-                      }
-                    },
-                    {
-                      "key": "ed_bctr_gate",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                      "fields": {
-                        "FalseValue": "",
-                        "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxCenter",
-                        "TargetField": "$member:ed_bctr_fmt.Format"
-                      }
-                    },
-                    {
-                      "key": "ed_bctr_gcp",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Source": "$member:ed_has_id_vf.Value",
-                        "Target": "$member:ed_bctr_gate.State",
-                        "WriteBack": false
-                      }
-                    }
-                  ]
-                },
-                {
-                  "slot": {
                     "key": "ed_bind_col",
                     "name": "BindColor"
                   },
@@ -44376,19 +44246,17 @@
                         {
                           "key": "ed_fig_col",
                           "type": "[FrooxEngine]FrooxEngine.BoxCollider",
-                          "initialFields": {
+                          "fields": {
                             "Size": [
-                              0.16,
-                              0.28,
-                              0.16
+                              0.04,
+                              0.015,
+                              0.04
                             ],
                             "Offset": [
                               0.0,
-                              0.14,
+                              0.0075,
                               0.0
-                            ]
-                          },
-                          "fields": {
+                            ],
                             "Type": "NoCollision",
                             "CharacterCollider": false
                           }

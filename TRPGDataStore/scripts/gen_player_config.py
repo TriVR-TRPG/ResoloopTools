@@ -403,8 +403,8 @@ def build_manifest() -> dict:
                     {"key": "pc_vf_add_pl_req", "type": t_vf("int"), "initialFields": {"Value": 0}},
                     {"key": "pc_vf_rem_pl_req", "type": t_vf("int"), "initialFields": {"Value": 0}},
                     {"key": "pc_dv_pl_list", "type": t_drv(SLOT_T), "fields": {"VariableName": "World/TRPG.PL.List", "Reference": "$slot:pc_pl_list", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
+                    # Same-callstack button action register (no ValueUserOverride so ButtonValueSet -> ButtonDynamicImpulseTrigger reads the fresh value immediately without 1-frame lag)
                     {"key": "pc_vf_act_int", "type": t_vf("int"), "initialFields": {"Value": 0}},
-                    {"key": "pc_uov_act_int", "type": t_vuo("int"), "fields": {"Default": 0, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:pc_vf_act_int.Value"}},
                     # Client-local EditMode (OFF hides ALL action buttons except the Edit toggle itself)
                     {"key": "pc_dv_edit_mode", "type": t_dvv("bool"), "fields": {"VariableName": "PlayerCfg/IsEditMode", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
                     {"key": "pc_uov_edit_mode", "type": t_vuo("bool"), "fields": {"Default": False, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:pc_dv_edit_mode.Value"}},
@@ -415,10 +415,9 @@ def build_manifest() -> dict:
                     # Client-local session user picker state (-1: closed, 0: GM, >=1: PL{n})
                     {"key": "pc_vf_pick_target", "type": t_vf("int"), "initialFields": {"Value": -1}},
                     {"key": "pc_uov_pick_target", "type": t_vuo("int"), "fields": {"Default": -1, "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:pc_vf_pick_target.Value"}},
+                    # Same-callstack picker row action registers (no ValueUserOverride -> 0-RTT synchronous read in Pressed callback)
                     {"key": "pc_vf_act_uid", "type": t_vf("string"), "initialFields": {"Value": ""}},
-                    {"key": "pc_uov_act_uid", "type": t_vuo("string"), "fields": {"Default": "", "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:pc_vf_act_uid.Value"}},
                     {"key": "pc_vf_act_uname", "type": t_vf("string"), "initialFields": {"Value": ""}},
-                    {"key": "pc_uov_act_uname", "type": t_vuo("string"), "fields": {"Default": "", "CreateOverrideOnWrite": True, "ClearOnUserLeave": True, "PersistentOverrides": False, "Target": "$member:pc_vf_act_uname.Value"}},
                     {"key": "pc_vf_users_rev", "type": t_vf("int"), "initialFields": {"Value": 1}},
                     {"key": "pc_vf_ref_users_req", "type": t_vf("int"), "initialFields": {"Value": 0}},
                     {"key": "pc_eq_main_vis", "type": t_eq_drv("int"), "fields": {"TargetValue": "$member:pc_vf_pick_target.Value", "Reference": -1, "Target": "$slot-member:pc_main_view.IsActive"}},

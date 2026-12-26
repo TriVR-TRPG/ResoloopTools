@@ -1426,27 +1426,6 @@
                   ]
                 },
                 {
-                  "key": "ini_r_img_drv",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariableDriver<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
-                  "fields": {
-                    "Target": "$member:ini_r_icon_raw.Texture"
-                  }
-                },
-                {
-                  "key": "ini_r_img_vn",
-                  "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
-                  "fields": {
-                    "Format": "World/TRPG.Chr.ById.{0}.Image",
-                    "Sources": [
-                      "$member:ini_r_id_dv.Value"
-                    ],
-                    "Text": "$member:ini_r_img_drv.VariableName"
-                  },
-                  "identityFields": [
-                    "Format"
-                  ]
-                },
-                {
                   "key": "ini_r_raw_name_vf",
                   "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
                   "initialFields": {
@@ -1821,6 +1800,108 @@
                     "Target": "$member:ini_r_cur_mk.State",
                     "WriteBack": false
                   }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "ini_r_eff_ic_dv",
+                    "name": "EffIconBind"
+                  },
+                  "components": [
+                    {
+                      "key": "ini_r_eff_ic_id_vf",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
+                      "initialFields": {
+                        "Value": ""
+                      }
+                    },
+                    {
+                      "key": "ini_r_eff_ic_drv",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
+                      "fields": {
+                        "Target": "$member:ini_r_eff_ic_id_vf.Value",
+                        "DefaultValue": ""
+                      }
+                    },
+                    {
+                      "key": "ini_r_eff_ic_vn",
+                      "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                      "fields": {
+                        "Format": "World/TRPG.Chr.ById.{0}.EffIconId",
+                        "Sources": [
+                          "$member:ini_r_id_dv.Value"
+                        ],
+                        "Text": "$member:ini_r_eff_ic_drv.VariableName"
+                      },
+                      "identityFields": [
+                        "Format"
+                      ]
+                    },
+                    {
+                      "key": "ini_r_eff_ic_has_vf",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                      "initialFields": {
+                        "Value": false
+                      }
+                    },
+                    {
+                      "key": "ini_r_eff_ic_has_eq",
+                      "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                      "fields": {
+                        "TargetValue": "$member:ini_r_eff_ic_id_vf.Value",
+                        "Reference": "",
+                        "Invert": true,
+                        "Target": "$member:ini_r_eff_ic_has_vf.Value"
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "ini_r_eff_img_dv",
+                        "name": "EffIconTex"
+                      },
+                      "components": [
+                        {
+                          "key": "ini_r_img_drv",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariableDriver<[FrooxEngine]FrooxEngine.IAssetProvider<[FrooxEngine]FrooxEngine.ITexture2D>>",
+                          "fields": {
+                            "Target": "$member:ini_r_icon_raw.Texture"
+                          }
+                        },
+                        {
+                          "key": "ini_r_img_fmt",
+                          "type": "[FrooxEngine]FrooxEngine.MultiValueTextFormatDriver",
+                          "fields": {
+                            "Format": "",
+                            "Sources": [
+                              "$member:ini_r_eff_ic_id_vf.Value"
+                            ],
+                            "Text": "$member:ini_r_img_drv.VariableName"
+                          }
+                        },
+                        {
+                          "key": "ini_r_img_gate",
+                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                          "fields": {
+                            "FalseValue": "",
+                            "TrueValue": "World/TRPG.Chr.ById.{0}.Image",
+                            "TargetField": "$member:ini_r_img_fmt.Format"
+                          }
+                        },
+                        {
+                          "key": "ini_r_img_gcp",
+                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "fields": {
+                            "Source": "$member:ini_r_eff_ic_has_vf.Value",
+                            "Target": "$member:ini_r_img_gate.State",
+                            "WriteBack": false
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },

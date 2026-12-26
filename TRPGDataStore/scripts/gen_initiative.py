@@ -65,11 +65,9 @@ def build_tpl_init_row() -> dict:
         {"key": ds_dv, "type": t_drv(SLOT_T), "fields": {"VariableName": "Row/DataSlot", "OverrideOnLink": False}, "identityFields": ["VariableName"]},
         {"key": val_dv, "type": t_dvv("int"), "fields": {"VariableName": "Row/InitVal", "Value": 0, "OverrideOnLink": False}, "identityFields": ["VariableName"]},
         {"key": f"{p}_val_fmt", "type": T_FMT, "fields": {"Format": "{0}", "Sources": [f"$member:{val_dv}.Value"], "Text": f"$member:{p}_val_txt.Content"}, "identityFields": ["Format"]},
-        # Bind Color, Image, Name, Visibility from World/TRPG.Chr.ById.<id>.*
+        # Bind Color, Name, Visibility from World/TRPG.Chr.ById.<id>.* (Icon follows EffIconId below)
         {"key": f"{p}_col_drv", "type": t_dvv_drv("colorX"), "fields": {"Target": f"$member:{p}_acc_img.Tint", "DefaultValue": STYLE["Hero.Cyan"]}},
         {"key": f"{p}_col_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Color", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_col_drv.VariableName"}, "identityFields": ["Format"]},
-        {"key": f"{p}_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": f"$member:{p}_icon_raw.Texture"}},
-        {"key": f"{p}_img_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Image", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_img_drv.VariableName"}, "identityFields": ["Format"]},
         {"key": f"{p}_raw_name_vf", "type": t_vf("string"), "initialFields": {"Value": "Character"}},
         {"key": f"{p}_name_drv", "type": t_dvv_drv("string"), "fields": {"Target": f"$member:{p}_raw_name_vf.Value", "DefaultValue": "Character"}},
         {"key": f"{p}_name_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.Name", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_name_drv.VariableName"}, "identityFields": ["Format"]},
@@ -158,7 +156,33 @@ def build_tpl_init_row() -> dict:
             {"key": f"{p}_hlay", "type": T_HLAYOUT, "fields": {"PaddingTop": 4, "PaddingBottom": 4, "PaddingLeft": 6, "PaddingRight": 8, "Spacing": 6, "ForceExpandWidth": False, "ForceExpandHeight": True}},
         ],
         "children": [
-            {"slot": {"key": f"{p}_dv", "name": "RowDV"}, "components": row_dv_comps},
+            {
+                "slot": {"key": f"{p}_dv", "name": "RowDV"},
+                "components": row_dv_comps,
+                "children": [
+                    {
+                        "slot": {"key": f"{p}_eff_ic_dv", "name": "EffIconBind"},
+                        "components": [
+                            {"key": f"{p}_eff_ic_id_vf", "type": t_vf("string"), "initialFields": {"Value": ""}},
+                            {"key": f"{p}_eff_ic_drv", "type": t_dvv_drv("string"), "fields": {"Target": f"$member:{p}_eff_ic_id_vf.Value", "DefaultValue": ""}},
+                            {"key": f"{p}_eff_ic_vn", "type": T_FMT, "fields": {"Format": "World/TRPG.Chr.ById.{0}.EffIconId", "Sources": [f"$member:{id_dv}.Value"], "Text": f"$member:{p}_eff_ic_drv.VariableName"}, "identityFields": ["Format"]},
+                            {"key": f"{p}_eff_ic_has_vf", "type": t_vf("bool"), "initialFields": {"Value": False}},
+                            {"key": f"{p}_eff_ic_has_eq", "type": t_eq_drv("string"), "fields": {"TargetValue": f"$member:{p}_eff_ic_id_vf.Value", "Reference": "", "Invert": True, "Target": f"$member:{p}_eff_ic_has_vf.Value"}},
+                        ],
+                        "children": [
+                            {
+                                "slot": {"key": f"{p}_eff_img_dv", "name": "EffIconTex"},
+                                "components": [
+                                    {"key": f"{p}_img_drv", "type": t_drv_drv(TEX_PROVIDER_T), "fields": {"Target": f"$member:{p}_icon_raw.Texture"}},
+                                    {"key": f"{p}_img_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": [f"$member:{p}_eff_ic_id_vf.Value"], "Text": f"$member:{p}_img_drv.VariableName"}},
+                                    {"key": f"{p}_img_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.Image", "TargetField": f"$member:{p}_img_fmt.Format"}},
+                                    {"key": f"{p}_img_gcp", "type": t_val_copy("bool"), "fields": {"Source": f"$member:{p}_eff_ic_has_vf.Value", "Target": f"$member:{p}_img_gate.State", "WriteBack": False}},
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            },
             text_slot(f"{p}_mark", "TurnMark", content="", size=18.0, color=STYLE["Hero.Yellow"], h_align="Center", layout={"MinWidth": 22, "PreferredWidth": 22}),
             {
                 "slot": {"key": f"{p}_acc", "name": "Accent"},
