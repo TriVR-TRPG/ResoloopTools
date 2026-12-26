@@ -15,6 +15,10 @@
     "edit-frame": {
       "kind": "texture",
       "source": "spreadsheet-assets/edit-frame.png"
+    },
+    "receive-icon": {
+      "kind": "texture",
+      "source": "spreadsheet-assets/receive-icon.png"
     }
   },
   "slot": {
@@ -219,6 +223,98 @@
               "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
               "fields": {
                 "URL": "$asset:edit-frame"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "edit-icon-provider",
+            "name": "Edit icon"
+          },
+          "components": [
+            {
+              "key": "edit-icon-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///8e79ad496c6cb57feb25c60ae879116b3e4da6609793b52d853bb6f1ffe3ad09.png"
+              }
+            },
+            {
+              "key": "edit-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:edit-icon-texture"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "setup-icon-provider",
+            "name": "Setup icon"
+          },
+          "components": [
+            {
+              "key": "setup-icon-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///1a1b0f28fc4c93385548555f11f02c34be02a417e9ad438aee8b3b5008bbb242.png"
+              }
+            },
+            {
+              "key": "setup-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:setup-icon-texture"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "grabbable-icon-provider",
+            "name": "Grabbable icon"
+          },
+          "components": [
+            {
+              "key": "grabbable-icon-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///89b6a2a5199c551358f356efa64bd3063a3c555d8f711e9fdec9e2459103896b.png"
+              }
+            },
+            {
+              "key": "grabbable-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:grabbable-icon-texture"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "receivable-icon-provider",
+            "name": "Receivable icon"
+          },
+          "components": [
+            {
+              "key": "receivable-icon-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "$asset:receive-icon"
+              }
+            },
+            {
+              "key": "receivable-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:receivable-icon-texture"
               }
             }
           ],
@@ -1338,15 +1434,15 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.GridLayout",
                       "fields": {
                         "CellSize": [
-                          80,
-                          38
+                          36,
+                          36
                         ],
                         "Spacing": [
                           8,
                           0
                         ],
                         "HorizontalAlign": "Left",
-                        "VerticalAlign": "Top",
+                        "VerticalAlign": "Middle",
                         "ExpandWidthToFit": false,
                         "PreserveAspectOnExpand": false
                       }
@@ -1421,9 +1517,9 @@
                           },
                           "initialFields": {
                             "Tint": [
-                              0.151,
-                              0.194,
-                              0.217,
+                              0.23,
+                              0.31,
+                              0.35,
                               1
                             ]
                           }
@@ -1434,11 +1530,64 @@
                           "fields": {
                             "ColorDrivers": [
                               {
-                                "ColorDrive": null
+                                "ColorDrive": "$member:edit-image.Tint",
+                                "TintColorMode": "Explicit",
+                                "NormalColor": [
+                                  0.84,
+                                  0.84,
+                                  0.84,
+                                  1
+                                ],
+                                "HighlightColor": [
+                                  1,
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "PressColor": [
+                                  0.65,
+                                  0.65,
+                                  0.65,
+                                  1
+                                ],
+                                "DisabledColor": [
+                                  0.151,
+                                  0.194,
+                                  0.217,
+                                  1
+                                ]
                               }
                             ],
                             "ClearFocusOnPress": true,
                             "SendSlotEvents": true
+                          }
+                        },
+                        {
+                          "key": "edit-base-color",
+                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                          "fields": {
+                            "TargetField": "$member:edit-button.BaseColor",
+                            "FalseValue": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ],
+                            "TrueValue": [
+                              0.1,
+                              0.56,
+                              0.4,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "edit-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "fields": {
+                            "Source": "$member:edit-mode.Value",
+                            "Target": "$member:edit-base-color.State",
+                            "WriteBack": false
                           }
                         },
                         {
@@ -1452,8 +1601,8 @@
                       "children": [
                         {
                           "slot": {
-                            "key": "edit-label",
-                            "name": "Text",
+                            "key": "edit-icon",
+                            "name": "Icon",
                             "position": [
                               0,
                               0,
@@ -1473,7 +1622,7 @@
                           },
                           "components": [
                             {
-                              "key": "edit-label-rect",
+                              "key": "edit-icon-rect",
                               "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                               "fields": {
                                 "AnchorMin": [
@@ -1485,33 +1634,28 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  0,
-                                  0
+                                  6,
+                                  6
                                 ],
                                 "OffsetMax": [
-                                  0,
-                                  0
+                                  -6,
+                                  -6
                                 ]
                               }
                             },
                             {
-                              "key": "edit-label-text",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                              "key": "edit-icon-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
-                                "Size": 20,
-                                "Color": [
+                                "InteractionTarget": false,
+                                "Tint": [
                                   0.91,
                                   0.96,
                                   0.96,
                                   1
                                 ],
-                                "HorizontalAlign": "Center",
-                                "VerticalAlign": "Middle",
-                                "InteractionTarget": false,
-                                "ParseRichText": false
-                              },
-                              "initialFields": {
-                                "Content": "閲覧中"
+                                "Sprite": "$component:edit-sprite",
+                                "PreserveAspect": true
                               }
                             }
                           ],
@@ -1574,9 +1718,9 @@
                           },
                           "initialFields": {
                             "Tint": [
-                              0.151,
-                              0.194,
-                              0.217,
+                              0.23,
+                              0.31,
+                              0.35,
                               1
                             ]
                           }
@@ -1587,11 +1731,64 @@
                           "fields": {
                             "ColorDrivers": [
                               {
-                                "ColorDrive": null
+                                "ColorDrive": "$member:setup-image.Tint",
+                                "TintColorMode": "Explicit",
+                                "NormalColor": [
+                                  0.84,
+                                  0.84,
+                                  0.84,
+                                  1
+                                ],
+                                "HighlightColor": [
+                                  1,
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "PressColor": [
+                                  0.65,
+                                  0.65,
+                                  0.65,
+                                  1
+                                ],
+                                "DisabledColor": [
+                                  0.151,
+                                  0.194,
+                                  0.217,
+                                  1
+                                ]
                               }
                             ],
                             "ClearFocusOnPress": true,
                             "SendSlotEvents": true
+                          }
+                        },
+                        {
+                          "key": "setup-base-color",
+                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                          "fields": {
+                            "TargetField": "$member:setup-button.BaseColor",
+                            "FalseValue": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ],
+                            "TrueValue": [
+                              0.1,
+                              0.56,
+                              0.4,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "setup-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "fields": {
+                            "Source": "$member:setup-mode.Value",
+                            "Target": "$member:setup-base-color.State",
+                            "WriteBack": false
                           }
                         },
                         {
@@ -1605,8 +1802,8 @@
                       "children": [
                         {
                           "slot": {
-                            "key": "setup-label",
-                            "name": "Text",
+                            "key": "setup-icon",
+                            "name": "Icon",
                             "position": [
                               0,
                               0,
@@ -1626,7 +1823,7 @@
                           },
                           "components": [
                             {
-                              "key": "setup-label-rect",
+                              "key": "setup-icon-rect",
                               "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                               "fields": {
                                 "AnchorMin": [
@@ -1638,33 +1835,430 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  0,
-                                  0
+                                  6,
+                                  6
                                 ],
                                 "OffsetMax": [
-                                  0,
-                                  0
+                                  -6,
+                                  -6
                                 ]
                               }
                             },
                             {
-                              "key": "setup-label-text",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                              "key": "setup-icon-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
-                                "Size": 20,
-                                "Color": [
+                                "InteractionTarget": false,
+                                "Tint": [
                                   0.91,
                                   0.96,
                                   0.96,
                                   1
                                 ],
-                                "HorizontalAlign": "Center",
-                                "VerticalAlign": "Middle",
+                                "Sprite": "$component:setup-sprite",
+                                "PreserveAspect": true
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {
+                        "key": "grabbable",
+                        "name": "Grabbable",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "grabbable-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "grabbable-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "InteractionTarget": true,
+                            "Sprite": "$component:control-round",
+                            "PreserveAspect": false,
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
+                            "Tint": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "grabbable-button",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                          "fields": {
+                            "ColorDrivers": [
+                              {
+                                "ColorDrive": "$member:grabbable-image.Tint",
+                                "TintColorMode": "Explicit",
+                                "NormalColor": [
+                                  0.84,
+                                  0.84,
+                                  0.84,
+                                  1
+                                ],
+                                "HighlightColor": [
+                                  1,
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "PressColor": [
+                                  0.65,
+                                  0.65,
+                                  0.65,
+                                  1
+                                ],
+                                "DisabledColor": [
+                                  0.151,
+                                  0.194,
+                                  0.217,
+                                  1
+                                ]
+                              }
+                            ],
+                            "ClearFocusOnPress": true,
+                            "SendSlotEvents": true
+                          }
+                        },
+                        {
+                          "key": "grabbable-base-color",
+                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                          "fields": {
+                            "TargetField": "$member:grabbable-button.BaseColor",
+                            "FalseValue": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ],
+                            "TrueValue": [
+                              0.1,
+                              0.56,
+                              0.4,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "grabbable-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "fields": {
+                            "Source": "$member:grab.Enabled",
+                            "Target": "$member:grabbable-base-color.State",
+                            "WriteBack": false
+                          }
+                        },
+                        {
+                          "key": "grabbable-mode-toggle",
+                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
+                          "fields": {
+                            "TargetValue": "$member:grab.Enabled"
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "grabbable-icon",
+                            "name": "Icon",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "grabbable-icon-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  6,
+                                  6
+                                ],
+                                "OffsetMax": [
+                                  -6,
+                                  -6
+                                ]
+                              }
+                            },
+                            {
+                              "key": "grabbable-icon-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
                                 "InteractionTarget": false,
-                                "ParseRichText": false
-                              },
-                              "initialFields": {
-                                "Content": "設定"
+                                "Tint": [
+                                  0.91,
+                                  0.96,
+                                  0.96,
+                                  1
+                                ],
+                                "Sprite": "$component:grabbable-sprite",
+                                "PreserveAspect": true
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {
+                        "key": "receivable",
+                        "name": "Receivable",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "receivable-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "receivable-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "InteractionTarget": true,
+                            "Sprite": "$component:control-round",
+                            "PreserveAspect": false,
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
+                            "Tint": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "receivable-button",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                          "fields": {
+                            "ColorDrivers": [
+                              {
+                                "ColorDrive": "$member:receivable-image.Tint",
+                                "TintColorMode": "Explicit",
+                                "NormalColor": [
+                                  0.84,
+                                  0.84,
+                                  0.84,
+                                  1
+                                ],
+                                "HighlightColor": [
+                                  1,
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "PressColor": [
+                                  0.65,
+                                  0.65,
+                                  0.65,
+                                  1
+                                ],
+                                "DisabledColor": [
+                                  0.151,
+                                  0.194,
+                                  0.217,
+                                  1
+                                ]
+                              }
+                            ],
+                            "ClearFocusOnPress": true,
+                            "SendSlotEvents": true
+                          }
+                        },
+                        {
+                          "key": "receivable-base-color",
+                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                          "fields": {
+                            "TargetField": "$member:receivable-button.BaseColor",
+                            "FalseValue": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ],
+                            "TrueValue": [
+                              0.1,
+                              0.56,
+                              0.4,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "receivable-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "fields": {
+                            "Source": "$member:grab.Receivable",
+                            "Target": "$member:receivable-base-color.State",
+                            "WriteBack": false
+                          }
+                        },
+                        {
+                          "key": "receivable-mode-toggle",
+                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
+                          "fields": {
+                            "TargetValue": "$member:grab.Receivable"
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "receivable-icon",
+                            "name": "Icon",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "receivable-icon-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  6,
+                                  6
+                                ],
+                                "OffsetMax": [
+                                  -6,
+                                  -6
+                                ]
+                              }
+                            },
+                            {
+                              "key": "receivable-icon-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "InteractionTarget": false,
+                                "Tint": [
+                                  0.91,
+                                  0.96,
+                                  0.96,
+                                  1
+                                ],
+                                "Sprite": "$component:receivable-sprite",
+                                "PreserveAspect": true
                               }
                             }
                           ],

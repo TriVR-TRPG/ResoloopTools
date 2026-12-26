@@ -361,42 +361,6 @@
         "NextRow": {
           "mode": "source",
           "target": "$member:next-row.Value"
-        },
-        "EditOn": {
-          "mode": "source",
-          "target": "$member:edit-mode.Value"
-        },
-        "EditHover": {
-          "mode": "source",
-          "target": "$member:edit-button.IsHovering"
-        },
-        "EditPressed": {
-          "mode": "source",
-          "target": "$member:edit-button.IsPressed"
-        },
-        "SettingsHover": {
-          "mode": "source",
-          "target": "$member:setup-button.IsHovering"
-        },
-        "SettingsPressed": {
-          "mode": "source",
-          "target": "$member:setup-button.IsPressed"
-        },
-        "EditText": {
-          "mode": "drive",
-          "target": "$member:edit-label-text.Content"
-        },
-        "SettingsText": {
-          "mode": "drive",
-          "target": "$member:setup-label-text.Content"
-        },
-        "EditTint": {
-          "mode": "drive",
-          "target": "$member:edit-image.Tint"
-        },
-        "SettingsTint": {
-          "mode": "drive",
-          "target": "$member:setup-image.Tint"
         }
       },
       "dependsOn": [

@@ -54,12 +54,14 @@ $config = @{
 | ファイル | 用途 |
 | --- | --- |
 | `flux/spreadsheet/build_content.py` | UIXのLayout、編集・設定のDVとDriver、アセット参照、テンプレート、Fluxの接続定義 |
-| `Table.pg` | モードボタンの表示、行・列・セルの生成や構造変更 |
+| `Table.pg` | 行・列・セルの生成や構造変更 |
 | `TableLayout.pg` | 設定・合計の表示に応じた余白、合計見出しとCSV欄の表示 |
 | `TablePointer.pg` | 設定モードのドラッグ、リサイズ、ガイド |
 | `TableCsv.pg` | CSVプレビュー・確定 |
 | `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |
-| `content/spreadsheet-assets/` | 表の描画に使う画像 |
+| `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |
+
+上部バーの編集・設定・Grabには、ワールドに置かれた白い `EditText`、`Settings`、`Fist` 画像のResDB URLを使います。`build_content.py` の `TOOLBAR_ICONS` に参照先をまとめています。Receivableの白いアイコンはビルド時に同じ128×128ピクセルで生成します。
 
 UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json`、モジュールマニフェスト、画像を再生成します。変更された生成物もソースと一緒にコミットします。
 

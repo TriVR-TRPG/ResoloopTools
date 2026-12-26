@@ -159,8 +159,8 @@ def check_button_colors(node):
     for part in node["components"]:
         if part["type"] != "[FrooxEngine]FrooxEngine.UIX.Button":
             continue
-        # Table.pg drives both mode tints. The transparent drag surface has no visible button.
-        if part["key"] in ("edit-button", "setup-button", "grid-pointer-button"):
+        # The settings drag surface has no visible button.
+        if part["key"] == "grid-pointer-button":
             continue
         drivers = part.get("fields", {}).get("ColorDrivers", [])
         states = ("NormalColor", "HighlightColor", "PressColor")
@@ -184,10 +184,7 @@ def tile(key, name, shape, value, bg=HEADER, fg=INK, size=20, control=False, dyn
     components = [image(key, bg, control, material=material, initial_enabled=enabled,
                         driven=control or driven_bg, sprite=sprite)]
     if control:
-        action = button(key, key, bg)
-        if driven_bg:
-            action["fields"]["ColorDrivers"] = [{"ColorDrive": None}]
-        components.append(action)
+        components.append(button(key, key, bg))
     text = label(key + "-label", value, fg, size, mutable=mutable)
     if driven_fg:
         appearance = text["components"][-1]
@@ -454,6 +451,30 @@ def write_insert_disc(path):
             rows.extend((*fill, alpha))
     write_rgba_png(path, size, rows)
 
+def write_receive_icon(path):
+    # White strokes on transparency, with the same 128 px canvas as the world icons.
+    # The arrow and tray remain distinct at the toolbar's 24 px display size.
+    strokes = [
+        (64, 14, 64, 76), (37, 49, 64, 76), (91, 49, 64, 76),
+        (14, 79, 14, 110), (14, 110, 114, 110), (114, 110, 114, 79),
+    ]
+
+    def distance(x, y, x1, y1, x2, y2):
+        dx, dy = x2 - x1, y2 - y1
+        t = ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)
+        t = max(0, min(1, t))
+        return ((x - x1 - t * dx) ** 2 + (y - y1 - t * dy) ** 2) ** 0.5
+
+    size = 128
+    rows = bytearray()
+    for y in range(size):
+        rows.append(0)
+        for x in range(size):
+            nearest = min(distance(x + 0.5, y + 0.5, *line) for line in strokes)
+            alpha = round(255 * min(1, max(0, 8.5 - nearest)))
+            rows.extend((255, 255, 255, alpha))
+    write_rgba_png(path, size, rows)
+
 def write_edit_frame(path):
     # Use a transparent center so the frame can sit above the table without masking any cells.
     size = 128
@@ -481,24 +502,60 @@ def write_rgba_png(path, size, rows):
                      chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
                      chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
-def attach_toggle(control, target):
+# ResDB URLs from White_128_EditText, White_128_Settings and White_128_Fist in the world.
+# Keep the texture providers in the item so no reference to the source slots is needed.
+TOOLBAR_ICONS = {
+    "edit": "resdb:///8e79ad496c6cb57feb25c60ae879116b3e4da6609793b52d853bb6f1ffe3ad09.png",
+    "setup": "resdb:///1a1b0f28fc4c93385548555f11f02c34be02a417e9ad438aee8b3b5008bbb242.png",
+    "grabbable": "resdb:///89b6a2a5199c551358f356efa64bd3063a3c555d8f711e9fdec9e2459103896b.png",
+    "receivable": "$asset:receive-icon",
+}
+
+def icon_provider(key, url):
+    texture = key + "-icon-texture"
+    return node(key + "-icon-provider", key.capitalize() + " icon", [
+        comp(texture, "StaticTexture2D", {"URL": url}),
+        comp(key + "-sprite", "SpriteProvider", {"Texture": "$component:" + texture}),
+    ])
+
+def attach_toggle(control, key, target):
     action = next(part for part in control["components"] if part["type"].endswith(".UIX.Button"))
     action["fields"]["SendSlotEvents"] = True
-    control["components"].append(comp(target + "-toggle", "ButtonToggle", {"TargetValue": "$member:" + target + ".Value"}))
+    control["components"].append(comp(key + "-toggle", "ButtonToggle", {"TargetValue": "$member:" + target}))
+
+def icon_toggle(key, name, target):
+    # Button multiplies each interaction color by BaseColor, which follows the actual target.
+    off = [0.23, 0.31, 0.35, 1]
+    on = [0.10, 0.56, 0.40, 1]
+    action = button(key, key, [0.84, 0.84, 0.84, 1])
+    action["fields"]["ColorDrivers"][0].update(
+        HighlightColor=[1, 1, 1, 1], PressColor=[0.65, 0.65, 0.65, 1], DisabledColor=HEADER)
+    icon = image(key + "-icon", INK)
+    icon["fields"].update(Sprite="$component:" + key + "-sprite", PreserveAspect=True)
+    result = anchored(key, name, FILL, [
+        image(key, off, True, driven=True, sprite="control-round"), action,
+        comp(key + "-base-color", "BooleanValueDriver<colorX>", {
+            "TargetField": "$member:" + key + "-button.BaseColor", "FalseValue": off, "TrueValue": on,
+        }),
+        comp(key + "-state", "ValueCopy<bool>", {
+            "Source": "$member:" + target, "Target": "$member:" + key + "-base-color.State", "WriteBack": False,
+        }),
+    ], [anchored(key + "-icon", "Icon", rect_fields(6, 6, -6, -6, (0, 0), (1, 1)), [icon])])
+    attach_toggle(result, key + "-mode", target)
+    return result
 
 def toolbar():
-    # Only the mode buttons are uniformly sized. The title consumes all remaining width.
     buttons = anchored("modes", "Modes", FILL, [
         comp("modes-layout", "UIX.GridLayout", {
-            "CellSize": [80, 38], "Spacing": [8, 0], "HorizontalAlign": "Left", "VerticalAlign": "Top",
+            "CellSize": [36, 36], "Spacing": [8, 0], "HorizontalAlign": "Left", "VerticalAlign": "Middle",
             "ExpandWidthToFit": False, "PreserveAspectOnExpand": False,
         }),
     ], [
-        tile("edit", "Edit", FILL, "閲覧中", control=True, mutable=True, sprite="control-round", driven_bg=True),
-        tile("setup", "Settings", FILL, "設定", control=True, mutable=True, sprite="control-round", driven_bg=True),
+        icon_toggle("edit", "Edit", "edit-mode.Value"),
+        icon_toggle("setup", "Settings", "setup-mode.Value"),
+        icon_toggle("grabbable", "Grabbable", "grab.Enabled"),
+        icon_toggle("receivable", "Receivable", "grab.Receivable"),
     ])
-    for control, key in zip(buttons["children"], ("edit", "setup")):
-        attach_toggle(control, key + "-mode")
     title = input_tile("title", "Title", FILL, "素材リスト", 23, "Left", edit_gate=True)
     return anchored("toolbar", "Toolbar", FILL, [
         stack("toolbar", vertical=False, Spacing=14, PaddingLeft=12, PaddingRight=12, PaddingTop=10, PaddingBottom=6),
@@ -563,7 +620,7 @@ def panel():
         layout_item(tile("csv-open", "Toggle CSV", FILL, "CSV取り込み", control=True, sprite="control-round"),
                     PreferredWidth=138),
     ])
-    attach_toggle(footer["children"][0], "csv-open-state")
+    attach_toggle(footer["children"][0], "csv-open-state", "csv-open-state.Value")
     return anchored("panel", "Panel", FILL, [
         stack("panel", vertical=True), layout_element("panel-element", MinWidth=320),
     ], [
@@ -651,10 +708,12 @@ def add_module(modules, name, inputs, outputs=(), *, parent=None, depends=()):
 def main():
     write_insert_disc(PROJECT / "content" / "spreadsheet-assets" / "insert-disc.png")
     write_edit_frame(PROJECT / "content" / "spreadsheet-assets" / "edit-frame.png")
+    write_receive_icon(PROJECT / "content" / "spreadsheet-assets" / "receive-icon.png")
     document = {"schemaVersion": "1", "ownership": {"key": "hamadori-spreadsheet"}, "assets": {
         "round-mask": {"kind": "texture", "source": "spreadsheet-assets/ui-round-fill.png"},
         "add-disc": {"kind": "texture", "source": "spreadsheet-assets/insert-disc.png"},
         "edit-frame": {"kind": "texture", "source": "spreadsheet-assets/edit-frame.png"},
+        "receive-icon": {"kind": "texture", "source": "spreadsheet-assets/receive-icon.png"},
     },
                 **node("item", "Spreadsheet", [
                            comp("object-root", "ObjectRoot"),
@@ -685,6 +744,7 @@ def main():
                             node("edit-frame-texture-slot", "Edit frame texture", [
                                 comp("edit-frame-texture", "StaticTexture2D", {"URL": "$asset:edit-frame"}),
                             ]),
+                            *(icon_provider(key, url) for key, url in TOOLBAR_ICONS.items()),
                             sprite("panel-round", "Panel rounding", "round-texture", 48),
                             sprite("control-round", "Control rounding", "round-texture", 24),
                             sprite("insert-disc", "Insert disc", "insert-texture"),
@@ -799,15 +859,8 @@ def main():
         "SettingsOn": "$member:setup-mode.Value",
         "CsvOpen": "$member:csv-open-state.Value",
         "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
-        "EditOn": "$member:edit-mode.Value",
-        "EditHover": "$member:edit-button.IsHovering", "EditPressed": "$member:edit-button.IsPressed",
-        "SettingsHover": "$member:setup-button.IsHovering", "SettingsPressed": "$member:setup-button.IsPressed",
     }
-    add_module(modules, "Table", main_bindings, {
-        "EditText": "$member:edit-label-text.Content", "SettingsText": "$member:setup-label-text.Content",
-        "EditTint": "$member:edit-image.Tint",
-        "SettingsTint": "$member:setup-image.Tint",
-    }, depends=["TableLayout", "TableTotals", "TablePointer", "TableCsv"])
+    add_module(modules, "Table", main_bindings, depends=["TableLayout", "TableTotals", "TablePointer", "TableCsv"])
     dump(MODULES / "modules.json", {
         "schemaVersion": "1", "projectDirectory": ".", "parent": "$slot:logic",
         "worldState": STATE, "deployState": "../../.resoloop/flux-state/spreadsheet.json",

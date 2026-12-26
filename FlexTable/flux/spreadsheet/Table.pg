@@ -1,4 +1,4 @@
-// Native text fields own the synchronized values. This module owns structural edits and mode.
+// Native text fields own the synchronized values. This module owns structural edits.
 module Table
 in Logic: Slot element
 in Columns: Slot element
@@ -10,36 +10,11 @@ in CellTemplate: Slot element
 in Stage: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
-in EditOn: bool
 in SettingsOn: bool
 in CsvOpen: bool mutable
 in NextColumn: int mutable
 in NextRow: int mutable
-in EditHover: bool
-in EditPressed: bool
-in SettingsHover: bool
-in SettingsPressed: bool
-out EditText: string
-out SettingsText: string
-out EditTint: colorX
-out SettingsTint: colorX
 where {
-    EditText = if EditOn then "編集中" else "閲覧中";
-    SettingsText = if SettingsOn then "設定 ✓" else "設定";
-    // The cast takes linear RGB. These are the linear equivalents of the UIX palette.
-    ActiveTint = Cast_float4_To_colorX(pack(0.00854,0.05088,0.04323,1.0));
-    IdleTint = Cast_float4_To_colorX(pack(0.01984,0.03127,0.03865,1.0));
-    HoverTint = Cast_float4_To_colorX(pack(0.02198,0.07324,0.07829,1.0));
-    PressedTint = Cast_float4_To_colorX(pack(0.02198,0.12597,0.10048,1.0));
-    EditingTint = if EditPressed then pack(0.03631,0.28465,0.15487,1.0)
-        else if EditHover then pack(0.02452,0.19599,0.11280,1.0)
-        else pack(0.01341,0.10654,0.06372,1.0);
-    ViewingTint = if EditPressed then pack(0.04696,0.09463,0.10048,1.0)
-        else if EditHover then pack(0.03310,0.06838,0.07829,1.0)
-        else pack(0.02198,0.04323,0.05088,1.0);
-    EditTint = Cast_float4_To_colorX(if EditOn then EditingTint else ViewingTint);
-    SettingsTint = if SettingsPressed then PressedTint else if SettingsHover then HoverTint
-        else if SettingsOn then ActiveTint else IdleTint;
     local Axis: Slot;
     local AddingColumn: bool;
     local Boundary: int;
