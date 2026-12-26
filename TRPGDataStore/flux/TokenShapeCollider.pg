@@ -10,6 +10,7 @@ in StandingMetaSize: int2
 
 in BuiltTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D> mutable
 in ShapeReady: bool mutable
+in ShapeTopFrac: float mutable
 in BuilderUser: User mutable
 in LockTime: double mutable
 in ProbeActive: bool mutable
@@ -38,6 +39,7 @@ where {
     local _inRun: bool;
     local _runStart: int;
     local _boxCount: int;
+    local _topRow: int;
     local _probeAsset: FrooxEngine.Texture2D;
 
     _probeTexProv = ObjectCast<FrooxEngine.StaticTexture2D, FrooxEngine.IAssetProvider<FrooxEngine.Texture2D>>(ProbeTex);
@@ -128,6 +130,7 @@ where {
                                                 Clear<FrooxEngine.SyncArray<float3>, float3>(Collection=ShapePoints);
                                                 Clear<FrooxEngine.SyncArray<float3>, float3>(Collection=ShapeSizes);
                                                 _boxCount <- 0;
+                                                _topRow <- 32;
 
                                                 switch For(Count=32, Reverse=false)
                                                 | LoopIteration Fy |> impulse {
@@ -144,6 +147,9 @@ where {
                                                         if _opaque and (not _inRun) then impulse {
                                                             _inRun <- true;
                                                             _runStart <- Fx.Iteration;
+                                                            if Fy.Iteration < _topRow then impulse {
+                                                                _topRow <- Fy.Iteration;
+                                                            };
                                                         } else if (not _opaque) and _inRun then impulse {
                                                             _inRun <- false;
                                                             _cx = (((Cast_int_To_float(_runStart) + Cast_int_To_float(Fx.Iteration)) * 0.5) / 32.0) - 0.5;
@@ -164,9 +170,12 @@ where {
                                                 };
 
                                                 if _boxCount > 0 then impulse {
+                                                    _topF = 1.0 - (Cast_int_To_float(_topRow) / 32.0);
+                                                    ShapeTopFrac <- if _topF > 0.05 then _topF else 0.05;
                                                     BuiltTex <- _targetTex;
                                                     ShapeReady <- true;
                                                 } else impulse {
+                                                    ShapeTopFrac <- 1.0;
                                                     BuiltTex <- NullTex;
                                                     ShapeReady <- false;
                                                     LocalFailTex <- _targetTex;
@@ -213,6 +222,7 @@ where {
                 Clear<FrooxEngine.SyncArray<float3>, float3>(Collection=ShapeSizes);
             };
             if ShapeReady then impulse { ShapeReady <- false; };
+            ShapeTopFrac <- 1.0;
             if not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(BuiltTex) then impulse {
                 BuiltTex <- NullTex;
             };

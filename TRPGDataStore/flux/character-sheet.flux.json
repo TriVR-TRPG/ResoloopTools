@@ -63,7 +63,7 @@
       "module": "FigureCapture",
       "bindings": {
         "PanelRoot": { "mode": "source", "target": "$slot:pnl_root" },
-        "IsUnlocked": { "mode": "source", "target": "$member:vf_is_unlocked.Value" },
+        "IsUnlocked": { "mode": "source", "target": "$member:vf_edit_active.Value" },
         "SelCanView": { "mode": "source", "target": "$member:vf_sel_can_view.Value" },
         "SelectedChrSlot": { "mode": "source", "target": "$member:rf_sel_asset_slot.Reference" },
         "FigureIsolatorTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_iso" },
@@ -84,7 +84,7 @@
       "module": "FigureOffsetEditor",
       "bindings": {
         "PanelRoot": { "mode": "source", "target": "$slot:pnl_root" },
-        "IsUnlocked": { "mode": "source", "target": "$member:vf_is_unlocked.Value" },
+        "IsUnlocked": { "mode": "source", "target": "$member:vf_edit_active.Value" },
         "SelCanView": { "mode": "source", "target": "$member:vf_sel_can_view.Value" },
         "SelectedChrSlot": { "mode": "source", "target": "$member:rf_sel_asset_slot.Reference" },
         "OffsetEditorTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_off_ed" },
@@ -95,6 +95,27 @@
         "EditorReqAction": { "mode": "source", "target": "$member:vf_fig_off_act.Value" },
         "NullSlot": { "mode": "source", "target": "$member:rf_null_slot.Reference" },
         "PosBtnColor": { "mode": "drive", "target": "$member:dv_fig_pos_col.Value" }
+      }
+    },
+    {
+      "name": "figure-transfer",
+      "source": "FigureTransfer.pg",
+      "module": "FigureTransfer",
+      "bindings": {
+        "PanelRoot": { "mode": "source", "target": "$slot:pnl_root" },
+        "IsUnlocked": { "mode": "source", "target": "$member:vf_edit_active.Value" },
+        "SelCanView": { "mode": "source", "target": "$member:vf_sel_can_view.Value" },
+        "SelectedChrSlot": { "mode": "source", "target": "$member:rf_sel_asset_slot.Reference" },
+        "FigureOrbTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_orb" },
+        "ImportDockTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_imp_dock" },
+        "FigureIsolatorTpl": { "mode": "source", "target": "$slot:pnl_tpl_fig_iso" },
+        "OpenImportDock": { "mode": "source", "target": "$member:rf_fig_imp_dock.Reference" },
+        "OpenImportChr": { "mode": "source", "target": "$member:rf_fig_imp_chr.Reference" },
+        "OpenImportSnapZone": { "mode": "source", "target": "$member:rf_fig_imp_snap.Reference" },
+        "ImportReqSeq": { "mode": "source", "target": "$member:vf_fig_imp_req.Value" },
+        "ImportReqAction": { "mode": "source", "target": "$member:vf_fig_imp_act.Value" },
+        "NullSlot": { "mode": "source", "target": "$member:rf_null_slot.Reference" },
+        "ImpBtnColor": { "mode": "drive", "target": "$member:dv_fig_imp_col.Value" }
       }
     },
     {
@@ -130,6 +151,49 @@
         "TurnBtnLabel": { "mode": "drive", "target": "$member:dv_turn_lbl.Value" },
         "TurnBtnBg": { "mode": "drive", "target": "$member:dv_turn_bg.Value" },
         "TurnBtnFg": { "mode": "drive", "target": "$member:dv_turn_fg.Value" }
+      }
+    },
+    {
+      "name": "icon-crop-editor",
+      "source": "IconCropEditor.pg",
+      "module": "IconCropEditor",
+      "bindings": {
+        "PanelRoot": { "mode": "source", "target": "$slot:pnl_root" },
+        "IsUnlocked": { "mode": "source", "target": "$member:vf_edit_active.Value" },
+        "SelCanView": { "mode": "source", "target": "$member:vf_sel_can_view.Value" },
+        "SelectedChrSlot": { "mode": "source", "target": "$member:rf_sel_asset_slot.Reference" },
+        "IconCropHost": { "mode": "source", "target": "$slot:pnl_icrop_host" },
+        "IconCropEditorTpl": { "mode": "source", "target": "$slot:pnl_tpl_icon_crop_ed" },
+        "IconCropBoothTpl": { "mode": "source", "target": "$slot:pnl_tpl_icon_crop_booth" },
+        "OpenCropSlot": { "mode": "source", "target": "$member:rf_icrop_ed.Reference" },
+        "OpenCropChr": { "mode": "source", "target": "$member:rf_icrop_chr.Reference" },
+        "CropReqSeq": { "mode": "source", "target": "$member:vf_icrop_req.Value" },
+        "CropReqAction": { "mode": "source", "target": "$member:vf_icrop_act.Value" },
+        "CropTargetId": { "mode": "source", "target": "$member:vf_icrop_id.Value" },
+        "CropTargetName": { "mode": "source", "target": "$member:vf_icrop_cname.Value" },
+        "CropSourceTex": { "mode": "source", "target": "$member:dv_icrop_tex.Reference" },
+        "CropTexSize": { "mode": "source", "target": "$member:vf_icrop_tex_sz.Value" },
+        "CropPosX": { "mode": "source", "target": "$member:dv_icrop_x.Value" },
+        "CropPosY": { "mode": "source", "target": "$member:dv_icrop_y.Value" },
+        "CropSize": { "mode": "source", "target": "$member:dv_icrop_sz.Value" },
+        "CropBusy": { "mode": "source", "target": "$member:vf_icrop_busy.Value" },
+        "NullSlot": { "mode": "source", "target": "$member:rf_null_slot.Reference" },
+        "CropBtnColor": { "mode": "drive", "target": "$member:dv_icrop_col.Value" },
+        "TitleText": { "mode": "drive", "target": "$member:dv_icrop_title.Value" },
+        "FrameMin": { "mode": "drive", "target": "$member:dv_icrop_fmin.Value" },
+        "FrameMax": { "mode": "drive", "target": "$member:dv_icrop_fmax.Value" },
+        "BoxMin": { "mode": "drive", "target": "$member:dv_icrop_bmin.Value" },
+        "BoxMax": { "mode": "drive", "target": "$member:dv_icrop_bmax.Value" },
+        "ShadeTopMin": { "mode": "drive", "target": "$member:dv_icrop_stmin.Value" },
+        "ShadeBotMax": { "mode": "drive", "target": "$member:dv_icrop_sbmax.Value" },
+        "ShadeLeftMin": { "mode": "drive", "target": "$member:dv_icrop_slmin.Value" },
+        "ShadeLeftMax": { "mode": "drive", "target": "$member:dv_icrop_slmax.Value" },
+        "ShadeRightMin": { "mode": "drive", "target": "$member:dv_icrop_srmin.Value" },
+        "ShadeRightMax": { "mode": "drive", "target": "$member:dv_icrop_srmax.Value" },
+        "PreviewUVRect": { "mode": "drive", "target": "$member:dv_icrop_uv.Value" },
+        "InfoText": { "mode": "drive", "target": "$member:dv_icrop_info.Value" },
+        "ApplyLabel": { "mode": "drive", "target": "$member:dv_icrop_apply_lbl.Value" },
+        "ApplyColor": { "mode": "drive", "target": "$member:dv_icrop_apply_col.Value" }
       }
     }
   ]

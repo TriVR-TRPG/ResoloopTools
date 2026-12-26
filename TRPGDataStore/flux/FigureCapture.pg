@@ -71,6 +71,11 @@ where {
     local _boothFh: float;
     local _boothMaxXZ: float;
     local _boothSpan: float;
+    local _boothOffX: float;
+    local _boothOffY: float;
+    local _boothOffZ: float;
+    local _boothResX: int;
+    local _boothResY: int;
     local _boothWait: int;
     local _boothReady: bool;
     local _shotCount: int;
@@ -511,14 +516,40 @@ where {
                     _fhRaw = _photoChr->~read<float>(ConcatenateString(_pPx, "/FigureHeight")).Value;
                     _fh = if _fhRaw > 0.02 then _fhRaw else 0.28;
                     _fbs = Unpack_Float3(V=_photoChr->~read<float3>(ConcatenateString(_pPx, "/FigureBoxSize")).Value);
+                    _figOff = Unpack_Float3(V=_photoChr->~read<float3>(ConcatenateString(_pPx, "/FigureOffset")).Value);
                     _maxXZ = if _fbs.X > _fbs.Z then _fbs.X else _fbs.Z;
-                    _span = if _fh > _maxXZ then _fh else _maxXZ;
+                    _topYRaw = _fh + _figOff.Y;
+                    _topY = if _topYRaw > 0.06 then _topYRaw else 0.06;
+                    _absOffX = if _figOff.X < 0.0 then (0.0 - _figOff.X) else _figOff.X;
+                    _absOffZ = if _figOff.Z < 0.0 then (0.0 - _figOff.Z) else _figOff.Z;
+                    _reachX = (_fbs.X * 0.5) + _absOffX;
+                    _reachZ = (_fbs.Z * 0.5) + _absOffZ;
+                    _maxReachXZ = if _reachX > _reachZ then _reachX else _reachZ;
+                    _orthoV = _topY * 0.52;
+                    _halfWRaw = _maxReachXZ * 1.08;
+                    _halfW = if _halfWRaw > 0.03 then _halfWRaw else 0.03;
+                    _orthoMin = _halfW / 8.0;
+                    _orthoRaw = if _orthoV > _orthoMin then _orthoV else _orthoMin;
+                    _ortho = if _orthoRaw > 0.03 then _orthoRaw else 0.03;
+                    _aspect = _halfW / _ortho;
+                    _resXF = if _aspect >= 1.0 then 512.0 else (512.0 * _aspect);
+                    _resYF = if _aspect >= 1.0 then (512.0 / _aspect) else 512.0;
+                    _resXI = Cast_float_To_int(Round_Float(N=_resXF));
+                    _resYI = Cast_float_To_int(Round_Float(N=_resYF));
+                    _span = if _topY > _maxXZ then _topY else _maxXZ;
                     _safeSpan = if _span > 0.08 then _span else 0.28;
                     _boothFh <- _fh;
                     _boothMaxXZ <- _maxXZ;
                     _boothSpan <- _safeSpan;
-                    _boothCy <- _fh * 0.5;
-                    _booth->~write("CapBooth/OrthoSize", _safeSpan * 0.56);
+                    _boothOffX <- _figOff.X;
+                    _boothOffY <- _figOff.Y;
+                    _boothOffZ <- _figOff.Z;
+                    _boothResX <- if _resXI < 64 then 64 else if _resXI > 512 then 512 else _resXI;
+                    _boothResY <- if _resYI < 64 then 64 else if _resYI > 512 then 512 else _resYI;
+                    // Place Orthographic camera center at Y == OrthoSize so frustum bottom sits strictly at Y == 0 (base top),
+                    // and size the PNG aspect ratio to fit above-base height (_topY) vs XZ reach with minimal headroom.
+                    _boothCy <- _ortho;
+                    _booth->~write("CapBooth/OrthoSize", _ortho);
 
                     if not IsNull<Slot>(_boothSubj) then impulse {
                         switch DuplicateSlot(Template=_photoMaster, OverrideParent=_boothSubj)
@@ -526,10 +557,11 @@ where {
                             _boothFig <- Dpf.Duplicate;
                             if not IsNull<Slot>(_boothFig) then impulse {
                                 _pmt = LocalTransform(Instance=_photoMaster);
+                                _pmp = Unpack_Float3(V=_pmt.LocalPosition);
                                 SetSlotName(Instance=_boothFig, Name="BoothFigure");
                                 SetLocalTransform(
                                     Instance=_boothFig,
-                                    Position=_pmt.LocalPosition,
+                                    Position=Pack_Float3(X=_pmp.X + _figOff.X, Y=_pmp.Y + _figOff.Y, Z=_pmp.Z + _figOff.Z),
                                     Rotation=_pmt.LocalRotation,
                                     Scale=_pmt.LocalScale
                                 );
@@ -595,7 +627,7 @@ where {
                         bind _wCam = DelayUpdates(Updates=2).Next;
                         switch RenderToTextureAsset(
                             Camera=_boothCam,
-                            Resolution=Pack_Int2(X=512, Y=512),
+                            Resolution=Pack_Int2(X=_boothResX, Y=_boothResY),
                             Format="png",
                             Quality=95
                         )
@@ -640,13 +672,16 @@ where {
                     | LoopEnd |> impulse {
                         if _photoNeedIcon and (not IsNull<Slot>(_boothFig)) and (not IsNull<Slot>(_photoChr)) then impulse {
                             // Auto icon close-up: bust-up (chest to top of head) for tall humanoids, full front for compact/wide avatars
-                            _isTall = _boothFh > (_boothMaxXZ * 0.85);
-                            _icCy = if _isTall then (_boothFh * 0.77) else (_boothFh * 0.50);
-                            _icOrtho = if _isTall then (_boothFh * 0.27) else (_boothSpan * 0.54);
+                            _topVisRaw = _boothFh + _boothOffY;
+                            _topVis = if _topVisRaw > 0.06 then _topVisRaw else 0.06;
+                            _isTall = _topVis > (_boothMaxXZ * 0.85);
+                            _icOrtho = if _isTall then (_topVis * 0.27) else (_boothSpan * 0.54);
+                            _icCyRaw = if _isTall then (_topVis * 0.77) else (_topVis * 0.50);
+                            _icCy = if _icCyRaw < _icOrtho then _icOrtho else _icCyRaw;
                             _booth->~write("CapBooth/OrthoSize", _icOrtho);
                             SetLocalTransform(
                                 Instance=_boothCamSlot,
-                                Position=Pack_Float3(X=0.0, Y=_icCy, Z=-0.8),
+                                Position=Pack_Float3(X=_boothOffX, Y=_icCy, Z=-0.8),
                                 Rotation=Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0),
                                 Scale=Pack_Float3(X=1.0, Y=1.0, Z=1.0)
                             );
@@ -715,6 +750,7 @@ where {
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and _isRealClient and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
             PanelRoot->~trigger("Panel/Cmd.OffsetClose");
+            PanelRoot->~trigger("Panel/Cmd.ImportClose");
             if (CaptureState >= 1) and (CaptureState <= 5) then impulse {
                 CaptureSeq <- CaptureSeq + 1;
                 CaptureState <- 0;
@@ -811,7 +847,7 @@ where {
                                                             DestroyOriginal=true,
                                                             AssetsSlot=_newAssets,
                                                             GrabbableHandling=ComponentHandling.NeverAdd,
-                                                            ColliderHandling=ComponentHandling.AlwaysAdd,
+                                                            ColliderHandling=ComponentHandling.NeverAdd,
                                                             Undoable=false
                                                         )
                                                         | OnBaked B |> impulse {
@@ -1040,11 +1076,34 @@ where {
         };
     };
 
+    // --- Command: Refresh 3D figure preview thumbnail only (used after Orb import) ---
+    switch ~receive("Panel/Cmd.RefreshFigurePreview")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isRealClient and (CaptureState == 0) and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
+            _aPx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
+            _oldMaster <- SelectedChrSlot->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
+            if not IsNull<Slot>(_oldMaster) then impulse {
+                _mySeq <- CaptureSeq + 1;
+                _photoChr <- SelectedChrSlot;
+                _photoMaster <- _oldMaster;
+                _photoNeed4View <- false;
+                _photoNeedIcon <- false;
+                bind _wrSeqP = (CaptureSeq <- _mySeq).OnWritten;
+                StartAsyncTask(TaskStart=impulse {
+                    bind _wrS7P = (CaptureState <- 7).OnWritten;
+                    _resolveFigRoot;
+                    _shootFigurePhotos;
+                });
+            };
+        };
+    };
+
     // --- Command: Clear selected set's 3D figure master (all synced tokens update automatically) ---
     switch ~receive("Panel/Cmd.ClearFigure")
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
             PanelRoot->~trigger("Panel/Cmd.OffsetClose");
+            PanelRoot->~trigger("Panel/Cmd.ImportClose");
             _aPx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
             _oldMaster <- SelectedChrSlot->~read<Slot>(ConcatenateString(_aPx, "/FigureSlot")).Value;
             _curRev <- SelectedChrSlot->~read<int>(ConcatenateString(_aPx, "/FigureRev")).Value;

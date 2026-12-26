@@ -1,0 +1,373 @@
+module IconCropEditor
+
+in PanelRoot: Slot element
+in IsUnlocked: bool
+in SelCanView: bool
+in SelectedChrSlot: Slot
+in IconCropHost: Slot element
+in IconCropEditorTpl: Slot element
+in IconCropBoothTpl: Slot element
+in OpenCropSlot: Slot mutable
+in OpenCropChr: Slot mutable
+in CropReqSeq: int mutable
+in CropReqAction: int mutable
+in CropTargetId: string mutable
+in CropTargetName: string
+in CropSourceTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>
+in CropTexSize: int2
+in CropPosX: float mutable
+in CropPosY: float mutable
+in CropSize: float mutable
+in CropBusy: int mutable
+in NullSlot: Slot
+
+out CropBtnColor: colorX
+out TitleText: string
+out FrameMin: float2
+out FrameMax: float2
+out BoxMin: float2
+out BoxMax: float2
+out ShadeTopMin: float2
+out ShadeBotMax: float2
+out ShadeLeftMin: float2
+out ShadeLeftMax: float2
+out ShadeRightMin: float2
+out ShadeRightMax: float2
+out PreviewUVRect: Rect
+out InfoText: string
+out ApplyLabel: string
+out ApplyColor: colorX
+
+where {
+    local _ed: Slot;
+    local _cPx: string;
+    local _cId: string;
+    local _figRoot: Slot;
+    local _booth: Slot;
+    local _boothCam: FrooxEngine.Camera;
+    local _capChr: Slot;
+    local _capPx: string;
+    local _capTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>;
+    local _capUvX: float;
+    local _capUvY: float;
+    local _capUvW: float;
+    local _capUvH: float;
+    local _shotUrl: Uri;
+    local _genTex: FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>;
+
+    _srgb = ShiftEnum(Value=ColorProfile.Linear, Delta=1);
+    _isRealClient = UserHeadOutputDevice(User=LocalUser) != HeadOutputDevice.Headless;
+    _isOpen = not IsNull<Slot>(OpenCropSlot);
+
+    CropBtnColor = if _isOpen
+        then Pack_ColorX(R=0.14, G=0.46, B=0.58, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.14, G=0.28, B=0.38, A=1.0, Profile=_srgb);
+
+    TitleText = if StringLength(A=CropTargetName) > 0
+        then ConcatenateString("アイコン切抜 — ", CropTargetName)
+        else "アイコン切抜";
+
+    // --- Aspect-preserving square crop math (UV & UIX RectTransform both use bottom-left origin) ---
+    _szI = Unpack_Int2(V=CropTexSize);
+    _hasSz = (_szI.X > 0) and (_szI.Y > 0);
+    _w = if _hasSz then Cast_int_To_float(_szI.X) else 1.0;
+    _h = if _hasSz then Cast_int_To_float(_szI.Y) else 1.0;
+
+    _frameW = if _w >= _h then 1.0 else (_w / _h);
+    _frameH = if _w >= _h then (_h / _w) else 1.0;
+    _fPadX = (1.0 - _frameW) * 0.5;
+    _fPadY = (1.0 - _frameH) * 0.5;
+    FrameMin = Pack_Float2(X=_fPadX, Y=_fPadY);
+    FrameMax = Pack_Float2(X=1.0 - _fPadX, Y=1.0 - _fPadY);
+
+    _szCl = if CropSize < 0.10 then 0.10 else if CropSize > 1.0 then 1.0 else CropSize;
+    _pxCl = if CropPosX < 0.0 then 0.0 else if CropPosX > 1.0 then 1.0 else CropPosX;
+    _pyCl = if CropPosY < 0.0 then 0.0 else if CropPosY > 1.0 then 1.0 else CropPosY;
+
+    _uvW = if _w >= _h then (_szCl * (_h / _w)) else _szCl;
+    _uvH = if _w >= _h then _szCl else (_szCl * (_w / _h));
+    _uvX = _pxCl * (1.0 - _uvW);
+    _uvY = _pyCl * (1.0 - _uvH);
+    _uvX2 = _uvX + _uvW;
+    _uvY2 = _uvY + _uvH;
+
+    BoxMin = Pack_Float2(X=_uvX, Y=_uvY);
+    BoxMax = Pack_Float2(X=_uvX2, Y=_uvY2);
+
+    ShadeTopMin = Pack_Float2(X=0.0, Y=_uvY2);
+    ShadeBotMax = Pack_Float2(X=1.0, Y=_uvY);
+    ShadeLeftMin = Pack_Float2(X=0.0, Y=_uvY);
+    ShadeLeftMax = Pack_Float2(X=_uvX, Y=_uvY2);
+    ShadeRightMin = Pack_Float2(X=_uvX2, Y=_uvY);
+    ShadeRightMax = Pack_Float2(X=1.0, Y=_uvY2);
+
+    PreviewUVRect = RectFromXYWH(X=_uvX, Y=_uvY, Width=_uvW, Height=_uvH);
+
+    _cropPx = Cast_float_To_int(Round_Float(N=(_uvW * _w)));
+    InfoText = if _hasSz
+        then ConcatenateString(
+            ConcatenateString(ToString_Int(V=_szI.X), "×"),
+            ConcatenateString(
+                ConcatenateString(ToString_Int(V=_szI.Y), "  →  切抜 "),
+                ConcatenateString(ToString_Int(V=_cropPx), "px")
+            )
+        )
+        else "画像読込中...";
+
+    ApplyLabel = if CropBusy == 1 then "作成中..."
+        else if CropBusy == 2 then "作成完了!"
+        else if CropBusy == -1 then "作成失敗"
+        else "アイコン作成";
+
+    ApplyColor = if CropBusy == 1
+        then Pack_ColorX(R=0.14, G=0.38, B=0.48, A=1.0, Profile=_srgb)
+        else if CropBusy == 2
+        then Pack_ColorX(R=0.14, G=0.48, B=0.26, A=1.0, Profile=_srgb)
+        else if CropBusy == -1
+        then Pack_ColorX(R=0.52, G=0.16, B=0.18, A=1.0, Profile=_srgb)
+        else Pack_ColorX(R=0.14, G=0.42, B=0.22, A=1.0, Profile=_srgb);
+
+    // --- Host-only close & cleanup ---
+    _closeCropHost = impulse {
+        if not IsNull<Slot>(OpenCropSlot) then impulse {
+            _ed <- OpenCropSlot;
+            bind _c1 = (OpenCropSlot <- NullSlot).OnWritten;
+            bind _c2 = (OpenCropChr <- NullSlot).OnWritten;
+            CropTargetId <- "";
+            DestroySlot(Instance=_ed, PreserveAssets=false, SendDestroyingEvent=false);
+        } else impulse {
+            if not IsNull<Slot>(OpenCropChr) then impulse { OpenCropChr <- NullSlot; };
+            if StringLength(A=CropTargetId) > 0 then impulse { CropTargetId <- ""; };
+        };
+        if IconCropHost->ChildrenCount > 0 then impulse {
+            DestroySlotChildren(Instance=IconCropHost, PreserveAssets=false);
+        };
+    };
+
+    // --- Host-serialized open/close handler ---
+    _handleCropReq = impulse {
+        if (CropReqAction == 2) or (not IsNull<Slot>(OpenCropSlot)) then impulse {
+            _closeCropHost;
+        } else if (CropReqAction == 1) and IsUnlocked and (not IsNull<Slot>(SelectedChrSlot)) and (not IsNull<Slot>(IconCropEditorTpl)) then impulse {
+            _cPx <- if SelectedChrSlot->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
+            _cId <- SelectedChrSlot->~read<string>(ConcatenateString(_cPx, "/Id")).Value;
+            _hasStd = not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(
+                SelectedChrSlot->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(ConcatenateString(_cPx, "/StandingImage")).Value
+            );
+            if _hasStd and (StringLength(A=_cId) > 0) then impulse {
+                DestroySlotChildren(Instance=IconCropHost, PreserveAssets=false);
+                CropPosX <- 0.50;
+                CropPosY <- 0.80;
+                CropSize <- 0.50;
+                bind _wId = (CropTargetId <- _cId).OnWritten;
+                bind _wChr = (OpenCropChr <- SelectedChrSlot).OnWritten;
+                switch DuplicateSlot(Template=IconCropEditorTpl, OverrideParent=IconCropHost)
+                | Next Ded |> impulse {
+                    _ed <- Ded.Duplicate;
+                    if not IsNull<Slot>(_ed) then impulse {
+                        SetSlotName(Instance=_ed, Name="__TRPG_IconCropEditor");
+                        SetLocalTransform(
+                            Instance=_ed,
+                            Position=Pack_Float3(X=0.0, Y=0.0, Z=0.0),
+                            Rotation=Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0),
+                            Scale=Pack_Float3(X=1.0, Y=1.0, Z=1.0)
+                        );
+                        SetSlotActiveSelf(Instance=_ed, Active=true);
+                        OpenCropSlot <- _ed;
+                    };
+                };
+            };
+        };
+    };
+
+    // --- Lifecycle & safety guards ---
+    OnStart(OnlyHost=true, Trigger=_closeCropHost);
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=CropReqSeq, OnChanged=_handleCropReq);
+    FireOnRefChange<Slot>(OnlyForUser=HostUser, Value=SelectedChrSlot, OnChanged=impulse {
+        if (not IsNull<Slot>(OpenCropSlot)) and (SelectedChrSlot != OpenCropChr) then impulse {
+            _closeCropHost;
+        };
+    });
+    FireOnValueChange<bool>(OnlyForUser=HostUser, Value=IsUnlocked, OnChanged=impulse {
+        if (not IsUnlocked) and (not IsNull<Slot>(OpenCropSlot)) then impulse {
+            _closeCropHost;
+        };
+    });
+
+    // --- UI Commands ---
+    switch ~receive("Panel/Cmd.ToggleIconCropper")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
+            bind _wA = (CropReqAction <- 1).OnWritten;
+            CropReqSeq <- CropReqSeq + 1;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropClose")
+    | OnTriggered |> impulse {
+        if not IsNull<Slot>(OpenCropSlot) then impulse {
+            bind _wA = (CropReqAction <- 2).OnWritten;
+            CropReqSeq <- CropReqSeq + 1;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropXDec")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            _nx = CropPosX - 0.02;
+            CropPosX <- if _nx < 0.0 then 0.0 else _nx;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropXInc")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            _nx = CropPosX + 0.02;
+            CropPosX <- if _nx > 1.0 then 1.0 else _nx;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropYDec")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            _ny = CropPosY - 0.02;
+            CropPosY <- if _ny < 0.0 then 0.0 else _ny;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropYInc")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            _ny = CropPosY + 0.02;
+            CropPosY <- if _ny > 1.0 then 1.0 else _ny;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropSzDec")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            _ns = CropSize - 0.05;
+            CropSize <- if _ns < 0.10 then 0.10 else _ns;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropSzInc")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            _ns = CropSize + 0.05;
+            CropSize <- if _ns > 1.0 then 1.0 else _ns;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropPresetFace")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            CropPosX <- 0.50;
+            CropPosY <- 0.85;
+            CropSize <- 0.45;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropPresetCenter")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            CropPosX <- 0.50;
+            CropPosY <- 0.50;
+            CropSize <- 0.65;
+        };
+    };
+
+    switch ~receive("Panel/Cmd.CropPresetFull")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isOpen then impulse {
+            CropPosX <- 0.50;
+            CropPosY <- 0.50;
+            CropSize <- 1.00;
+        };
+    };
+
+    // --- Pure Sync helpers for offscreen crop booth (never mix Sync DuplicateSlot/If with Async children) ---
+    _spawnCropBooth = impulse {
+        _wr = RootSlot->~read<Slot>("World/TRPG.Figure.Root").Value;
+        _figRoot <- if not IsNull<Slot>(_wr) then _wr else RootSlot;
+        _booth <- NullSlot;
+        _boothCam <- NullSlot->~read<FrooxEngine.Camera>("CropBooth/Cam").Value;
+        switch DuplicateSlot(Template=IconCropBoothTpl, OverrideParent=_figRoot)
+        | Next Db |> impulse {
+            _booth <- Db.Duplicate;
+            if not IsNull<Slot>(_booth) then impulse {
+                SetSlotName(Instance=_booth, Name="__TRPG_IconCropBooth");
+                SetGlobalTransform(
+                    Instance=_booth,
+                    Position=Pack_Float3(X=0.0, Y=-82.0, Z=0.0),
+                    Rotation=Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0),
+                    Scale=Pack_Float3(X=1.0, Y=1.0, Z=1.0)
+                );
+                SetSlotActiveSelf(Instance=_booth, Active=true);
+                _booth->~write("CropBooth/Tex", _capTex);
+                _booth->~write("CropBooth/Scale", Pack_Float2(X=_capUvW, Y=_capUvH));
+                _booth->~write("CropBooth/Offset", Pack_Float2(X=_capUvX, Y=_capUvY));
+                _boothCam <- _booth->~read<FrooxEngine.Camera>("CropBooth/Cam").Value;
+            };
+        };
+    };
+
+    _destroyCropBooth = impulse {
+        if not IsNull<Slot>(_booth) then impulse {
+            DestroySlot(Instance=_booth, PreserveAssets=false, SendDestroyingEvent=false);
+            _booth <- NullSlot;
+        };
+    };
+
+    // --- Render cropped 256x256 PNG icon via offscreen Orthographic booth on clicking client ---
+    switch ~receive("Panel/Cmd.CropApply")
+    | OnTriggered |> impulse {
+        if IsUnlocked and SelCanView and _isRealClient and (CropBusy == 0)
+            and (not IsNull<Slot>(OpenCropChr))
+            and (not IsNull<Slot>(IconCropBoothTpl))
+            and (not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(CropSourceTex)) then impulse {
+            _capChr <- OpenCropChr;
+            _capPx <- if _capChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
+            _capTex <- CropSourceTex;
+            _capUvX <- _uvX;
+            _capUvY <- _uvY;
+            _capUvW <- _uvW;
+            _capUvH <- _uvH;
+            _spawnCropBooth;
+            if (not IsNull<Slot>(_booth)) and (not IsNull<FrooxEngine.Camera>(_boothCam)) then impulse {
+                bind _wB1 = (CropBusy <- 1).OnWritten;
+                StartAsyncTask(TaskStart=impulse {
+                    bind _wMat = DelayUpdates(Updates=3).Next;
+                    switch RenderToTextureAsset(
+                        Camera=_boothCam,
+                        Resolution=Pack_Int2(X=256, Y=256),
+                        Format="png",
+                        Quality=95
+                    )
+                    | OnRendered R |> impulse {
+                        _shotUrl <- R.RenderedAssetURL;
+                        if (not IsNull<Uri>(_shotUrl)) and (not IsNull<Slot>(_capChr)) then impulse {
+                            _capChr->~write(ConcatenateString(_capPx, "/GenIconUrl"), _shotUrl);
+                            _genTex <- _capChr->~read<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(ConcatenateString(_capPx, "/GenIconTex")).Value;
+                            if not IsNull<FrooxEngine.IAssetProvider<FrooxEngine.ITexture2D>>(_genTex) then impulse {
+                                _capChr->~write(ConcatenateString(_capPx, "/Image"), _genTex);
+                            };
+                        };
+                        _destroyCropBooth;
+                        CropBusy <- 2;
+                        bind _wDone = DelaySecondsFloat(Duration=1.2).Next;
+                        CropBusy <- 0;
+                    }
+                    | OnFailed |> impulse {
+                        _destroyCropBooth;
+                        CropBusy <- -1;
+                        bind _wFail = DelaySecondsFloat(Duration=1.5).Next;
+                        CropBusy <- 0;
+                    };
+                });
+            } else impulse {
+                _destroyCropBooth;
+            };
+        };
+    };
+}

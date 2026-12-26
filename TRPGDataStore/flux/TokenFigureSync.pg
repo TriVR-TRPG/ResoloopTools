@@ -13,7 +13,6 @@ in NullSlot: Slot
 
 out HasFigure: bool
 out StandeeActive: bool
-out FigureColEnabled: bool
 
 where {
     local _oldIso: Slot;
@@ -21,12 +20,10 @@ where {
     local _newIso: Slot;
     local _dupFig: Slot;
 
-    // 0-RTT client-local reactive visibility & collider state
-    // BakedFigure carries its own exact MeshCollider (NoCollision) from BakeMeshes, so the legacy fallback BoxCollider stays disabled.
+    // 0-RTT client-local reactive visibility (grab BoxCollider is clipped to Y >= 0 and enabled by TokenCore)
     _hasFig = (not IsNull<Slot>(MasterFigureSlot)) and (not IsNull<Slot>(SyncedFigure));
     HasFigure = _hasFig;
     StandeeActive = not _hasFig;
-    FigureColEnabled = false;
 
     // Host-serialized sync: clone the character's external self-contained BakedFigure master
     // inside a disposable ObjectRoot isolator on this token so SimpleAvatarProtection never harms the token.

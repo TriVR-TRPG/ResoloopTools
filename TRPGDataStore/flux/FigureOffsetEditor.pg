@@ -23,6 +23,7 @@ where {
     local _masterFig: Slot;
     local _chrId: string;
     local _dx: float;
+    local _dy: float;
     local _dz: float;
     local _ePx: string;
 
@@ -77,6 +78,15 @@ where {
 
                         _ed->~write<Slot>("FigEd/PanelRoot", PanelRoot);
                         _ed->~write("FigEd/ChrId", _chrId);
+                        _initOff = Unpack_Float3(V=SelectedChrSlot->~read<float3>(ConcatenateString(_ePx, "/FigureOffset")).Value);
+                        _ed->~write("FigEd/SliderOrigin", Pack_Float3(X=0.0, Y=_initOff.Y, Z=0.0));
+                        _initFhRaw = SelectedChrSlot->~read<float>(ConcatenateString(_ePx, "/FigureHeight")).Value;
+                        _initFh = if _initFhRaw > 0.05 then _initFhRaw else 0.28;
+                        _initTop = _initFh + _initOff.Y;
+                        _initCh = if _initTop > 0.005 then _initTop else 0.005;
+                        _ed->~write("FigEd/ColHeight", _initCh);
+                        _ed->~write("FigEd/ColOffset", Pack_Float3(X=0.0, Y=(_initCh * 0.5) - _initOff.Y, Z=0.0));
+                        _ed->~write("FigEd/ColEnabled", _initTop > 0.005);
 
                         _edHost <- FindChildByName(Instance=_ed, Name="FigureHost", MatchSubstring=false, IgnoreCase=false, SearchDepth=-1);
                         if not IsNull<Slot>(_edHost) then impulse {
@@ -120,16 +130,28 @@ where {
         };
     };
 
-    // Shared fine-tune nudge helper (5mm step, XZ clamped to [-0.20, +0.20], Y strictly 0)
+    // Shared fine-tune nudge helper (5mm XZ / 10mm Y via UI buttons; grab slider stays locked to current Y)
     _applyNudge = impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(OpenEditorChr)) then impulse {
             _ePx <- if OpenEditorChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
             _cur = Unpack_Float3(V=OpenEditorChr->~read<float3>(ConcatenateString(_ePx, "/FigureOffset")).Value);
             _nxRaw = Cast_double_To_float(Input=Round_Double(N=(Cast_float_To_double(Input=_cur.X + _dx) * 1000.0d)) / 1000.0d);
+            _nyRaw = Cast_double_To_float(Input=Round_Double(N=(Cast_float_To_double(Input=_cur.Y + _dy) * 1000.0d)) / 1000.0d);
             _nzRaw = Cast_double_To_float(Input=Round_Double(N=(Cast_float_To_double(Input=_cur.Z + _dz) * 1000.0d)) / 1000.0d);
             _nx = if _nxRaw < -0.20 then -0.20 else if _nxRaw > 0.20 then 0.20 else _nxRaw;
+            _ny = if _nyRaw < -0.30 then -0.30 else if _nyRaw > 0.30 then 0.30 else _nyRaw;
             _nz = if _nzRaw < -0.20 then -0.20 else if _nzRaw > 0.20 then 0.20 else _nzRaw;
-            OpenEditorChr->~write(ConcatenateString(_ePx, "/FigureOffset"), Pack_Float3(X=_nx, Y=0.0, Z=_nz));
+            if not IsNull<Slot>(OpenEditorSlot) then impulse {
+                OpenEditorSlot->~write("FigEd/SliderOrigin", Pack_Float3(X=0.0, Y=_ny, Z=0.0));
+                _nFhRaw = OpenEditorChr->~read<float>(ConcatenateString(_ePx, "/FigureHeight")).Value;
+                _nFh = if _nFhRaw > 0.05 then _nFhRaw else 0.28;
+                _nTop = _nFh + _ny;
+                _nCh = if _nTop > 0.005 then _nTop else 0.005;
+                OpenEditorSlot->~write("FigEd/ColHeight", _nCh);
+                OpenEditorSlot->~write("FigEd/ColOffset", Pack_Float3(X=0.0, Y=(_nCh * 0.5) - _ny, Z=0.0));
+                OpenEditorSlot->~write("FigEd/ColEnabled", _nTop > 0.005);
+            };
+            OpenEditorChr->~write(ConcatenateString(_ePx, "/FigureOffset"), Pack_Float3(X=_nx, Y=_ny, Z=_nz));
         };
     };
 
@@ -151,6 +173,7 @@ where {
     switch ~receive("Panel/Cmd.ToggleOffsetEditor")
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(SelectedChrSlot)) then impulse {
+            PanelRoot->~trigger("Panel/Cmd.ImportClose");
             bind _wA = (EditorReqAction <- 1).OnWritten;
             EditorReqSeq <- EditorReqSeq + 1;
         };
@@ -168,13 +191,38 @@ where {
     | OnTriggered |> impulse {
         if IsUnlocked and SelCanView and (not IsNull<Slot>(OpenEditorChr)) then impulse {
             _ePx <- if OpenEditorChr->~read<string>("TRPGChrVar/Id").FoundValue then "TRPGChrVar" else "TRPGChr";
+            if not IsNull<Slot>(OpenEditorSlot) then impulse {
+                OpenEditorSlot->~write("FigEd/SliderOrigin", Pack_Float3(X=0.0, Y=0.0, Z=0.0));
+                _rFhRaw = OpenEditorChr->~read<float>(ConcatenateString(_ePx, "/FigureHeight")).Value;
+                _rFh = if _rFhRaw > 0.05 then _rFhRaw else 0.28;
+                OpenEditorSlot->~write("FigEd/ColHeight", _rFh);
+                OpenEditorSlot->~write("FigEd/ColOffset", Pack_Float3(X=0.0, Y=_rFh * 0.5, Z=0.0));
+                OpenEditorSlot->~write("FigEd/ColEnabled", true);
+            };
             OpenEditorChr->~write(ConcatenateString(_ePx, "/FigureOffset"), Pack_Float3(X=0.0, Y=0.0, Z=0.0));
         };
+    };
+
+    switch ~receive("Panel/Cmd.OffsetUp")
+    | OnTriggered |> impulse {
+        _dx <- 0.0;
+        _dy <- 0.01;
+        _dz <- 0.0;
+        _applyNudge;
+    };
+
+    switch ~receive("Panel/Cmd.OffsetDown")
+    | OnTriggered |> impulse {
+        _dx <- 0.0;
+        _dy <- -0.01;
+        _dz <- 0.0;
+        _applyNudge;
     };
 
     switch ~receive("Panel/Cmd.OffsetBack")
     | OnTriggered |> impulse {
         _dx <- 0.0;
+        _dy <- 0.0;
         _dz <- 0.005;
         _applyNudge;
     };
@@ -182,6 +230,7 @@ where {
     switch ~receive("Panel/Cmd.OffsetFront")
     | OnTriggered |> impulse {
         _dx <- 0.0;
+        _dy <- 0.0;
         _dz <- -0.005;
         _applyNudge;
     };
@@ -189,6 +238,7 @@ where {
     switch ~receive("Panel/Cmd.OffsetLeft")
     | OnTriggered |> impulse {
         _dx <- -0.005;
+        _dy <- 0.0;
         _dz <- 0.0;
         _applyNudge;
     };
@@ -196,6 +246,7 @@ where {
     switch ~receive("Panel/Cmd.OffsetRight")
     | OnTriggered |> impulse {
         _dx <- 0.005;
+        _dy <- 0.0;
         _dz <- 0.0;
         _applyNudge;
     };

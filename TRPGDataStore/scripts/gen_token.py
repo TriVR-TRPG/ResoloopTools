@@ -791,6 +791,12 @@ def build_manifest() -> dict:
                             {"key": "tok_shape_null_tex_rf", "type": t_rf(TEX_PROVIDER_T)},
                         ],
                     },
+                    {
+                        "slot": {"key": "tok_st_shape_top", "name": "ShapeTopFrac"},
+                        "components": [
+                            {"key": "tok_shape_top_vf", "type": t_vf("float"), "initialFields": {"Value": 1.0}},
+                        ],
+                    },
                 ],
             },
             {
@@ -927,27 +933,11 @@ def build_manifest() -> dict:
                         ],
                     },
                     {
-                        "slot": {"key": "tok_st_fig_bsz", "name": "MasterFigureBoxSize"},
-                        "components": [
-                            {"key": "tok_fig_bsz_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$member:tok_fig_col.Size", "DefaultValue": [0.16, 0.28, 0.16]}},
-                            {"key": "tok_fig_bsz_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_bsz_drv.VariableName"}},
-                            {"key": "tok_fig_bsz_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxSize", "TargetField": "$member:tok_fig_bsz_fmt.Format"}},
-                            {"key": "tok_fig_bsz_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_bsz_gate.State", "WriteBack": False}},
-                        ],
-                    },
-                    {
-                        "slot": {"key": "tok_st_fig_bctr", "name": "MasterFigureBoxCenter"},
-                        "components": [
-                            {"key": "tok_fig_bctr_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$member:tok_fig_col.Offset", "DefaultValue": [0.0, 0.14, 0.0]}},
-                            {"key": "tok_fig_bctr_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_bctr_drv.VariableName"}},
-                            {"key": "tok_fig_bctr_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureBoxCenter", "TargetField": "$member:tok_fig_bctr_fmt.Format"}},
-                            {"key": "tok_fig_bctr_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_bctr_gate.State", "WriteBack": False}},
-                        ],
-                    },
-                    {
                         "slot": {"key": "tok_st_fig_off", "name": "MasterFigureOffset"},
                         "components": [
-                            {"key": "tok_fig_off_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$slot-member:tok_fig_off_pivot.Position", "DefaultValue": [0.0, 0.0, 0.0]}},
+                            {"key": "tok_fig_off_vf", "type": t_vf("float3"), "initialFields": {"Value": [0.0, 0.0, 0.0]}},
+                            {"key": "tok_fig_off_drv", "type": t_dvv_drv("float3"), "fields": {"Target": "$member:tok_fig_off_vf.Value", "DefaultValue": [0.0, 0.0, 0.0]}},
+                            {"key": "tok_fig_off_cp", "type": t_val_copy("float3"), "fields": {"Source": "$member:tok_fig_off_vf.Value", "Target": "$slot-member:tok_fig_off_pivot.Position", "WriteBack": False}},
                             {"key": "tok_fig_off_fmt", "type": T_FMT, "fields": {"Format": "", "Sources": ["$member:tok_eff_fig_id_vf.Value"], "Text": "$member:tok_fig_off_drv.VariableName"}},
                             {"key": "tok_fig_off_gate", "type": t_bool_drv("string"), "fields": {"FalseValue": "", "TrueValue": "World/TRPG.Chr.ById.{0}.FigureOffset", "TargetField": "$member:tok_fig_off_fmt.Format"}},
                             {"key": "tok_fig_off_gcp", "type": T_VAL_COPY_BOOL, "fields": {"Source": "$member:tok_eff_fig_has_vf.Value", "Target": "$member:tok_fig_off_gate.State", "WriteBack": False}},
@@ -1255,15 +1245,21 @@ def build_manifest() -> dict:
         }
 
     settings_canvas = {
-        "slot": {"key": "tok_cfg_canvas", "name": "SettingsCanvas", "position": [0.232, -0.04, 0.0], "scale": [0.85, 0.85, 0.85]},
+        "slot": {"key": "tok_cfg_canvas", "name": "SettingsCanvas", "scale": [0.85, 0.85, 0.85]},
         "components": [
             {"key": "tok_cfg_canvas_c", "type": T_CANVAS, "fields": {"Size": [0.31, 0.31], "UnitScale": 1000.0, "PixelScale": 1.0, "AcceptRemoteTouch": True, "IgnoreTouchesFromBehind": True}},
+            {
+                "key": "tok_cfg_pos_drv",
+                "type": T_VAL_MULTI_F3,
+                "initialFields": {"Value": [0.0, 0.140, 0.0]},
+                "fields": {"Drives": ["$slot-member:tok_cfg_canvas.Position"]},
+            },
         ],
         "children": [
             {
                 "slot": {"key": "tok_cfg_card", "name": "SettingsCard"},
                 "components": [
-                    rect_comp("tok_cfg_card_rect", AnchorMin=[0.0, 1.0], AnchorMax=[1.0, 1.0], Pivot=[0.5, 1.0]),
+                    rect_comp("tok_cfg_card_rect", AnchorMin=[0.0, 0.0], AnchorMax=[1.0, 0.0], Pivot=[0.5, 0.0]),
                     {"key": "tok_cfg_card_fit", "type": T_FITTER, "fields": {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}},
                     {"key": "tok_cfg_vlay", "type": T_VLAYOUT, "fields": {"PaddingTop": 8, "PaddingBottom": 8, "PaddingLeft": 8, "PaddingRight": 8, "Spacing": 6, "ForceExpandWidth": True, "ForceExpandHeight": False}},
                 ],
@@ -1388,17 +1384,15 @@ def build_manifest() -> dict:
         "children": [
             {
                 "slot": {"key": "tok_fig_off_pivot", "name": "FigureOffsetPivot", "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
-                "children": [
+            },
+            {
+                "slot": {"key": "tok_fig_cyl_slot", "name": "FigureCollider", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
+                "components": [
                     {
-                        "slot": {"key": "tok_fig_col_slot", "name": "FigureCollider", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]},
-                        "components": [
-                            {
-                                "key": "tok_fig_col",
-                                "type": T_BOX_COL,
-                                "initialFields": {"Size": [0.16, 0.28, 0.16], "Offset": [0.0, 0.14, 0.0], "Enabled": False},
-                                "fields": {"Type": "NoCollision", "CharacterCollider": False},
-                            },
-                        ],
+                        "key": "tok_fig_cyl_col",
+                        "type": T_CYL_COL,
+                        "initialFields": {"Height": 0.28, "Offset": [0.0, 0.14, 0.0], "Enabled": False},
+                        "fields": {"Radius": 0.10, "Type": "NoCollision", "CharacterCollider": False},
                     },
                 ],
             },
