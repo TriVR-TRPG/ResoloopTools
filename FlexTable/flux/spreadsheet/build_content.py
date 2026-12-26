@@ -98,11 +98,11 @@ def layout_item(child, **metrics):
     child["components"].append(layout_element(child["slot"]["key"] + "-element", **metrics))
     return child
 
-def overlap(key, children, layers):
-    # Only the content layers contribute to preferred size. Decorations keep their anchors.
-    for child in children:
-        if child["slot"]["key"] not in layers:
-            child["components"].append(comp(child["slot"]["key"] + "-ignore", "UIX.IgnoreLayout"))
+def overlay(key, children):
+    # The full-size parent preserves the children's anchors and excludes the whole group from sizing.
+    return anchored(key, "Overlay", FILL, [comp(key + "-ignore", "UIX.IgnoreLayout")], children)
+
+def overlap(key):
     return comp(key + "-layout", "UIX.OverlappingLayout", {
         "HorizontalAlign": "Left", "VerticalAlign": "Top", "ForceExpandWidth": True, "ForceExpandHeight": True,
     })
@@ -470,17 +470,18 @@ def toolbar():
 
 def table_body():
     # Overlap the two axes. Columns supply the preferred width, rows the preferred height.
-    data = anchored("data", "Data area", FILL, size_reader("data"), [
+    data = anchored("data", "Data area", FILL, [*size_reader("data"), overlap("data")], [
         anchored("columns", "Columns", FILL, [stack("columns", vertical=False)]),
         anchored("rows", "Rows", FILL, [stack("rows", vertical=True)]),
-        tile("col-caption", "Row totals heading", rect_fields(1, 1, 70, 41, (1, 1), (1, 1)),
-             "合計", HEADER, MUTED, 16),
-        tile("row-caption", "Column totals heading", rect_fields(-43, -41, -1, -1, (0, 0), (0, 0)),
-             "合計", HEADER, MUTED, 16),
-        structure_button("last-column", "Add column at end", rect_fields(-15, 48, 15, 78, (1, 1), (1, 1)), "columns"),
-        structure_button("last-row", "Add row at end", rect_fields(-97, -15, -67, 15, (0, 0), (0, 0)), "rows"),
+        overlay("data-overlay", [
+            tile("col-caption", "Row totals heading", rect_fields(1, 1, 70, 41, (1, 1), (1, 1)),
+                 "合計", HEADER, MUTED, 16),
+            tile("row-caption", "Column totals heading", rect_fields(-43, -41, -1, -1, (0, 0), (0, 0)),
+                 "合計", HEADER, MUTED, 16),
+            structure_button("last-column", "Add column at end", rect_fields(-15, 48, 15, 78, (1, 1), (1, 1)), "columns"),
+            structure_button("last-row", "Add row at end", rect_fields(-97, -15, -67, 15, (0, 0), (0, 0)), "rows"),
+        ]),
     ])
-    data["components"].append(overlap("data", data["children"], {"columns", "rows"}))
     drag = anchored("grid-pointer", "Settings drag surface", rect_fields(0, 0, 0, 4, (0, 0), (1, 1)), [
         comp("grid-pointer-ignore", "UIX.IgnoreLayout"),
         image("grid-pointer", [0, 0, 0, 0], True),
@@ -542,6 +543,7 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
          {"Size": [0, 0]}),
     comp("canvas-fit", "UIX.ContentSizeFitter", {"HorizontalFit": "PreferredSize", "VerticalFit": "PreferredSize"}),
     *size_reader("panel"),
+    overlap("canvas"),
     # Canvas dispatches a drop before the root Grabbable releases its grabber.
     # Clear the hit target while holding the table, but not while holding a cell value.
     comp("block-table-drop", "ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.Grabber>", {
@@ -549,6 +551,7 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
         "Target": "$member:canvas-component.BlockAllInteractions",
     }),
 ], [
+    # The backdrop fills the overlapping layout behind the panel, with no intrinsic size.
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
         anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")]),
         anchored("settings-surface", "Settings surface", rect_fields(8, 8, -8, -51, (0, 0), (1, 1)), [
@@ -556,20 +559,21 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
         ]),
     ]),
     panel(),
-    anchored("edit-frame", "Edit mode border", FILL, [
-        image("edit-frame", EDIT_OUTLINE, material="guide-material", sprite="edit-frame-sprite",
-              initial_enabled=False),
+    overlay("canvas-overlay", [
+        anchored("edit-frame", "Edit mode border", FILL, [
+            image("edit-frame", EDIT_OUTLINE, material="guide-material", sprite="edit-frame-sprite",
+                  initial_enabled=False),
+        ]),
+        marker("insert-guide", "", TEAL),
+        marker("resize-guide", "", BLUE),
+        anchored("resize-wash", "Resizing row or column", DYNAMIC,
+                 [image("resize-wash", [0.38, 0.64, 0.94, 0.14], material="guide-material",
+                        initial_enabled=False)], dynamic=True),
+        tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
+             sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
     ]),
-    marker("insert-guide", "", TEAL),
-    marker("resize-guide", "", BLUE),
-    anchored("resize-wash", "Resizing row or column", DYNAMIC,
-             [image("resize-wash", [0.38, 0.64, 0.94, 0.14], material="guide-material",
-                    initial_enabled=False)], dynamic=True),
-    tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
-         sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
-CANVAS["components"].append(overlap("canvas", CANVAS["children"], {"panel"}))
 CANVAS["slot"]["scale"] = [0.001] * 3
 CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
 CELL_TEMPLATE["components"] += [
