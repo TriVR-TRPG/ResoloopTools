@@ -39,6 +39,47 @@ function Invoke-ResoLoop([string[]]$Command) {
     $result.data
 }
 
+function Repair-CellInput($Cell) {
+    $face = @($Cell.children | Where-Object name -ceq 'Input')
+    $field = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField')
+    $editors = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.TextEditor')
+    $label = @(($face.children | Where-Object name -ceq 'Text').components |
+        Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')
+    $active = @($editors | Where-Object id -eq $field.members.Editor.targetId)
+    if ($face.Count -ne 1 -or $field.Count -ne 1 -or $label.Count -ne 1 -or
+        $active.Count -ne 1 -or $active.members.Text.targetId -ne $label.id) {
+        throw "Could not verify the input and editor for cell '$($Cell.id)'."
+    }
+    if ($active.members.FinishHandling.value -ne 'NullOnEmpty') {
+        $null = Invoke-ResoLoop @('component', 'set', $active.id, 'FinishHandling', 'NullOnEmpty')
+    }
+    # UIX.TextField.OnAttach adds an editor before the manifest binds our own.
+    # Only remove the unbound extra. CellInput and TextField share the bound editor.
+    if ($editors.Count -eq 2) {
+        $extra = $editors | Where-Object id -ne $active.id
+        $links = $extra.members.PSObject.Properties | Where-Object { $_.Value.targetId }
+        if (!$links -and !$extra.members.Text.targetId) {
+            $null = Invoke-ResoLoop @('component', 'remove', $extra.id, '--yes')
+        }
+    }
+    # Old instances have a second Grab source that bypasses TextField's null check.
+    $proxy = @($face.components | Where-Object {
+        $_.type -eq '[FrooxEngine]FrooxEngine.ValueFieldProxySource<string>' -and
+        $_.members.Field.targetId -eq $label.members.Content.id
+    })
+    if ($proxy.Count -eq 1) {
+        $binding = @($Cell.components | Where-Object {
+            $_.type -eq '[FrooxEngine]FrooxEngine.DynamicField<bool>' -and
+            $_.members.VariableName.value -ceq 'Table/ProxyEnabled' -and
+            $_.members.TargetField.targetId -eq $proxy.members.Enabled.id
+        })
+        if ($binding.Count -eq 1) {
+            $null = Invoke-ResoLoop @('component', 'remove', $binding.id, '--yes')
+            $null = Invoke-ResoLoop @('component', 'remove', $proxy.id, '--yes')
+        }
+    }
+}
+
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $env:PATH = (Join-Path $PSScriptRoot '.tools/bin') + [IO.Path]::PathSeparator + $previousPath
@@ -107,10 +148,28 @@ try {
     if (!$plan.valid) { throw 'The deployment plan is invalid.' }
     if (!$Apply) { return }
 
-    $null = Invoke-ResoLoop @('apply', $manifest, '--state', $state, '--brief')
+    $applyArgs = @('apply', $manifest, '--state', $state, '--brief')
+    $removals = @($plan.operations | Where-Object action -eq 'delete')
+    if ($plan.deletes -gt 0 -and $removals.Count -eq $plan.deletes -and !($removals | Where-Object {
+        $_.kind -ne 'component' -or $_.path -notin @(
+            "Root/$Name/Templates/Cell/@cell-template-binding-proxyenabled",
+            "Root/$Name/Templates/Cell/Input/@cell-template-input-face-proxy")
+    })) {
+        $applyArgs += '--prune', '--yes'
+    }
+    $null = Invoke-ResoLoop $applyArgs
     $repeat = Invoke-ResoLoop @('apply', $manifest, '--state', $state, '--brief')
     if ($repeat.slotsCreated -or $repeat.slotsUpdated -or $repeat.componentsAdded -or $repeat.componentsUpdated) {
         throw 'The content did not stabilize after apply.'
+    }
+
+    $template = Invoke-ResoLoop @('inspect', '$slot:cell-template', '--state', $state, '--depth', '2', '--members')
+    Repair-CellInput $template
+    $rows = Invoke-ResoLoop @('inspect', '$slot:rows', '--state', $state, '--depth', '5', '--members')
+    foreach ($row in $rows.children) {
+        foreach ($cell in ($row.children | Where-Object name -ceq 'Cells').children) {
+            Repair-CellInput $cell
+        }
     }
 
     # The cell template must have its input events before the table creates the first cells.

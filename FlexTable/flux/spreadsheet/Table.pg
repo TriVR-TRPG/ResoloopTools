@@ -11,6 +11,7 @@ in Stage: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
 in Mode: int mutable
+in PressedTotal: Slot
 in CsvOpen: bool mutable
 in NextColumn: int mutable
 in NextRow: int mutable
@@ -216,6 +217,17 @@ where {
     FireOnValueChange<int>(OnlyForUser=HostUser(),Value=Mode,OnChanged=impulse { Layout; Totals; });
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=CsvOpen,OnChanged=Layout);
 
+    // A visible total receives its own button presses instead of the grid's.
+    DynamicImpulseReceiver(Tag="Table/TotalPressed",OnTriggered=impulse {
+        Item = PressedTotal->GetParentSlot->GetParentSlot;
+        Parent = Item->GetParentSlot;
+        If(Condition=SettingsOn and (Parent == Rows or Parent == Columns),OnTrue=impulse {
+            WriteDynamicValueVariable<bool>(Item,"Table/Sum",false);
+            Layout;
+            Totals;
+        });
+    });
+
     switch DynamicImpulseReceiverWithValue<int2>(Tag="Table/StageCsv")
     | OnTriggered Request |> impulse {
         Size = Unpack_Int2(Request.Value);
@@ -299,6 +311,7 @@ where {
 
     // Saved instances already have children. Bootstrap only newly placed items.
     OnStart(OnlyHost=true,Trigger=impulse {
+        WriteDynamicObjectVariable<string>(CellTemplate,"Table/Text",NullString());
         SetSlotActiveSelf(Templates,false);
         SetSlotActiveSelf(Stage,false);
         If(Condition=ChildrenCount(Columns) == 0,OnTrue=impulse {

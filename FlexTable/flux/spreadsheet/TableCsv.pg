@@ -68,7 +68,7 @@ where {
             Key = GetTag(GetChild(StageColumns,Column));
             Cells = FindChildByName(Row,"Cells",false,false,1);
             Cell = FindChildByTag(Cells,Key,1);
-            WriteDynamicObjectVariable<string>(Cell,"Table/Text",CellValue,
+            WriteDynamicObjectVariable<string>(Cell,"Table/Text",if TokenLength <= 0 then NullString() else CellValue,
                 OnNotFound=impulse { FillFailed <- true; },OnFailed=impulse { FillFailed <- true; });
         });
         If(Condition=Apply == false and Line == FirstDataLine and Column < 3,OnTrue=impulse {

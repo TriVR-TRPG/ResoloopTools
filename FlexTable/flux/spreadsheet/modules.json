@@ -10,6 +10,18 @@
       "module": "TableLayout",
       "source": "TableLayout.pg",
       "bindings": {
+        "CellGrab": {
+          "mode": "source",
+          "target": "$slot:grab-cell"
+        },
+        "EmptyCell": {
+          "mode": "source",
+          "target": "$slot:empty-cell"
+        },
+        "TotalGrab": {
+          "mode": "source",
+          "target": "$slot:grab-total"
+        },
         "Canvas": {
           "mode": "source",
           "target": "$slot:canvas"
@@ -282,6 +294,10 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
+        "PressedTotal": {
+          "mode": "source",
+          "target": "$member:pressed-total.Reference"
+        },
         "Logic": {
           "mode": "source",
           "target": "$slot:logic"
