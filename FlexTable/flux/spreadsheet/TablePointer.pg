@@ -35,6 +35,8 @@ where {
     Right = Bounds.X;
     Bottom = Bounds.Y;
     store Dragging: bool;
+    store HeaderClick: bool;
+    store PressPoint: float2;
     store Resizing: bool;
     store DragAxis: int;
     store DragSlot: Slot;
@@ -88,7 +90,7 @@ where {
         else pack(TableRight,GuideY+1.5);
     WashMin = if IsColumn then pack(Cue.Z,-TableBottom) else pack(DataLeft,GuideY);
     WashMax = if IsColumn then pack(GuideX,-TopY) else pack(TableRight,-Cue.Z);
-    BadgeWidth = 124.0;
+    BadgeWidth = 148.0;
     BadgeX = if IsColumn then ValueMin<float>(TableRight-BadgeWidth,
         ValueMax<float>(DataLeft+4.0,if InsertVisible then GuideX-BadgeWidth*0.5 else GuideX-BadgeWidth-4.0))
         else FirstX+6.0;
@@ -193,6 +195,8 @@ where {
                     Resizing <- true;
                     SetResizeGuide;
                 },OnFalse=impulse { Dragging <- true; });
+                HeaderClick <- Dragging;
+                PressPoint <- pack(PointerX+0.0,PointerY+0.0);
             });
         });
     }
@@ -219,6 +223,9 @@ where {
                         ResizeLayout;
                     });
                 },OnFalse=impulse {
+                    // Returning a drag to its origin must not open the label editor.
+                    If(Condition=Distance_Float2(PressPoint,pack(PointerX+0.0,PointerY+0.0)) > 7.0,
+                        OnTrue=impulse { HeaderClick <- false; });
                     Scan;
                     DropIndex <- Gap;
                     If(Condition=Gap != OriginIndex and Gap != OriginIndex+1,OnTrue=impulse {
@@ -235,11 +242,14 @@ where {
         });
     }
     | Released |> impulse {
-        If(Condition=SettingsOn and Dragging and DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
+        If(Condition=SettingsOn and Dragging,OnTrue=impulse {
             CurrentList = if DragAxis == 1 then Columns else Rows;
             If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
-                Request <- pack(3,DragAxis+0,OriginIndex+0,DropIndex+0);
-                Send;
+                If(Condition=DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
+                    Request <- pack(3,DragAxis+0,OriginIndex+0,DropIndex+0);
+                    Send;
+                },OnFalse=If(Condition=HeaderClick,OnTrue=DynamicImpulseTriggerWithValue<int2>(
+                    "Table/SelectLabel",Logic,true,pack(DragAxis+0,OriginIndex+0))));
             });
         });
         Dragging <- false;

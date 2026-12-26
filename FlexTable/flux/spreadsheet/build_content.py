@@ -249,6 +249,8 @@ def axis_template(axis):
                  else rect_fields(1, 1, 70, -1, (1, 0), (1, 1)))
     add_shape = add_shape if col else {**add_shape, "AnchorMin": [0, 1], "AnchorMax": [0, 1]}
     header = tile(key + "-header", "Header", header_shape, "", size=20 if col else 18, mutable=True)
+    header["children"][0]["components"][-1]["fields"].update(
+        HorizontalAutoSize=True, VerticalAutoSize=True, AutoSizeMin=6, AutoSizeMax=20 if col else 18)
     total = tile(key + "-total", "Total", sum_shape, "", GREEN, TEAL, mutable=True)
     setup = anchored(key + "-setup", "Setup tools", FILL, children=[
         tile(key + "-resize", "Resize handle", grip_shape, "↔" if col else "↕", BLUE_BG, BLUE, 16 if col else 13),
@@ -382,10 +384,18 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     tile("drag-caption", "Drag target", DYNAMIC, "", TEAL, PANEL, 16, dynamic=True, mutable=True,
          sprite="control-round", material="guide-material", enabled=False, driven_bg=True, driven_fg=True),
     anchored("footer", "Settings footer", DYNAMIC, children=[
-        label("footer-help", "削除は × をダブルクリック", MUTED, 16,
+        label("footer-help", "見出しを押してラベル編集\n削除は × をダブルクリック", MUTED, 14,
               rect_fields(12, 0, -162, 0, (0, 0), (1, 1)), "Left"),
         tile("csv-open", "Toggle CSV", rect_fields(-150, 3, -12, -3, (1, 0), (1, 1)),
              "CSV取り込み", control=True, sprite="control-round"),
+        anchored("label-bar", "Edit label", FILL, children=[
+            label("label-target", "", TEAL, 14, rect_fields(8, 0, 92, 0, (0, 0), (0, 1)), mutable=True),
+            input_tile("label-value", "Label", rect_fields(96, 3, -144, -3, (0, 0), (1, 1)), "", 18, "Left"),
+            tile("label-save", "Save label", rect_fields(-138, 3, -78, -3, (1, 0), (1, 1)),
+                 "保存", GREEN, TEAL, 17, control=True, sprite="control-round"),
+            tile("label-cancel", "Cancel label", rect_fields(-72, 3, -12, -3, (1, 0), (1, 1)),
+                 "取消", size=17, control=True, sprite="control-round"),
+        ]),
     ], dynamic=True),
     anchored("csv", "CSV import", DYNAMIC, [image("csv", HEADER)], [
         input_tile("csv-value", "CSV text", rect_fields(12, 90, -12, -44, (0, 0), (1, 1)),
@@ -511,6 +521,9 @@ def main():
                           node("next-row-state", "Next row ID", [
                               comp("next-row", "ValueField<int>", initial={"Value": 1}),
                           ]),
+                          node("label-state", "Selected header", [
+                              comp("label-selection", "ReferenceField<[FrooxEngine]FrooxEngine.Slot>"),
+                          ]),
                           node("preview-state", "Pointer preview", [
                               comp("preview", "ValueField<float4>", initial={"Value": [0, 0, 0, 0]}),
                               comp("preview-text", "ValueField<string>", initial={"Value": ""}),
@@ -588,6 +601,10 @@ def main():
         "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
         "EditButton": "$component:edit-button", "SettingsButton": "$component:setup-button",
         "CsvButton": "$component:csv-open-button",
+        "FooterHelp": "$slot:footer-help", "CsvToggle": "$slot:csv-open", "LabelBar": "$slot:label-bar",
+        "LabelSelection": "$member:label-selection.Reference",
+        "LabelTarget": "$member:label-target-text.Content", "LabelInput": "$member:label-value-label-text.Content",
+        "LabelSave": "$component:label-save-button", "LabelCancel": "$component:label-cancel-button",
         "EditHover": "$member:edit-button.IsHovering", "EditPressed": "$member:edit-button.IsPressed",
         "SettingsHover": "$member:setup-button.IsHovering", "SettingsPressed": "$member:setup-button.IsPressed",
     }

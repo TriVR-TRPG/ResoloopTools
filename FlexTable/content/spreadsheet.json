@@ -419,6 +419,19 @@
         },
         {
           "slot": {
+            "key": "label-state",
+            "name": "Selected header"
+          },
+          "components": [
+            {
+              "key": "label-selection",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "preview-state",
             "name": "Pointer preview"
           },
@@ -2942,7 +2955,7 @@
                   "key": "footer-help-text",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                   "fields": {
-                    "Size": 16,
+                    "Size": 14,
                     "Color": [
                       0.66,
                       0.77,
@@ -2953,7 +2966,7 @@
                     "VerticalAlign": "Middle",
                     "InteractionTarget": false,
                     "ParseRichText": false,
-                    "Content": "削除は × をダブルクリック"
+                    "Content": "見出しを押してラベル編集\n削除は × をダブルクリック"
                   }
                 }
               ],
@@ -3124,6 +3137,699 @@
                     }
                   ],
                   "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "label-bar",
+                "name": "Edit label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "label-bar-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "label-target",
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "label-target-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          0,
+                          1
+                        ],
+                        "OffsetMin": [
+                          8,
+                          0
+                        ],
+                        "OffsetMax": [
+                          92,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "label-target-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 14,
+                        "Color": [
+                          0.6,
+                          0.94,
+                          0.83,
+                          1
+                        ],
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "InteractionTarget": false,
+                        "ParseRichText": false
+                      },
+                      "initialFields": {
+                        "Content": ""
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "label-value",
+                    "name": "Label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "label-value-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          96,
+                          3
+                        ],
+                        "OffsetMax": [
+                          -144,
+                          -3
+                        ]
+                      }
+                    },
+                    {
+                      "key": "label-value-binding-text",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/Text",
+                        "TargetField": "$member:label-value-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "label-value-input-face",
+                        "name": "Input",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "label-value-input-face-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "label-value-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "InteractionTarget": true
+                          },
+                          "initialFields": {
+                            "Tint": [
+                              0.072,
+                              0.115,
+                              0.14,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "label-value-input-face-button",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                          "fields": {
+                            "ColorDrivers": [
+                              {
+                                "ColorDrive": "$member:label-value-image.Tint",
+                                "TintColorMode": "Explicit",
+                                "NormalColor": [
+                                  0.072,
+                                  0.115,
+                                  0.14,
+                                  1
+                                ],
+                                "HighlightColor": [
+                                  0.16,
+                                  0.3,
+                                  0.31,
+                                  1
+                                ],
+                                "PressColor": [
+                                  0.16,
+                                  0.39,
+                                  0.35,
+                                  1
+                                ],
+                                "DisabledColor": [
+                                  0.072,
+                                  0.115,
+                                  0.14,
+                                  1
+                                ]
+                              }
+                            ],
+                            "ClearFocusOnPress": false
+                          }
+                        },
+                        {
+                          "key": "label-value-input-face-editor",
+                          "type": "[FrooxEngine]FrooxEngine.TextEditor",
+                          "fields": {
+                            "Text": "$component:label-value-label-text"
+                          }
+                        },
+                        {
+                          "key": "label-value-input-face-input",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.TextField",
+                          "fields": {
+                            "Editor": "$component:label-value-input-face-editor",
+                            "__text": "$component:label-value-label-text"
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "label-value-label",
+                            "name": "Text",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "label-value-label-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  7,
+                                  2
+                                ],
+                                "OffsetMax": [
+                                  -7,
+                                  -2
+                                ]
+                              }
+                            },
+                            {
+                              "key": "label-value-label-text",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                              "fields": {
+                                "Size": 18,
+                                "Color": [
+                                  0.91,
+                                  0.96,
+                                  0.96,
+                                  1
+                                ],
+                                "HorizontalAlign": "Left",
+                                "VerticalAlign": "Middle",
+                                "InteractionTarget": false,
+                                "ParseRichText": false
+                              },
+                              "initialFields": {
+                                "Content": ""
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "label-save",
+                    "name": "Save label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "label-save-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          1,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          -138,
+                          3
+                        ],
+                        "OffsetMax": [
+                          -78,
+                          -3
+                        ]
+                      }
+                    },
+                    {
+                      "key": "label-save-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true,
+                        "Sprite": "$component:control-round",
+                        "PreserveAspect": false,
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0.09,
+                          0.25,
+                          0.23,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "label-save-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:label-save-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.09,
+                              0.25,
+                              0.23,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.09,
+                              0.25,
+                              0.23,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "label-save-label",
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "label-save-label-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "label-save-label-text",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 17,
+                            "Color": [
+                              0.6,
+                              0.94,
+                              0.83,
+                              1
+                            ],
+                            "HorizontalAlign": "Center",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "ParseRichText": false,
+                            "Content": "保存"
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "label-cancel",
+                    "name": "Cancel label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "label-cancel-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          1,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          -72,
+                          3
+                        ],
+                        "OffsetMax": [
+                          -12,
+                          -3
+                        ]
+                      }
+                    },
+                    {
+                      "key": "label-cancel-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true,
+                        "Sprite": "$component:control-round",
+                        "PreserveAspect": false,
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0.151,
+                          0.194,
+                          0.217,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "label-cancel-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:label-cancel-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "label-cancel-label",
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "label-cancel-label-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "label-cancel-label-text",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 17,
+                            "Color": [
+                              0.91,
+                              0.96,
+                              0.96,
+                              1
+                            ],
+                            "HorizontalAlign": "Center",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "ParseRichText": false,
+                            "Content": "取消"
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
                 }
               ]
             }
@@ -4199,7 +4905,11 @@
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false
+                        "ParseRichText": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6,
+                        "AutoSizeMax": 20
                       },
                       "initialFields": {
                         "Content": ""
@@ -5059,7 +5769,11 @@
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
-                        "ParseRichText": false
+                        "ParseRichText": false,
+                        "HorizontalAutoSize": true,
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 6,
+                        "AutoSizeMax": 18
                       },
                       "initialFields": {
                         "Content": ""

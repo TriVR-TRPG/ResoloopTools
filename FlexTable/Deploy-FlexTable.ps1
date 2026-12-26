@@ -39,8 +39,8 @@ function Invoke-ResoLoop([string[]]$Command) {
     $result.data
 }
 
-function Repair-CellInput($Cell) {
-    $face = @($Cell.children | Where-Object name -ceq 'Input')
+function Repair-TextInput($Tile, [switch]$Cell) {
+    $face = @($Tile.children | Where-Object name -ceq 'Input')
     $field = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField')
     $editors = @($face.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.TextEditor')
     $label = @(($face.children | Where-Object name -ceq 'Text').components |
@@ -48,10 +48,7 @@ function Repair-CellInput($Cell) {
     $active = @($editors | Where-Object id -eq $field.members.Editor.targetId)
     if ($face.Count -ne 1 -or $field.Count -ne 1 -or $label.Count -ne 1 -or
         $active.Count -ne 1 -or $active.members.Text.targetId -ne $label.id) {
-        throw "Could not verify the input and editor for cell '$($Cell.id)'."
-    }
-    if ($active.members.FinishHandling.value -ne 'NullOnEmpty') {
-        $null = Invoke-ResoLoop @('component', 'set', $active.id, 'FinishHandling', 'NullOnEmpty')
+        throw "Could not verify the input and editor for '$($Tile.id)'."
     }
     # UIX.TextField.OnAttach adds an editor before the manifest binds our own.
     # Only remove the unbound extra. CellInput and TextField share the bound editor.
@@ -62,13 +59,17 @@ function Repair-CellInput($Cell) {
             $null = Invoke-ResoLoop @('component', 'remove', $extra.id, '--yes')
         }
     }
+    if (!$Cell) { return }
+    if ($active.members.FinishHandling.value -ne 'NullOnEmpty') {
+        $null = Invoke-ResoLoop @('component', 'set', $active.id, 'FinishHandling', 'NullOnEmpty')
+    }
     # Old instances have a second Grab source that bypasses TextField's null check.
     $proxy = @($face.components | Where-Object {
         $_.type -eq '[FrooxEngine]FrooxEngine.ValueFieldProxySource<string>' -and
         $_.members.Field.targetId -eq $label.members.Content.id
     })
     if ($proxy.Count -eq 1) {
-        $binding = @($Cell.components | Where-Object {
+        $binding = @($Tile.components | Where-Object {
             $_.type -eq '[FrooxEngine]FrooxEngine.DynamicField<bool>' -and
             $_.members.VariableName.value -ceq 'Table/ProxyEnabled' -and
             $_.members.TargetField.targetId -eq $proxy.members.Enabled.id
@@ -167,12 +168,14 @@ try {
         throw 'The content did not stabilize after apply.'
     }
 
+    $labelInput = Invoke-ResoLoop @('inspect', '$slot:label-value', '--state', $state, '--depth', '2', '--members')
+    Repair-TextInput $labelInput
     $template = Invoke-ResoLoop @('inspect', '$slot:cell-template', '--state', $state, '--depth', '2', '--members')
-    Repair-CellInput $template
+    Repair-TextInput $template -Cell
     $rows = Invoke-ResoLoop @('inspect', '$slot:rows', '--state', $state, '--depth', '5', '--members')
     foreach ($row in $rows.children) {
         foreach ($cell in ($row.children | Where-Object name -ceq 'Cells').children) {
-            Repair-CellInput $cell
+            Repair-TextInput $cell -Cell
         }
     }
 

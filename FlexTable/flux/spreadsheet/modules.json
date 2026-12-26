@@ -374,6 +374,38 @@
           "mode": "source",
           "target": "$component:csv-open-button"
         },
+        "FooterHelp": {
+          "mode": "source",
+          "target": "$slot:footer-help"
+        },
+        "CsvToggle": {
+          "mode": "source",
+          "target": "$slot:csv-open"
+        },
+        "LabelBar": {
+          "mode": "source",
+          "target": "$slot:label-bar"
+        },
+        "LabelSelection": {
+          "mode": "source",
+          "target": "$member:label-selection.Reference"
+        },
+        "LabelTarget": {
+          "mode": "source",
+          "target": "$member:label-target-text.Content"
+        },
+        "LabelInput": {
+          "mode": "source",
+          "target": "$member:label-value-label-text.Content"
+        },
+        "LabelSave": {
+          "mode": "source",
+          "target": "$component:label-save-button"
+        },
+        "LabelCancel": {
+          "mode": "source",
+          "target": "$component:label-cancel-button"
+        },
         "EditHover": {
           "mode": "source",
           "target": "$member:edit-button.IsHovering"
