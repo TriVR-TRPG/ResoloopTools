@@ -517,6 +517,16 @@
             "Target": "$member:canvas-component.Size",
             "WriteBack": false
           }
+        },
+        {
+          "key": "block-table-drop",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.Grabber>",
+          "fields": {
+            "TargetReference": "$member:grab._grabber",
+            "Reference": null,
+            "Invert": true,
+            "Target": "$member:canvas-component.BlockAllInteractions"
+          }
         }
       ],
       "children": [

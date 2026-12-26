@@ -322,6 +322,12 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
         "Target": "$member:canvas-component.Size",
         "WriteBack": False,
     }),
+    # Canvas dispatches a drop before the root Grabbable releases its grabber.
+    # Clear the hit target while holding the table, but not while holding a cell value.
+    comp("block-table-drop", "ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.Grabber>", {
+        "TargetReference": "$member:grab._grabber", "Reference": None, "Invert": True,
+        "Target": "$member:canvas-component.BlockAllInteractions",
+    }),
 ], [
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
         anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")]),
