@@ -65,7 +65,11 @@ def anchored(key, name, shape, components=(), children=(), dynamic=False):
     if dynamic:
         bindings += [dynamic_field(key, "float2", field, key + "-rect." + field)
                      for field in ("OffsetMin", "OffsetMax")]
-    return node(key, name, [rect(key, shape, dynamic), *bindings], children)
+    # Canvas positions the panel. Its UIX children and templates use only rects for layout.
+    transform = {} if key == "canvas" else {
+        "position": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1],
+    }
+    return node(key, name, [rect(key, shape, dynamic), *bindings], children, **transform)
 
 FILL = rect_fields(0, 0, 0, 0, (0, 0), (1, 1))
 DYNAMIC = rect_fields(0, -10, 10, 0)

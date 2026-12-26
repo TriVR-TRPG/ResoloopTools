@@ -147,7 +147,11 @@ where {
     local AxisItem: Slot;
     local Surface: Slot;
     local Blank: Slot;
+    // DuplicateSlot preserves world space across parents. Restore local identity
+    // on each cloned UIX root, including existing and inactive copies. The defaults
+    // of SetLocalTransform are zero position, identity rotation and unit scale.
     RefreshAxis = impulse {
+        SetLocalTransform(Instance=AxisItem);
         SetSlotActiveSelf(FindChildByName(AxisItem,"Setup tools",false,false,1),Setup);
         Enabled = ReadDynamicValueVariable<bool>(AxisItem,"Table/Sum").Value;
         Total = FindChildByName(AxisItem,"Total",false,false,1);
@@ -159,7 +163,10 @@ where {
             Surface <- Copy.Duplicate;
         });
         // Leave the Σ placeholder to the table's settings button.
-        If(Condition=IsNull<Slot>(Surface) == false,OnTrue=SetSlotActiveSelf(Surface,Enabled));
+        If(Condition=IsNull<Slot>(Surface) == false,OnTrue=impulse {
+            SetLocalTransform(Instance=Surface);
+            SetSlotActiveSelf(Surface,Enabled);
+        });
     };
     RefreshControls = impulse {
         switch For(Count=ChildrenCount(Columns))
@@ -176,6 +183,7 @@ where {
             switch For(Count=ChildrenCount(Cells))
             | LoopIteration CellIndex |> impulse {
                 Cell = GetChild(Cells,CellIndex.Iteration);
+                SetLocalTransform(Instance=Cell);
                 WriteDynamicValueVariable<bool>(Cell,"Table/FieldEnabled",Edit);
                 Tag = ConcatenateString(GetTag(Row),ConcatenateString("_",GetTag(Cell)));
                 Binding = ConcatenateString("Table/CellText_",Tag);
@@ -193,7 +201,10 @@ where {
                     Blank <- Copy.Duplicate;
                     SetSlotOrderOffset(Blank,Cast_int_To_long(1));
                 });
-                If(Condition=IsNull<Slot>(Blank) == false,OnTrue=SetSlotActiveSelf(Blank,Edit == false and HasValue == false));
+                If(Condition=IsNull<Slot>(Blank) == false,OnTrue=impulse {
+                    SetLocalTransform(Instance=Blank);
+                    SetSlotActiveSelf(Blank,Edit == false and HasValue == false);
+                });
                 Surface <- FindChildByName(Cell,"Grab cell",false,false,1);
                 If(Condition=Edit == false and HasValue and IsNull<Slot>(Surface),OnTrue=impulse {
                     Copy = DuplicateSlot(CellGrab,Cell);
@@ -202,6 +213,7 @@ where {
                     SetSlotOrderOffset(Surface,Cast_int_To_long(1));
                 });
                 If(Condition=IsNull<Slot>(Surface) == false,OnTrue=impulse {
+                    SetLocalTransform(Instance=Surface);
                     SetSlotActiveSelf(Surface,Edit == false and HasValue);
                     If(Condition=Edit == false and HasValue,OnTrue=WriteDynamicObjectVariable<string>(Surface,"Grab/Binding",Binding));
                 });

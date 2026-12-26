@@ -523,7 +523,23 @@
         {
           "slot": {
             "key": "backdrop",
-            "name": "Backdrop"
+            "name": "Backdrop",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -570,7 +586,23 @@
             {
               "slot": {
                 "key": "rear",
-                "name": "Rear cover"
+                "name": "Rear cover",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -618,7 +650,23 @@
             {
               "slot": {
                 "key": "settings-surface",
-                "name": "Settings surface"
+                "name": "Settings surface",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -667,7 +715,23 @@
         {
           "slot": {
             "key": "title",
-            "name": "Title"
+            "name": "Title",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -753,7 +817,23 @@
             {
               "slot": {
                 "key": "title-input-face",
-                "name": "Input"
+                "name": "Input",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -855,7 +935,23 @@
                 {
                   "slot": {
                     "key": "title-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -910,7 +1006,23 @@
         {
           "slot": {
             "key": "edit",
-            "name": "Edit"
+            "name": "Edit",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -970,7 +1082,23 @@
             {
               "slot": {
                 "key": "edit-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1023,7 +1151,23 @@
         {
           "slot": {
             "key": "setup",
-            "name": "Settings"
+            "name": "Settings",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1083,7 +1227,23 @@
             {
               "slot": {
                 "key": "setup-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1136,7 +1296,23 @@
         {
           "slot": {
             "key": "columns",
-            "name": "Columns"
+            "name": "Columns",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1167,7 +1343,23 @@
         {
           "slot": {
             "key": "rows",
-            "name": "Rows"
+            "name": "Rows",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1198,7 +1390,23 @@
         {
           "slot": {
             "key": "col-caption",
-            "name": "Row totals heading"
+            "name": "Row totals heading",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1275,7 +1483,23 @@
             {
               "slot": {
                 "key": "col-caption-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1326,7 +1550,23 @@
         {
           "slot": {
             "key": "row-caption",
-            "name": "Column totals heading"
+            "name": "Column totals heading",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1403,7 +1643,23 @@
             {
               "slot": {
                 "key": "row-caption-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1454,7 +1710,23 @@
         {
           "slot": {
             "key": "last-column",
-            "name": "Add column at end"
+            "name": "Add column at end",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1533,7 +1805,23 @@
             {
               "slot": {
                 "key": "last-column-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1584,7 +1872,23 @@
         {
           "slot": {
             "key": "last-row",
-            "name": "Add row at end"
+            "name": "Add row at end",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1663,7 +1967,23 @@
             {
               "slot": {
                 "key": "last-row-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1714,7 +2034,23 @@
         {
           "slot": {
             "key": "grid-pointer",
-            "name": "Settings drag surface"
+            "name": "Settings drag surface",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1805,7 +2141,23 @@
         {
           "slot": {
             "key": "edit-frame",
-            "name": "Edit mode border"
+            "name": "Edit mode border",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1856,7 +2208,23 @@
         {
           "slot": {
             "key": "insert-guide",
-            "name": "Insertion guide"
+            "name": "Insertion guide",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -1937,7 +2305,23 @@
             {
               "slot": {
                 "key": "insert-guide-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1990,7 +2374,23 @@
         {
           "slot": {
             "key": "resize-guide",
-            "name": "Resize guide"
+            "name": "Resize guide",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -2071,7 +2471,23 @@
             {
               "slot": {
                 "key": "resize-guide-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2124,7 +2540,23 @@
         {
           "slot": {
             "key": "resize-wash",
-            "name": "Resizing row or column"
+            "name": "Resizing row or column",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -2206,7 +2638,23 @@
         {
           "slot": {
             "key": "drag-caption",
-            "name": "Drag target"
+            "name": "Drag target",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -2290,7 +2738,23 @@
             {
               "slot": {
                 "key": "drag-caption-label",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2343,7 +2807,23 @@
         {
           "slot": {
             "key": "footer",
-            "name": "Settings footer"
+            "name": "Settings footer",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -2407,7 +2887,23 @@
             {
               "slot": {
                 "key": "footer-help",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2456,7 +2952,23 @@
             {
               "slot": {
                 "key": "csv-open",
-                "name": "Toggle CSV"
+                "name": "Toggle CSV",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2541,7 +3053,23 @@
                 {
                   "slot": {
                     "key": "csv-open-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2594,7 +3122,23 @@
         {
           "slot": {
             "key": "csv",
-            "name": "CSV import"
+            "name": "CSV import",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -2671,7 +3215,23 @@
             {
               "slot": {
                 "key": "csv-value",
-                "name": "CSV text"
+                "name": "CSV text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2721,7 +3281,23 @@
                 {
                   "slot": {
                     "key": "csv-value-input-face",
-                    "name": "Input"
+                    "name": "Input",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2825,7 +3401,23 @@
                     {
                       "slot": {
                         "key": "csv-value-label",
-                        "name": "Text"
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -2880,7 +3472,23 @@
             {
               "slot": {
                 "key": "csv-preview",
-                "name": "Preview"
+                "name": "Preview",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2931,7 +3539,23 @@
             {
               "slot": {
                 "key": "csv-header",
-                "name": "Ignore CSV header row"
+                "name": "Ignore CSV header row",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3013,7 +3637,23 @@
                 {
                   "slot": {
                     "key": "csv-header-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3066,7 +3706,23 @@
             {
               "slot": {
                 "key": "csv-apply",
-                "name": "Apply CSV"
+                "name": "Apply CSV",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3148,7 +3804,23 @@
                 {
                   "slot": {
                     "key": "csv-apply-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3201,7 +3873,23 @@
             {
               "slot": {
                 "key": "csv-status",
-                "name": "Text"
+                "name": "Text",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3263,7 +3951,23 @@
         {
           "slot": {
             "key": "column-template",
-            "name": "Column"
+            "name": "Column",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -3371,7 +4075,23 @@
             {
               "slot": {
                 "key": "column-template-header",
-                "name": "Header"
+                "name": "Header",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3414,7 +4134,23 @@
                 {
                   "slot": {
                     "key": "column-template-header-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3467,7 +4203,23 @@
             {
               "slot": {
                 "key": "column-template-total",
-                "name": "Total"
+                "name": "Total",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3510,7 +4262,23 @@
                 {
                   "slot": {
                     "key": "column-template-total-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3563,7 +4331,23 @@
             {
               "slot": {
                 "key": "column-template-setup",
-                "name": "Setup tools"
+                "name": "Setup tools",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3593,7 +4377,23 @@
                 {
                   "slot": {
                     "key": "column-template-resize",
-                    "name": "Resize handle"
+                    "name": "Resize handle",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3636,7 +4436,23 @@
                     {
                       "slot": {
                         "key": "column-template-resize-label",
-                        "name": "Text"
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -3687,7 +4503,23 @@
                 {
                   "slot": {
                     "key": "column-template-insert",
-                    "name": "Insert before"
+                    "name": "Insert before",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3732,7 +4564,23 @@
                     {
                       "slot": {
                         "key": "column-template-insert-label",
-                        "name": "Text"
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -3783,7 +4631,23 @@
                 {
                   "slot": {
                     "key": "column-template-delete",
-                    "name": "Delete"
+                    "name": "Delete",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3829,7 +4693,23 @@
                     {
                       "slot": {
                         "key": "column-template-delete-label",
-                        "name": "Text"
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -3884,7 +4764,23 @@
         {
           "slot": {
             "key": "row-template",
-            "name": "Row"
+            "name": "Row",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -3992,7 +4888,23 @@
             {
               "slot": {
                 "key": "row-template-cells",
-                "name": "Cells"
+                "name": "Cells",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4023,7 +4935,23 @@
             {
               "slot": {
                 "key": "row-template-header",
-                "name": "Header"
+                "name": "Header",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4066,7 +4994,23 @@
                 {
                   "slot": {
                     "key": "row-template-header-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4119,7 +5063,23 @@
             {
               "slot": {
                 "key": "row-template-total",
-                "name": "Total"
+                "name": "Total",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4162,7 +5122,23 @@
                 {
                   "slot": {
                     "key": "row-template-total-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4215,7 +5191,23 @@
             {
               "slot": {
                 "key": "row-template-setup",
-                "name": "Setup tools"
+                "name": "Setup tools",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4245,7 +5237,23 @@
                 {
                   "slot": {
                     "key": "row-template-resize",
-                    "name": "Resize handle"
+                    "name": "Resize handle",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4288,7 +5296,23 @@
                     {
                       "slot": {
                         "key": "row-template-resize-label",
-                        "name": "Text"
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -4339,7 +5363,23 @@
                 {
                   "slot": {
                     "key": "row-template-insert",
-                    "name": "Insert before"
+                    "name": "Insert before",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4384,7 +5424,23 @@
                     {
                       "slot": {
                         "key": "row-template-insert-label",
-                        "name": "Text"
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -4435,7 +5491,23 @@
                 {
                   "slot": {
                     "key": "row-template-delete",
-                    "name": "Delete"
+                    "name": "Delete",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4481,7 +5553,23 @@
                     {
                       "slot": {
                         "key": "row-template-delete-label",
-                        "name": "Text"
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -4536,7 +5624,23 @@
         {
           "slot": {
             "key": "cell-template",
-            "name": "Cell"
+            "name": "Cell",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -4674,7 +5778,23 @@
             {
               "slot": {
                 "key": "cell-template-input-face",
-                "name": "Input"
+                "name": "Input",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4804,7 +5924,23 @@
                 {
                   "slot": {
                     "key": "cell-template-input-face-edit-hover",
-                    "name": "Edit hover"
+                    "name": "Edit hover",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4851,7 +5987,23 @@
                 {
                   "slot": {
                     "key": "cell-template-label",
-                    "name": "Text"
+                    "name": "Text",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4956,7 +6108,23 @@
         {
           "slot": {
             "key": "grab-cell",
-            "name": "Grab cell"
+            "name": "Grab cell",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -5072,7 +6240,23 @@
         {
           "slot": {
             "key": "empty-cell",
-            "name": "Empty cell"
+            "name": "Empty cell",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -5155,7 +6339,23 @@
         {
           "slot": {
             "key": "grab-total",
-            "name": "Grab total"
+            "name": "Grab total",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
