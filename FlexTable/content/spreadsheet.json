@@ -238,7 +238,7 @@
               "key": "edit-icon-texture",
               "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
               "fields": {
-                "URL": "resdb:///8e79ad496c6cb57feb25c60ae879116b3e4da6609793b52d853bb6f1ffe3ad09.png"
+                "URL": "resdb:///f7f679cc164a915222876ac6f192a1ac1373c20bd77e036699701d35c82df203.png"
               }
             },
             {
@@ -261,7 +261,7 @@
               "key": "setup-icon-texture",
               "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
               "fields": {
-                "URL": "resdb:///1a1b0f28fc4c93385548555f11f02c34be02a417e9ad438aee8b3b5008bbb242.png"
+                "URL": "resdb:///88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp"
               }
             },
             {
@@ -284,7 +284,7 @@
               "key": "grabbable-icon-texture",
               "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
               "fields": {
-                "URL": "resdb:///89b6a2a5199c551358f356efa64bd3063a3c555d8f711e9fdec9e2459103896b.png"
+                "URL": "resdb:///8b1484c4b51318ce2e870ecf849be0eb8858386c9b6ba99d53ffa4a6250cbe8d.png"
               }
             },
             {
@@ -1464,207 +1464,6 @@
                   "children": [
                     {
                       "slot": {
-                        "key": "edit",
-                        "name": "Edit",
-                        "position": [
-                          0,
-                          0,
-                          0
-                        ],
-                        "rotation": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ],
-                        "scale": [
-                          1,
-                          1,
-                          1
-                        ]
-                      },
-                      "components": [
-                        {
-                          "key": "edit-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
-                        },
-                        {
-                          "key": "edit-image",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                          "fields": {
-                            "InteractionTarget": true,
-                            "Sprite": "$component:control-round",
-                            "PreserveAspect": false,
-                            "NineSliceSizing": "FixedSize"
-                          },
-                          "initialFields": {
-                            "Tint": [
-                              0.23,
-                              0.31,
-                              0.35,
-                              1
-                            ]
-                          }
-                        },
-                        {
-                          "key": "edit-button",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-                          "fields": {
-                            "ColorDrivers": [
-                              {
-                                "ColorDrive": "$member:edit-image.Tint",
-                                "TintColorMode": "Explicit",
-                                "NormalColor": [
-                                  0.84,
-                                  0.84,
-                                  0.84,
-                                  1
-                                ],
-                                "HighlightColor": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "PressColor": [
-                                  0.65,
-                                  0.65,
-                                  0.65,
-                                  1
-                                ],
-                                "DisabledColor": [
-                                  0.151,
-                                  0.194,
-                                  0.217,
-                                  1
-                                ]
-                              }
-                            ],
-                            "ClearFocusOnPress": true,
-                            "SendSlotEvents": true
-                          }
-                        },
-                        {
-                          "key": "edit-base-color",
-                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                          "fields": {
-                            "TargetField": "$member:edit-button.BaseColor",
-                            "FalseValue": [
-                              0.23,
-                              0.31,
-                              0.35,
-                              1
-                            ],
-                            "TrueValue": [
-                              0.1,
-                              0.56,
-                              0.4,
-                              1
-                            ]
-                          }
-                        },
-                        {
-                          "key": "edit-state",
-                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                          "fields": {
-                            "Source": "$member:edit-mode.Value",
-                            "Target": "$member:edit-base-color.State",
-                            "WriteBack": false
-                          }
-                        },
-                        {
-                          "key": "edit-mode-toggle",
-                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
-                          "fields": {
-                            "TargetValue": "$member:edit-mode.Value"
-                          }
-                        }
-                      ],
-                      "children": [
-                        {
-                          "slot": {
-                            "key": "edit-icon",
-                            "name": "Icon",
-                            "position": [
-                              0,
-                              0,
-                              0
-                            ],
-                            "rotation": [
-                              0,
-                              0,
-                              0,
-                              1
-                            ],
-                            "scale": [
-                              1,
-                              1,
-                              1
-                            ]
-                          },
-                          "components": [
-                            {
-                              "key": "edit-icon-rect",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                              "fields": {
-                                "AnchorMin": [
-                                  0,
-                                  0
-                                ],
-                                "AnchorMax": [
-                                  1,
-                                  1
-                                ],
-                                "OffsetMin": [
-                                  6,
-                                  6
-                                ],
-                                "OffsetMax": [
-                                  -6,
-                                  -6
-                                ]
-                              }
-                            },
-                            {
-                              "key": "edit-icon-image",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                              "fields": {
-                                "InteractionTarget": false,
-                                "Tint": [
-                                  0.91,
-                                  0.96,
-                                  0.96,
-                                  1
-                                ],
-                                "Sprite": "$component:edit-sprite",
-                                "PreserveAspect": true
-                              }
-                            }
-                          ],
-                          "children": []
-                        }
-                      ]
-                    },
-                    {
-                      "slot": {
                         "key": "grabbable",
                         "name": "Grabbable",
                         "position": [
@@ -2258,6 +2057,207 @@
                                   1
                                 ],
                                 "Sprite": "$component:setup-sprite",
+                                "PreserveAspect": true
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {
+                        "key": "edit",
+                        "name": "Edit",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "edit-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "edit-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "InteractionTarget": true,
+                            "Sprite": "$component:control-round",
+                            "PreserveAspect": false,
+                            "NineSliceSizing": "FixedSize"
+                          },
+                          "initialFields": {
+                            "Tint": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "edit-button",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                          "fields": {
+                            "ColorDrivers": [
+                              {
+                                "ColorDrive": "$member:edit-image.Tint",
+                                "TintColorMode": "Explicit",
+                                "NormalColor": [
+                                  0.84,
+                                  0.84,
+                                  0.84,
+                                  1
+                                ],
+                                "HighlightColor": [
+                                  1,
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "PressColor": [
+                                  0.65,
+                                  0.65,
+                                  0.65,
+                                  1
+                                ],
+                                "DisabledColor": [
+                                  0.151,
+                                  0.194,
+                                  0.217,
+                                  1
+                                ]
+                              }
+                            ],
+                            "ClearFocusOnPress": true,
+                            "SendSlotEvents": true
+                          }
+                        },
+                        {
+                          "key": "edit-base-color",
+                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                          "fields": {
+                            "TargetField": "$member:edit-button.BaseColor",
+                            "FalseValue": [
+                              0.23,
+                              0.31,
+                              0.35,
+                              1
+                            ],
+                            "TrueValue": [
+                              0.1,
+                              0.56,
+                              0.4,
+                              1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "edit-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "fields": {
+                            "Source": "$member:edit-mode.Value",
+                            "Target": "$member:edit-base-color.State",
+                            "WriteBack": false
+                          }
+                        },
+                        {
+                          "key": "edit-mode-toggle",
+                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
+                          "fields": {
+                            "TargetValue": "$member:edit-mode.Value"
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "edit-icon",
+                            "name": "Icon",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "edit-icon-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  6,
+                                  6
+                                ],
+                                "OffsetMax": [
+                                  -6,
+                                  -6
+                                ]
+                              }
+                            },
+                            {
+                              "key": "edit-icon-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "InteractionTarget": false,
+                                "Tint": [
+                                  0.91,
+                                  0.96,
+                                  0.96,
+                                  1
+                                ],
+                                "Sprite": "$component:edit-sprite",
                                 "PreserveAspect": true
                               }
                             }

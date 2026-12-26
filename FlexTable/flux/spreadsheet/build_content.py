@@ -502,12 +502,12 @@ def write_rgba_png(path, size, rows):
                      chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
                      chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
-# ResDB URLs from White_128_EditText, White_128_Settings and White_128_Fist in the world.
+# ResDB URLs from the Edit, Setting and Grab images in the world.
 # Keep the texture providers in the item so no reference to the source slots is needed.
 TOOLBAR_ICONS = {
-    "edit": "resdb:///8e79ad496c6cb57feb25c60ae879116b3e4da6609793b52d853bb6f1ffe3ad09.png",
-    "setup": "resdb:///1a1b0f28fc4c93385548555f11f02c34be02a417e9ad438aee8b3b5008bbb242.png",
-    "grabbable": "resdb:///89b6a2a5199c551358f356efa64bd3063a3c555d8f711e9fdec9e2459103896b.png",
+    "edit": "resdb:///f7f679cc164a915222876ac6f192a1ac1373c20bd77e036699701d35c82df203.png",
+    "setup": "resdb:///88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp",
+    "grabbable": "resdb:///8b1484c4b51318ce2e870ecf849be0eb8858386c9b6ba99d53ffa4a6250cbe8d.png",
     "receivable": "$asset:receive-icon",
 }
 
@@ -551,10 +551,10 @@ def toolbar():
             "ExpandWidthToFit": False, "PreserveAspectOnExpand": False,
         }),
     ], [
-        icon_toggle("edit", "Edit", "edit-mode.Value"),
         icon_toggle("grabbable", "Grabbable", "grab.Enabled"),
         icon_toggle("receivable", "Receivable", "grab.Receivable"),
         icon_toggle("setup", "Settings", "setup-mode.Value"),
+        icon_toggle("edit", "Edit", "edit-mode.Value"),
     ])
     title = input_tile("title", "Title", FILL, "素材リスト", 23, "Left", edit_gate=True)
     return anchored("toolbar", "Toolbar", FILL, [

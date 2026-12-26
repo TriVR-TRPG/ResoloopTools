@@ -61,7 +61,7 @@ $config = @{
 | `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |
 | `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |
 
-上部バーの編集・設定・Grabには、ワールドに置かれた白い `EditText`、`Settings`、`Fist` 画像のResDB URLを使います。`build_content.py` の `TOOLBAR_ICONS` に参照先をまとめています。Receivableの白いアイコンはビルド時に同じ128×128ピクセルで生成します。
+上部バーにはワールドに置かれた `Grab`、`Setting`、`Edit` 画像のResDB URLを使います。`build_content.py` の `TOOLBAR_ICONS` に参照先をまとめています。Receivableの白いアイコンはビルド時に128×128ピクセルで生成します。
 
 UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json`、モジュールマニフェスト、画像を再生成します。変更された生成物もソースと一緒にコミットします。
 
