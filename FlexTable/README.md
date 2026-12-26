@@ -53,9 +53,9 @@ $config = @{
 
 | ファイル | 用途 |
 | --- | --- |
-| `flux/spreadsheet/build_content.py` | UIXのLayout、アセット参照、テンプレート、Fluxの接続定義 |
-| `Table.pg` | モードと行・列・セルの生成や構造変更 |
-| `TableLayout.pg` | 設定・合計の表示に応じた余白と操作状態 |
+| `flux/spreadsheet/build_content.py` | UIXのLayout、編集・設定のDVとDriver、アセット参照、テンプレート、Fluxの接続定義 |
+| `Table.pg` | モードボタンの表示、行・列・セルの生成や構造変更 |
+| `TableLayout.pg` | 設定・合計の表示に応じた余白、合計見出しとCSV欄の表示 |
 | `TablePointer.pg` | 設定モードのドラッグ、リサイズ、ガイド |
 | `TableCsv.pg` | CSVプレビュー・確定 |
 | `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |

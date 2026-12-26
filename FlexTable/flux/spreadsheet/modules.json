@@ -10,61 +10,21 @@
       "module": "TableLayout",
       "source": "TableLayout.pg",
       "bindings": {
-        "Logic": {
+        "HasRowTotals": {
           "mode": "source",
-          "target": "$slot:logic"
+          "target": "$member:row-totals.Value"
         },
-        "CellGrab": {
+        "HasColumnTotals": {
           "mode": "source",
-          "target": "$slot:grab-cell"
+          "target": "$member:column-totals.Value"
         },
-        "EmptyCell": {
+        "SettingsOn": {
           "mode": "source",
-          "target": "$slot:empty-cell"
+          "target": "$member:setup-mode.Value"
         },
-        "TotalGrab": {
+        "CsvOpen": {
           "mode": "source",
-          "target": "$slot:grab-total"
-        },
-        "EnableTotal": {
-          "mode": "source",
-          "target": "$slot:enable-total"
-        },
-        "DisableTotal": {
-          "mode": "source",
-          "target": "$slot:disable-total"
-        },
-        "Columns": {
-          "mode": "source",
-          "target": "$slot:columns"
-        },
-        "Rows": {
-          "mode": "source",
-          "target": "$slot:rows"
-        },
-        "BodyLeft": {
-          "mode": "source",
-          "target": "$member:body-layout.PaddingLeft"
-        },
-        "BodyTop": {
-          "mode": "source",
-          "target": "$member:body-layout.PaddingTop"
-        },
-        "BodyRight": {
-          "mode": "source",
-          "target": "$member:body-layout.PaddingRight"
-        },
-        "BodyBottom": {
-          "mode": "source",
-          "target": "$member:body-layout.PaddingBottom"
-        },
-        "Title": {
-          "mode": "source",
-          "target": "$slot:title"
-        },
-        "Footer": {
-          "mode": "source",
-          "target": "$slot:footer"
+          "target": "$member:csv-open-state.Value"
         },
         "CsvPanel": {
           "mode": "source",
@@ -74,14 +34,6 @@
           "mode": "source",
           "target": "$slot:grid-pointer"
         },
-        "LastColumn": {
-          "mode": "source",
-          "target": "$slot:last-column"
-        },
-        "LastRow": {
-          "mode": "source",
-          "target": "$slot:last-row"
-        },
         "ColumnCaption": {
           "mode": "source",
           "target": "$slot:col-caption"
@@ -90,13 +42,21 @@
           "mode": "source",
           "target": "$slot:row-caption"
         },
-        "Mode": {
-          "mode": "source",
-          "target": "$member:mode.Value"
+        "BodyLeft": {
+          "mode": "drive",
+          "target": "$member:body-layout.PaddingLeft"
         },
-        "CsvOpen": {
-          "mode": "source",
-          "target": "$member:csv-open-state.Value"
+        "BodyTop": {
+          "mode": "drive",
+          "target": "$member:body-layout.PaddingTop"
+        },
+        "BodyRight": {
+          "mode": "drive",
+          "target": "$member:body-layout.PaddingRight"
+        },
+        "BodyBottom": {
+          "mode": "drive",
+          "target": "$member:body-layout.PaddingBottom"
         }
       }
     },
@@ -105,6 +65,18 @@
       "module": "TableTotals",
       "source": "TableTotals.pg",
       "bindings": {
+        "HasRowTotals": {
+          "mode": "source",
+          "target": "$member:row-totals.Value"
+        },
+        "HasColumnTotals": {
+          "mode": "source",
+          "target": "$member:column-totals.Value"
+        },
+        "SettingsOn": {
+          "mode": "source",
+          "target": "$member:setup-mode.Value"
+        },
         "Columns": {
           "mode": "source",
           "target": "$slot:columns"
@@ -128,9 +100,9 @@
           "mode": "source",
           "target": "$slot:stage-rows"
         },
-        "Mode": {
+        "SettingsOn": {
           "mode": "source",
-          "target": "$member:mode.Value"
+          "target": "$member:setup-mode.Value"
         },
         "CsvOpen": {
           "mode": "source",
@@ -211,9 +183,9 @@
           "mode": "source",
           "target": "$slot:rows"
         },
-        "Mode": {
+        "SettingsOn": {
           "mode": "source",
-          "target": "$member:mode.Value"
+          "target": "$member:setup-mode.Value"
         },
         "PanelSize": {
           "mode": "source",
@@ -374,9 +346,9 @@
           "mode": "source",
           "target": "$slot:stage-rows"
         },
-        "Mode": {
+        "SettingsOn": {
           "mode": "source",
-          "target": "$member:mode.Value"
+          "target": "$member:setup-mode.Value"
         },
         "CsvOpen": {
           "mode": "source",
@@ -390,17 +362,9 @@
           "mode": "source",
           "target": "$member:next-row.Value"
         },
-        "EditButton": {
+        "EditOn": {
           "mode": "source",
-          "target": "$component:edit-button"
-        },
-        "SettingsButton": {
-          "mode": "source",
-          "target": "$component:setup-button"
-        },
-        "CsvButton": {
-          "mode": "source",
-          "target": "$component:csv-open-button"
+          "target": "$member:edit-mode.Value"
         },
         "EditHover": {
           "mode": "source",
@@ -433,14 +397,6 @@
         "SettingsTint": {
           "mode": "drive",
           "target": "$member:setup-image.Tint"
-        },
-        "ShowSettingsSurface": {
-          "mode": "drive",
-          "target": "$member:settings-surface-image.Enabled"
-        },
-        "ShowEditFrame": {
-          "mode": "drive",
-          "target": "$member:edit-frame-image.Enabled"
         }
       },
       "dependsOn": [

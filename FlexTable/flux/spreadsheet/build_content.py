@@ -35,7 +35,7 @@ def comp(key, type_name, fields=None, initial=None):
 
 def node(key, name, components=(), children=(), **slot):
     components = list(components)
-    if any("VariableName" in part.get("fields", {}) for part in components):
+    if any(part.get("fields", {}).get("VariableName", "").startswith("Table/") for part in components):
         components.insert(0, comp(key + "-space", "DynamicVariableSpace",
                                   {"SpaceName": "Table", "OnlyDirectBinding": True}))
     return {"slot": {"key": key, "name": name, **slot}, "components": components, "children": list(children)}
@@ -59,6 +59,25 @@ def dynamic_field(key, type_name, field, target):
 def variable(key, field, type_name, initial):
     return comp(key + "-" + field.lower(), "DynamicValueVariable<" + type_name + ">",
                 {"VariableName": "Table/" + field}, {"Value": initial})
+
+def mode_variable(key, name, initial=False):
+    part = comp(key, "DynamicValueVariable<bool>", {"VariableName": "FlexTable/" + name}, {"Value": initial})
+    part["identityFields"] = ["VariableName"]
+    return part
+
+def mode_drivers(key, mode, *targets):
+    # Keep the driver on an active ancestor, outside any slot it switches off.
+    drivers = []
+    if len(targets) > 1:
+        drivers.append(comp(key + "-targets", "ValueMultiDriver<bool>", {"Drives": list(targets)}))
+        target = "$member:" + key + "-targets.Value"
+    else:
+        target, = targets
+    drivers.append(comp(key + "-driver", "DynamicValueVariableDriver<bool>", {
+        "VariableName": "FlexTable/" + mode, "Target": target, "DefaultValue": mode == "Viewing",
+    }))
+    drivers[-1]["identityFields"] = ["VariableName"]
+    return drivers
 
 def anchored(key, name, shape, components=(), children=(), dynamic=False):
     bindings = list(components)
@@ -223,15 +242,15 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
                 part["initialFields"]["InteractionTarget"] = False
             elif not cell and part["key"] == input_key + "-button":
                 part["initialFields"] = {"Enabled": False}
-        result["components"].append(dynamic_field(key, "bool", "FieldEnabled", input_key + "-input.Enabled"))
-        if not cell:
-            result["components"] += [
-                dynamic_field(key, "bool", "ButtonEnabled", input_key + "-button.Enabled"),
-                dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
-            ]
+        if cell:
+            face["components"] += mode_drivers(key + "-edit", "Edit",
+                "$member:" + input_key + "-input.Enabled", "$member:" + hover_key + "-image.Enabled")
+            result["children"].append(read_only_cell(text_key))
+            result["components"] += mode_drivers(key + "-view", "Viewing", "$slot-member:read-only.IsActive")
+        else:
+            result["components"] += mode_drivers(key, "Settings", "$member:" + input_key + "-input.Enabled",
+                "$member:" + input_key + "-button.Enabled", "$member:" + key + "-image.InteractionTarget")
     result["components"].append(dynamic_field(key, "string", "Text", text_key + ".Content"))
-    if cell:
-        result["components"].append(dynamic_field(key, "bool", "EditHoverEnabled", hover_key + "-image.Enabled"))
     ensure_space(result)
     return result
 
@@ -245,52 +264,51 @@ def ensure_space(parent):
         parent["components"].insert(0, comp(prefix + "-space", "DynamicVariableSpace",
                                              {"SpaceName": "Table", "OnlyDirectBinding": True}))
 
-def total_button(key, name, color, has_value=False, grab_only=False):
-    control = button(key, key, color)
-    if grab_only:
-        set_grab_colors(control)
-    control["fields"]["SendSlotEvents"] = True
-    surface = anchored(key, name, FILL, [image(key, color, True, driven=True), control])
-    if has_value:
-        attach_value_source(surface, "Table/Total")
-    if not grab_only:
-        surface["components"].append(comp(key + "-press",
-            "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
-                "Target": "$slot:logic",
-                "PressedData": {"Tag": "Table/TotalPressed", "Reference": "$slot:" + key},
-            }))
-    return surface
-
-def attach_value_source(surface, variable_name):
-    # Add the driver after node() so Table/ resolves on the owning cell or axis.
-    key = surface["slot"]["key"]
-    surface["components"] += [
-        comp(key + "-source", "ValueProxySource<string>"),
-        comp(key + "-driver", "DynamicValueVariableDriver<string>", {
-            "VariableName": variable_name, "Target": "$member:" + key + "-source.Value", "DefaultValue": "",
-        }),
-    ]
+def total_button(axis, shape, enabled):
+    # The placeholder belongs to Setup tools. A visible sum always offers Grab, never Paste.
+    key = axis + ("-total" if enabled else "-enable-total")
+    control = tile(key, "Total" if enabled else "Enable total", shape, "" if enabled else "Σ",
+                   GREEN if enabled else HEADER, TEAL, control=True, mutable=enabled)
+    action = next(part for part in control["components"] if part["key"] == key + "-button")
+    action["fields"]["SendSlotEvents"] = True
+    control["components"].append(comp(key + "-press",
+        "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
+            "Target": "$slot:logic",
+            "PressedData": {"Tag": "Table/TotalPressed", "Reference": "$slot:" + axis},
+        }))
+    if enabled:
+        control["components"].append(comp(key + "-source", "ValueFieldProxySource<string>",
+                                          {"Field": "$member:" + key + "-label-text.Content"}))
+    return control
 
 def set_grab_colors(control):
     control["fields"]["ColorDrivers"][0].update(
         HighlightColor=[0.6, 0.94, 0.83, 0.07], PressColor=[0.6, 0.94, 0.83, 0.13])
 
-def grab_surface(key, empty=False):
-    # Canvas looks for receivers on the hit button and its ancestors, even when
-    # disabled. Keep this read-only button outside the TextField's subtree.
+def read_only_cell(text_key):
+    # A sibling of Input intercepts drops even where the text is empty. Only the
+    # inner button can supply a value, and only when Content is neither null nor "".
     clear = [0, 0, 0, 0]
-    control = button(key, key, clear)
-    set_grab_colors(control)
-    controls = [image(key, clear, True, driven=True), control]
-    if empty:
-        return anchored(key, "Empty cell", CELL_FACE, controls)
-    surface = anchored(key, "Grab cell", CELL_FACE, controls)
-    attach_value_source(surface, "Table/Text")
-    binding = dynamic_field(key, "string", "Binding", key + "-driver.VariableName")
-    binding["fields"]["VariableName"] = "Grab/Binding"
-    surface["components"] += [comp(key + "-space", "DynamicVariableSpace",
-                                   {"SpaceName": "Grab", "OnlyDirectBinding": True}), binding]
-    return surface
+    source = "$member:" + text_key + ".Content"
+    blank = button("read-only", "read-only", clear)
+    grab = button("grab-cell", "grab-cell", clear)
+    set_grab_colors(blank)
+    set_grab_colors(grab)
+    hit = image("grab-cell", clear, driven=True)
+    hit["initialFields"]["InteractionTarget"] = hit["fields"].pop("InteractionTarget")
+    return anchored("read-only", "Read only", CELL_FACE, [
+        image("read-only", clear, True, driven=True), blank,
+        # Leave Reference at its native null. An explicit JSON null becomes the literal string "null".
+        comp("grab-non-null", "ValueEqualityDriver<string>", {
+            "TargetValue": source, "Invert": True, "Target": "$slot-member:grab-cell.IsActive",
+        }),
+    ], [anchored("grab-cell", "Grab cell", FILL, [
+        hit, grab,
+        comp("grab-non-empty", "ValueEqualityDriver<string>", {
+            "TargetValue": source, "Reference": "", "Invert": True, "Target": "$member:grab-cell-image.InteractionTarget",
+        }),
+        comp("grab-cell-source", "ValueFieldProxySource<string>", {"Field": source}),
+    ])])
 
 def header_input(key, size):
     text = editable_text(key, None, size)
@@ -307,9 +325,8 @@ def header_input(key, size):
         comp(key + "-input", "UIX.TextField", {
             "Editor": "$component:" + key + "-editor", "__text": target,
         }, {"Enabled": False}),
-        dynamic_field(key, "bool", "FieldEnabled", key + "-input.Enabled"),
-        dynamic_field(key, "bool", "ButtonEnabled", key + "-button.Enabled"),
-        dynamic_field(key, "bool", "Interaction", key + "-image.InteractionTarget"),
+        *mode_drivers(key, "Settings", "$member:" + key + "-input.Enabled", "$member:" + key + "-button.Enabled",
+                      "$member:" + key + "-image.InteractionTarget", "$slot-member:" + key + "-underline.IsActive"),
     ], [text, anchored(key + "-underline", "Header underline",
                        rect_fields(0, 0, 0, 2, (0, 0), (1, 0)), [image(key + "-underline", EDIT_OUTLINE)])])
 
@@ -354,13 +371,27 @@ def axis_template(axis):
                     else rect_fields(78, -15, 108, 15, (1, .5), (1, .5)))
     sum_shape = (rect_fields(1, -41, -1, -1, (0, 0), (1, 0)) if col
                  else rect_fields(1, 1, 70, -1, (1, 0), (1, 1)))
-    total = tile(key + "-total", "Total", sum_shape, "", GREEN, TEAL, mutable=True)
+    total = total_button(key, sum_shape, True)
     setup = anchored(key + "-setup", "Setup tools", FILL, children=[
         structure_button(key + "-insert", "Insert before", add_shape, key),
         structure_button(key + "-delete", "Delete", delete_shape, key, delete=True),
+        total_button(key, sum_shape, False),
     ])
     children = [heading, total, setup]
-    components = [variable(key, "Sum", "bool", False)]
+    sum_field = "$member:" + key + "-sum.Value"
+    tools = ["$slot-member:" + key + suffix + ".IsActive" for suffix in ("-setup", "-resize")]
+    if col:
+        tools.append("$slot-member:" + key + "-move.IsActive")
+    components = [
+        variable(key, "Sum", "bool", False),
+        *mode_drivers(key + "-tools", "Settings", *tools),
+        comp(key + "-show-sum", "ValueCopy<bool>", {
+            "Source": sum_field, "Target": "$slot-member:" + key + "-total.IsActive", "WriteBack": False,
+        }),
+        comp(key + "-show-enable", "ValueEqualityDriver<bool>", {
+            "TargetValue": sum_field, "Reference": False, "Target": "$slot-member:" + key + "-enable-total.IsActive",
+        }),
+    ]
     if col:
         move = tile(key + "-move", "Move handle", FILL, "⋮", HEADER, INK, 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
@@ -450,6 +481,11 @@ def write_rgba_png(path, size, rows):
                      chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
                      chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
+def attach_toggle(control, target):
+    action = next(part for part in control["components"] if part["type"].endswith(".UIX.Button"))
+    action["fields"]["SendSlotEvents"] = True
+    control["components"].append(comp(target + "-toggle", "ButtonToggle", {"TargetValue": "$member:" + target + ".Value"}))
+
 def toolbar():
     # Only the mode buttons are uniformly sized. The title consumes all remaining width.
     buttons = anchored("modes", "Modes", FILL, [
@@ -461,6 +497,8 @@ def toolbar():
         tile("edit", "Edit", FILL, "閲覧中", control=True, mutable=True, sprite="control-round", driven_bg=True),
         tile("setup", "Settings", FILL, "設定", control=True, mutable=True, sprite="control-round", driven_bg=True),
     ])
+    for control, key in zip(buttons["children"], ("edit", "setup")):
+        attach_toggle(control, key + "-mode")
     title = input_tile("title", "Title", FILL, "素材リスト", 23, "Left", edit_gate=True)
     return anchored("toolbar", "Toolbar", FILL, [
         stack("toolbar", vertical=False, Spacing=14, PaddingLeft=12, PaddingRight=12, PaddingTop=10, PaddingBottom=6),
@@ -525,6 +563,7 @@ def panel():
         layout_item(tile("csv-open", "Toggle CSV", FILL, "CSV取り込み", control=True, sprite="control-round"),
                     PreferredWidth=138),
     ])
+    attach_toggle(footer["children"][0], "csv-open-state")
     return anchored("panel", "Panel", FILL, [
         stack("panel", vertical=True), layout_element("panel-element", MinWidth=320),
     ], [
@@ -535,6 +574,10 @@ def panel():
     ])
 
 CANVAS = anchored("canvas", "Canvas", FILL, [
+    *mode_drivers("edit-border", "Edit", "$member:edit-frame-image.Enabled"),
+    *mode_drivers("setup-tools", "Settings", "$member:settings-surface-image.Enabled",
+                  "$slot-member:grid-pointer.IsActive", "$slot-member:footer.IsActive",
+                  "$slot-member:last-column.IsActive", "$slot-member:last-row.IsActive"),
     comp("column-widths", "DynamicVariableSpace", {"SpaceName": "Widths", "OnlyDirectBinding": True}),
     comp("canvas-component", "UIX.Canvas",
          {"AcceptRemoteTouch": True, "AcceptPhysicalTouch": True, "IgnoreTouchesFromBehind": True},
@@ -586,10 +629,6 @@ CELL_TEMPLATE["children"].append(node("cell-binding-setup", "Configure cell valu
 ]))
 TEMPLATES = node("templates", "Templates", children=[
     axis_template("column"), axis_template("row"), CELL_TEMPLATE,
-    grab_surface("grab-cell"), grab_surface("empty-cell", empty=True),
-    total_button("grab-total", "Grab total", [0, 0, 0, 0], has_value=True, grab_only=True),
-    total_button("enable-total", "Enable total", HEADER),
-    total_button("disable-total", "Disable total", GREEN, has_value=True),
 ])
 def dump(path, document):
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -619,6 +658,14 @@ def main():
     },
                 **node("item", "Spreadsheet", [
                            comp("object-root", "ObjectRoot"),
+                           comp("mode-space", "DynamicVariableSpace", {"SpaceName": "FlexTable", "OnlyDirectBinding": True}),
+                           mode_variable("edit-mode", "Edit"),
+                           mode_variable("setup-mode", "Settings"),
+                           mode_variable("view-mode", "Viewing", True),
+                           comp("view-inverse", "ValueEqualityDriver<bool>", {
+                               "TargetValue": "$member:edit-mode.Value", "Reference": False,
+                               "Target": "$member:view-mode.Value",
+                           }),
                            comp("grab", "Grabbable", {"Scalable": True}),
                        ],
                        [node("materials", "Materials", children=[
@@ -643,9 +690,9 @@ def main():
                             sprite("insert-disc", "Insert disc", "insert-texture"),
                             sprite("edit-frame-sprite", "Edit frame sprite", "edit-frame-texture", 48),
                         ]),
-                        node("logic", "Logic"), node("state", "State", [
-                            comp("mode", "ValueField<int>", initial={"Value": 0}),
-                        ], [
+                        node("logic", "Logic"), node("state", "State", children=[
+                          node("row-totals-state", "Has row totals", [comp("row-totals", "ValueField<bool>")]),
+                          node("column-totals-state", "Has column totals", [comp("column-totals", "ValueField<bool>")]),
                           node("csv-state", "CSV state", [
                             comp("csv-open-state", "ValueField<bool>", initial={"Value": False}),
                           ], [
@@ -685,24 +732,21 @@ def main():
     check_button_colors(document)
     dump(PROJECT / "content" / "spreadsheet.json", document)
     modules = []
+    total_flags = {"HasRowTotals": "$member:row-totals.Value", "HasColumnTotals": "$member:column-totals.Value"}
     add_module(modules, "TableLayout", {
-        "Logic": "$slot:logic",
-        "CellGrab": "$slot:grab-cell", "EmptyCell": "$slot:empty-cell", "TotalGrab": "$slot:grab-total",
-        "EnableTotal": "$slot:enable-total", "DisableTotal": "$slot:disable-total",
-        "Columns": "$slot:columns", "Rows": "$slot:rows",
+        **total_flags, "SettingsOn": "$member:setup-mode.Value", "CsvOpen": "$member:csv-open-state.Value",
+        "CsvPanel": "$slot:csv", "Grid": "$slot:grid-pointer",
+        "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
+    }, {
         "BodyLeft": "$member:body-layout.PaddingLeft", "BodyTop": "$member:body-layout.PaddingTop",
         "BodyRight": "$member:body-layout.PaddingRight", "BodyBottom": "$member:body-layout.PaddingBottom",
-        "Title": "$slot:title", "Footer": "$slot:footer", "CsvPanel": "$slot:csv",
-        "Grid": "$slot:grid-pointer", "LastColumn": "$slot:last-column", "LastRow": "$slot:last-row",
-        "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
-        "Mode": "$member:mode.Value", "CsvOpen": "$member:csv-open-state.Value",
     })
     add_module(modules, "TableTotals", {
-        "Columns": "$slot:columns", "Rows": "$slot:rows",
+        **total_flags, "SettingsOn": "$member:setup-mode.Value", "Columns": "$slot:columns", "Rows": "$slot:rows",
     })
     add_module(modules, "TableCsv", {
         "Logic": "$slot:logic", "StageRows": "$slot:stage-rows",
-        "Mode": "$member:mode.Value", "CsvOpen": "$member:csv-open-state.Value",
+        "SettingsOn": "$member:setup-mode.Value", "CsvOpen": "$member:csv-open-state.Value",
         "SkipHeader": "$member:csv-skip.Value", "Source": "$member:csv-value-label-text.Content",
         "PreviewSource": "$member:csv-preview-source.Value", "PreviewReady": "$member:csv-preview-ready.Value",
         "PreviewStatus": "$member:csv-preview-status.Value", "PreviewSample": "$member:csv-preview-sample.Value",
@@ -713,7 +757,7 @@ def main():
     })
     add_module(modules, "TablePointer", {
         "Control": "$component:grid-pointer-button", "Canvas": "$slot:canvas", "Logic": "$slot:logic",
-        "Columns": "$slot:columns", "Rows": "$slot:rows", "Mode": "$member:mode.Value",
+        "Columns": "$slot:columns", "Rows": "$slot:rows", "SettingsOn": "$member:setup-mode.Value",
         "PanelSize": "$member:panel-size.Value",
         "DataSize": "$member:data-size.Value", "PanelMinWidth": "$member:panel-element.MinWidth",
         "FirstX": "$member:body-layout.PaddingLeft", "RightPadding": "$member:body-layout.PaddingRight",
@@ -752,11 +796,10 @@ def main():
         "ColumnTemplate": "$slot:column-template", "RowTemplate": "$slot:row-template",
         "CellTemplate": "$slot:cell-template",
         "Stage": "$slot:csv-stage", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
-        "Mode": "$member:mode.Value",
+        "SettingsOn": "$member:setup-mode.Value",
         "CsvOpen": "$member:csv-open-state.Value",
         "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
-        "EditButton": "$component:edit-button", "SettingsButton": "$component:setup-button",
-        "CsvButton": "$component:csv-open-button",
+        "EditOn": "$member:edit-mode.Value",
         "EditHover": "$member:edit-button.IsHovering", "EditPressed": "$member:edit-button.IsPressed",
         "SettingsHover": "$member:setup-button.IsHovering", "SettingsPressed": "$member:setup-button.IsPressed",
     }
@@ -764,8 +807,6 @@ def main():
         "EditText": "$member:edit-label-text.Content", "SettingsText": "$member:setup-label-text.Content",
         "EditTint": "$member:edit-image.Tint",
         "SettingsTint": "$member:setup-image.Tint",
-        "ShowSettingsSurface": "$member:settings-surface-image.Enabled",
-        "ShowEditFrame": "$member:edit-frame-image.Enabled",
     }, depends=["TableLayout", "TableTotals", "TablePointer", "TableCsv"])
     dump(MODULES / "modules.json", {
         "schemaVersion": "1", "projectDirectory": ".", "parent": "$slot:logic",

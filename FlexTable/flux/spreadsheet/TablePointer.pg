@@ -5,7 +5,7 @@ in Canvas: Slot element
 in Logic: Slot element
 in Columns: Slot element
 in Rows: Slot element
-in Mode: int
+in SettingsOn: bool
 in PanelSize: float2
 in DataSize: float2
 in PanelMinWidth: float
@@ -76,7 +76,6 @@ where {
     local CaptionValue: string;
 
     Cue = Unpack_Float4(V=Preview);
-    SettingsOn = Mode == 2 or Mode == 3;
     InsertVisible = SettingsOn and (Cue.X == 1.0 or Cue.X == 2.0);
     ResizeVisible = SettingsOn and (Cue.X == 3.0 or Cue.X == 4.0);
     WashVisible = ResizeVisible;

@@ -41,6 +41,62 @@
       "type": "[FrooxEngine]FrooxEngine.ObjectRoot"
     },
     {
+      "key": "mode-space",
+      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+      "fields": {
+        "SpaceName": "FlexTable",
+        "OnlyDirectBinding": true
+      }
+    },
+    {
+      "key": "edit-mode",
+      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+      "fields": {
+        "VariableName": "FlexTable/Edit"
+      },
+      "initialFields": {
+        "Value": false
+      },
+      "identityFields": [
+        "VariableName"
+      ]
+    },
+    {
+      "key": "setup-mode",
+      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+      "fields": {
+        "VariableName": "FlexTable/Settings"
+      },
+      "initialFields": {
+        "Value": false
+      },
+      "identityFields": [
+        "VariableName"
+      ]
+    },
+    {
+      "key": "view-mode",
+      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+      "fields": {
+        "VariableName": "FlexTable/Viewing"
+      },
+      "initialFields": {
+        "Value": true
+      },
+      "identityFields": [
+        "VariableName"
+      ]
+    },
+    {
+      "key": "view-inverse",
+      "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<bool>",
+      "fields": {
+        "TargetValue": "$member:edit-mode.Value",
+        "Reference": false,
+        "Target": "$member:view-mode.Value"
+      }
+    },
+    {
       "key": "grab",
       "type": "[FrooxEngine]FrooxEngine.Grabbable",
       "fields": {
@@ -268,16 +324,34 @@
         "key": "state",
         "name": "State"
       },
-      "components": [
-        {
-          "key": "mode",
-          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-          "initialFields": {
-            "Value": 0
-          }
-        }
-      ],
+      "components": [],
       "children": [
+        {
+          "slot": {
+            "key": "row-totals-state",
+            "name": "Has row totals"
+          },
+          "components": [
+            {
+              "key": "row-totals",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>"
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "column-totals-state",
+            "name": "Has column totals"
+          },
+          "components": [
+            {
+              "key": "column-totals",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>"
+            }
+          ],
+          "children": []
+        },
         {
           "slot": {
             "key": "csv-state",
@@ -485,6 +559,43 @@
         ]
       },
       "components": [
+        {
+          "key": "edit-border-driver",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+          "fields": {
+            "VariableName": "FlexTable/Edit",
+            "Target": "$member:edit-frame-image.Enabled",
+            "DefaultValue": false
+          },
+          "identityFields": [
+            "VariableName"
+          ]
+        },
+        {
+          "key": "setup-tools-targets",
+          "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+          "fields": {
+            "Drives": [
+              "$member:settings-surface-image.Enabled",
+              "$slot-member:grid-pointer.IsActive",
+              "$slot-member:footer.IsActive",
+              "$slot-member:last-column.IsActive",
+              "$slot-member:last-row.IsActive"
+            ]
+          }
+        },
+        {
+          "key": "setup-tools-driver",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+          "fields": {
+            "VariableName": "FlexTable/Settings",
+            "Target": "$member:setup-tools-targets.Value",
+            "DefaultValue": false
+          },
+          "identityFields": [
+            "VariableName"
+          ]
+        },
         {
           "key": "column-widths",
           "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
@@ -938,36 +1049,23 @@
                       }
                     },
                     {
-                      "key": "title-binding-fieldenabled",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "key": "title-targets",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "VariableName": "Table/FieldEnabled",
-                        "TargetField": "$member:title-input-face-input.Enabled",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
+                        "Drives": [
+                          "$member:title-input-face-input.Enabled",
+                          "$member:title-input-face-button.Enabled",
+                          "$member:title-image.InteractionTarget"
+                        ]
+                      }
                     },
                     {
-                      "key": "title-binding-buttonenabled",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "key": "title-driver",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
                       "fields": {
-                        "VariableName": "Table/ButtonEnabled",
-                        "TargetField": "$member:title-input-face-button.Enabled",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
-                    },
-                    {
-                      "key": "title-binding-interaction",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
-                      "fields": {
-                        "VariableName": "Table/Interaction",
-                        "TargetField": "$member:title-image.InteractionTarget",
-                        "OverrideOnLink": false
+                        "VariableName": "FlexTable/Settings",
+                        "Target": "$member:title-targets.Value",
+                        "DefaultValue": false
                       },
                       "identityFields": [
                         "VariableName"
@@ -1339,7 +1437,15 @@
                                 "ColorDrive": null
                               }
                             ],
-                            "ClearFocusOnPress": true
+                            "ClearFocusOnPress": true,
+                            "SendSlotEvents": true
+                          }
+                        },
+                        {
+                          "key": "edit-mode-toggle",
+                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
+                          "fields": {
+                            "TargetValue": "$member:edit-mode.Value"
                           }
                         }
                       ],
@@ -1484,7 +1590,15 @@
                                 "ColorDrive": null
                               }
                             ],
-                            "ClearFocusOnPress": true
+                            "ClearFocusOnPress": true,
+                            "SendSlotEvents": true
+                          }
+                        },
+                        {
+                          "key": "setup-mode-toggle",
+                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
+                          "fields": {
+                            "TargetValue": "$member:setup-mode.Value"
                           }
                         }
                       ],
@@ -2720,7 +2834,8 @@
                             ]
                           }
                         ],
-                        "ClearFocusOnPress": true
+                        "ClearFocusOnPress": true,
+                        "SendSlotEvents": true
                       }
                     },
                     {
@@ -2734,6 +2849,13 @@
                         "FlexibleWidth": -1,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
+                      }
+                    },
+                    {
+                      "key": "csv-open-state-toggle",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
+                      "fields": {
+                        "TargetValue": "$member:csv-open-state.Value"
                       }
                     }
                   ],
@@ -4673,6 +4795,47 @@
               }
             },
             {
+              "key": "column-template-tools-targets",
+              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+              "fields": {
+                "Drives": [
+                  "$slot-member:column-template-setup.IsActive",
+                  "$slot-member:column-template-resize.IsActive",
+                  "$slot-member:column-template-move.IsActive"
+                ]
+              }
+            },
+            {
+              "key": "column-template-tools-driver",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+              "fields": {
+                "VariableName": "FlexTable/Settings",
+                "Target": "$member:column-template-tools-targets.Value",
+                "DefaultValue": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
+              "key": "column-template-show-sum",
+              "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+              "fields": {
+                "Source": "$member:column-template-sum.Value",
+                "Target": "$slot-member:column-template-total.IsActive",
+                "WriteBack": false
+              }
+            },
+            {
+              "key": "column-template-show-enable",
+              "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<bool>",
+              "fields": {
+                "TargetValue": "$member:column-template-sum.Value",
+                "Reference": false,
+                "Target": "$slot-member:column-template-enable-total.IsActive"
+              }
+            },
+            {
               "key": "column-template-size",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
               "fields": {
@@ -4984,14 +5147,6 @@
                   },
                   "components": [
                     {
-                      "key": "column-template-header-space",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                      "fields": {
-                        "SpaceName": "Table",
-                        "OnlyDirectBinding": true
-                      }
-                    },
-                    {
                       "key": "column-template-header-rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
@@ -5087,36 +5242,24 @@
                       }
                     },
                     {
-                      "key": "column-template-header-binding-fieldenabled",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "key": "column-template-header-targets",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "VariableName": "Table/FieldEnabled",
-                        "TargetField": "$member:column-template-header-input.Enabled",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
+                        "Drives": [
+                          "$member:column-template-header-input.Enabled",
+                          "$member:column-template-header-button.Enabled",
+                          "$member:column-template-header-image.InteractionTarget",
+                          "$slot-member:column-template-header-underline.IsActive"
+                        ]
+                      }
                     },
                     {
-                      "key": "column-template-header-binding-buttonenabled",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "key": "column-template-header-driver",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
                       "fields": {
-                        "VariableName": "Table/ButtonEnabled",
-                        "TargetField": "$member:column-template-header-button.Enabled",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
-                    },
-                    {
-                      "key": "column-template-header-binding-interaction",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
-                      "fields": {
-                        "VariableName": "Table/Interaction",
-                        "TargetField": "$member:column-template-header-image.InteractionTarget",
-                        "OverrideOnLink": false
+                        "VariableName": "FlexTable/Settings",
+                        "Target": "$member:column-template-header-targets.Value",
+                        "DefaultValue": false
                       },
                       "identityFields": [
                         "VariableName"
@@ -5456,13 +5599,71 @@
                   "key": "column-template-total-image",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
-                    "InteractionTarget": false,
+                    "InteractionTarget": true
+                  },
+                  "initialFields": {
                     "Tint": [
                       0.09,
                       0.25,
                       0.23,
                       1
                     ]
+                  }
+                },
+                {
+                  "key": "column-template-total-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:column-template-total-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0.09,
+                          0.25,
+                          0.23,
+                          1
+                        ],
+                        "HighlightColor": [
+                          0.16,
+                          0.3,
+                          0.31,
+                          1
+                        ],
+                        "PressColor": [
+                          0.16,
+                          0.39,
+                          0.35,
+                          1
+                        ],
+                        "DisabledColor": [
+                          0.09,
+                          0.25,
+                          0.23,
+                          1
+                        ]
+                      }
+                    ],
+                    "ClearFocusOnPress": true,
+                    "SendSlotEvents": true
+                  }
+                },
+                {
+                  "key": "column-template-total-press",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Target": "$slot:logic",
+                    "PressedData": {
+                      "Tag": "Table/TotalPressed",
+                      "Reference": "$slot:column-template"
+                    }
+                  }
+                },
+                {
+                  "key": "column-template-total-source",
+                  "type": "[FrooxEngine]FrooxEngine.ValueFieldProxySource<string>",
+                  "fields": {
+                    "Field": "$member:column-template-total-label-text.Content"
                   }
                 }
               ],
@@ -5944,6 +6145,183 @@
                       "children": []
                     }
                   ]
+                },
+                {
+                  "slot": {
+                    "key": "column-template-enable-total",
+                    "name": "Enable total",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-enable-total-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          0
+                        ],
+                        "OffsetMin": [
+                          1,
+                          -41
+                        ],
+                        "OffsetMax": [
+                          -1,
+                          -1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "column-template-enable-total-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0.151,
+                          0.194,
+                          0.217,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "column-template-enable-total-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:column-template-enable-total-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "SendSlotEvents": true
+                      }
+                    },
+                    {
+                      "key": "column-template-enable-total-press",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "Target": "$slot:logic",
+                        "PressedData": {
+                          "Tag": "Table/TotalPressed",
+                          "Reference": "$slot:column-template"
+                        }
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "column-template-enable-total-label",
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "column-template-enable-total-label-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "column-template-enable-total-label-text",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 20,
+                            "Color": [
+                              0.6,
+                              0.94,
+                              0.83,
+                              1
+                            ],
+                            "HorizontalAlign": "Center",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "ParseRichText": false,
+                            "Content": "Σ"
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
                 }
               ]
             }
@@ -6009,6 +6387,46 @@
               },
               "initialFields": {
                 "Value": false
+              }
+            },
+            {
+              "key": "row-template-tools-targets",
+              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+              "fields": {
+                "Drives": [
+                  "$slot-member:row-template-setup.IsActive",
+                  "$slot-member:row-template-resize.IsActive"
+                ]
+              }
+            },
+            {
+              "key": "row-template-tools-driver",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+              "fields": {
+                "VariableName": "FlexTable/Settings",
+                "Target": "$member:row-template-tools-targets.Value",
+                "DefaultValue": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            },
+            {
+              "key": "row-template-show-sum",
+              "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+              "fields": {
+                "Source": "$member:row-template-sum.Value",
+                "Target": "$slot-member:row-template-total.IsActive",
+                "WriteBack": false
+              }
+            },
+            {
+              "key": "row-template-show-enable",
+              "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<bool>",
+              "fields": {
+                "TargetValue": "$member:row-template-sum.Value",
+                "Reference": false,
+                "Target": "$slot-member:row-template-enable-total.IsActive"
               }
             },
             {
@@ -6214,14 +6632,6 @@
                   },
                   "components": [
                     {
-                      "key": "row-template-header-space",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                      "fields": {
-                        "SpaceName": "Table",
-                        "OnlyDirectBinding": true
-                      }
-                    },
-                    {
                       "key": "row-template-header-rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
@@ -6317,36 +6727,24 @@
                       }
                     },
                     {
-                      "key": "row-template-header-binding-fieldenabled",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "key": "row-template-header-targets",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
-                        "VariableName": "Table/FieldEnabled",
-                        "TargetField": "$member:row-template-header-input.Enabled",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
+                        "Drives": [
+                          "$member:row-template-header-input.Enabled",
+                          "$member:row-template-header-button.Enabled",
+                          "$member:row-template-header-image.InteractionTarget",
+                          "$slot-member:row-template-header-underline.IsActive"
+                        ]
+                      }
                     },
                     {
-                      "key": "row-template-header-binding-buttonenabled",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "key": "row-template-header-driver",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
                       "fields": {
-                        "VariableName": "Table/ButtonEnabled",
-                        "TargetField": "$member:row-template-header-button.Enabled",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
-                    },
-                    {
-                      "key": "row-template-header-binding-interaction",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
-                      "fields": {
-                        "VariableName": "Table/Interaction",
-                        "TargetField": "$member:row-template-header-image.InteractionTarget",
-                        "OverrideOnLink": false
+                        "VariableName": "FlexTable/Settings",
+                        "Target": "$member:row-template-header-targets.Value",
+                        "DefaultValue": false
                       },
                       "identityFields": [
                         "VariableName"
@@ -6686,13 +7084,71 @@
                   "key": "row-template-total-image",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
-                    "InteractionTarget": false,
+                    "InteractionTarget": true
+                  },
+                  "initialFields": {
                     "Tint": [
                       0.09,
                       0.25,
                       0.23,
                       1
                     ]
+                  }
+                },
+                {
+                  "key": "row-template-total-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:row-template-total-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0.09,
+                          0.25,
+                          0.23,
+                          1
+                        ],
+                        "HighlightColor": [
+                          0.16,
+                          0.3,
+                          0.31,
+                          1
+                        ],
+                        "PressColor": [
+                          0.16,
+                          0.39,
+                          0.35,
+                          1
+                        ],
+                        "DisabledColor": [
+                          0.09,
+                          0.25,
+                          0.23,
+                          1
+                        ]
+                      }
+                    ],
+                    "ClearFocusOnPress": true,
+                    "SendSlotEvents": true
+                  }
+                },
+                {
+                  "key": "row-template-total-press",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Target": "$slot:logic",
+                    "PressedData": {
+                      "Tag": "Table/TotalPressed",
+                      "Reference": "$slot:row-template"
+                    }
+                  }
+                },
+                {
+                  "key": "row-template-total-source",
+                  "type": "[FrooxEngine]FrooxEngine.ValueFieldProxySource<string>",
+                  "fields": {
+                    "Field": "$member:row-template-total-label-text.Content"
                   }
                 }
               ],
@@ -7177,6 +7633,183 @@
                 },
                 {
                   "slot": {
+                    "key": "row-template-enable-total",
+                    "name": "Enable total",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "row-template-enable-total-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          1,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          1,
+                          1
+                        ],
+                        "OffsetMax": [
+                          70,
+                          -1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "row-template-enable-total-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0.151,
+                          0.194,
+                          0.217,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "row-template-enable-total-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:row-template-enable-total-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "SendSlotEvents": true
+                      }
+                    },
+                    {
+                      "key": "row-template-enable-total-press",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "Target": "$slot:logic",
+                        "PressedData": {
+                          "Tag": "Table/TotalPressed",
+                          "Reference": "$slot:row-template"
+                        }
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "row-template-enable-total-label",
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "row-template-enable-total-label-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "row-template-enable-total-label-text",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 20,
+                            "Color": [
+                              0.6,
+                              0.94,
+                              0.83,
+                              1
+                            ],
+                            "HorizontalAlign": "Center",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "ParseRichText": false,
+                            "Content": "Σ"
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "slot": {
                     "key": "row-template-move",
                     "name": "Move handle",
                     "position": [
@@ -7358,12 +7991,12 @@
               }
             },
             {
-              "key": "cell-template-binding-fieldenabled",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+              "key": "cell-template-view-driver",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
               "fields": {
-                "VariableName": "Table/FieldEnabled",
-                "TargetField": "$member:cell-template-input-face-input.Enabled",
-                "OverrideOnLink": false
+                "VariableName": "FlexTable/Viewing",
+                "Target": "$slot-member:read-only.IsActive",
+                "DefaultValue": true
               },
               "identityFields": [
                 "VariableName"
@@ -7375,18 +8008,6 @@
               "fields": {
                 "VariableName": "Table/Text",
                 "TargetField": "$member:cell-template-label-text.Content",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "cell-template-binding-edithoverenabled",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
-              "fields": {
-                "VariableName": "Table/EditHoverEnabled",
-                "TargetField": "$member:cell-template-input-face-edit-hover-image.Enabled",
                 "OverrideOnLink": false
               },
               "identityFields": [
@@ -7562,6 +8183,28 @@
                   "initialFields": {
                     "Enabled": false
                   }
+                },
+                {
+                  "key": "cell-template-edit-targets",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$member:cell-template-input-face-input.Enabled",
+                      "$member:cell-template-input-face-edit-hover-image.Enabled"
+                    ]
+                  }
+                },
+                {
+                  "key": "cell-template-edit-driver",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+                  "fields": {
+                    "VariableName": "FlexTable/Edit",
+                    "Target": "$member:cell-template-edit-targets.Value",
+                    "DefaultValue": false
+                  },
+                  "identityFields": [
+                    "VariableName"
+                  ]
                 }
               ],
               "children": [
@@ -7698,6 +8341,230 @@
             },
             {
               "slot": {
+                "key": "read-only",
+                "name": "Read only",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "read-only-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      1,
+                      1
+                    ],
+                    "OffsetMax": [
+                      -1,
+                      -1
+                    ]
+                  }
+                },
+                {
+                  "key": "read-only-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "InteractionTarget": true
+                  },
+                  "initialFields": {
+                    "Tint": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "read-only-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:read-only-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "HighlightColor": [
+                          0.6,
+                          0.94,
+                          0.83,
+                          0.07
+                        ],
+                        "PressColor": [
+                          0.6,
+                          0.94,
+                          0.83,
+                          0.13
+                        ],
+                        "DisabledColor": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    ],
+                    "ClearFocusOnPress": true
+                  }
+                },
+                {
+                  "key": "grab-non-null",
+                  "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                  "fields": {
+                    "TargetValue": "$member:cell-template-label-text.Content",
+                    "Invert": true,
+                    "Target": "$slot-member:grab-cell.IsActive"
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "grab-cell",
+                    "name": "Grab cell",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "grab-cell-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "grab-cell-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {},
+                      "initialFields": {
+                        "Tint": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "InteractionTarget": false
+                      }
+                    },
+                    {
+                      "key": "grab-cell-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:grab-cell-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ],
+                            "HighlightColor": [
+                              0.6,
+                              0.94,
+                              0.83,
+                              0.07
+                            ],
+                            "PressColor": [
+                              0.6,
+                              0.94,
+                              0.83,
+                              0.13
+                            ],
+                            "DisabledColor": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true
+                      }
+                    },
+                    {
+                      "key": "grab-non-empty",
+                      "type": "[FrooxEngine]FrooxEngine.ValueEqualityDriver<string>",
+                      "fields": {
+                        "TargetValue": "$member:cell-template-label-text.Content",
+                        "Reference": "",
+                        "Invert": true,
+                        "Target": "$member:grab-cell-image.InteractionTarget"
+                      }
+                    },
+                    {
+                      "key": "grab-cell-source",
+                      "type": "[FrooxEngine]FrooxEngine.ValueFieldProxySource<string>",
+                      "fields": {
+                        "Field": "$member:cell-template-label-text.Content"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
                 "key": "cell-binding-setup",
                 "name": "Configure cell value"
               },
@@ -7738,585 +8605,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "slot": {
-            "key": "grab-cell",
-            "name": "Grab cell",
-            "position": [
-              0,
-              0,
-              0
-            ],
-            "rotation": [
-              0,
-              0,
-              0,
-              1
-            ],
-            "scale": [
-              1,
-              1,
-              1
-            ]
-          },
-          "components": [
-            {
-              "key": "grab-cell-rect",
-              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-              "fields": {
-                "AnchorMin": [
-                  0,
-                  0
-                ],
-                "AnchorMax": [
-                  1,
-                  1
-                ],
-                "OffsetMin": [
-                  1,
-                  1
-                ],
-                "OffsetMax": [
-                  -1,
-                  -1
-                ]
-              }
-            },
-            {
-              "key": "grab-cell-image",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-              "fields": {
-                "InteractionTarget": true
-              },
-              "initialFields": {
-                "Tint": [
-                  0,
-                  0,
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "grab-cell-button",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-              "fields": {
-                "ColorDrivers": [
-                  {
-                    "ColorDrive": "$member:grab-cell-image.Tint",
-                    "TintColorMode": "Explicit",
-                    "NormalColor": [
-                      0,
-                      0,
-                      0,
-                      0
-                    ],
-                    "HighlightColor": [
-                      0.6,
-                      0.94,
-                      0.83,
-                      0.07
-                    ],
-                    "PressColor": [
-                      0.6,
-                      0.94,
-                      0.83,
-                      0.13
-                    ],
-                    "DisabledColor": [
-                      0,
-                      0,
-                      0,
-                      0
-                    ]
-                  }
-                ],
-                "ClearFocusOnPress": true
-              }
-            },
-            {
-              "key": "grab-cell-source",
-              "type": "[FrooxEngine]FrooxEngine.ValueProxySource<string>"
-            },
-            {
-              "key": "grab-cell-driver",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
-              "fields": {
-                "VariableName": "Table/Text",
-                "Target": "$member:grab-cell-source.Value",
-                "DefaultValue": ""
-              }
-            },
-            {
-              "key": "grab-cell-space",
-              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-              "fields": {
-                "SpaceName": "Grab",
-                "OnlyDirectBinding": true
-              }
-            },
-            {
-              "key": "grab-cell-binding-binding",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Grab/Binding",
-                "TargetField": "$member:grab-cell-driver.VariableName",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "empty-cell",
-            "name": "Empty cell",
-            "position": [
-              0,
-              0,
-              0
-            ],
-            "rotation": [
-              0,
-              0,
-              0,
-              1
-            ],
-            "scale": [
-              1,
-              1,
-              1
-            ]
-          },
-          "components": [
-            {
-              "key": "empty-cell-rect",
-              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-              "fields": {
-                "AnchorMin": [
-                  0,
-                  0
-                ],
-                "AnchorMax": [
-                  1,
-                  1
-                ],
-                "OffsetMin": [
-                  1,
-                  1
-                ],
-                "OffsetMax": [
-                  -1,
-                  -1
-                ]
-              }
-            },
-            {
-              "key": "empty-cell-image",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-              "fields": {
-                "InteractionTarget": true
-              },
-              "initialFields": {
-                "Tint": [
-                  0,
-                  0,
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "empty-cell-button",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-              "fields": {
-                "ColorDrivers": [
-                  {
-                    "ColorDrive": "$member:empty-cell-image.Tint",
-                    "TintColorMode": "Explicit",
-                    "NormalColor": [
-                      0,
-                      0,
-                      0,
-                      0
-                    ],
-                    "HighlightColor": [
-                      0.6,
-                      0.94,
-                      0.83,
-                      0.07
-                    ],
-                    "PressColor": [
-                      0.6,
-                      0.94,
-                      0.83,
-                      0.13
-                    ],
-                    "DisabledColor": [
-                      0,
-                      0,
-                      0,
-                      0
-                    ]
-                  }
-                ],
-                "ClearFocusOnPress": true
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "grab-total",
-            "name": "Grab total",
-            "position": [
-              0,
-              0,
-              0
-            ],
-            "rotation": [
-              0,
-              0,
-              0,
-              1
-            ],
-            "scale": [
-              1,
-              1,
-              1
-            ]
-          },
-          "components": [
-            {
-              "key": "grab-total-rect",
-              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-              "fields": {
-                "AnchorMin": [
-                  0,
-                  0
-                ],
-                "AnchorMax": [
-                  1,
-                  1
-                ],
-                "OffsetMin": [
-                  0,
-                  0
-                ],
-                "OffsetMax": [
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "grab-total-image",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-              "fields": {
-                "InteractionTarget": true
-              },
-              "initialFields": {
-                "Tint": [
-                  0,
-                  0,
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "grab-total-button",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-              "fields": {
-                "ColorDrivers": [
-                  {
-                    "ColorDrive": "$member:grab-total-image.Tint",
-                    "TintColorMode": "Explicit",
-                    "NormalColor": [
-                      0,
-                      0,
-                      0,
-                      0
-                    ],
-                    "HighlightColor": [
-                      0.6,
-                      0.94,
-                      0.83,
-                      0.07
-                    ],
-                    "PressColor": [
-                      0.6,
-                      0.94,
-                      0.83,
-                      0.13
-                    ],
-                    "DisabledColor": [
-                      0,
-                      0,
-                      0,
-                      0
-                    ]
-                  }
-                ],
-                "ClearFocusOnPress": true,
-                "SendSlotEvents": true
-              }
-            },
-            {
-              "key": "grab-total-source",
-              "type": "[FrooxEngine]FrooxEngine.ValueProxySource<string>"
-            },
-            {
-              "key": "grab-total-driver",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
-              "fields": {
-                "VariableName": "Table/Total",
-                "Target": "$member:grab-total-source.Value",
-                "DefaultValue": ""
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "enable-total",
-            "name": "Enable total",
-            "position": [
-              0,
-              0,
-              0
-            ],
-            "rotation": [
-              0,
-              0,
-              0,
-              1
-            ],
-            "scale": [
-              1,
-              1,
-              1
-            ]
-          },
-          "components": [
-            {
-              "key": "enable-total-rect",
-              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-              "fields": {
-                "AnchorMin": [
-                  0,
-                  0
-                ],
-                "AnchorMax": [
-                  1,
-                  1
-                ],
-                "OffsetMin": [
-                  0,
-                  0
-                ],
-                "OffsetMax": [
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "enable-total-image",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-              "fields": {
-                "InteractionTarget": true
-              },
-              "initialFields": {
-                "Tint": [
-                  0.151,
-                  0.194,
-                  0.217,
-                  1
-                ]
-              }
-            },
-            {
-              "key": "enable-total-button",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-              "fields": {
-                "ColorDrivers": [
-                  {
-                    "ColorDrive": "$member:enable-total-image.Tint",
-                    "TintColorMode": "Explicit",
-                    "NormalColor": [
-                      0.151,
-                      0.194,
-                      0.217,
-                      1
-                    ],
-                    "HighlightColor": [
-                      0.16,
-                      0.3,
-                      0.31,
-                      1
-                    ],
-                    "PressColor": [
-                      0.16,
-                      0.39,
-                      0.35,
-                      1
-                    ],
-                    "DisabledColor": [
-                      0.151,
-                      0.194,
-                      0.217,
-                      1
-                    ]
-                  }
-                ],
-                "ClearFocusOnPress": true,
-                "SendSlotEvents": true
-              }
-            },
-            {
-              "key": "enable-total-press",
-              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
-              "fields": {
-                "Target": "$slot:logic",
-                "PressedData": {
-                  "Tag": "Table/TotalPressed",
-                  "Reference": "$slot:enable-total"
-                }
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "disable-total",
-            "name": "Disable total",
-            "position": [
-              0,
-              0,
-              0
-            ],
-            "rotation": [
-              0,
-              0,
-              0,
-              1
-            ],
-            "scale": [
-              1,
-              1,
-              1
-            ]
-          },
-          "components": [
-            {
-              "key": "disable-total-rect",
-              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-              "fields": {
-                "AnchorMin": [
-                  0,
-                  0
-                ],
-                "AnchorMax": [
-                  1,
-                  1
-                ],
-                "OffsetMin": [
-                  0,
-                  0
-                ],
-                "OffsetMax": [
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "disable-total-image",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-              "fields": {
-                "InteractionTarget": true
-              },
-              "initialFields": {
-                "Tint": [
-                  0.09,
-                  0.25,
-                  0.23,
-                  1
-                ]
-              }
-            },
-            {
-              "key": "disable-total-button",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-              "fields": {
-                "ColorDrivers": [
-                  {
-                    "ColorDrive": "$member:disable-total-image.Tint",
-                    "TintColorMode": "Explicit",
-                    "NormalColor": [
-                      0.09,
-                      0.25,
-                      0.23,
-                      1
-                    ],
-                    "HighlightColor": [
-                      0.16,
-                      0.3,
-                      0.31,
-                      1
-                    ],
-                    "PressColor": [
-                      0.16,
-                      0.39,
-                      0.35,
-                      1
-                    ],
-                    "DisabledColor": [
-                      0.09,
-                      0.25,
-                      0.23,
-                      1
-                    ]
-                  }
-                ],
-                "ClearFocusOnPress": true,
-                "SendSlotEvents": true
-              }
-            },
-            {
-              "key": "disable-total-source",
-              "type": "[FrooxEngine]FrooxEngine.ValueProxySource<string>"
-            },
-            {
-              "key": "disable-total-driver",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<string>",
-              "fields": {
-                "VariableName": "Table/Total",
-                "Target": "$member:disable-total-source.Value",
-                "DefaultValue": ""
-              }
-            },
-            {
-              "key": "disable-total-press",
-              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
-              "fields": {
-                "Target": "$slot:logic",
-                "PressedData": {
-                  "Tag": "Table/TotalPressed",
-                  "Reference": "$slot:disable-total"
-                }
-              }
-            }
-          ],
-          "children": []
         }
       ]
     }

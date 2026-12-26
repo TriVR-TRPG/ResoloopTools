@@ -10,13 +10,11 @@ in CellTemplate: Slot element
 in Stage: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
-in Mode: int mutable
+in EditOn: bool
+in SettingsOn: bool
 in CsvOpen: bool mutable
 in NextColumn: int mutable
 in NextRow: int mutable
-in EditButton: FrooxEngine.UIX.Button element
-in SettingsButton: FrooxEngine.UIX.Button element
-in CsvButton: FrooxEngine.UIX.Button element
 in EditHover: bool
 in EditPressed: bool
 in SettingsHover: bool
@@ -25,12 +23,7 @@ out EditText: string
 out SettingsText: string
 out EditTint: colorX
 out SettingsTint: colorX
-out ShowSettingsSurface: bool
-out ShowEditFrame: bool
 where {
-    // Keep saved modes 0, 1 and 2. Editing (1) and settings (2) can now coexist (3).
-    EditOn = Mode == 1 or Mode == 3;
-    SettingsOn = Mode == 2 or Mode == 3;
     EditText = if EditOn then "編集中" else "閲覧中";
     SettingsText = if SettingsOn then "設定 ✓" else "設定";
     // The cast takes linear RGB. These are the linear equivalents of the UIX palette.
@@ -47,12 +40,6 @@ where {
     EditTint = Cast_float4_To_colorX(if EditOn then EditingTint else ViewingTint);
     SettingsTint = if SettingsPressed then PressedTint else if SettingsHover then HoverTint
         else if SettingsOn then ActiveTint else IdleTint;
-    ShowSettingsSurface = SettingsOn;
-    ShowEditFrame = EditOn;
-    EditControl: FrooxEngine.IButton = EditButton->as<FrooxEngine.IButton>;
-    SettingsControl: FrooxEngine.IButton = SettingsButton->as<FrooxEngine.IButton>;
-    CsvControl: FrooxEngine.IButton = CsvButton->as<FrooxEngine.IButton>;
-
     local Axis: Slot;
     local AddingColumn: bool;
     local Boundary: int;
@@ -74,16 +61,20 @@ where {
     After = GetSlotOrderOffset(GetChild(Axis,Boundary));
     Step = Cast_int_To_long(1024);
     // HorizontalLayout follows sibling order. Mirror changed column offsets, including rebases.
+    // A single move still has its original index in every row. During a rebase
+    // earlier writes may have shifted that index, so use stable tags there.
+    local MovingIndex: int;
     SyncColumnOrder = impulse {
         switch For(Count=ChildrenCount(Rows))
         | LoopIteration RowIndex |> impulse {
             Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
-            Cell = FindChildByTag(Cells,GetTag(CellColumn),1);
+            Cell = if MovingIndex >= 0 then GetChild(Cells,MovingIndex) else FindChildByTag(Cells,GetTag(CellColumn),1);
             If(Condition=IsNull<Slot>(Cell) == false,OnTrue=SetSlotOrderOffset(Cell,GetSlotOrderOffset(CellColumn)));
         };
     };
     // Move the current order into a disjoint range, then normalize in place.
     Rebase = impulse {
+        MovingIndex <- -1;
         Floor = Step*Cast_int_To_long(ExistingCount);
         Last = GetSlotOrderOffset(GetChild(Axis,ExistingCount-1));
         RebaseStart <- ValueMax<long>(Floor,Last+Step);
@@ -156,9 +147,6 @@ where {
         ConfiguredCell <- Copy.Duplicate;
         If(Condition=IsNull<Slot>(ConfiguredCell) == false,OnTrue=impulse {
             SetLocalTransform(Instance=ConfiguredCell);
-            Input = FindChildByName(ConfiguredCell,"Input",false,false,1);
-            Hover = FindChildByName(Input,"Edit hover",false,false,1);
-            SetSlotOrderOffset(Hover,Cast_int_To_long(-1));
             Key = GetTag(CellColumn);
             SetTag(ConfiguredCell,Key);
             SetSlotName(ConfiguredCell,Key);
@@ -213,9 +201,13 @@ where {
                 If(Condition=IsNull<Slot>(Cell) == false,OnTrue=DestroySlot(Cell,true,true));
             };
         });
+        If(Condition=ReadDynamicValueVariable<bool>(SourceItem,"Table/Sum").Value,OnTrue=impulse {
+            // Exclude the removed item before checking whether any sums remain.
+            WriteDynamicValueVariable<bool>(SourceItem,"Table/Sum",false);
+            DynamicImpulseTriggerWithObject<Slot>("Table/CheckTotals",Logic,true,Axis);
+        });
         DestroySlot(SourceItem,true,true);
     };
-    Layout = DynamicImpulseTrigger("Table/Layout",Logic,true);
     ClearStage = impulse {
         DestroySlotChildren(StageRows,true,true);
         DestroySlotChildren(StageColumns,true,true);
@@ -225,25 +217,6 @@ where {
         DynamicImpulseTrigger("Table/CsvStageFailed",Logic,true);
     };
 
-    // Shared writes run only on the initiating input user's event.
-    ButtonEvents(Button=EditControl->asDrivenGlobal,
-        Pressed=DynamicImpulseTriggerWithValue<int>("Table/Control",Logic,true,1));
-    ButtonEvents(Button=SettingsControl->asDrivenGlobal,
-        Pressed=DynamicImpulseTriggerWithValue<int>("Table/Control",Logic,true,2));
-    ButtonEvents(Button=CsvControl->asDrivenGlobal,
-        Pressed=DynamicImpulseTriggerWithValue<int>("Table/Control",Logic,true,3));
-    switch DynamicImpulseReceiverWithValue<int>(Tag="Table/Control")
-    | OnTriggered Control |> impulse {
-        Command = Control.Value;
-        If(Condition=Command == 1,OnTrue=impulse {
-            Mode <- if EditOn then Mode-1 else Mode+1;
-        });
-        If(Condition=Command == 2,OnTrue=impulse {
-            CsvOpen <- false;
-            Mode <- if SettingsOn then Mode-2 else Mode+2;
-        });
-        If(Condition=Command == 3 and SettingsOn,OnTrue=impulse { CsvOpen <- CsvOpen == false; });
-    };
     switch DynamicImpulseReceiverWithValue<int2>(Tag="Table/StageCsv")
     | OnTriggered Request |> impulse {
         Size = Unpack_Int2(Request.Value);
@@ -290,7 +263,6 @@ where {
                 switch For(Count=ChildrenCount(StageRows))
                 | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
                 CsvOpen <- false;
-                Layout;
                 DynamicImpulseTrigger("Table/CsvPublished",Logic,true);
             });
         });
@@ -312,10 +284,7 @@ where {
             FirstChanged <- Boundary;
             If(Condition=Operation.X == 1,OnTrue=impulse {
                 CreateAxisItem;
-                If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=impulse {
-                    RenumberAxis;
-                    DynamicImpulseTriggerWithObject<Slot>("Table/Inserted",Logic,true,NewItem);
-                });
+                If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=RenumberAxis);
             });
             If(Condition=Operation.X == 2 and ExistingCount > 1 and IsNull<Slot>(SourceItem) == false,OnTrue=impulse {
                 DeleteAxisItem;
@@ -328,7 +297,7 @@ where {
                     FirstChanged <- ValueMin<int>(Operation.Z,Operation.W);
                     PositionItem;
                     SetSlotOrderOffset(SourceItem,TargetOrder);
-                    If(Condition=AddingColumn,OnTrue=impulse { CellColumn <- SourceItem; SyncColumnOrder; });
+                    If(Condition=AddingColumn,OnTrue=impulse { MovingIndex <- Operation.Z; CellColumn <- SourceItem; SyncColumnOrder; });
                     RenumberAxis;
                     RefreshOpposite;
                 });
@@ -339,6 +308,10 @@ where {
     // Saved instances already have children. Bootstrap only newly placed items.
     OnStart(OnlyHost=true,Trigger=impulse {
         WriteDynamicObjectVariable<string>(CellTemplate,"Table/Text",NullString());
+        // Child order is copied with the template. The read-only button intercepts drops above Input.
+        Input = FindChildByName(CellTemplate,"Input",false,false,1);
+        SetSlotOrderOffset(FindChildByName(Input,"Edit hover",false,false,1),Cast_int_To_long(-1));
+        SetSlotOrderOffset(FindChildByName(CellTemplate,"Read only",false,false,1),Cast_int_To_long(1));
         SetSlotActiveSelf(Templates,false);
         SetSlotActiveSelf(Stage,false);
         Axis <- Columns;
@@ -353,7 +326,6 @@ where {
             switch For(Count=3)
             | LoopIteration Row |> impulse { Boundary <- Row.Iteration; CreateAxisItem; };
         });
-        Layout;
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Rows);
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Columns);
     });

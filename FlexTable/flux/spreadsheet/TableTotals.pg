@@ -2,6 +2,9 @@
 module TableTotals
 in Columns: Slot element
 in Rows: Slot element
+in SettingsOn: bool
+in HasRowTotals: bool mutable
+in HasColumnTotals: bool mutable
 where {
     local Total: double;
     local Target: Slot;
@@ -49,32 +52,74 @@ where {
         WriteDynamicObjectVariable<string>(Target,"Table/Total",ResultText);
     });
 
-    // A text change can affect at most two displayed sums.
+    // Shared flags keep mode switches independent of the number of rows and columns.
+    // Rebuild a flag when a sum is removed, or in the existing pass over a saved table.
+    local Axis: Slot;
+    local AnyEnabled: bool;
+    PublishFlag = If(Condition=Axis == Rows,
+        OnTrue=impulse { HasRowTotals <- AnyEnabled; },
+        OnFalse=impulse { HasColumnTotals <- AnyEnabled; });
+    CheckAxis = impulse {
+        AnyEnabled <- false;
+        switch For(Count=ChildrenCount(Axis))
+        | LoopIteration Item |> If(Condition=AnyEnabled == false,OnTrue=impulse {
+            Target <- GetChild(Axis,Item.Iteration);
+            AnyEnabled <- ShowTotal;
+        });
+        PublishFlag;
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CheckTotals")
+    | OnTriggered Check |> impulse {
+        Axis <- Check.Value;
+        CheckAxis;
+    };
+    DynamicImpulseReceiver(Tag="Table/CsvPublished",OnTriggered=impulse {
+        HasRowTotals <- false;
+        HasColumnTotals <- false;
+    });
+
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/TotalPressed")
+    | OnTriggered Press |> impulse {
+        Target <- Press.Value;
+        Axis <- GetParentSlot(Target);
+        If(Condition=SettingsOn and (Axis == Rows or Axis == Columns),OnTrue=impulse {
+            WriteDynamicValueVariable<bool>(Target,"Table/Sum",ShowTotal == false);
+            If(Condition=ShowTotal,OnTrue=impulse {
+                AnyEnabled <- true;
+                PublishFlag;
+                Recalculate;
+            },OnFalse=CheckAxis);
+        });
+    };
+
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellChanged")
     | OnTriggered Changed |> impulse {
         Cell = Changed.Value;
         Row = GetParentSlot(GetParentSlot(Cell));
-        If(Condition=GetParentSlot(Row) == Rows,OnTrue=impulse {
-            Target <- Row;
-            Recalculate;
-            Target <- GetChild(Columns,IndexOfChild(Cell));
-            Recalculate;
+        If(Condition=(HasRowTotals or HasColumnTotals) and GetParentSlot(Row) == Rows,OnTrue=impulse {
+            If(Condition=HasRowTotals,OnTrue=impulse {
+                Target <- Row;
+                Recalculate;
+            });
+            If(Condition=HasColumnTotals,OnTrue=impulse {
+                Target <- GetChild(Columns,IndexOfChild(Cell));
+                Recalculate;
+            });
         });
     };
 
-    // A total toggle passes one axis item. Startup and structural changes pass a list.
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/Recalculate")
     | OnTriggered Request |> impulse {
-        Scope = Request.Value;
-        If(Condition=Scope == Rows or Scope == Columns,OnTrue=impulse {
-            switch For(Count=ChildrenCount(Scope))
-            | LoopIteration Item |> impulse {
-                Target <- GetChild(Scope,Item.Iteration);
+        Axis <- Request.Value;
+        AnyEnabled <- false;
+        switch For(Count=ChildrenCount(Axis))
+        | LoopIteration Item |> impulse {
+            Target <- GetChild(Axis,Item.Iteration);
+            If(Condition=ShowTotal,OnTrue=impulse {
+                AnyEnabled <- true;
                 Recalculate;
-            };
-        },OnFalse=impulse {
-            Target <- Scope;
-            Recalculate;
-        });
+            });
+        };
+        PublishFlag;
     };
 }

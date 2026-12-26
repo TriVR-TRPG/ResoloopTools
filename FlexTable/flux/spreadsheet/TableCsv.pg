@@ -3,7 +3,7 @@
 module TableCsv
 in Logic: Slot element
 in StageRows: Slot element
-in Mode: int
+in SettingsOn: bool
 in CsvOpen: bool
 in SkipHeader: bool mutable
 in Source: string mutable
@@ -24,7 +24,7 @@ where {
     store ArmedSkipHeader: bool;
     HeaderLabel = if SkipHeader then "☑ 1行目を除外" else "□ 1行目を除外";
     InputMatches = Source == PreviewSource;
-    CsvActive = (Mode == 2 or Mode == 3) and CsvOpen;
+    CsvActive = SettingsOn and CsvOpen;
     ShowPreview = CsvActive and InputMatches and PreviewReady;
     ApplyLabel = if ShowPreview then "置換を確定" else "プレビュー";
     Status = if CsvOpen and InputMatches and StringLength(PreviewStatus) > 0
