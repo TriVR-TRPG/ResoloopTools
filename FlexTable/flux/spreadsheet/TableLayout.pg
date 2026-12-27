@@ -1,5 +1,8 @@
 // Drivers on the templates handle mode changes. Only the panel margins and shared headings depend on sums.
 module TableLayout
+in Title: string mutable
+in Version: string
+in ToolName: string
 in HasRowTotals: bool
 in HasColumnTotals: bool
 in SettingsOn: bool
@@ -7,11 +10,16 @@ in CsvOpen: bool mutable
 in CsvPanel: Slot element
 in ColumnCaption: Slot element
 in RowCaption: Slot element
+out TitlePlaceholder: string
+out DisplayName: string
 out BodyLeft: float
 out BodyTop: float
 out BodyRight: float
 out BodyBottom: float
 where {
+    DefaultTitle = ConcatenateString(ConcatenateString(ToolName," V"),Version);
+    TitlePlaceholder = ConcatenateString("<color=#91B2B8>",ConcatenateString(DefaultTitle,"</color>"));
+    DisplayName = if StringLength(Title) > 0 then Title else DefaultTitle;
     BodyLeft = if SettingsOn then 106.0 else 54.0;
     BodyTop = if SettingsOn then 76.0 else 42.0;
     BodyRight = if SettingsOn then 120.0 else if HasRowTotals then 82.0 else 12.0;
@@ -28,6 +36,7 @@ where {
         If(Condition=SettingsOn == false,OnTrue=impulse { CsvOpen <- false; });
     });
     OnStart(OnlyHost=true,Trigger=impulse {
+        If(Condition=StringLength(Title) == 0,OnTrue=impulse { Title <- NullString(); });
         SetSlotActiveSelf(ColumnCaption,ShowRight);
         SetSlotActiveSelf(RowCaption,ShowBottom);
         SetSlotActiveSelf(CsvPanel,Open);

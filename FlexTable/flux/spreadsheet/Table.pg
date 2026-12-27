@@ -2,6 +2,7 @@
 module Table
 in Logic: Slot element
 in Columns: Slot element
+in Widths: Slot element
 in Rows: Slot element
 in Templates: Slot element
 in ColumnTemplate: Slot element
@@ -125,6 +126,12 @@ where {
                 OnNotFound=Failed,OnFailed=Failed);
         },OnFalse=impulse { StageFailed <- true; });
     };
+    local WidthSlot: Slot;
+    PublishWidth = impulse {
+        WidthSlot <- FindChildByName(NewItem,"Width",false,false,2);
+        SetSlotName(WidthSlot,GetTag(NewItem));
+        SetParent(WidthSlot,Widths,false);
+    };
     CreateAxisItem = impulse {
         PositionItem;
         SequenceId <- if CsvStaging then Boundary+(if AddingColumn then 0 else 1)
@@ -143,7 +150,10 @@ where {
             If(Condition=AddingColumn,OnTrue=impulse {
                 WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("Widths/",GetTag(NewItem)),
                     OnNotFound=impulse { StageFailed <- true; },OnFailed=impulse { StageFailed <- true; });
-                If(Condition=CsvStaging == false,OnTrue=impulse { NextColumn <- NextColumn+1; });
+                If(Condition=CsvStaging == false,OnTrue=impulse {
+                    PublishWidth;
+                    NextColumn <- NextColumn+1;
+                });
                 CellColumn <- NewItem;
                 RowList = if CsvStaging then StageRows else Rows;
                 switch For(Count=ChildrenCount(RowList))
@@ -165,6 +175,7 @@ where {
     };
     DeleteAxisItem = impulse {
         If(Condition=AddingColumn,OnTrue=impulse {
+            DestroySlot(FindChildByName(Widths,GetTag(SourceItem),false,false,1),true,true);
             switch For(Count=ChildrenCount(Rows))
             | LoopIteration RowIndex |> impulse {
                 CellList = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
@@ -217,9 +228,14 @@ where {
             NextColumn <- ChildrenCount(StageColumns);
             NextRow <- ChildrenCount(StageRows)+1;
             DestroySlotChildren(Rows,true,true);
+            DestroySlotChildren(Widths,true,true);
             DestroySlotChildren(Columns,true,true);
             switch For(Count=ChildrenCount(StageColumns))
-            | LoopIteration MoveColumn |> SetParent(GetChild(StageColumns,0),Columns,false);
+            | LoopIteration MoveColumn |> impulse {
+                NewItem <- GetChild(StageColumns,0);
+                SetParent(NewItem,Columns,false);
+                PublishWidth;
+            };
             switch For(Count=ChildrenCount(StageRows))
             | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
             StructureChanged;

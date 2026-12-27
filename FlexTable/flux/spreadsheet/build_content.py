@@ -7,6 +7,9 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[2]
 MODULES = Path(__file__).parent
 STATE = "../../.resoloop/state/spreadsheet.json"
+TOOL_NAME = "FlexTable"
+VERSION = "2.0"
+DEFAULT_TITLE = f"{TOOL_NAME} V{VERSION}"
 INK = [0.91, 0.96, 0.96, 1]
 MUTED = [0.66, 0.77, 0.78, 1]
 PANEL = [0.09, 0.12, 0.14, 1]
@@ -34,11 +37,23 @@ def comp(key, type_name, fields=None, initial=None):
     return result
 
 def node(key, name, components=(), children=(), **slot):
-    components = list(components)
-    if any(part.get("fields", {}).get("VariableName", "").startswith("Table/") for part in components):
-        components.insert(0, comp(key + "-space", "DynamicVariableSpace",
-                                  {"SpaceName": "Table", "OnlyDirectBinding": True}))
-    return {"slot": {"key": key, "name": name, **slot}, "components": components, "children": list(children)}
+    return {"slot": {"key": key, "name": name, **slot}, "components": list(components), "children": list(children)}
+
+def table_scope(owner):
+    # Bind after all fields have been added. Drivers stay with their active UI.
+    key = owner["slot"]["key"]
+    parts = owner["components"]
+    definitions = [p for p in parts if p["type"].split(".")[-1].startswith(("DynamicField<", "DynamicValueVariable<"))]
+    parts.insert(0, comp(key + "-space", "DynamicVariableSpace",
+                         {"SpaceName": "Table", "OnlyDirectBinding": True}))
+    dv = node(key + "-dv", "DV")
+    owner["children"].append(dv)
+    for part in definitions:
+        parts.remove(part)
+        # The width publisher has no name until the column receives its stable tag.
+        name = part["fields"]["VariableName"].removeprefix("Table/") or "Width"
+        dv["children"].append(node(part["key"] + "-slot", name, [part]))
+    return owner
 
 def rect_fields(left, bottom, right, top, anch_min=(0, 1), anch_max=(0, 1)):
     return {"AnchorMin": list(anch_min), "AnchorMax": list(anch_max),
@@ -80,15 +95,11 @@ def mode_drivers(key, mode, *targets):
     return drivers
 
 def anchored(key, name, shape, components=(), children=(), dynamic=False):
-    bindings = list(components)
-    if dynamic:
-        bindings += [dynamic_field(key, "float2", field, key + "-rect." + field)
-                     for field in ("OffsetMin", "OffsetMax")]
     # Keep the Canvas centered on the item. UIX children use rects for layout.
     transform = {
         "position": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1],
     }
-    return node(key, name, [rect(key, shape, dynamic), *bindings], children, **transform)
+    return node(key, name, [rect(key, shape, dynamic), *components], children, **transform)
 
 FILL = rect_fields(0, 0, 0, 0, (0, 0), (1, 1))
 CELL_FACE = rect_fields(1, 1, -1, -1, (0, 0), (1, 1))
@@ -201,7 +212,7 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
     face = anchored(input_key, "Input", CELL_FACE if cell else FILL, [
         image(key, CELL, True, driven=True),
         button(input_key, key, CELL, keeps_focus=True),
-        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if cell else {})}),
+        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if value is None else {})}),
         comp(input_key + "-input", "UIX.TextField", {
             "Editor": "$component:" + input_key + "-editor", "__text": target,
         }),
@@ -245,18 +256,11 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
             result["components"] += mode_drivers(key, "Settings", "$member:" + input_key + "-input.Enabled",
                 "$member:" + input_key + "-button.Enabled", "$member:" + key + "-image.InteractionTarget")
     result["components"].append(dynamic_field(key, "string", "Text", text_key + ".Content"))
-    ensure_space(result)
-    return result
+    return result if cell else table_scope(result)
 
 def attach_text_binding(parent, target_key, field):
     parent["components"].append(dynamic_field(parent["slot"]["key"], "string", field,
                                                target_key + "-label-text.Content"))
-
-def ensure_space(parent):
-    prefix = parent["slot"]["key"]
-    if not any(part["key"] == prefix + "-space" for part in parent["components"]):
-        parent["components"].insert(0, comp(prefix + "-space", "DynamicVariableSpace",
-                                             {"SpaceName": "Table", "OnlyDirectBinding": True}))
 
 def total_button(axis, shape, enabled):
     # The placeholder belongs to Setup tools. A visible sum always offers Grab, never Paste.
@@ -414,7 +418,7 @@ def axis_template(axis):
     if col:
         move = drag_handle(key, FILL, "⋮", 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
-        # Publish the stored width under a stable column tag in this Canvas.
+        # The unbound publisher travels with its column until it joins Canvas/DV.
         components += [
             variable(key, "Size", "float", COLUMN_WIDTH),
             layout_element(key + "-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
@@ -441,7 +445,7 @@ def axis_template(axis):
     result["components"].append(dynamic_field(key, "string", "HeaderPlaceholder",
                                               key + "-header-label-text.NullContent"))
     attach_text_binding(result, key + "-total", "Total")
-    return result
+    return table_scope(result)
 
 def material(key, side):
     return node(key + "-slot", side + " material", [
@@ -575,7 +579,13 @@ def toolbar():
         icon_toggle("setup", "Settings", "setup-mode.Value"),
         icon_toggle("edit", "Edit", "edit-mode.Value"),
     ])
-    title = input_tile("title", "Title", FILL, "素材リスト", 23, "Left", edit_gate=True)
+    title = input_tile("title", "Title", FILL, None, 23, "Left", edit_gate=True)
+    title["components"] += [
+        comp("display-name", "ValueField<string>", initial={"Value": DEFAULT_TITLE}),
+        comp("title-drive", "ValueCopy<string>", {
+            "Source": "$member:display-name.Value", "Target": "$slot-member:item.Name", "WriteBack": False,
+        }),
+    ]
     return anchored("toolbar", "Toolbar", FILL, [
         stack("toolbar", vertical=False, Spacing=14, PaddingLeft=12, PaddingRight=12, PaddingTop=10, PaddingBottom=6),
     ], [layout_item(title, FlexibleWidth=1), layout_item(buttons, PreferredWidth=168)])
@@ -684,6 +694,7 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
+CANVAS["children"].append(node("widths-dv", "DV"))
 CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
 CELL_TEMPLATE["components"] += [
     layout_element("cell-template-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
@@ -693,7 +704,7 @@ CELL_TEMPLATE["components"] += [
     dynamic_field("cell-template", "string", "WidthName", "cell-template-width.VariableName"),
 ]
 TEMPLATES = node("templates", "Templates", children=[
-    axis_template("column"), axis_template("row"), CELL_TEMPLATE,
+    axis_template("column"), axis_template("row"), table_scope(CELL_TEMPLATE),
 ])
 def dump(path, document):
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -725,12 +736,20 @@ def main():
         "edit-frame": {"kind": "texture", "source": "spreadsheet-assets/edit-frame.png"},
         "receive-icon": {"kind": "texture", "source": "spreadsheet-assets/receive-icon.png"},
     },
-                **node("item", "Spreadsheet", [
+                **node("item", DEFAULT_TITLE, [
                            comp("object-root", "ObjectRoot"),
                            comp("mode-space", "DynamicVariableSpace", {"SpaceName": "FlexTable", "OnlyDirectBinding": True}),
                            comp("grab", "Grabbable", {"Scalable": True}),
                        ],
                        [node("dv", "DV", children=[
+                            node("tool-name-slot", "ToolName", [
+                                comp("tool-name", "DynamicValueVariable<string>", {"VariableName": "FlexTable/ToolName"},
+                                     {"Value": TOOL_NAME}),
+                            ]),
+                            node("version-slot", "Version", [
+                                comp("version", "DynamicValueVariable<string>", {"VariableName": "FlexTable/Version"},
+                                     {"Value": VERSION}),
+                            ]),
                             node("edit-mode-slot", "Edit", [mode_variable("edit-mode", "Edit")]),
                             node("setup-mode-slot", "Settings", [mode_variable("setup-mode", "Settings")]),
                             node("view-mode-slot", "Viewing", [
@@ -811,10 +830,13 @@ def main():
     modules = []
     total_flags = {"HasRowTotals": "$member:row-totals.Value", "HasColumnTotals": "$member:column-totals.Value"}
     add_module(modules, "TableLayout", {
+        "Title": "$member:title-label-text.Content", "Version": "$member:version.Value",
+        "ToolName": "$member:tool-name.Value",
         **total_flags, "SettingsOn": "$member:setup-mode.Value", "CsvOpen": "$member:csv-open-state.Value",
         "CsvPanel": "$slot:csv",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
     }, {
+        "TitlePlaceholder": "$member:title-label-text.NullContent", "DisplayName": "$member:display-name.Value",
         "BodyLeft": "$member:body-layout.PaddingLeft", "BodyTop": "$member:body-layout.PaddingTop",
         "BodyRight": "$member:body-layout.PaddingRight", "BodyBottom": "$member:body-layout.PaddingBottom",
     })
@@ -881,6 +903,7 @@ def main():
         "modules": cell_modules,
     })
     main_bindings = {
+        "Widths": "$slot:widths-dv",
         **total_flags,
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",

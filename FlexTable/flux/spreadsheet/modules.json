@@ -10,6 +10,18 @@
       "module": "TableLayout",
       "source": "TableLayout.pg",
       "bindings": {
+        "Title": {
+          "mode": "source",
+          "target": "$member:title-label-text.Content"
+        },
+        "Version": {
+          "mode": "source",
+          "target": "$member:version.Value"
+        },
+        "ToolName": {
+          "mode": "source",
+          "target": "$member:tool-name.Value"
+        },
         "HasRowTotals": {
           "mode": "source",
           "target": "$member:row-totals.Value"
@@ -37,6 +49,14 @@
         "RowCaption": {
           "mode": "source",
           "target": "$slot:row-caption"
+        },
+        "TitlePlaceholder": {
+          "mode": "drive",
+          "target": "$member:title-label-text.NullContent"
+        },
+        "DisplayName": {
+          "mode": "drive",
+          "target": "$member:display-name.Value"
         },
         "BodyLeft": {
           "mode": "drive",
@@ -294,6 +314,10 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
+        "Widths": {
+          "mode": "source",
+          "target": "$slot:widths-dv"
+        },
         "HasRowTotals": {
           "mode": "source",
           "target": "$member:row-totals.Value"
