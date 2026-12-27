@@ -1699,19 +1699,11 @@
                           }
                         },
                         {
-                          "key": "grabbable-state",
-                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "key": "grabbable-checkbox",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                           "fields": {
-                            "Source": "$member:grab.Enabled",
-                            "Target": "$member:grabbable-base-color.State",
-                            "WriteBack": false
-                          }
-                        },
-                        {
-                          "key": "grabbable-mode-toggle",
-                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
-                          "fields": {
-                            "TargetValue": "$member:grab.Enabled"
+                            "TargetState": "$member:grab.Enabled",
+                            "CheckVisual": "$member:grabbable-base-color.State"
                           }
                         }
                       ],
@@ -1900,19 +1892,11 @@
                           }
                         },
                         {
-                          "key": "receivable-state",
-                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "key": "receivable-checkbox",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                           "fields": {
-                            "Source": "$member:grab.Receivable",
-                            "Target": "$member:receivable-base-color.State",
-                            "WriteBack": false
-                          }
-                        },
-                        {
-                          "key": "receivable-mode-toggle",
-                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
-                          "fields": {
-                            "TargetValue": "$member:grab.Receivable"
+                            "TargetState": "$member:grab.Receivable",
+                            "CheckVisual": "$member:receivable-base-color.State"
                           }
                         }
                       ],
@@ -2101,19 +2085,11 @@
                           }
                         },
                         {
-                          "key": "setup-state",
-                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "key": "setup-checkbox",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                           "fields": {
-                            "Source": "$member:setup-mode.Value",
-                            "Target": "$member:setup-base-color.State",
-                            "WriteBack": false
-                          }
-                        },
-                        {
-                          "key": "setup-mode-toggle",
-                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
-                          "fields": {
-                            "TargetValue": "$member:setup-mode.Value"
+                            "TargetState": "$member:setup-mode.Value",
+                            "CheckVisual": "$member:setup-base-color.State"
                           }
                         }
                       ],
@@ -2302,19 +2278,11 @@
                           }
                         },
                         {
-                          "key": "edit-state",
-                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                          "key": "edit-checkbox",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                           "fields": {
-                            "Source": "$member:edit-mode.Value",
-                            "Target": "$member:edit-base-color.State",
-                            "WriteBack": false
-                          }
-                        },
-                        {
-                          "key": "edit-mode-toggle",
-                          "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
-                          "fields": {
-                            "TargetValue": "$member:edit-mode.Value"
+                            "TargetState": "$member:edit-mode.Value",
+                            "CheckVisual": "$member:edit-base-color.State"
                           }
                         }
                       ],
@@ -3439,9 +3407,9 @@
                       },
                       "initialFields": {
                         "Tint": [
-                          0.151,
-                          0.194,
-                          0.217,
+                          0.23,
+                          0.31,
+                          0.35,
                           1
                         ]
                       }
@@ -3455,21 +3423,21 @@
                             "ColorDrive": "$member:csv-open-image.Tint",
                             "TintColorMode": "Explicit",
                             "NormalColor": [
-                              0.151,
-                              0.194,
-                              0.217,
+                              0.84,
+                              0.84,
+                              0.84,
                               1
                             ],
                             "HighlightColor": [
-                              0.16,
-                              0.3,
-                              0.31,
+                              1,
+                              1,
+                              1,
                               1
                             ],
                             "PressColor": [
-                              0.16,
-                              0.39,
-                              0.35,
+                              0.65,
+                              0.65,
+                              0.65,
                               1
                             ],
                             "DisabledColor": [
@@ -3485,6 +3453,33 @@
                       }
                     },
                     {
+                      "key": "csv-open-base-color",
+                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                      "fields": {
+                        "TargetField": "$member:csv-open-button.BaseColor",
+                        "FalseValue": [
+                          0.23,
+                          0.31,
+                          0.35,
+                          1
+                        ],
+                        "TrueValue": [
+                          0.1,
+                          0.56,
+                          0.4,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "csv-open-checkbox",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+                      "fields": {
+                        "TargetState": "$member:csv-open-state.Value",
+                        "CheckVisual": "$member:csv-open-base-color.State"
+                      }
+                    },
+                    {
                       "key": "csv-open-element",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
@@ -3495,13 +3490,6 @@
                         "FlexibleWidth": -1,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
-                      }
-                    },
-                    {
-                      "key": "csv-open-state-toggle",
-                      "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
-                      "fields": {
-                        "TargetValue": "$member:csv-open-state.Value"
                       }
                     }
                   ],
@@ -3872,7 +3860,25 @@
                                     ]
                                   }
                                 ],
-                                "ClearFocusOnPress": true
+                                "ClearFocusOnPress": true,
+                                "SendSlotEvents": true
+                              }
+                            },
+                            {
+                              "key": "csv-header-mark",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                              "fields": {
+                                "TargetField": "$member:csv-header-label-text.Content",
+                                "FalseValue": "□ 1行目を除外",
+                                "TrueValue": "☑ 1行目を除外"
+                              }
+                            },
+                            {
+                              "key": "csv-header-checkbox",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+                              "fields": {
+                                "TargetState": "$member:csv-skip.Value",
+                                "CheckVisual": "$member:csv-header-mark.State"
                               }
                             },
                             {
@@ -3949,9 +3955,6 @@
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
                                     "ParseRichText": false
-                                  },
-                                  "initialFields": {
-                                    "Content": "☑ 1行目を除外"
                                   }
                                 }
                               ],

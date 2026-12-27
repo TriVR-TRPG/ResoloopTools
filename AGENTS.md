@@ -19,6 +19,7 @@
 - `LayoutElement` の未指定の寸法は `-1` にする。通常の寸法には `PreferredWidth` / `PreferredHeight`、下限には `MinWidth` / `MinHeight` を使う。明示的に0で上書きする項目がある場合だけ `UseZeroMetrics = true` にする。
 - 個別の指定がない限り、`TextEditor.Text` が参照する `UIX.Text` は `ParseRichText = true` で生成する。
 - 通常のボタンを追加するときは、必ず `Button.ColorDrivers` の `ColorDrive` をそのボタンの背景に接続し、通常・ホバー・押下で色を変える。複製後も操作したボタンだけが反応することを確認する。状態に応じて別の処理が背景色を制御する場合も、ホバーと押下を色で区別する。
+- 真偽値とオン・オフの表示を連動させるトグルには `UIX.Checkbox` を使う。同じSlotの `Button.SendSlotEvents` を有効にし、`TargetState` に切り替えるフィールド、`CheckVisual` に表示を制御するboolフィールドを接続する。背景色で示す場合は、FlexTableのGrabbableと同様に `CheckVisual` から `BooleanValueDriver<colorX>.State` を駆動する。
 
 ## 開発ワールドへの反映
 
