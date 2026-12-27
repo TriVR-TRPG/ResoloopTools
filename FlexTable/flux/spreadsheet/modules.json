@@ -179,6 +179,10 @@
           "mode": "source",
           "target": "$member:panel-size.Value"
         },
+        "StructureRevision": {
+          "mode": "source",
+          "target": "$member:structure-revision.Value"
+        },
         "DataSize": {
           "mode": "source",
           "target": "$member:data-size.Value"
@@ -353,6 +357,10 @@
         "NextRow": {
           "mode": "source",
           "target": "$member:next-row.Value"
+        },
+        "StructureRevision": {
+          "mode": "source",
+          "target": "$member:structure-revision.Value"
         }
       },
       "dependsOn": [

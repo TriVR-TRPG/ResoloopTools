@@ -793,6 +793,9 @@ def main():
                           node("next-row-state", "Next row ID", [
                               comp("next-row", "ValueField<int>", initial={"Value": 1}),
                           ]),
+                          node("structure-revision-state", "Structure revision", [
+                              comp("structure-revision", "ValueField<int>", initial={"Value": 0}),
+                          ]),
                           node("preview-state", "Pointer preview", [
                               comp("preview", "ValueField<float4>", initial={"Value": [0, 0, 0, 0]}),
                               comp("preview-text", "ValueField<string>", initial={"Value": ""}),
@@ -833,6 +836,7 @@ def main():
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "SettingsOn": "$member:setup-mode.Value",
         "PanelSize": "$member:panel-size.Value",
+        "StructureRevision": "$member:structure-revision.Value",
         "DataSize": "$member:data-size.Value", "PanelMinWidth": "$member:panel-element.MinWidth",
         "FirstX": "$member:body-layout.PaddingLeft", "RightPadding": "$member:body-layout.PaddingRight",
         "TopPadding": "$member:body-layout.PaddingTop", "ToolbarHeight": "$member:toolbar-element.PreferredHeight",
@@ -886,6 +890,7 @@ def main():
         "SettingsOn": "$member:setup-mode.Value",
         "CsvOpen": "$member:csv-open-state.Value",
         "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
+        "StructureRevision": "$member:structure-revision.Value",
     }
     add_module(modules, "Table", main_bindings, depends=["TableLayout", "TableTotals", "TablePointer", "TableCsv"])
     dump(MODULES / "modules.json", {

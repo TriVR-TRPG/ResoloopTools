@@ -6,6 +6,7 @@ in Rows: Slot element
 in SettingsOn: bool
 in PanelSize: float2
 in DataSize: float2
+in StructureRevision: int
 in PanelMinWidth: float
 in FirstX: float
 in RightPadding: float
@@ -52,7 +53,8 @@ where {
     store ArmedAt: double;
 
     // Move uses centered Canvas coordinates. Resize uses a delta from the press.
-    local Pointer: float2;
+    // MoveEnd carries only the source slot. Retain the last Canvas point for the final hit test.
+    store Pointer: float2;
     Point = Unpack_Float2(V=Pointer);
     Panel = Unpack_Float2(V=PanelSize);
     PointerX = Point.X+Panel.X*0.5;
@@ -110,30 +112,37 @@ where {
     store GapMax: float;
     store GapCount: int;
     store GapExtent: float;
+    store GapRevision: int;
+    local ScanIndex: int;
+    local ScanCount: int;
     local GapEdge: float;
     local Found: bool;
     CurrentList = if Axis == 1 then Columns else Rows;
     Count = ChildrenCount(CurrentList);
     Extent = if Axis == 1 then Bounds.X else Bounds.Y;
-    InGap = GapCount == Count and GapExtent == Extent
+    InGap = GapRevision == StructureRevision and GapCount == Count and GapExtent == Extent
         and (DropIndex == 0 or At >= GapMin) and (DropIndex == Count or At < GapMax);
     Scan = impulse {
-        GapCount <- Count;
-        GapExtent <- Extent;
-        DropIndex <- 0;
+        ScanCount <- Count;
+        ScanIndex <- 0;
         GapEdge <- if Axis == 1 then FirstX else FirstY;
         Found <- false;
-        switch While(Condition=DropIndex < GapCount and Found == false)
+        switch While(Condition=ScanIndex < ScanCount and Found == false)
         | LoopIteration |> impulse {
-            Candidate = GetChild(CurrentList,DropIndex);
+            Candidate = GetChild(CurrentList,ScanIndex);
             Size <- ReadDynamicValueVariable<float>(Candidate,"Table/Size").Value;
             GapMax <- GapEdge+Size*0.5;
             If(Condition=At < GapMax,OnTrue=impulse { Found <- true; },OnFalse=impulse {
                 GapMin <- GapMax;
                 GapEdge <- GapEdge+Size;
-                DropIndex <- DropIndex+1;
+                ScanIndex <- ScanIndex+1;
             });
         };
+        // Publish only the completed search. The last valid gap is after the final child.
+        DropIndex <- if Found then ScanIndex else ScanCount;
+        GapCount <- ScanCount;
+        GapExtent <- Extent;
+        GapRevision <- StructureRevision;
     };
     local ItemSlot: Slot;
     ParentAxis = GetParentSlot(ItemSlot);
@@ -284,7 +293,11 @@ where {
     | OnTriggered Event |> If(Condition=Dragging and Event.Value == DragSlot,OnTrue=impulse {
         If(Condition=SettingsOn and Dragging,OnTrue=impulse {
             Axis <- DragAxis;
-            If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
+            // A click with no MoveDrag has no point. Otherwise rescan even if no
+            // Pressing event followed the last change to the table.
+            If(Condition=GapCount >= 0 and GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
+                At <- if Axis == 1 then PointerX else PointerY;
+                Scan;
                 If(Condition=DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
                     Request <- pack(3,DragAxis+0,OriginIndex+0,DropIndex+0);
                     Send;

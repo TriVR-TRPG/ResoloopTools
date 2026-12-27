@@ -214,7 +214,8 @@ try {
     }
     $template = Invoke-ResoLoop @('inspect', '$slot:cell-template', '--state', $state, '--depth', '2', '--members')
     Repair-TextInput $template -Cell
-    $columns = Invoke-ResoLoop @('inspect', '$slot:columns', '--state', $state, '--depth', '3', '--members')
+    # Columns/Column/Heading/Header/Text is four levels below Columns.
+    $columns = Invoke-ResoLoop @('inspect', '$slot:columns', '--state', $state, '--depth', '4', '--members')
     foreach ($column in $columns.children) { Initialize-Header $column }
     $rows = Invoke-ResoLoop @('inspect', '$slot:rows', '--state', $state, '--depth', '5', '--members')
     foreach ($row in $rows.children) {

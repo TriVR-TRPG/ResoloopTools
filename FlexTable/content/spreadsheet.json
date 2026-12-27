@@ -616,6 +616,22 @@
         },
         {
           "slot": {
+            "key": "structure-revision-state",
+            "name": "Structure revision"
+          },
+          "components": [
+            {
+              "key": "structure-revision",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+              "initialFields": {
+                "Value": 0
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "preview-state",
             "name": "Pointer preview"
           },

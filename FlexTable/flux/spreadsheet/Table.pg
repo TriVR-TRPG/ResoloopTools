@@ -14,6 +14,7 @@ in SettingsOn: bool
 in CsvOpen: bool mutable
 in NextColumn: int mutable
 in NextRow: int mutable
+in StructureRevision: int mutable
 in HasRowTotals: bool
 in HasColumnTotals: bool
 where {
@@ -178,6 +179,8 @@ where {
         });
         DestroySlot(SourceItem,true,true);
     };
+    // The other clients' drag caches must see changes even when the axis length is unchanged.
+    StructureChanged = impulse { StructureRevision <- StructureRevision+1; };
     ClearStage = impulse {
         DestroySlotChildren(StageRows,true,true);
         DestroySlotChildren(StageColumns,true,true);
@@ -219,6 +222,7 @@ where {
             | LoopIteration MoveColumn |> SetParent(GetChild(StageColumns,0),Columns,false);
             switch For(Count=ChildrenCount(StageRows))
             | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
+            StructureChanged;
             CsvOpen <- false;
             DynamicImpulseTrigger("Table/CsvPublished",Logic,true);
         });
@@ -244,16 +248,19 @@ where {
                 If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=impulse {
                     ChangedCount <- ExistingCount-FirstChanged;
                     RenumberAxis;
+                    StructureChanged;
                 });
             });
             If(Condition=Operation.X == 2 and ExistingCount > 1 and IsNull<Slot>(SourceItem) == false,OnTrue=impulse {
                 DeleteAxisItem;
                 ChangedCount <- ExistingCount-FirstChanged;
                 RenumberAxis;
+                StructureChanged;
                 RefreshOpposite;
             });
             If(Condition=AND_Bool(Operation.X == 3,IsNull<Slot>(SourceItem) == false),OnTrue=impulse {
-                If(Condition=AND_Bool(Operation.W != Operation.Z,Operation.W != Operation.Z+1),OnTrue=impulse {
+                If(Condition=Operation.W >= 0 and Operation.W <= ExistingCount
+                    and Operation.W != Operation.Z and Operation.W != Operation.Z+1,OnTrue=impulse {
                     Boundary <- Operation.W;
                     FirstChanged <- ValueMin<int>(Operation.Z,Operation.W);
                     // W is a boundary before removal, so forward moves land at W-1.
@@ -262,6 +269,7 @@ where {
                     SetSlotOrderOffset(SourceItem,TargetOrder);
                     If(Condition=AddingColumn,OnTrue=impulse { MovingIndex <- Operation.Z; CellColumn <- SourceItem; SyncColumnOrder; });
                     RenumberAxis;
+                    StructureChanged;
                     RefreshOpposite;
                 });
             });
