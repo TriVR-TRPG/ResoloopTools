@@ -3,7 +3,6 @@ module TablePointer
 in Logic: Slot element
 in Columns: Slot element
 in Rows: Slot element
-in SettingsOn: bool
 in PanelSize: float2
 in DataSize: float2
 in StructureRevision: int
@@ -33,6 +32,7 @@ out CaptionText: string
 out CaptionBackground: colorX
 out CaptionForeground: colorX
 where {
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     // Read the rectangles produced by UIX. These coordinates only serve hit tests and guides.
     FirstY = ToolbarHeight+TopPadding;
     TopY = FirstY-42.0;

@@ -23,7 +23,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "Spreadsheet",
+    "name": "FlexTable V2.3",
     "parent": "Root",
     "position": [
       0.0,
@@ -68,6 +68,86 @@
       },
       "components": [],
       "children": [
+        {
+          "slot": {
+            "key": "tool-name-slot",
+            "name": "ToolName"
+          },
+          "components": [
+            {
+              "key": "tool-name",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "FlexTable/ToolName"
+              },
+              "initialFields": {
+                "Value": "FlexTable"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "version-slot",
+            "name": "Version"
+          },
+          "components": [
+            {
+              "key": "version",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "FlexTable/Version"
+              },
+              "initialFields": {
+                "Value": "2.3"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "title-slot",
+            "name": "Title"
+          },
+          "components": [
+            {
+              "key": "title-binding-title",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+              "fields": {
+                "VariableName": "FlexTable/Title",
+                "TargetField": "$member:title-label-text.Content",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "csv-source-slot",
+            "name": "CsvSource"
+          },
+          "components": [
+            {
+              "key": "csv-value-binding-csvsource",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+              "fields": {
+                "VariableName": "FlexTable/CsvSource",
+                "TargetField": "$member:csv-value-label-text.Content",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
         {
           "slot": {
             "key": "edit-mode-slot",
@@ -744,14 +824,6 @@
           ]
         },
         {
-          "key": "column-widths",
-          "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-          "fields": {
-            "SpaceName": "Widths",
-            "OnlyDirectBinding": true
-          }
-        },
-        {
           "key": "canvas-component",
           "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
           "fields": {
@@ -1166,14 +1238,6 @@
                   },
                   "components": [
                     {
-                      "key": "title-space",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                      "fields": {
-                        "SpaceName": "Table",
-                        "OnlyDirectBinding": true
-                      }
-                    },
-                    {
                       "key": "title-rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
@@ -1219,16 +1283,20 @@
                       ]
                     },
                     {
-                      "key": "title-binding-text",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "key": "display-name",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
+                      "initialFields": {
+                        "Value": "FlexTable V2.3"
+                      }
+                    },
+                    {
+                      "key": "title-drive",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<string>",
                       "fields": {
-                        "VariableName": "Table/Text",
-                        "TargetField": "$member:title-label-text.Content",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
+                        "Source": "$member:display-name.Value",
+                        "Target": "$slot-member:item.Name",
+                        "WriteBack": false
+                      }
                     },
                     {
                       "key": "title-element",
@@ -1347,7 +1415,8 @@
                           "key": "title-input-face-editor",
                           "type": "[FrooxEngine]FrooxEngine.TextEditor",
                           "fields": {
-                            "Text": "$component:title-label-text"
+                            "Text": "$component:title-label-text",
+                            "FinishHandling": "NullOnEmpty"
                           }
                         },
                         {
@@ -1424,9 +1493,6 @@
                                 "ParseRichText": true,
                                 "AutoSizeMin": 0,
                                 "VerticalAutoSize": true
-                              },
-                              "initialFields": {
-                                "Content": "素材リスト"
                               }
                             }
                           ],
@@ -3918,14 +3984,6 @@
                       },
                       "components": [
                         {
-                          "key": "csv-value-space",
-                          "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                          "fields": {
-                            "SpaceName": "Table",
-                            "OnlyDirectBinding": true
-                          }
-                        },
-                        {
                           "key": "csv-value-rect",
                           "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                           "fields": {
@@ -3946,18 +4004,6 @@
                               0
                             ]
                           }
-                        },
-                        {
-                          "key": "csv-value-binding-text",
-                          "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-                          "fields": {
-                            "VariableName": "Table/Text",
-                            "TargetField": "$member:csv-value-label-text.Content",
-                            "OverrideOnLink": false
-                          },
-                          "identityFields": [
-                            "VariableName"
-                          ]
                         },
                         {
                           "key": "csv-value-element",
@@ -4725,14 +4771,6 @@
               },
               "components": [
                 {
-                  "key": "insert-guide-space",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                  "fields": {
-                    "SpaceName": "Table",
-                    "OnlyDirectBinding": true
-                  }
-                },
-                {
                   "key": "insert-guide-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                   "fields": {
@@ -4772,30 +4810,6 @@
                   "initialFields": {
                     "Enabled": false
                   }
-                },
-                {
-                  "key": "insert-guide-binding-offsetmin",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMin",
-                    "TargetField": "$member:insert-guide-rect.OffsetMin",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
-                },
-                {
-                  "key": "insert-guide-binding-offsetmax",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMax",
-                    "TargetField": "$member:insert-guide-rect.OffsetMax",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
                 }
               ],
               "children": [
@@ -4891,14 +4905,6 @@
               },
               "components": [
                 {
-                  "key": "resize-guide-space",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                  "fields": {
-                    "SpaceName": "Table",
-                    "OnlyDirectBinding": true
-                  }
-                },
-                {
                   "key": "resize-guide-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                   "fields": {
@@ -4938,30 +4944,6 @@
                   "initialFields": {
                     "Enabled": false
                   }
-                },
-                {
-                  "key": "resize-guide-binding-offsetmin",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMin",
-                    "TargetField": "$member:resize-guide-rect.OffsetMin",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
-                },
-                {
-                  "key": "resize-guide-binding-offsetmax",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMax",
-                    "TargetField": "$member:resize-guide-rect.OffsetMax",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
                 }
               ],
               "children": [
@@ -5057,14 +5039,6 @@
               },
               "components": [
                 {
-                  "key": "resize-wash-space",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                  "fields": {
-                    "SpaceName": "Table",
-                    "OnlyDirectBinding": true
-                  }
-                },
-                {
                   "key": "resize-wash-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                   "fields": {
@@ -5104,30 +5078,6 @@
                   "initialFields": {
                     "Enabled": false
                   }
-                },
-                {
-                  "key": "resize-wash-binding-offsetmin",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMin",
-                    "TargetField": "$member:resize-wash-rect.OffsetMin",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
-                },
-                {
-                  "key": "resize-wash-binding-offsetmax",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMax",
-                    "TargetField": "$member:resize-wash-rect.OffsetMax",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
                 }
               ],
               "children": []
@@ -5154,14 +5104,6 @@
                 ]
               },
               "components": [
-                {
-                  "key": "drag-caption-space",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                  "fields": {
-                    "SpaceName": "Table",
-                    "OnlyDirectBinding": true
-                  }
-                },
                 {
                   "key": "drag-caption-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
@@ -5205,30 +5147,6 @@
                     ],
                     "Enabled": false
                   }
-                },
-                {
-                  "key": "drag-caption-binding-offsetmin",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMin",
-                    "TargetField": "$member:drag-caption-rect.OffsetMin",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
-                },
-                {
-                  "key": "drag-caption-binding-offsetmax",
-                  "type": "[FrooxEngine]FrooxEngine.DynamicField<float2>",
-                  "fields": {
-                    "VariableName": "Table/OffsetMax",
-                    "TargetField": "$member:drag-caption-rect.OffsetMax",
-                    "OverrideOnLink": false
-                  },
-                  "identityFields": [
-                    "VariableName"
-                  ]
                 }
               ],
               "children": [
@@ -5365,16 +5283,6 @@
               }
             },
             {
-              "key": "column-template-sum",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
-              "fields": {
-                "VariableName": "Table/Sum"
-              },
-              "initialFields": {
-                "Value": false
-              }
-            },
-            {
               "key": "column-template-tools-targets",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
@@ -5416,16 +5324,6 @@
               }
             },
             {
-              "key": "column-template-size",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
-              "fields": {
-                "VariableName": "Table/Size"
-              },
-              "initialFields": {
-                "Value": 130
-              }
-            },
-            {
               "key": "column-template-layout",
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
               "fields": {
@@ -5448,63 +5346,6 @@
                 "Target": "$member:column-template-layout.PreferredWidth",
                 "WriteBack": false
               }
-            },
-            {
-              "key": "column-template-width",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
-              "fields": {
-                "VariableName": "",
-                "TargetField": "$member:column-template-size.Value",
-                "OverrideOnLink": false
-              }
-            },
-            {
-              "key": "column-template-binding-widthname",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/WidthName",
-                "TargetField": "$member:column-template-width.VariableName",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "column-template-binding-header",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/Header",
-                "TargetField": "$member:column-template-header-label-text.Content",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "column-template-binding-headerplaceholder",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/HeaderPlaceholder",
-                "TargetField": "$member:column-template-header-label-text.NullContent",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "column-template-binding-total",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/Total",
-                "TargetField": "$member:column-template-total-label-text.Content",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
             }
           ],
           "children": [
@@ -7032,6 +6873,133 @@
                   ]
                 }
               ]
+            },
+            {
+              "slot": {
+                "key": "column-template-dv",
+                "name": "DV"
+              },
+              "components": [],
+              "children": [
+                {
+                  "slot": {
+                    "key": "column-template-sum-slot",
+                    "name": "Sum"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-sum",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                      "fields": {
+                        "VariableName": "Table/Sum"
+                      },
+                      "initialFields": {
+                        "Value": false
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "column-template-size-slot",
+                    "name": "Size"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-size",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
+                      "fields": {
+                        "VariableName": "Table/Size"
+                      },
+                      "initialFields": {
+                        "Value": 130
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "column-template-size-field-slot",
+                    "name": "SizeField"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-size-field",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IField<float>>",
+                      "fields": {
+                        "VariableName": "Table/SizeField",
+                        "Reference": "$member:column-template-size.Value"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "column-template-binding-header-slot",
+                    "name": "Header"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-binding-header",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/Header",
+                        "TargetField": "$member:column-template-header-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "column-template-binding-headerplaceholder-slot",
+                    "name": "HeaderPlaceholder"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-binding-headerplaceholder",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/HeaderPlaceholder",
+                        "TargetField": "$member:column-template-header-label-text.NullContent",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "column-template-binding-total-slot",
+                    "name": "Total"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-binding-total",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/Total",
+                        "TargetField": "$member:column-template-total-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                }
+              ]
             }
           ]
         },
@@ -7088,16 +7056,6 @@
               }
             },
             {
-              "key": "row-template-sum",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
-              "fields": {
-                "VariableName": "Table/Sum"
-              },
-              "initialFields": {
-                "Value": false
-              }
-            },
-            {
               "key": "row-template-tools-targets",
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
@@ -7151,54 +7109,6 @@
               "initialFields": {
                 "PreferredHeight": 48
               }
-            },
-            {
-              "key": "row-template-binding-size",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
-              "fields": {
-                "VariableName": "Table/Size",
-                "TargetField": "$member:row-template-layout.PreferredHeight",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "row-template-binding-header",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/Header",
-                "TargetField": "$member:row-template-header-label-text.Content",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "row-template-binding-headerplaceholder",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/HeaderPlaceholder",
-                "TargetField": "$member:row-template-header-label-text.NullContent",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
-              "key": "row-template-binding-total",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/Total",
-                "TargetField": "$member:row-template-total-label-text.Content",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
             }
           ],
           "children": [
@@ -8771,6 +8681,118 @@
                   ]
                 }
               ]
+            },
+            {
+              "slot": {
+                "key": "row-template-dv",
+                "name": "DV"
+              },
+              "components": [],
+              "children": [
+                {
+                  "slot": {
+                    "key": "row-template-sum-slot",
+                    "name": "Sum"
+                  },
+                  "components": [
+                    {
+                      "key": "row-template-sum",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                      "fields": {
+                        "VariableName": "Table/Sum"
+                      },
+                      "initialFields": {
+                        "Value": false
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "row-template-binding-size-slot",
+                    "name": "Size"
+                  },
+                  "components": [
+                    {
+                      "key": "row-template-binding-size",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
+                      "fields": {
+                        "VariableName": "Table/Size",
+                        "TargetField": "$member:row-template-layout.PreferredHeight",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "row-template-binding-header-slot",
+                    "name": "Header"
+                  },
+                  "components": [
+                    {
+                      "key": "row-template-binding-header",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/Header",
+                        "TargetField": "$member:row-template-header-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "row-template-binding-headerplaceholder-slot",
+                    "name": "HeaderPlaceholder"
+                  },
+                  "components": [
+                    {
+                      "key": "row-template-binding-headerplaceholder",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/HeaderPlaceholder",
+                        "TargetField": "$member:row-template-header-label-text.NullContent",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "row-template-binding-total-slot",
+                    "name": "Total"
+                  },
+                  "components": [
+                    {
+                      "key": "row-template-binding-total",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/Total",
+                        "TargetField": "$member:row-template-total-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                }
+              ]
             }
           ]
         },
@@ -8800,7 +8822,7 @@
               "key": "cell-template-space",
               "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
               "fields": {
-                "SpaceName": "Table",
+                "SpaceName": "Cell",
                 "OnlyDirectBinding": true
               }
             },
@@ -8839,18 +8861,6 @@
               ]
             },
             {
-              "key": "cell-template-binding-text",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/Text",
-                "TargetField": "$member:cell-template-label-text.Content",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
-            },
-            {
               "key": "cell-template-layout",
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
               "fields": {
@@ -8867,24 +8877,11 @@
             },
             {
               "key": "cell-template-width",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<float>",
+              "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>",
               "fields": {
-                "VariableName": "",
                 "Target": "$member:cell-template-layout.PreferredWidth",
-                "DefaultValue": 130
+                "WriteBack": false
               }
-            },
-            {
-              "key": "cell-template-binding-widthname",
-              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-              "fields": {
-                "VariableName": "Table/WidthName",
-                "TargetField": "$member:cell-template-width.VariableName",
-                "OverrideOnLink": false
-              },
-              "identityFields": [
-                "VariableName"
-              ]
             }
           ],
           "children": [
@@ -9404,6 +9401,54 @@
                       "type": "[FrooxEngine]FrooxEngine.ValueFieldProxySource<string>",
                       "fields": {
                         "Field": "$member:cell-template-label-text.Content"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "cell-template-dv",
+                "name": "DV"
+              },
+              "components": [],
+              "children": [
+                {
+                  "slot": {
+                    "key": "cell-template-binding-text-slot",
+                    "name": "Text"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-template-binding-text",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Cell/Text",
+                        "TargetField": "$member:cell-template-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-template-width-source-slot",
+                    "name": "WidthSource"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-template-width-source",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IField<float>>",
+                      "fields": {
+                        "VariableName": "Cell/WidthSource",
+                        "TargetReference": "$member:cell-template-width.Source",
+                        "OverrideOnLink": false
                       }
                     }
                   ],

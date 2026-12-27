@@ -6,9 +6,13 @@
 - ワールドで手動調整した箇所は生成元に反映し、新規生成で再現できるか確認する。現行版で作ったアイテムの保存・再読込・複製も確認対象に含める。
 - Slot構成、複製、UIXの入力や操作判定、ProtoFluxの計算量を扱うときは、[Resoniteアイテムの構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
 
-## アイテムのスケール
+## アイテムの構成
 
 - 個別の指定がない限り、生成時に `ObjectRoot` を持つSlotの初期 `Scale` を `(1, 1, 1)` に、`Grabbable.Scalable` を `true` に設定する。
+- 動的変数を生成するときは、`DynamicVariableSpace` を持つSlotの直下に `DV` を1つ作り、その下に変数ごとのSlotを作る。変数を定義する `DynamicValueVariable`、`DynamicField` などは対応する `DV/<変数名>` に置く。
+- 可変の識別子を含む変数名は `Width.A` のように `.` でつなぐ。Space名との区切りには `/` を使い、変数のパスは `FlexTable/Width.A`、配置先は `DV/Width.A` とする。
+- アイテム全体で共有できる動的変数はルートの `DynamicVariableSpace` にまとめる。複製ごとに同名の変数を独立させる場合など、参照範囲を分ける必要があるときだけ別のSpaceを作る。
+- ProtoFluxで動的変数を参照するときは `DynamicVariableValueInput` / `DynamicVariableObjectInput`、変更するときは `WriteDynamicValueVariable` / `WriteDynamicObjectVariable` を使う。参照元のSlotを実行時に指定する必要がある場合だけ `ReadDynamicValueVariable` / `ReadDynamicObjectVariable` を使う。変数の `Value` をFluxの入出力に直接接続しない。
 
 ## UIXのレイアウト・入力欄・ボタン
 

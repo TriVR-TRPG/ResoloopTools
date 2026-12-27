@@ -18,9 +18,9 @@
           "mode": "source",
           "target": "$member:column-totals.Value"
         },
-        "SettingsOn": {
+        "Logic": {
           "mode": "source",
-          "target": "$member:setup-mode.Value"
+          "target": "$slot:logic"
         },
         "CsvOpen": {
           "mode": "source",
@@ -37,6 +37,14 @@
         "RowCaption": {
           "mode": "source",
           "target": "$slot:row-caption"
+        },
+        "TitlePlaceholder": {
+          "mode": "drive",
+          "target": "$member:title-label-text.NullContent"
+        },
+        "DisplayName": {
+          "mode": "drive",
+          "target": "$member:display-name.Value"
         },
         "BodyLeft": {
           "mode": "drive",
@@ -69,10 +77,6 @@
           "mode": "source",
           "target": "$member:column-totals.Value"
         },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
-        },
         "Columns": {
           "mode": "source",
           "target": "$slot:columns"
@@ -96,10 +100,6 @@
           "mode": "source",
           "target": "$slot:stage-rows"
         },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
-        },
         "CsvOpen": {
           "mode": "source",
           "target": "$member:csv-open-state.Value"
@@ -107,10 +107,6 @@
         "SkipHeader": {
           "mode": "source",
           "target": "$member:csv-skip.Value"
-        },
-        "Source": {
-          "mode": "source",
-          "target": "$member:csv-value-label-text.Content"
         },
         "PreviewSource": {
           "mode": "source",
@@ -170,10 +166,6 @@
         "Rows": {
           "mode": "source",
           "target": "$slot:rows"
-        },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
         },
         "PanelSize": {
           "mode": "source",
@@ -341,10 +333,6 @@
         "StageRows": {
           "mode": "source",
           "target": "$slot:stage-rows"
-        },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
         },
         "CsvOpen": {
           "mode": "source",

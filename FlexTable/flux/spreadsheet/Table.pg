@@ -10,7 +10,6 @@ in CellTemplate: Slot element
 in Stage: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
-in SettingsOn: bool
 in CsvOpen: bool mutable
 in NextColumn: int mutable
 in NextRow: int mutable
@@ -18,6 +17,7 @@ in StructureRevision: int mutable
 in HasRowTotals: bool
 in HasColumnTotals: bool
 where {
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     local Axis: Slot;
     local AddingColumn: bool;
     local Boundary: int;
@@ -119,10 +119,12 @@ where {
             SetTag(ConfiguredCell,Key);
             SetSlotName(ConfiguredCell,Key);
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
-            // Table/Text stays local to the cell. Only the width depends on its column.
+            // Bind once. ValueCopy follows this column's Size field through moves and resizes.
+            Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/SizeField").Value;
             Failed = impulse { StageFailed <- true; };
-            WriteDynamicObjectVariable<string>(ConfiguredCell,"Table/WidthName",ConcatenateString("Widths/",Key),
-                OnNotFound=Failed,OnFailed=Failed);
+            If(Condition=IsNull<FrooxEngine.IField<float>>(Width),OnTrue=Failed,
+                OnFalse=WriteDynamicObjectVariable<FrooxEngine.IField<float>>(ConfiguredCell,"Cell/WidthSource",Width,
+                    OnNotFound=Failed,OnFailed=Failed));
         },OnFalse=impulse { StageFailed <- true; });
     };
     CreateAxisItem = impulse {
@@ -141,8 +143,6 @@ where {
             WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Placeholder);
             WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
-                WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("Widths/",GetTag(NewItem)),
-                    OnNotFound=impulse { StageFailed <- true; },OnFailed=impulse { StageFailed <- true; });
                 If(Condition=CsvStaging == false,OnTrue=impulse { NextColumn <- NextColumn+1; });
                 CellColumn <- NewItem;
                 RowList = if CsvStaging then StageRows else Rows;
@@ -278,7 +278,7 @@ where {
 
     // Saved instances already have children. Bootstrap only newly placed items.
     OnStart(OnlyHost=true,Trigger=impulse {
-        WriteDynamicObjectVariable<string>(CellTemplate,"Table/Text",NullString());
+        WriteDynamicObjectVariable<string>(CellTemplate,"Cell/Text",NullString());
         // Child order is copied with the template. The read-only button intercepts drops above Input.
         Input = FindChildByName(CellTemplate,"Input",false,false,1);
         SetSlotOrderOffset(FindChildByName(Input,"Edit hover",false,false,1),Cast_int_To_long(-1));

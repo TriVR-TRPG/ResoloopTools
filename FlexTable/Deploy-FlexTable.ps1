@@ -7,7 +7,7 @@ param(
     [string]$ResonitePath,
 
     [ValidateNotNullOrEmpty()]
-    [string]$Name = '素材リスト',
+    [string]$Name = 'FlexTable',
 
     [string]$Python = 'py',
 
@@ -44,22 +44,11 @@ function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
 }
 
 function Initialize-Header($AxisItem) {
-    # Previously created rows and columns don't inherit new template bindings.
     $heading = $AxisItem.children | Where-Object name -ceq 'Heading'
     $header = $heading.children | Where-Object name -ceq 'Header'
     if ($header.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField') {
         Repair-TextInput $header
     }
-    $binding = @($AxisItem.components | Where-Object { $_.members.VariableName.value -ceq 'Table/HeaderPlaceholder' })
-    if ($binding.Count) { return }
-    $text = @(($header.children | Where-Object name -ceq 'Text').components |
-        Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')
-    if ($text.Count -ne 1 -or !$text.members.NullContent.id) {
-        throw "Could not find the header text for '$($AxisItem.id)'."
-    }
-    $null = Invoke-ResoLoop @('component', 'add', $AxisItem.id, '[FrooxEngine]FrooxEngine.DynamicField<string>',
-        '--set', 'VariableName=Table/HeaderPlaceholder', '--set', "TargetField=$($text.members.NullContent.id)",
-        '--set', 'OverrideOnLink=false')
 }
 
 function Repair-TextInput($Tile, [switch]$Cell) {
@@ -145,14 +134,17 @@ try {
 
     # Stage a private manifest so the developer's name does not enter the source definition.
     $document = Get-Content 'content/spreadsheet.json' -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
-    $document.slot.name = $Name
+    $dv = $document.children | Where-Object { $_.slot.key -eq 'dv' }
+    $version = ($dv.children | Where-Object { $_.slot.key -eq 'version-slot' }).components[0].initialFields.Value
+    if (!$version) { throw 'Missing FlexTable/Version in the generated definition.' }
     $canvas = $document.children | Where-Object { $_.slot.key -eq 'canvas' }
     $panel = $canvas.children | Where-Object { $_.slot.key -eq 'panel' }
     $toolbar = $panel.children | Where-Object { $_.slot.key -eq 'toolbar' }
     $title = $toolbar.children | Where-Object { $_.slot.key -eq 'title' }
-    $titleLabel = $title.children[0].children[0].components | Where-Object key -eq 'title-label-text'
-    if (!$titleLabel) { throw 'Missing title label in the generated definition.' }
-    $titleLabel.initialFields.Content = $Name
+    ($dv.children | Where-Object { $_.slot.key -eq 'tool-name-slot' }).components[0].initialFields.Value = $Name
+    $Name = "$Name V$version"
+    $document.slot.name = $Name
+    ($title.components | Where-Object key -eq 'display-name').initialFields.Value = $Name
     $workDir = Join-Path (Split-Path -Parent $PSScriptRoot) '.work/FlexTable'
     $null = New-Item -ItemType Directory -Path $workDir -Force
     # ResoLoop resolves texture paths relative to the deployment manifest.
@@ -208,7 +200,7 @@ try {
         throw 'The content did not stabilize after apply.'
     }
 
-    foreach ($key in 'column-template-header', 'row-template-header') {
+    foreach ($key in 'title-input-face', 'column-template-header', 'row-template-header') {
         $header = Invoke-ResoLoop @('inspect', ('$slot:' + $key), '--state', $state, '--depth', '1', '--members')
         Repair-TextInput $header
     }
@@ -230,8 +222,6 @@ try {
         $deployed = Invoke-ResoLoop @('flux', 'deploy-manifest', $module, '--state', $state)
         $deployed.modules | Select-Object name, action | Format-Table
     }
-    $item = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0')
-    & './flux/spreadsheet/Connect-TitleToItemName.ps1' -Item $item.id -Url $env:RESONITE_LINK_URL -ResoLoopExecutable $resoloop
 } finally {
     $env:PATH = $previousPath
     $env:RESONITE_LINK_URL = $previousUrl

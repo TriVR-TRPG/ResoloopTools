@@ -2,10 +2,10 @@
 module TableTotals
 in Columns: Slot element
 in Rows: Slot element
-in SettingsOn: bool
 in HasRowTotals: bool mutable
 in HasColumnTotals: bool mutable
 where {
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     local Total: double;
     local Target: Slot;
     local ValueCell: Slot;
@@ -18,7 +18,7 @@ where {
     ShowTotal = ReadDynamicValueVariable<bool>(Target,"Table/Sum").Value;
     ResultText = if IsInfinity_Double(Total) or IsNaN_Double(Total) then "範囲外" else ToString_Double(Total);
     AddCell = impulse {
-        Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Table/Text").Value;
+        Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Cell/Text").Value;
         Total <- Total+Number;
     };
 
@@ -88,7 +88,7 @@ where {
     };
 
     // UIX sets Text.Content and raises EditingChanged before DynamicField
-    // publishes the new Table/Text. Leave a full update between the event
+    // publishes the new Cell/Text. Leave a full update between the event
     // and the scan, even when the event arrives just before an update boundary.
     // Only reuse a completed scan in the same update. Keep the two axes
     // independent so a second paste in one row still refreshes its own column.
