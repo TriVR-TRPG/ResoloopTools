@@ -108,6 +108,48 @@
         },
         {
           "slot": {
+            "key": "title-slot",
+            "name": "Title"
+          },
+          "components": [
+            {
+              "key": "title-binding-title",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+              "fields": {
+                "VariableName": "FlexTable/Title",
+                "TargetField": "$member:title-label-text.Content",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "csv-source-slot",
+            "name": "CsvSource"
+          },
+          "components": [
+            {
+              "key": "csv-value-binding-csvsource",
+              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+              "fields": {
+                "VariableName": "FlexTable/CsvSource",
+                "TargetField": "$member:csv-value-label-text.Content",
+                "OverrideOnLink": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "edit-mode-slot",
             "name": "Edit"
           },
@@ -782,14 +824,6 @@
           ]
         },
         {
-          "key": "column-widths",
-          "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-          "fields": {
-            "SpaceName": "Widths",
-            "OnlyDirectBinding": true
-          }
-        },
-        {
           "key": "canvas-component",
           "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
           "fields": {
@@ -1204,14 +1238,6 @@
                   },
                   "components": [
                     {
-                      "key": "title-space",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                      "fields": {
-                        "SpaceName": "Table",
-                        "OnlyDirectBinding": true
-                      }
-                    },
-                    {
                       "key": "title-rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
@@ -1468,36 +1494,6 @@
                                 "AutoSizeMin": 0,
                                 "VerticalAutoSize": true
                               }
-                            }
-                          ],
-                          "children": []
-                        }
-                      ]
-                    },
-                    {
-                      "slot": {
-                        "key": "title-dv",
-                        "name": "DV"
-                      },
-                      "components": [],
-                      "children": [
-                        {
-                          "slot": {
-                            "key": "title-binding-text-slot",
-                            "name": "Text"
-                          },
-                          "components": [
-                            {
-                              "key": "title-binding-text",
-                              "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-                              "fields": {
-                                "VariableName": "Table/Text",
-                                "TargetField": "$member:title-label-text.Content",
-                                "OverrideOnLink": false
-                              },
-                              "identityFields": [
-                                "VariableName"
-                              ]
                             }
                           ],
                           "children": []
@@ -3988,14 +3984,6 @@
                       },
                       "components": [
                         {
-                          "key": "csv-value-space",
-                          "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-                          "fields": {
-                            "SpaceName": "Table",
-                            "OnlyDirectBinding": true
-                          }
-                        },
-                        {
                           "key": "csv-value-rect",
                           "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                           "fields": {
@@ -4217,36 +4205,6 @@
                                   "initialFields": {
                                     "Content": ""
                                   }
-                                }
-                              ],
-                              "children": []
-                            }
-                          ]
-                        },
-                        {
-                          "slot": {
-                            "key": "csv-value-dv",
-                            "name": "DV"
-                          },
-                          "components": [],
-                          "children": [
-                            {
-                              "slot": {
-                                "key": "csv-value-binding-text-slot",
-                                "name": "Text"
-                              },
-                              "components": [
-                                {
-                                  "key": "csv-value-binding-text",
-                                  "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-                                  "fields": {
-                                    "VariableName": "Table/Text",
-                                    "TargetField": "$member:csv-value-label-text.Content",
-                                    "OverrideOnLink": false
-                                  },
-                                  "identityFields": [
-                                    "VariableName"
-                                  ]
                                 }
                               ],
                               "children": []
@@ -5262,14 +5220,6 @@
               ]
             }
           ]
-        },
-        {
-          "slot": {
-            "key": "widths-dv",
-            "name": "DV"
-          },
-          "components": [],
-          "children": []
         }
       ]
     },
@@ -8894,7 +8844,7 @@
               "key": "cell-template-space",
               "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
               "fields": {
-                "SpaceName": "Table",
+                "SpaceName": "Cell",
                 "OnlyDirectBinding": true
               }
             },
@@ -9498,7 +9448,7 @@
                       "key": "cell-template-binding-text",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/Text",
+                        "VariableName": "Cell/Text",
                         "TargetField": "$member:cell-template-label-text.Content",
                         "OverrideOnLink": false
                       },
@@ -9519,7 +9469,7 @@
                       "key": "cell-template-binding-widthname",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/WidthName",
+                        "VariableName": "Cell/WidthName",
                         "TargetField": "$member:cell-template-width.VariableName",
                         "OverrideOnLink": false
                       },

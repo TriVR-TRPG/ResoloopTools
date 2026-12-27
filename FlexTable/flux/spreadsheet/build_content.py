@@ -39,19 +39,19 @@ def comp(key, type_name, fields=None, initial=None):
 def node(key, name, components=(), children=(), **slot):
     return {"slot": {"key": key, "name": name, **slot}, "components": list(components), "children": list(children)}
 
-def table_scope(owner):
+def table_scope(owner, space="Table"):
     # Bind after all fields have been added. Drivers stay with their active UI.
     key = owner["slot"]["key"]
     parts = owner["components"]
     definitions = [p for p in parts if p["type"].split(".")[-1].startswith(("DynamicField<", "DynamicValueVariable<"))]
     parts.insert(0, comp(key + "-space", "DynamicVariableSpace",
-                         {"SpaceName": "Table", "OnlyDirectBinding": True}))
+                         {"SpaceName": space, "OnlyDirectBinding": True}))
     dv = node(key + "-dv", "DV")
     owner["children"].append(dv)
     for part in definitions:
         parts.remove(part)
         # The width publisher has no name until the column receives its stable tag.
-        name = part["fields"]["VariableName"].removeprefix("Table/") or "Width"
+        name = part["fields"]["VariableName"].removeprefix(space + "/") or "Width"
         dv["children"].append(node(part["key"] + "-slot", name, [part]))
     return owner
 
@@ -64,9 +64,9 @@ def rect(key, fields, dynamic=False):
     initial = {name: fields.pop(name) for name in ("OffsetMin", "OffsetMax")} if dynamic else None
     return comp(key + "-rect", "UIX.RectTransform", fields, initial)
 
-def dynamic_field(key, type_name, field, target):
+def dynamic_field(key, type_name, field, target, *, space="Table"):
     result = comp(key + "-binding-" + field.lower(), "DynamicField<" + type_name + ">",
-                  {"VariableName": "Table/" + field, "TargetField": "$member:" + target,
+                  {"VariableName": space + "/" + field, "TargetField": "$member:" + target,
                    "OverrideOnLink": False})
     result["identityFields"] = ["VariableName"]
     return result
@@ -255,8 +255,9 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
         else:
             result["components"] += mode_drivers(key, "Settings", "$member:" + input_key + "-input.Enabled",
                 "$member:" + input_key + "-button.Enabled", "$member:" + key + "-image.InteractionTarget")
-    result["components"].append(dynamic_field(key, "string", "Text", text_key + ".Content"))
-    return result if cell else table_scope(result)
+    if cell:
+        result["components"].append(dynamic_field(key, "string", "Text", text_key + ".Content", space="Cell"))
+    return result
 
 def attach_text_binding(parent, target_key, field):
     parent["components"].append(dynamic_field(parent["slot"]["key"], "string", field,
@@ -418,7 +419,7 @@ def axis_template(axis):
     if col:
         move = drag_handle(key, FILL, "⋮", 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
-        # The unbound publisher travels with its column until it joins Canvas/DV.
+        # Keep the publisher unbound until the column joins the live table.
         components += [
             variable(key, "Size", "float", COLUMN_WIDTH),
             layout_element(key + "-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
@@ -656,7 +657,6 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     *mode_drivers("setup-tools", "Settings", "$member:settings-surface-image.Enabled",
                   "$slot-member:footer.IsActive",
                   "$slot-member:last-column.IsActive", "$slot-member:last-row.IsActive"),
-    comp("column-widths", "DynamicVariableSpace", {"SpaceName": "Widths", "OnlyDirectBinding": True}),
     comp("canvas-component", "UIX.Canvas",
          {"AcceptRemoteTouch": True, "AcceptPhysicalTouch": True, "IgnoreTouchesFromBehind": True},
          {"Size": [0, 0]}),
@@ -694,17 +694,17 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
-CANVAS["children"].append(node("widths-dv", "DV"))
 CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
 CELL_TEMPLATE["components"] += [
     layout_element("cell-template-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
     comp("cell-template-width", "DynamicValueVariableDriver<float>", {
         "VariableName": "", "Target": "$member:cell-template-layout.PreferredWidth", "DefaultValue": COLUMN_WIDTH,
     }),
-    dynamic_field("cell-template", "string", "WidthName", "cell-template-width.VariableName"),
+    dynamic_field("cell-template", "string", "WidthName", "cell-template-width.VariableName", space="Cell"),
 ]
 TEMPLATES = node("templates", "Templates", children=[
-    axis_template("column"), axis_template("row"), table_scope(CELL_TEMPLATE),
+    # During duplication cell fields must never register in the enclosing row's space.
+    axis_template("column"), axis_template("row"), table_scope(CELL_TEMPLATE, "Cell"),
 ])
 def dump(path, document):
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -749,6 +749,12 @@ def main():
                             node("version-slot", "Version", [
                                 comp("version", "DynamicValueVariable<string>", {"VariableName": "FlexTable/Version"},
                                      {"Value": VERSION}),
+                            ]),
+                            node("title-slot", "Title", [
+                                dynamic_field("title", "string", "Title", "title-label-text.Content", space="FlexTable"),
+                            ]),
+                            node("csv-source-slot", "CsvSource", [
+                                dynamic_field("csv-value", "string", "CsvSource", "csv-value-label-text.Content", space="FlexTable"),
                             ]),
                             node("edit-mode-slot", "Edit", [mode_variable("edit-mode", "Edit")]),
                             node("setup-mode-slot", "Settings", [mode_variable("setup-mode", "Settings")]),
@@ -830,9 +836,7 @@ def main():
     modules = []
     total_flags = {"HasRowTotals": "$member:row-totals.Value", "HasColumnTotals": "$member:column-totals.Value"}
     add_module(modules, "TableLayout", {
-        "Title": "$member:title-label-text.Content", "Version": "$member:version.Value",
-        "ToolName": "$member:tool-name.Value",
-        **total_flags, "SettingsOn": "$member:setup-mode.Value", "CsvOpen": "$member:csv-open-state.Value",
+        **total_flags, "Logic": "$slot:logic", "CsvOpen": "$member:csv-open-state.Value",
         "CsvPanel": "$slot:csv",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
     }, {
@@ -841,12 +845,11 @@ def main():
         "BodyRight": "$member:body-layout.PaddingRight", "BodyBottom": "$member:body-layout.PaddingBottom",
     })
     add_module(modules, "TableTotals", {
-        **total_flags, "SettingsOn": "$member:setup-mode.Value", "Columns": "$slot:columns", "Rows": "$slot:rows",
+        **total_flags, "Columns": "$slot:columns", "Rows": "$slot:rows",
     })
     add_module(modules, "TableCsv", {
         "Logic": "$slot:logic", "StageRows": "$slot:stage-rows",
-        "SettingsOn": "$member:setup-mode.Value", "CsvOpen": "$member:csv-open-state.Value",
-        "SkipHeader": "$member:csv-skip.Value", "Source": "$member:csv-value-label-text.Content",
+        "CsvOpen": "$member:csv-open-state.Value", "SkipHeader": "$member:csv-skip.Value",
         "PreviewSource": "$member:csv-preview-source.Value", "PreviewReady": "$member:csv-preview-ready.Value",
         "PreviewStatus": "$member:csv-preview-status.Value", "PreviewSample": "$member:csv-preview-sample.Value",
         "HeaderButton": "$component:csv-header-button", "ApplyButton": "$component:csv-apply-button",
@@ -856,7 +859,7 @@ def main():
     })
     add_module(modules, "TablePointer", {
         "Logic": "$slot:logic",
-        "Columns": "$slot:columns", "Rows": "$slot:rows", "SettingsOn": "$member:setup-mode.Value",
+        "Columns": "$slot:columns", "Rows": "$slot:rows",
         "PanelSize": "$member:panel-size.Value",
         "StructureRevision": "$member:structure-revision.Value",
         "DataSize": "$member:data-size.Value", "PanelMinWidth": "$member:panel-element.MinWidth",
@@ -903,14 +906,13 @@ def main():
         "modules": cell_modules,
     })
     main_bindings = {
-        "Widths": "$slot:widths-dv",
+        "Variables": "$slot:dv",
         **total_flags,
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",
         "ColumnTemplate": "$slot:column-template", "RowTemplate": "$slot:row-template",
         "CellTemplate": "$slot:cell-template",
         "Stage": "$slot:csv-stage", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
-        "SettingsOn": "$member:setup-mode.Value",
         "CsvOpen": "$member:csv-open-state.Value",
         "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
         "StructureRevision": "$member:structure-revision.Value",

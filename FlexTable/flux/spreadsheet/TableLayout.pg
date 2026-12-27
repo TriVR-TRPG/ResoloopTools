@@ -1,11 +1,8 @@
 // Drivers on the templates handle mode changes. Only the panel margins and shared headings depend on sums.
 module TableLayout
-in Title: string mutable
-in Version: string
-in ToolName: string
+in Logic: Slot element
 in HasRowTotals: bool
 in HasColumnTotals: bool
-in SettingsOn: bool
 in CsvOpen: bool mutable
 in CsvPanel: Slot element
 in ColumnCaption: Slot element
@@ -17,6 +14,10 @@ out BodyTop: float
 out BodyRight: float
 out BodyBottom: float
 where {
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
+    ToolName = DynamicVariableObjectInput<string>(VariableName="FlexTable/ToolName").Value;
+    Version = DynamicVariableObjectInput<string>(VariableName="FlexTable/Version").Value;
+    Title = DynamicVariableObjectInput<string>(VariableName="FlexTable/Title").Value;
     DefaultTitle = ConcatenateString(ConcatenateString(ToolName," V"),Version);
     TitlePlaceholder = ConcatenateString("<color=#91B2B8>",ConcatenateString(DefaultTitle,"</color>"));
     DisplayName = if StringLength(Title) > 0 then Title else DefaultTitle;
@@ -36,7 +37,7 @@ where {
         If(Condition=SettingsOn == false,OnTrue=impulse { CsvOpen <- false; });
     });
     OnStart(OnlyHost=true,Trigger=impulse {
-        If(Condition=StringLength(Title) == 0,OnTrue=impulse { Title <- NullString(); });
+        If(Condition=Title == "",OnTrue=WriteDynamicObjectVariable<string>(Logic,"FlexTable/Title",NullString()));
         SetSlotActiveSelf(ColumnCaption,ShowRight);
         SetSlotActiveSelf(RowCaption,ShowBottom);
         SetSlotActiveSelf(CsvPanel,Open);

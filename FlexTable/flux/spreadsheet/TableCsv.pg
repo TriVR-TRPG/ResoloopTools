@@ -3,10 +3,8 @@
 module TableCsv
 in Logic: Slot element
 in StageRows: Slot element
-in SettingsOn: bool
 in CsvOpen: bool
 in SkipHeader: bool mutable
-in Source: string mutable
 in PreviewSource: string mutable
 in PreviewReady: bool mutable
 in PreviewStatus: string mutable
@@ -18,6 +16,8 @@ out ApplyLabel: string
 out Status: string
 out SampleText: string
 where {
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
+    Source = DynamicVariableObjectInput<string>(VariableName="FlexTable/CsvSource").Value;
     HeaderControl: FrooxEngine.IButton = HeaderButton->as<FrooxEngine.IButton>;
     ApplyControl: FrooxEngine.IButton = ApplyButton->as<FrooxEngine.IButton>;
     store Armed: bool;
@@ -73,7 +73,7 @@ where {
                 LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
             });
             Cell = GetChild(LineCells,Column);
-            WriteDynamicObjectVariable<string>(Cell,"Table/Text",if TokenLength <= 0 then NullString() else CellValue,
+            WriteDynamicObjectVariable<string>(Cell,"Cell/Text",if TokenLength <= 0 then NullString() else CellValue,
                 OnNotFound=impulse { FillFailed <- true; },OnFailed=impulse { FillFailed <- true; });
         });
         If(Condition=Apply == false and Line == FirstDataLine and Column < 3,OnTrue=impulse {
@@ -191,7 +191,7 @@ where {
         },OnFalse=DynamicImpulseTrigger("Table/PublishCsv",Logic,true));
     });
     DynamicImpulseReceiver(Tag="Table/CsvPublished",OnTriggered=impulse {
-        Source <- "";
+        WriteDynamicObjectVariable<string>(Logic,"FlexTable/CsvSource","");
         Reset;
     });
     DynamicImpulseReceiver(Tag="Table/CsvStageFailed",

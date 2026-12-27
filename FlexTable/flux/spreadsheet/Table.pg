@@ -2,7 +2,7 @@
 module Table
 in Logic: Slot element
 in Columns: Slot element
-in Widths: Slot element
+in Variables: Slot element
 in Rows: Slot element
 in Templates: Slot element
 in ColumnTemplate: Slot element
@@ -11,7 +11,6 @@ in CellTemplate: Slot element
 in Stage: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
-in SettingsOn: bool
 in CsvOpen: bool mutable
 in NextColumn: int mutable
 in NextRow: int mutable
@@ -19,6 +18,7 @@ in StructureRevision: int mutable
 in HasRowTotals: bool
 in HasColumnTotals: bool
 where {
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     local Axis: Slot;
     local AddingColumn: bool;
     local Boundary: int;
@@ -120,17 +120,24 @@ where {
             SetTag(ConfiguredCell,Key);
             SetSlotName(ConfiguredCell,Key);
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
-            // Table/Text stays local to the cell. Only the width depends on its column.
+            // Cell/Text stays local to the cell. Only the width depends on its column.
             Failed = impulse { StageFailed <- true; };
-            WriteDynamicObjectVariable<string>(ConfiguredCell,"Table/WidthName",ConcatenateString("Widths/",Key),
+            WriteDynamicObjectVariable<string>(ConfiguredCell,"Cell/WidthName",ConcatenateString("FlexTable/Width_",Key),
                 OnNotFound=Failed,OnFailed=Failed);
         },OnFalse=impulse { StageFailed <- true; });
     };
     local WidthSlot: Slot;
+    // Staged and live columns can share tags. Only publish when committing a column.
     PublishWidth = impulse {
         WidthSlot <- FindChildByName(NewItem,"Width",false,false,2);
-        SetSlotName(WidthSlot,GetTag(NewItem));
-        SetParent(WidthSlot,Widths,false);
+        WidthName = ConcatenateString("Width_",GetTag(NewItem));
+        SetSlotName(WidthSlot,WidthName);
+        SetParent(WidthSlot,Variables,false);
+        WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("FlexTable/",WidthName));
+    };
+    RemoveWidth = impulse {
+        Name = ConcatenateString("Width_",GetTag(SourceItem));
+        DestroySlot(FindChildByName(Variables,Name,false,false,1),true,true);
     };
     CreateAxisItem = impulse {
         PositionItem;
@@ -148,8 +155,6 @@ where {
             WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Placeholder);
             WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
-                WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("Widths/",GetTag(NewItem)),
-                    OnNotFound=impulse { StageFailed <- true; },OnFailed=impulse { StageFailed <- true; });
                 If(Condition=CsvStaging == false,OnTrue=impulse {
                     PublishWidth;
                     NextColumn <- NextColumn+1;
@@ -175,7 +180,7 @@ where {
     };
     DeleteAxisItem = impulse {
         If(Condition=AddingColumn,OnTrue=impulse {
-            DestroySlot(FindChildByName(Widths,GetTag(SourceItem),false,false,1),true,true);
+            RemoveWidth;
             switch For(Count=ChildrenCount(Rows))
             | LoopIteration RowIndex |> impulse {
                 CellList = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
@@ -228,7 +233,11 @@ where {
             NextColumn <- ChildrenCount(StageColumns);
             NextRow <- ChildrenCount(StageRows)+1;
             DestroySlotChildren(Rows,true,true);
-            DestroySlotChildren(Widths,true,true);
+            switch For(Count=ChildrenCount(Columns))
+            | LoopIteration OldColumn |> impulse {
+                SourceItem <- GetChild(Columns,OldColumn.Iteration);
+                RemoveWidth;
+            };
             DestroySlotChildren(Columns,true,true);
             switch For(Count=ChildrenCount(StageColumns))
             | LoopIteration MoveColumn |> impulse {
@@ -294,7 +303,7 @@ where {
 
     // Saved instances already have children. Bootstrap only newly placed items.
     OnStart(OnlyHost=true,Trigger=impulse {
-        WriteDynamicObjectVariable<string>(CellTemplate,"Table/Text",NullString());
+        WriteDynamicObjectVariable<string>(CellTemplate,"Cell/Text",NullString());
         // Child order is copied with the template. The read-only button intercepts drops above Input.
         Input = FindChildByName(CellTemplate,"Input",false,false,1);
         SetSlotOrderOffset(FindChildByName(Input,"Edit hover",false,false,1),Cast_int_To_long(-1));

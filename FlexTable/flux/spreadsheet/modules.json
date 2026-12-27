@@ -10,18 +10,6 @@
       "module": "TableLayout",
       "source": "TableLayout.pg",
       "bindings": {
-        "Title": {
-          "mode": "source",
-          "target": "$member:title-label-text.Content"
-        },
-        "Version": {
-          "mode": "source",
-          "target": "$member:version.Value"
-        },
-        "ToolName": {
-          "mode": "source",
-          "target": "$member:tool-name.Value"
-        },
         "HasRowTotals": {
           "mode": "source",
           "target": "$member:row-totals.Value"
@@ -30,9 +18,9 @@
           "mode": "source",
           "target": "$member:column-totals.Value"
         },
-        "SettingsOn": {
+        "Logic": {
           "mode": "source",
-          "target": "$member:setup-mode.Value"
+          "target": "$slot:logic"
         },
         "CsvOpen": {
           "mode": "source",
@@ -89,10 +77,6 @@
           "mode": "source",
           "target": "$member:column-totals.Value"
         },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
-        },
         "Columns": {
           "mode": "source",
           "target": "$slot:columns"
@@ -116,10 +100,6 @@
           "mode": "source",
           "target": "$slot:stage-rows"
         },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
-        },
         "CsvOpen": {
           "mode": "source",
           "target": "$member:csv-open-state.Value"
@@ -127,10 +107,6 @@
         "SkipHeader": {
           "mode": "source",
           "target": "$member:csv-skip.Value"
-        },
-        "Source": {
-          "mode": "source",
-          "target": "$member:csv-value-label-text.Content"
         },
         "PreviewSource": {
           "mode": "source",
@@ -190,10 +166,6 @@
         "Rows": {
           "mode": "source",
           "target": "$slot:rows"
-        },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
         },
         "PanelSize": {
           "mode": "source",
@@ -314,9 +286,9 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
-        "Widths": {
+        "Variables": {
           "mode": "source",
-          "target": "$slot:widths-dv"
+          "target": "$slot:dv"
         },
         "HasRowTotals": {
           "mode": "source",
@@ -365,10 +337,6 @@
         "StageRows": {
           "mode": "source",
           "target": "$slot:stage-rows"
-        },
-        "SettingsOn": {
-          "mode": "source",
-          "target": "$member:setup-mode.Value"
         },
         "CsvOpen": {
           "mode": "source",
