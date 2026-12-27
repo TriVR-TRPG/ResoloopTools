@@ -677,8 +677,8 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     # The backdrop fills the overlapping layout behind the panel, with no intrinsic size.
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
         anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")], [
-            # Fit the mirrored logo inside the middle half of the panel on both axes.
-            anchored("rear-logo", "Logo", rect_fields(0, 0, 0, 0, (0.25, 0.25), (0.75, 0.75)), [
+            # Keep the logo centered and let PreserveAspect fit it to the available space.
+            anchored("rear-logo", "Logo", rect_fields(0, 0, 0, 0, (0.3, 0.3), (0.7, 0.7)), [
                 comp("rear-logo-image", "UIX.Image", {
                     "Sprite": "$component:logo-sprite", "Material": "$component:logo-material",
                     "Tint": [0.882353, 0.882353, 0.87843144, 1], "PreserveAspect": True,
