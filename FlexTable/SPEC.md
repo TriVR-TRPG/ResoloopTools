@@ -26,7 +26,7 @@ FlexTableは、Resoniteのワールド内で文字や数値を表にまとめる
 
 編集中は表の外周に緑の枠が付き、セルに触れると緑のハイライトが出ます。閲覧中はセルに触れると背景がわずかに明るくなります。設定中はタイトル、行・列の構成、合計の表示、CSV取り込みを操作できます。設定中に変更したタイトルは、アイテムのRoot Slotの `Name` に反映されます。
 
-タイトルの初期値は `null` です。空欄で編集を終えると `NullOnEmpty` で `null` に戻ります。未入力時は `UIX.Text.NullContent` にツール名と `FlexTable/Version` を合わせた `FlexTable V2.3` などの文字列を見出しと同じ淡い色で表示します。ルート名にはプレースホルダーの色タグを含めません。
+タイトルの初期値は `null` です。空欄で編集を終えると `NullOnEmpty` で `null` に戻ります。未入力時は `UIX.Text.NullContent` にツール名と `FlexTable/Version` を合わせた `FlexTable V2.4` などの文字列を見出しと同じ淡い色で表示します。ルート名にはプレースホルダーの色タグを含めません。
 
 タイトル、通常セル、行・列の見出し、CSV入力欄ではリッチテキストを有効にしています。タグを含む文字列は、元の文字列を保持したまま書式を反映して表示します。
 
@@ -109,7 +109,7 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 - `Backdrop/Rear cover/Logo` は `AnchorMin = (0.3, 0.3)`、`AnchorMax = (0.7, 0.7)` とし、背面の中央にパネルの幅と高さのそれぞれ40%を占める領域を取ります。`UIX.Image.PreserveAspect` を有効にし、画像の縦横比を保ったまま領域内に収まるように拡大・縮小します。背面専用のマテリアルを使い、裏から見て正しい向きになるように画像を左右反転します。ロゴは入力を受け取りません。
 - ProtoFluxは設定や合計欄の表示に合わせて余白を切り替えます。ポインターの判定とドラッグガイドは、Canvasとデータ領域の `RectSizeDriver` が読み取った配置後の寸法を使います。
 - 表のルートに `DynamicVariableSpace`（`FlexTable`）を置き、直下の `DV/Edit`、`DV/Settings`、`DV/Viewing` に同名の `DynamicValueVariable<bool>` を1つずつ置きます。`FlexTable/Edit` と `FlexTable/Settings` は各ボタンの `UIX.Checkbox` で独立して切り替えます。`FlexTable/Viewing` は編集状態を反転した値です。
-- ルートの `DV/ToolName` と `DV/Version` に `DynamicValueVariable<string>` として `FlexTable/ToolName` と `FlexTable/Version` を置きます。初期値はそれぞれ `FlexTable` と `2.3` です。
+- ルートの `DV/ToolName` と `DV/Version` に `DynamicValueVariable<string>` として `FlexTable/ToolName` と `FlexTable/Version` を置きます。初期値はそれぞれ `FlexTable` と `2.4` です。
 - タイトルとCSV入力欄の `Text.Content` はルートの `DV/Title` と `DV/CsvSource` から `DynamicField<string>` で公開します。設定状態は `DynamicVariableValueInput<bool>`、ツール名・バージョン・タイトル・CSV入力は `DynamicVariableObjectInput<string>` で読み取ります。集計やドラッグなど、対象の行・列・セルが変わる読み取りは対象Slotを指定して行います。
 - 表のルート直下の `Assets` にマテリアル、テクスチャ、スプライトをまとめます。
 - `DynamicValueVariableDriver<bool>` が編集枠、セル入力、ハイライト、閲覧用の操作面を編集状態に連動させます。タイトル、行・列見出しの入力、ハンドル、追加・削除ボタン、設定フッターは設定状態に連動します。同じ状態を複数のフィールドに渡す箇所には `ValueMultiDriver<bool>` を使います。

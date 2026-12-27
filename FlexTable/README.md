@@ -43,7 +43,7 @@ $config = @{
 
 スクリプトはUI定義を再生成し、入力と表の処理を設定します。初回は3列×3行で、タイトルの初期値は `null` です。`-Python` にPython実行ファイルのパスも指定できます。
 
-`-Name` は未入力時に表示するツール名です。既定の `FlexTable` に `DV/Version` の値を付けて `FlexTable V2.3` と表示します。上の例では `FlexTable Dev V2.3` になります。リリース時は `build_content.py` の `VERSION` を変更して再生成します。
+`-Name` は未入力時に表示するツール名です。既定の `FlexTable` に `DV/Version` の値を付けて `FlexTable V2.4` と表示します。上の例では `FlexTable Dev V2.4` になります。リリース時は `build_content.py` の `VERSION` を変更して再生成します。
 
 差分確認と配置の際には、リポジトリ直下の `.work/FlexTable/` に配置用の `.spreadsheet-deploy.json` と参照画像を自動生成します。Gitで管理する `content/spreadsheet.json` には配置時に指定した名前は入りません。
 

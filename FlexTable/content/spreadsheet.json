@@ -23,7 +23,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "FlexTable V2.3",
+    "name": "FlexTable V2.4",
     "parent": "Root",
     "position": [
       0.0,
@@ -100,7 +100,7 @@
                 "VariableName": "FlexTable/Version"
               },
               "initialFields": {
-                "Value": "2.3"
+                "Value": "2.4"
               }
             }
           ],
@@ -1396,7 +1396,7 @@
                       "key": "display-name",
                       "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
                       "initialFields": {
-                        "Value": "FlexTable V2.3"
+                        "Value": "FlexTable V2.4"
                       }
                     },
                     {
