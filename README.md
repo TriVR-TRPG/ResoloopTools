@@ -9,5 +9,3 @@
 | ディレクトリ | 概要 |
 | --- | --- |
 | [`FlexTable/`](FlexTable/README.md) | Resonite 内で使う表計算アイテム |
-
-> 旧 `TRPGDataStore/` は独立リポジトリ [`TriVR-TRPG/OSOrb`](https://github.com/TriVR-TRPG/OSOrb) へ移管しました。
