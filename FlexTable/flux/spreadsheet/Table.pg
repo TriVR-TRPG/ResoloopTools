@@ -122,7 +122,7 @@ where {
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
             // Cell/Text stays local to the cell. Only the width depends on its column.
             Failed = impulse { StageFailed <- true; };
-            WriteDynamicObjectVariable<string>(ConfiguredCell,"Cell/WidthName",ConcatenateString("FlexTable/Width_",Key),
+            WriteDynamicObjectVariable<string>(ConfiguredCell,"Cell/WidthName",ConcatenateString("FlexTable/Width.",Key),
                 OnNotFound=Failed,OnFailed=Failed);
         },OnFalse=impulse { StageFailed <- true; });
     };
@@ -130,13 +130,13 @@ where {
     // Staged and live columns can share tags. Only publish when committing a column.
     PublishWidth = impulse {
         WidthSlot <- FindChildByName(NewItem,"Width",false,false,2);
-        WidthName = ConcatenateString("Width_",GetTag(NewItem));
+        WidthName = ConcatenateString("Width.",GetTag(NewItem));
         SetSlotName(WidthSlot,WidthName);
         SetParent(WidthSlot,Variables,false);
         WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("FlexTable/",WidthName));
     };
     RemoveWidth = impulse {
-        Name = ConcatenateString("Width_",GetTag(SourceItem));
+        Name = ConcatenateString("Width.",GetTag(SourceItem));
         DestroySlot(FindChildByName(Variables,Name,false,false,1),true,true);
     };
     CreateAxisItem = impulse {
