@@ -278,6 +278,51 @@
         },
         {
           "slot": {
+            "key": "logo-icon-provider",
+            "name": "Logo icon"
+          },
+          "components": [
+            {
+              "key": "logo-icon-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png"
+              }
+            },
+            {
+              "key": "logo-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:logo-icon-texture"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "logo-material-slot",
+            "name": "Logo material"
+          },
+          "components": [
+            {
+              "key": "logo-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Sidedness": "Back",
+                "ZWrite": "Auto",
+                "ZTest": "LessOrEqual",
+                "AlphaClip": true,
+                "AlphaCutoff": 0.01,
+                "OffsetFactor": -1,
+                "OffsetUnits": 0
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "guide-material-slot",
             "name": "Guide material"
           },
@@ -1004,7 +1049,72 @@
                   }
                 }
               ],
-              "children": []
+              "children": [
+                {
+                  "slot": {
+                    "key": "rear-logo",
+                    "name": "Logo",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "rear-logo-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0.5,
+                          0.5
+                        ],
+                        "AnchorMax": [
+                          0.5,
+                          0.5
+                        ],
+                        "OffsetMin": [
+                          -64,
+                          -64
+                        ],
+                        "OffsetMax": [
+                          64,
+                          64
+                        ]
+                      }
+                    },
+                    {
+                      "key": "rear-logo-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:logo-sprite",
+                        "Material": "$component:logo-material",
+                        "Tint": [
+                          0.882353,
+                          0.882353,
+                          0.87843144,
+                          1
+                        ],
+                        "PreserveAspect": true,
+                        "FlipHorizontally": true,
+                        "InteractionTarget": false
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
             },
             {
               "slot": {

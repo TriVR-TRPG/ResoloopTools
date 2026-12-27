@@ -524,8 +524,9 @@ def write_white_mask(path, size, coverage):
                      chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
                      chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
-# ResDB URLs from the Edit, Setting and Grab images in the world.
+# ResDB URLs from the Logo, Edit, Setting and Grab images in the world.
 # Keep the texture providers in the item so no reference to the source slots is needed.
+LOGO_URL = "resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png"
 TOOLBAR_ICONS = {
     "edit": "resdb:///f7f679cc164a915222876ac6f192a1ac1373c20bd77e036699701d35c82df203.png",
     "setup": "resdb:///88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp",
@@ -675,7 +676,16 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 ], [
     # The backdrop fills the overlapping layout behind the panel, with no intrinsic size.
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
-        anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")]),
+        anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")], [
+            # Mirror the artwork so it reads correctly from behind the table.
+            anchored("rear-logo", "Logo", rect_fields(-64, -64, 64, 64, (0.5, 0.5), (0.5, 0.5)), [
+                comp("rear-logo-image", "UIX.Image", {
+                    "Sprite": "$component:logo-sprite", "Material": "$component:logo-material",
+                    "Tint": [0.882353, 0.882353, 0.87843144, 1], "PreserveAspect": True,
+                    "FlipHorizontally": True, "InteractionTarget": False,
+                }),
+            ]),
+        ]),
         anchored("settings-surface", "Settings surface", rect_fields(8, 8, -8, -51, (0, 0), (1, 1)), [
             image("settings-surface", SURFACE, initial_enabled=False),
         ]),
@@ -774,6 +784,13 @@ def main():
                         ]),
                         node("assets", "Assets", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
+                            icon_provider("logo", LOGO_URL),
+                            node("logo-material-slot", "Logo material", [
+                                comp("logo-material", "UI_UnlitMaterial", {
+                                    "Sidedness": "Back", "ZWrite": "Auto", "ZTest": "LessOrEqual",
+                                    "AlphaClip": True, "AlphaCutoff": 0.01, "OffsetFactor": -1, "OffsetUnits": 0,
+                                }),
+                            ]),
                             node("guide-material-slot", "Guide material", [
                                 comp("guide-material", "UI_UnlitMaterial", {
                                     "Sidedness": "Front", "ZWrite": "Off", "ZTest": "LessOrEqual",
