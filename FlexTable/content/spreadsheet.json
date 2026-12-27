@@ -1077,20 +1077,20 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
                         "AnchorMin": [
-                          0.5,
-                          0.5
+                          0.25,
+                          0.25
                         ],
                         "AnchorMax": [
-                          0.5,
-                          0.5
+                          0.75,
+                          0.75
                         ],
                         "OffsetMin": [
-                          -64,
-                          -64
+                          0,
+                          0
                         ],
                         "OffsetMax": [
-                          64,
-                          64
+                          0,
+                          0
                         ]
                       }
                     },
