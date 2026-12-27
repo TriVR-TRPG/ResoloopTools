@@ -1,280 +1,35 @@
-// Reflow the owned UIX rectangles on startup and after table operations.
+// Drivers on the templates handle mode changes. Only the panel margins and shared headings depend on sums.
 module TableLayout
-in CellGrab: Slot element
-in EmptyCell: Slot element
-in TotalGrab: Slot element
-in EnableTotal: Slot element
-in DisableTotal: Slot element
-in Columns: Slot element
-in Rows: Slot element
-in Title: Slot element
-in Footer: Slot element
-in CsvToggle: Slot element
+in HasRowTotals: bool
+in HasColumnTotals: bool
+in SettingsOn: bool
+in CsvOpen: bool mutable
 in CsvPanel: Slot element
-in Grid: Slot element
-in LastColumn: Slot element
-in LastRow: Slot element
 in ColumnCaption: Slot element
 in RowCaption: Slot element
-in PanelSize: float2 mutable
-in Extent: float2 mutable
-in Mode: int
-in CsvOpen: bool
+out BodyLeft: float
+out BodyTop: float
+out BodyRight: float
+out BodyBottom: float
 where {
-    Setup = Mode == 2 or Mode == 3;
-    Edit = Mode == 1 or Mode == 3;
-    Open = Setup and CsvOpen;
-    HeaderTop = if Setup then 88.0 else 54.0;
-    FirstY = HeaderTop+42.0;
-    FirstX = if Setup then 106.0 else 54.0;
-
-    local Width: float;
-    local Height: float;
-    local Right: float;
-    local Bottom: float;
-    local X: float;
-    local Y: float;
-    local RowSumsVisible: bool;
-    local ColumnSumsVisible: bool;
-    local SizesValid: bool;
-    local Box: Slot;
-    local BoxMin: float2;
-    local BoxMax: float2;
-
-    SetBox = impulse {
-        WriteDynamicValueVariable<float2>(Box,"Table/OffsetMin",BoxMin);
-        WriteDynamicValueVariable<float2>(Box,"Table/OffsetMax",BoxMax);
-    };
-    // Rect offsets use the upper-left corner of the centered panel.
-    Foot = Bottom+(if ColumnSumsVisible then 42.0 else 0.0);
-    FooterY = Foot+38.0;
-
-    Measure = impulse {
-        SizesValid <- ChildrenCount(Columns) > 0 and ChildrenCount(Rows) > 0;
-        Right <- FirstX;
-        Bottom <- FirstY;
-        RowSumsVisible <- Setup;
-        ColumnSumsVisible <- Setup;
-        switch For(Count=ChildrenCount(Columns))
-        | LoopIteration ColumnIndex |> impulse {
-            Column = GetChild(Columns,ColumnIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Column,"Table/Size");
-            SizesValid <- SizesValid and Size.FoundValue and Size.Value > 0.0;
-            Right <- Right+Size.Value;
-            If(Condition=ReadDynamicValueVariable<bool>(Column,"Table/Sum").Value,
-               OnTrue=impulse { ColumnSumsVisible <- true; });
-        };
-        switch For(Count=ChildrenCount(Rows))
-        | LoopIteration RowIndex |> impulse {
-            Row = GetChild(Rows,RowIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Row,"Table/Size");
-            SizesValid <- SizesValid and Size.FoundValue and Size.Value > 0.0;
-            Bottom <- Bottom+Size.Value;
-            If(Condition=ReadDynamicValueVariable<bool>(Row,"Table/Sum").Value,
-               OnTrue=impulse { RowSumsVisible <- true; });
-        };
-    };
-
-    ApplyLayout = impulse {
-        Extent <- pack(Right+0.0,Bottom+0.0);
-        Width <- ValueMax<float>(320.0,Right+(if Setup then 120.0 else if RowSumsVisible then 82.0 else 12.0));
-        Height <- if Open then FooterY+265.0 else if Setup then FooterY+45.0 else Foot+12.0;
-        PanelSize <- pack(Width+0.0,Height+0.0);
-
-        X <- FirstX;
-        switch For(Count=ChildrenCount(Columns))
-        | LoopIteration ColumnIndex |> impulse {
-            Column = GetChild(Columns,ColumnIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Column,"Table/Size").Value;
-            Box <- Column;
-            BoxMin <- pack(X+0.0,-Foot);
-            BoxMax <- pack(X+Size,-HeaderTop);
-            SetBox;
-            X <- X+Size;
-        };
-        Y <- FirstY;
-        switch For(Count=ChildrenCount(Rows))
-        | LoopIteration RowIndex |> impulse {
-            Row = GetChild(Rows,RowIndex.Iteration);
-            Size = ReadDynamicValueVariable<float>(Row,"Table/Size").Value;
-            CellList = FindChildByName(Row,"Cells",false,false,1);
-            Box <- Row;
-            BoxMin <- pack(FirstX,-Y-Size);
-            BoxMax <- pack(Right+0.0,-Y);
-            SetBox;
-            X <- 0.0;
-            switch For(Count=ChildrenCount(Columns))
-            | LoopIteration ColumnIndex |> impulse {
-                Column = GetChild(Columns,ColumnIndex.Iteration);
-                Cell = FindChildByTag(CellList,GetTag(Column),1);
-                CellWidth = ReadDynamicValueVariable<float>(Column,"Table/Size").Value;
-                If(Condition=IsNull<Slot>(Cell) == false,OnTrue=impulse {
-                    CellTag = ConcatenateString(GetTag(Row),ConcatenateString("_",GetTag(Cell)));
-                    // A newly named binding can take an update to register under its new name.
-                    CellMin = pack(X+1.0,-Size+1.0);
-                    CellMax = pack(X+CellWidth-1.0,-1.0);
-                    WriteDynamicValueVariable<float2>(Cell,ConcatenateString("Table/CellOffsetMin_",CellTag),CellMin,
-                        OnNotFound=WriteDynamicValueVariable<float2>(Cell,"Table/OffsetMin",CellMin));
-                    WriteDynamicValueVariable<float2>(Cell,ConcatenateString("Table/CellOffsetMax_",CellTag),CellMax,
-                        OnNotFound=WriteDynamicValueVariable<float2>(Cell,"Table/OffsetMax",CellMax));
-                });
-                X <- X+CellWidth;
-            };
-            Y <- Y+Size;
-        };
-
-        Box <- ColumnCaption; BoxMin <- pack(Right+1.0,-FirstY+1.0);
-        BoxMax <- pack(Right+70.0,-HeaderTop-1.0); SetBox;
-        Box <- RowCaption; BoxMin <- pack(FirstX-43.0,-Foot+1.0);
-        BoxMax <- pack(FirstX-1.0,-Bottom-1.0); SetBox;
-        If(Condition=Setup,OnTrue=impulse {
-            Box <- LastColumn; BoxMin <- pack(Right-15.0,-HeaderTop+6.0);
-            BoxMax <- pack(Right+15.0,-HeaderTop+36.0); SetBox;
-            Box <- LastRow; BoxMin <- pack(FirstX-97.0,-Bottom-15.0);
-            BoxMax <- pack(FirstX-67.0,-Bottom+15.0); SetBox;
-            Box <- Footer; BoxMin <- pack(0.0,-FooterY-44.0); BoxMax <- pack(Width+0.0,-FooterY); SetBox;
-            Box <- Grid; BoxMin <- pack(0.0,-FooterY); BoxMax <- pack(Width+0.0,-50.0); SetBox;
-        });
-        If(Condition=Open,OnTrue=impulse {
-            Box <- CsvPanel; BoxMin <- pack(0.0,-Height+5.0); BoxMax <- pack(Width+0.0,-FooterY-46.0); SetBox;
-        });
-    };
-    Reflow = impulse {
-        Measure;
-        // On load, keep the last saved size until the axis dimensions are available.
-        If(Condition=SizesValid,OnTrue=ApplyLayout);
-    };
-    // Install the same read-only surfaces on saved instances and new rows.
-    local AxisItem: Slot;
-    local Surface: Slot;
-    local Blank: Slot;
-    local ButtonTemplate: Slot;
-    local ShowButton: bool;
-    Enabled = ReadDynamicValueVariable<bool>(AxisItem,"Table/Sum").Value;
-    Total = FindChildByName(AxisItem,"Total",false,false,1);
-    // DuplicateSlot preserves world space across parents. Restore local identity
-    // on each cloned UIX root, including existing and inactive copies. The defaults
-    // of SetLocalTransform are zero position, identity rotation and unit scale.
-    RefreshTotalButton = impulse {
-        Surface <- FindChildByName(Total,GetSlotName(ButtonTemplate),false,false,1);
-        If(Condition=ShowButton and IsNull<Slot>(Surface),OnTrue=impulse {
-            Copy = DuplicateSlot(ButtonTemplate,Total);
-            Copy;
-            Surface <- Copy.Duplicate;
-        });
-        // Put each button's driven background behind the non-interactive text.
-        If(Condition=IsNull<Slot>(Surface) == false,OnTrue=impulse {
-            SetLocalTransform(Instance=Surface);
-            SetSlotOrderOffset(Surface,Cast_int_To_long(-1));
-            SetSlotActiveSelf(Surface,ShowButton);
-        });
-    };
-    // Only the grips hit the drag surface. The header itself is a native input.
-    RefreshAxis = impulse {
-        SetLocalTransform(Instance=AxisItem);
-        SetSlotActiveSelf(FindChildByName(AxisItem,"Setup tools",false,false,1),Setup);
-        IsColumn = GetParentSlot(AxisItem) == Columns;
-        Header = FindChildByName(AxisItem,"Header",false,false,1);
-        Box <- Header;
-        BoxMin <- if IsColumn then pack(if Setup then 21.0 else 1.0,-41.0)
-            else pack(-43.0,if Setup then 17.0 else 1.0);
-        BoxMax <- pack(if Setup and IsColumn then -27.0 else -1.0,-1.0);
-        SetBox;
-        WriteDynamicValueVariable<bool>(Header,"Table/FieldEnabled",Setup);
-        WriteDynamicValueVariable<bool>(Header,"Table/ButtonEnabled",Setup);
-        WriteDynamicValueVariable<bool>(Header,"Table/Interaction",Setup);
-        SetSlotActiveSelf(Total,Setup or Enabled);
-        ButtonTemplate <- TotalGrab;
-        ShowButton <- Enabled and Setup == false;
-        RefreshTotalButton;
-        // The Σ button has no value source, so it cannot be grabbed as text.
-        ButtonTemplate <- EnableTotal;
-        ShowButton <- Setup and Enabled == false;
-        RefreshTotalButton;
-        ButtonTemplate <- DisableTotal;
-        ShowButton <- Setup and Enabled;
-        RefreshTotalButton;
-    };
-    RefreshControls = impulse {
-        switch For(Count=ChildrenCount(Columns))
-        | LoopIteration ColumnIndex |> impulse {
-            AxisItem <- GetChild(Columns,ColumnIndex.Iteration);
-            RefreshAxis;
-        };
-        switch For(Count=ChildrenCount(Rows))
-        | LoopIteration RowIndex |> impulse {
-            Row = GetChild(Rows,RowIndex.Iteration);
-            AxisItem <- Row;
-            RefreshAxis;
-            Cells = FindChildByName(Row,"Cells",false,false,1);
-            switch For(Count=ChildrenCount(Cells))
-            | LoopIteration CellIndex |> impulse {
-                Cell = GetChild(Cells,CellIndex.Iteration);
-                SetLocalTransform(Instance=Cell);
-                WriteDynamicValueVariable<bool>(Cell,"Table/FieldEnabled",Edit);
-                Tag = ConcatenateString(GetTag(Row),ConcatenateString("_",GetTag(Cell)));
-                Binding = ConcatenateString("Table/CellText_",Tag);
-                Text = ReadDynamicObjectVariable<string>(Cell,Binding);
-                HasValue = StringLength(if Text.FoundValue then Text.Value
-                    else ReadDynamicObjectVariable<string>(Cell,"Table/Text").Value) > 0;
-                // Normalize legacy blanks without touching whitespace or nonempty strings.
-                If(Condition=Text.FoundValue and Text.Value == "",OnTrue=
-                    WriteDynamicObjectVariable<string>(Cell,Binding,NullString()));
-                // A blank in view mode still needs to block Paste on the underlying input.
-                Blank <- FindChildByName(Cell,"Empty cell",false,false,1);
-                If(Condition=Edit == false and HasValue == false and IsNull<Slot>(Blank),OnTrue=impulse {
-                    Copy = DuplicateSlot(EmptyCell,Cell);
-                    Copy;
-                    Blank <- Copy.Duplicate;
-                    SetSlotOrderOffset(Blank,Cast_int_To_long(1));
-                });
-                If(Condition=IsNull<Slot>(Blank) == false,OnTrue=impulse {
-                    SetLocalTransform(Instance=Blank);
-                    SetSlotActiveSelf(Blank,Edit == false and HasValue == false);
-                });
-                Surface <- FindChildByName(Cell,"Grab cell",false,false,1);
-                If(Condition=Edit == false and HasValue and IsNull<Slot>(Surface),OnTrue=impulse {
-                    Copy = DuplicateSlot(CellGrab,Cell);
-                    Copy;
-                    Surface <- Copy.Duplicate;
-                    SetSlotOrderOffset(Surface,Cast_int_To_long(1));
-                });
-                If(Condition=IsNull<Slot>(Surface) == false,OnTrue=impulse {
-                    SetLocalTransform(Instance=Surface);
-                    SetSlotActiveSelf(Surface,Edit == false and HasValue);
-                    If(Condition=Edit == false and HasValue,OnTrue=WriteDynamicObjectVariable<string>(Surface,"Grab/Binding",Binding));
-                });
-                WriteDynamicValueVariable<bool>(Cell,"Table/EditHoverEnabled",Edit);
-                If(Condition=Edit,OnTrue=impulse {
-                    Input = FindChildByName(Cell,"Input",false,false,1);
-                    Hover = FindChildByName(Input,"Edit hover",false,false,1);
-                    SetSlotOrderOffset(Hover,Cast_int_To_long(-1));
-                });
-            };
-        };
-        WriteDynamicValueVariable<bool>(Title,"Table/FieldEnabled",Setup);
-        WriteDynamicValueVariable<bool>(Title,"Table/ButtonEnabled",Setup);
-        WriteDynamicValueVariable<bool>(Title,"Table/Interaction",Setup);
-        SetSlotActiveSelf(Footer,Setup);
-        // Older tables can retain a hidden CSV button from the former label editor.
-        SetSlotActiveSelf(CsvToggle,Setup);
+    BodyLeft = if SettingsOn then 106.0 else 54.0;
+    BodyTop = if SettingsOn then 76.0 else 42.0;
+    BodyRight = if SettingsOn then 120.0 else if HasRowTotals then 82.0 else 12.0;
+    BodyBottom = if SettingsOn then 80.0 else if HasColumnTotals then 54.0 else 12.0;
+    ShowRight = SettingsOn or HasRowTotals;
+    ShowBottom = SettingsOn or HasColumnTotals;
+    Open = SettingsOn and CsvOpen;
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=ShowRight,
+        OnChanged=SetSlotActiveSelf(ColumnCaption,ShowRight));
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=ShowBottom,
+        OnChanged=SetSlotActiveSelf(RowCaption,ShowBottom));
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Open,OnChanged=SetSlotActiveSelf(CsvPanel,Open));
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=SettingsOn,OnChanged=impulse {
+        If(Condition=SettingsOn == false,OnTrue=impulse { CsvOpen <- false; });
+    });
+    OnStart(OnlyHost=true,Trigger=impulse {
+        SetSlotActiveSelf(ColumnCaption,ShowRight);
+        SetSlotActiveSelf(RowCaption,ShowBottom);
         SetSlotActiveSelf(CsvPanel,Open);
-        SetSlotActiveSelf(Grid,Setup);
-        // Cell input sits in front of the transparent header drag surface.
-        SetSlotOrderOffset(Grid,Cast_int_To_long(-1));
-        SetSlotActiveSelf(LastColumn,Setup);
-        SetSlotActiveSelf(LastRow,Setup);
-        SetSlotActiveSelf(ColumnCaption,RowSumsVisible);
-        SetSlotActiveSelf(RowCaption,ColumnSumsVisible);
-    };
-    FullLayout = impulse {
-        Measure;
-        If(Condition=SizesValid,OnTrue=impulse {
-            RefreshControls;
-            ApplyLayout;
-        });
-    };
-    OnStart(OnlyHost=true,Trigger=FullLayout);
-    DynamicImpulseReceiver(Tag="Table/Layout",OnTriggered=FullLayout);
-    DynamicImpulseReceiver(Tag="Table/ResizeLayout",OnTriggered=Reflow);
+    });
 }

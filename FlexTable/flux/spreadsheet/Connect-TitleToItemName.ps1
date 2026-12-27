@@ -43,13 +43,17 @@ function Get-TitleDrive($title, $root, $text) {
 }
 
 foreach ($selector in $Item) {
-    $root = Invoke-ResoLoop @('inspect', $selector, '--depth', '4', '--members')
+    $root = Invoke-ResoLoop @('inspect', $selector, '--depth', '1', '--members')
     if (!$root.members.Name.id -or $root.components.type -notcontains '[FrooxEngine]FrooxEngine.ObjectRoot') {
         throw "'$selector' is not an item Root Slot."
     }
 
     $canvas = Get-ChildSlot $root 'Canvas'
-    $title = Get-ChildSlot $canvas 'Title'
+    $canvas = Invoke-ResoLoop @('inspect', $canvas.id, '--depth', '3')
+    $panel = Get-ChildSlot $canvas 'Panel'
+    $toolbar = Get-ChildSlot $panel 'Toolbar'
+    $title = Get-ChildSlot $toolbar 'Title'
+    $title = Invoke-ResoLoop @('inspect', $title.id, '--depth', '2', '--members')
     $inputFace = Get-ChildSlot $title 'Input'
     $textSlot = Get-ChildSlot $inputFace 'Text'
     $labels = @($textSlot.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.Text')

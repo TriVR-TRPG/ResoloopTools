@@ -2,12 +2,14 @@
 module TableTotals
 in Columns: Slot element
 in Rows: Slot element
-in Mode: int
+in SettingsOn: bool
+in HasRowTotals: bool mutable
+in HasColumnTotals: bool mutable
 where {
     local Total: double;
     local Target: Slot;
-    local ValueRow: Slot;
     local ValueCell: Slot;
+    local ColumnIndex: int;
     Zero = Cast_float_To_double(0.0);
     local Raw: string;
     Parsed = Parse_Double(Str=Raw);
@@ -15,49 +17,129 @@ where {
         and IsInfinity_Double(Parsed.Value) == false then Parsed.Value else Zero;
     ShowTotal = ReadDynamicValueVariable<bool>(Target,"Table/Sum").Value;
     ResultText = if IsInfinity_Double(Total) or IsNaN_Double(Total) then "範囲外" else ToString_Double(Total);
-    SettingsOn = Mode == 2 or Mode == 3;
-    Output = if ShowTotal then ResultText else if SettingsOn then "Σ" else "";
-    WriteTotal = WriteDynamicObjectVariable<string>(Target,"Table/Total",Output);
-    CellTag = ConcatenateString(GetTag(ValueRow),ConcatenateString("_",GetTag(ValueCell)));
-    CellBinding = ConcatenateString("Table/CellText_",CellTag);
-    CellText = ReadDynamicObjectVariable<string>(ValueCell,CellBinding);
     AddCell = impulse {
-        Raw <- if CellText.FoundValue then CellText.Value
-            else ReadDynamicObjectVariable<string>(ValueCell,"Table/Text").Value;
+        Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Table/Text").Value;
         Total <- Total+Number;
     };
 
-    DynamicImpulseReceiver(Tag="Table/Totals",OnTriggered=impulse {
-        switch For(Count=ChildrenCount(Rows))
-        | LoopIteration RowIndex |> impulse {
-            Target <- GetChild(Rows,RowIndex.Iteration);
-            Total <- Zero;
-            If(Condition=ShowTotal,OnTrue=impulse {
-                ValueRow <- Target;
-                Cells = FindChildByName(Target,"Cells",false,false,1);
-                switch For(Count=ChildrenCount(Cells))
-                | LoopIteration CellIndex |> impulse {
-                    ValueCell <- GetChild(Cells,CellIndex.Iteration);
-                    AddCell;
-                };
-            });
-            WriteTotal;
+    // Cells mirror the column order, including after inserts, moves and order rebases.
+    Recalculate = impulse {
+        Total <- Zero;
+        If(Condition=GetParentSlot(Target) == Rows,OnTrue=impulse {
+            Cells = FindChildByName(Target,"Cells",false,false,1);
+            switch For(Count=ChildrenCount(Cells))
+            | LoopIteration CellIndex |> impulse {
+                ValueCell <- GetChild(Cells,CellIndex.Iteration);
+                AddCell;
+            };
+        },OnFalse=impulse {
+            switch For(Count=ChildrenCount(Rows))
+            | LoopIteration RowIndex |> impulse {
+                Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
+                ValueCell <- GetChild(Cells,ColumnIndex);
+                AddCell;
+            };
+        });
+        WriteDynamicObjectVariable<string>(Target,"Table/Total",ResultText);
+    };
+
+    // Shared flags keep mode switches independent of the number of rows and columns.
+    // Rebuild a flag when a sum is removed, or in the existing pass over a saved table.
+    local Axis: Slot;
+    local AnyEnabled: bool;
+    PublishFlag = If(Condition=Axis == Rows,
+        OnTrue=impulse { HasRowTotals <- AnyEnabled; },
+        OnFalse=impulse { HasColumnTotals <- AnyEnabled; });
+    local SearchIndex: int;
+    CheckAxis = impulse {
+        AnyEnabled <- false;
+        SearchIndex <- 0;
+        switch While(Condition=AnyEnabled == false and SearchIndex < ChildrenCount(Axis))
+        | LoopIteration |> impulse {
+            Target <- GetChild(Axis,SearchIndex);
+            AnyEnabled <- ShowTotal;
+            SearchIndex <- SearchIndex+1;
         };
-        switch For(Count=ChildrenCount(Columns))
-        | LoopIteration ColumnIndex |> impulse {
-            Target <- GetChild(Columns,ColumnIndex.Iteration);
-            Total <- Zero;
-            If(Condition=ShowTotal,OnTrue=impulse {
-                Key = GetTag(Target);
-                switch For(Count=ChildrenCount(Rows))
-                | LoopIteration RowIndex |> impulse {
-                    ValueRow <- GetChild(Rows,RowIndex.Iteration);
-                    Cells = FindChildByName(ValueRow,"Cells",false,false,1);
-                    ValueCell <- FindChildByTag(Cells,Key,1);
-                    AddCell;
-                };
-            });
-            WriteTotal;
-        };
+        PublishFlag;
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CheckTotals")
+    | OnTriggered Check |> impulse {
+        Axis <- Check.Value;
+        CheckAxis;
+    };
+    DynamicImpulseReceiver(Tag="Table/CsvPublished",OnTriggered=impulse {
+        HasRowTotals <- false;
+        HasColumnTotals <- false;
     });
+
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/TotalPressed")
+    | OnTriggered Press |> impulse {
+        Target <- Press.Value;
+        Axis <- GetParentSlot(Target);
+        If(Condition=SettingsOn and (Axis == Rows or Axis == Columns),OnTrue=impulse {
+            WriteDynamicValueVariable<bool>(Target,"Table/Sum",ShowTotal == false);
+            If(Condition=ShowTotal,OnTrue=impulse {
+                AnyEnabled <- true;
+                PublishFlag;
+                If(Condition=Axis == Columns,OnTrue=impulse { ColumnIndex <- IndexOfChild(Target); });
+                Recalculate;
+            },OnFalse=CheckAxis);
+        });
+    };
+
+    // UIX sets Text.Content and raises EditingChanged before DynamicField
+    // publishes the new Table/Text. Leave a full update between the event
+    // and the scan, even when the event arrives just before an update boundary.
+    // Only reuse a completed scan in the same update. Keep the two axes
+    // independent so a second paste in one row still refreshes its own column.
+    store LastRow: Slot;
+    store LastColumn: Slot;
+    store LastRowTime: double;
+    store LastColumnTime: double;
+    Now = WorldTimeDouble();
+    local Cell: Slot;
+    RefreshCell = impulse {
+        Row = GetParentSlot(GetParentSlot(Cell));
+        If(Condition=IsNull<Slot>(Cell) == false and GetParentSlot(Row) == Rows,OnTrue=impulse {
+            If(Condition=HasRowTotals and (LastRowTime != Now or LastRow != Row),OnTrue=impulse {
+                Target <- Row;
+                If(Condition=ShowTotal,OnTrue=impulse {
+                    Recalculate;
+                    LastRow <- Target;
+                    LastRowTime <- Now;
+                });
+            });
+            If(Condition=HasColumnTotals,OnTrue=impulse {
+                ColumnIndex <- IndexOfChild(Cell);
+                Target <- GetChild(Columns,ColumnIndex);
+                If(Condition=(LastColumnTime != Now or LastColumn != Target) and ShowTotal,OnTrue=impulse {
+                    Recalculate;
+                    LastColumn <- Target;
+                    LastColumnTime <- Now;
+                });
+            });
+        });
+    };
+
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellChanged")
+    | OnTriggered Changed |> If(Condition=HasRowTotals or HasColumnTotals,OnTrue=impulse {
+        Cell <- Changed.Value;
+        StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=RefreshCell));
+    });
+
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/Recalculate")
+    | OnTriggered Request |> impulse {
+        Axis <- Request.Value;
+        AnyEnabled <- false;
+        switch For(Count=ChildrenCount(Axis))
+        | LoopIteration Item |> impulse {
+            Target <- GetChild(Axis,Item.Iteration);
+            If(Condition=ShowTotal,OnTrue=impulse {
+                AnyEnabled <- true;
+                ColumnIndex <- Item.Iteration;
+                Recalculate;
+            });
+        };
+        PublishFlag;
+    };
 }

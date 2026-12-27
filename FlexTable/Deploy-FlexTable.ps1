@@ -45,7 +45,8 @@ function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
 
 function Initialize-Header($AxisItem) {
     # Previously created rows and columns don't inherit new template bindings.
-    $header = $AxisItem.children | Where-Object name -ceq 'Header'
+    $heading = $AxisItem.children | Where-Object name -ceq 'Heading'
+    $header = $heading.children | Where-Object name -ceq 'Header'
     if ($header.components | Where-Object type -eq '[FrooxEngine]FrooxEngine.UIX.TextField') {
         Repair-TextInput $header
     }
@@ -118,7 +119,8 @@ try {
     & $Python @pythonArgs 'flux/spreadsheet/build_content.py'
     if ($LASTEXITCODE -ne 0) { throw 'UI generation failed.' }
 
-    $modules = @('flux/spreadsheet/cell-modules.json', 'flux/spreadsheet/modules.json')
+    $modules = @('flux/spreadsheet/cell-modules.json', 'flux/spreadsheet/column-modules.json',
+                 'flux/spreadsheet/row-modules.json', 'flux/spreadsheet/modules.json')
     $validatedUi = Invoke-ResoLoop @('validate', 'content/spreadsheet.json', '--brief')
     if (!$validatedUi.valid) { throw 'The generated UI definition is invalid.' }
     $validatedModules = foreach ($module in $modules) {
@@ -128,8 +130,11 @@ try {
     }
     if ($BuildOnly) {
         $build = New-Item -ItemType Directory -Path 'build' -Force
+        $built = [Collections.Generic.HashSet[string]]::new()
         foreach ($module in $validatedModules) {
             foreach ($entry in $module.modules) {
+                # Both axis templates use the same HandleInput source.
+                if (!$built.Add($entry.source)) { continue }
                 $output = Join-Path $build.FullName ($entry.name + '.brson')
                 $null = Invoke-ResoLoop @('flux', 'build', $entry.source, '--project', $module.projectDirectory, '--out', $output)
                 Write-Output "Built $($entry.name) -> build/$($entry.name).brson"
@@ -142,7 +147,9 @@ try {
     $document = Get-Content 'content/spreadsheet.json' -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
     $document.slot.name = $Name
     $canvas = $document.children | Where-Object { $_.slot.key -eq 'canvas' }
-    $title = $canvas.children | Where-Object { $_.slot.key -eq 'title' }
+    $panel = $canvas.children | Where-Object { $_.slot.key -eq 'panel' }
+    $toolbar = $panel.children | Where-Object { $_.slot.key -eq 'toolbar' }
+    $title = $toolbar.children | Where-Object { $_.slot.key -eq 'title' }
     $titleLabel = $title.children[0].children[0].components | Where-Object key -eq 'title-label-text'
     if (!$titleLabel) { throw 'Missing title label in the generated definition.' }
     $titleLabel.initialFields.Content = $Name
@@ -207,7 +214,8 @@ try {
     }
     $template = Invoke-ResoLoop @('inspect', '$slot:cell-template', '--state', $state, '--depth', '2', '--members')
     Repair-TextInput $template -Cell
-    $columns = Invoke-ResoLoop @('inspect', '$slot:columns', '--state', $state, '--depth', '3', '--members')
+    # Columns/Column/Heading/Header/Text is four levels below Columns.
+    $columns = Invoke-ResoLoop @('inspect', '$slot:columns', '--state', $state, '--depth', '4', '--members')
     foreach ($column in $columns.children) { Initialize-Header $column }
     $rows = Invoke-ResoLoop @('inspect', '$slot:rows', '--state', $state, '--depth', '5', '--members')
     foreach ($row in $rows.children) {
@@ -217,7 +225,7 @@ try {
         }
     }
 
-    # The cell template must have its input events before the table creates the first cells.
+    # Install the input events before Table clones the templates.
     foreach ($module in $modules) {
         $deployed = Invoke-ResoLoop @('flux', 'deploy-manifest', $module, '--state', $state)
         $deployed.modules | Select-Object name, action | Format-Table

@@ -2,7 +2,7 @@
 
 Resonite内で使う表計算アイテムの開発用ソースです。セルの編集と値の持ち出し、行・列の追加・削除・並べ替え・リサイズ、合計、CSVのプレビューと取り込みに対応しています。
 
-操作方法と挙動の詳細は [SPEC.md](SPEC.md) を参照してください。配布用の表はリリース対象のソースから新規生成します。以下の既存アイテムへの反映手順は開発用です。
+操作方法と挙動は [SPEC.md](SPEC.md)、配布用の表の生成方針は[共通ルール](../AGENTS.md#配布とレビュー)を参照してください。以下の既存アイテムへの反映手順は開発用です。
 
 ## 開発環境
 
@@ -21,7 +21,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 .\Deploy-FlexTable.ps1 -BuildOnly -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
 ```
 
-UI定義と画像を再生成し、6つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
+UI定義と画像を再生成し、7つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
 
 ## Gitから取得したソースで生成する
 
@@ -53,15 +53,20 @@ $config = @{
 
 | ファイル | 用途 |
 | --- | --- |
-| `flux/spreadsheet/build_content.py` | UIX、アセット参照、テンプレート、Fluxの接続定義 |
-| `Table.pg` | モードと行・列・セルの生成や構造変更 |
-| `TableLayout.pg` | Canvas・行列・セルの寸法と位置、操作状態 |
-| `TablePointer.pg` | 設定モードのドラッグ、リサイズ、ガイド |
+| `flux/spreadsheet/build_content.py` | UIXのLayout、編集・設定のDVとDriver、アセット参照、テンプレート、Fluxの接続定義 |
+| `Table.pg` | 行・列・セルの生成や構造変更 |
+| `TableLayout.pg` | 設定・合計の表示に応じた余白、合計見出しとCSV欄の表示 |
+| `HandleInput.pg` | 行と列のテンプレートに配置し、ドラッグ中のCanvas内座標を表に渡す |
+| `TablePointer.pg` | 表全体で共有するドラッグ、リサイズ、ガイドの処理 |
 | `TableCsv.pg` | CSVプレビュー・確定 |
 | `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |
-| `content/spreadsheet-assets/` | 表の描画に使う画像 |
+| `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |
 
-UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json`、モジュールマニフェスト、画像を再生成します。変更された生成物もソースと一緒にコミットします。
+上部バーにはワールドに置かれた `Grab`、`Setting`、`Edit` 画像のResDB URLを使います。`build_content.py` の `TOOLBAR_ICONS` に参照先をまとめています。
+
+Receivableアイコン、角丸背景、編集枠、行・列の追加ボタンの円は、ビルド時に `write_white_mask` で白単色の画像として生成します。形や濃淡はアルファ値で表し、表示色は `UIX.Image.Tint` で指定します。追加ボタンの円は `Button.BaseColor` に基準色を設定し、`ColorDrivers` で操作に応じて `Tint` を変えます。
+
+UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json`、モジュールマニフェスト、画像を再生成します。[生成物のコミット方法](../AGENTS.md#作業ファイルとコミット)は各ツールで共通です。
 
 テスト用の表での検証には、[変更時の確認項目](SPEC.md#変更時の確認項目)を使います。
 

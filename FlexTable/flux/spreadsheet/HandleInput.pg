@@ -1,0 +1,15 @@
+// Native triggers carry the axis slot. Capture resize coordinates in the button event.
+module HandleInput
+in Move: FrooxEngine.UIX.Button element
+in Resize: FrooxEngine.UIX.Button element
+in Logic: Slot element
+where {
+    MoveButton: FrooxEngine.IButton = Move->as<FrooxEngine.IButton>;
+    ResizeButton: FrooxEngine.IButton = Resize->as<FrooxEngine.IButton>;
+    switch ButtonEvents(Button=MoveButton->asDrivenGlobal)
+    | Pressing Event |> DynamicImpulseTriggerWithValue<float2>("Table/MoveDrag",Logic,true,Event.LocalPoint);
+    store ResizeOrigin: float2;
+    switch ButtonEvents(Button=ResizeButton->asDrivenGlobal)
+    | Pressed Event |> impulse { ResizeOrigin <- Event.LocalPoint; }
+    | Pressing Event |> DynamicImpulseTriggerWithValue<float2>("Table/ResizeDrag",Logic,true,Event.LocalPoint-ResizeOrigin);
+}

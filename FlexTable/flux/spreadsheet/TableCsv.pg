@@ -2,9 +2,8 @@
 // second press fills an inactive staging area, then publishes the checked data.
 module TableCsv
 in Logic: Slot element
-in StageColumns: Slot element
 in StageRows: Slot element
-in Mode: int
+in SettingsOn: bool
 in CsvOpen: bool
 in SkipHeader: bool mutable
 in Source: string mutable
@@ -25,7 +24,7 @@ where {
     store ArmedSkipHeader: bool;
     HeaderLabel = if SkipHeader then "☑ 1行目を除外" else "□ 1行目を除外";
     InputMatches = Source == PreviewSource;
-    CsvActive = (Mode == 2 or Mode == 3) and CsvOpen;
+    CsvActive = SettingsOn and CsvOpen;
     ShowPreview = CsvActive and InputMatches and PreviewReady;
     ApplyLabel = if ShowPreview then "置換を確定" else "プレビュー";
     Status = if CsvOpen and InputMatches and StringLength(PreviewStatus) > 0
@@ -45,16 +44,21 @@ where {
     local Invalid: bool;
     local Apply: bool;
     local FillFailed: bool;
+    local LineCells: Slot;
     local Sample: string;
     store Dimensions: int2;
 
     Length = StringLength(Csv);
-    Ch = if Offset < Length then Substring(Csv,Offset+0,1) else "";
-    After = if Offset+1 < Length then Substring(Csv,Offset+1,1) else "";
+    Ch = GetCharacter(Csv,Offset+0);
+    After = GetCharacter(Csv,Offset+1);
     Final = Offset == Length;
-    NewLine = Ch == "\r" or Ch == "\n";
+    CR = Cast_int_To_char(13);
+    LF = Cast_int_To_char(10);
+    DoubleQuote = Cast_int_To_char(34);
+    NewLine = Ch == CR or Ch == LF;
+    IsCRLF = Ch == CR and After == LF;
     Quote = "\"";
-    Delimiter = Ch == "," or NewLine or Final;
+    Delimiter = Ch == Cast_int_To_char(44) or NewLine or Final;
     FirstDataLine = if SkipHeader then 1 else 0;
     TokenLeft = TokenStart+(if WasQuoted then 1 else 0);
     TokenLength = Offset-TokenStart-(if WasQuoted then 2 else 0);
@@ -64,10 +68,11 @@ where {
 
     Emit = impulse {
         If(Condition=Apply and Line >= FirstDataLine,OnTrue=impulse {
-            Row = GetChild(StageRows,Line-FirstDataLine);
-            Key = GetTag(GetChild(StageColumns,Column));
-            Cells = FindChildByName(Row,"Cells",false,false,1);
-            Cell = FindChildByTag(Cells,Key,1);
+            // Staging creates cells in CSV order. Resolve the row only once per record.
+            If(Condition=Column == 0,OnTrue=impulse {
+                LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
+            });
+            Cell = GetChild(LineCells,Column);
             WriteDynamicObjectVariable<string>(Cell,"Table/Text",if TokenLength <= 0 then NullString() else CellValue,
                 OnNotFound=impulse { FillFailed <- true; },OnFailed=impulse { FillFailed <- true; });
         });
@@ -83,8 +88,8 @@ where {
             Column <- 0;
             Line <- Line+1;
         });
-        TokenStart <- Offset+1+(if Ch == "\r" and After == "\n" then 1 else 0);
-        SkipNext <- Ch == "\r" and After == "\n";
+        TokenStart <- Offset+1+(if IsCRLF then 1 else 0);
+        SkipNext <- IsCRLF;
         SkipTrailing <- NewLine;
         WasQuoted <- false;
         Closed <- false;
@@ -102,8 +107,8 @@ where {
                 If(Condition=SkipNext,OnTrue=impulse { SkipNext <- false; },OnFalse=impulse {
                     If(Condition=Quoted,OnTrue=impulse {
                         If(Condition=Final,OnTrue=impulse { Invalid <- true; },OnFalse=impulse {
-                            If(Condition=Ch == Quote,OnTrue=impulse {
-                                If(Condition=After == Quote,OnTrue=impulse { SkipNext <- true; },
+                            If(Condition=Ch == DoubleQuote,OnTrue=impulse {
+                                If(Condition=After == DoubleQuote,OnTrue=impulse { SkipNext <- true; },
                                    OnFalse=impulse { Quoted <- false; Closed <- true; });
                             });
                         });
@@ -111,12 +116,12 @@ where {
                         If(Condition=Delimiter,OnTrue=impulse {
                             If(Condition=(Final and SkipTrailing and TokenStart == Offset) == false,OnTrue=Emit);
                         },OnFalse=impulse {
-                            If(Condition=Ch == Quote and Offset == TokenStart and Closed == false,OnTrue=impulse {
+                            If(Condition=Ch == DoubleQuote and Offset == TokenStart and Closed == false,OnTrue=impulse {
                                 Quoted <- true;
                                 WasQuoted <- true;
                                 SkipTrailing <- false;
                             },OnFalse=impulse {
-                                If(Condition=Closed or Ch == Quote,OnTrue=impulse { Invalid <- true; });
+                                If(Condition=Closed or Ch == DoubleQuote,OnTrue=impulse { Invalid <- true; });
                             });
                         });
                     });

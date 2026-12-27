@@ -1,14 +1,19 @@
-// A single settings surface keeps the press captured as the pointer leaves a heading.
+// The originating handle captures the pointer. Geometry and drag state are shared.
 module TablePointer
-in Control: FrooxEngine.UIX.Button element
-in Canvas: Slot element
 in Logic: Slot element
 in Columns: Slot element
 in Rows: Slot element
-in Mode: int
+in SettingsOn: bool
 in PanelSize: float2
-in Extent: float2
-in Held: bool
+in DataSize: float2
+in StructureRevision: int
+in PanelMinWidth: float
+in FirstX: float
+in RightPadding: float
+in TopPadding: float
+in ToolbarHeight: float
+in MinColumnWidth: float
+in MinRowHeight: float
 in Preview: float4 mutable
 in PreviewText: string mutable
 out InsertVisible: bool
@@ -28,39 +33,37 @@ out CaptionText: string
 out CaptionBackground: colorX
 out CaptionForeground: colorX
 where {
-    ButtonControl: FrooxEngine.IButton = Control->as<FrooxEngine.IButton>;
-    FirstX = 106.0;
-    TopY = 88.0;
-    FirstY = 130.0;
-    Bounds = Unpack_Float2(V=Extent);
-    Right = Bounds.X;
-    Bottom = Bounds.Y;
+    // Read the rectangles produced by UIX. These coordinates only serve hit tests and guides.
+    FirstY = ToolbarHeight+TopPadding;
+    TopY = FirstY-42.0;
+    Bounds = Unpack_Float2(V=DataSize);
+    Right = FirstX+Bounds.X;
+    Bottom = FirstY+Bounds.Y;
     store Dragging: bool;
     store Resizing: bool;
     store DragAxis: int;
     store DragSlot: Slot;
+    store HoverSlot: Slot;
     store OriginIndex: int;
     store ResizeOffset: float;
+    store ResizeRemainder: float;
     store DropIndex: int;
     store TrailStart: float;
     store ArmedSlot: Slot;
     store ArmedAt: double;
 
-    // Convert to Canvas units before measuring from its upper-left corner.
-    local Pointer: float3;
-    Point = Unpack_Float3(V=Pointer);
+    // Move uses centered Canvas coordinates. Resize uses a delta from the press.
+    // MoveEnd carries only the source slot. Retain the last Canvas point for the final hit test.
+    store Pointer: float2;
+    Point = Unpack_Float2(V=Pointer);
     Panel = Unpack_Float2(V=PanelSize);
     PointerX = Point.X+Panel.X*0.5;
     PointerY = Panel.Y*0.5-Point.Y;
     local Axis: int;
     local At: float;
-    local List: Slot;
-    local Edge: float;
     local Index: int;
     local Start: float;
     local Size: float;
-    local Gap: int;
-    local GapEdge: float;
     local Request: int4;
     local CueKind: float;
     local CueEdge: float;
@@ -68,7 +71,6 @@ where {
     local CaptionValue: string;
 
     Cue = Unpack_Float4(V=Preview);
-    SettingsOn = Mode == 2 or Mode == 3;
     InsertVisible = SettingsOn and (Cue.X == 1.0 or Cue.X == 2.0);
     ResizeVisible = SettingsOn and (Cue.X == 3.0 or Cue.X == 4.0);
     WashVisible = ResizeVisible;
@@ -104,46 +106,63 @@ where {
     CaptionForeground = Cast_float4_To_colorX(if InsertVisible then pack(0.0049,0.02452,0.01961,1.0)
         else pack(0.0049,0.01961,0.03968,1.0));
 
-    // Return the containing item and the closest space between siblings.
+    // Each insertion gap extends from one sibling midpoint to the next.
+    // Reuse it until the pointer leaves the interval or the axis changes.
+    store GapMin: float;
+    store GapMax: float;
+    store GapCount: int;
+    store GapExtent: float;
+    store GapRevision: int;
+    local ScanIndex: int;
+    local ScanCount: int;
+    local GapEdge: float;
+    local Found: bool;
+    CurrentList = if Axis == 1 then Columns else Rows;
+    Count = ChildrenCount(CurrentList);
+    Extent = if Axis == 1 then Bounds.X else Bounds.Y;
+    InGap = GapRevision == StructureRevision and GapCount == Count and GapExtent == Extent
+        and (DropIndex == 0 or At >= GapMin) and (DropIndex == Count or At < GapMax);
     Scan = impulse {
-        List <- if Axis == 1 then Columns else Rows;
-        At <- if Axis == 1 then PointerX else PointerY;
-        Edge <- if Axis == 1 then FirstX else FirstY;
-        Index <- -1;
-        Gap <- 0;
-        GapEdge <- Edge;
-        switch For(Count=ChildrenCount(List))
-        | LoopIteration ItemIndex |> impulse {
-            Candidate = GetChild(List,ItemIndex.Iteration);
-            Length = ReadDynamicValueVariable<float>(Candidate,"Table/Size").Value;
-            If(Condition=At >= Edge and At < Edge+Length,OnTrue=impulse {
-                Index <- ItemIndex.Iteration;
-                Start <- Edge;
-                Size <- Length;
+        ScanCount <- Count;
+        ScanIndex <- 0;
+        GapEdge <- if Axis == 1 then FirstX else FirstY;
+        Found <- false;
+        switch While(Condition=ScanIndex < ScanCount and Found == false)
+        | LoopIteration |> impulse {
+            Candidate = GetChild(CurrentList,ScanIndex);
+            Size <- ReadDynamicValueVariable<float>(Candidate,"Table/Size").Value;
+            GapMax <- GapEdge+Size*0.5;
+            If(Condition=At < GapMax,OnTrue=impulse { Found <- true; },OnFalse=impulse {
+                GapMin <- GapMax;
+                GapEdge <- GapEdge+Size;
+                ScanIndex <- ScanIndex+1;
             });
-            If(Condition=At >= Edge+Length*0.5,OnTrue=impulse {
-                Gap <- ItemIndex.Iteration+1;
-                GapEdge <- Edge+Length;
-            });
-            Edge <- Edge+Length;
         };
+        // Publish only the completed search. The last valid gap is after the final child.
+        DropIndex <- if Found then ScanIndex else ScanCount;
+        GapCount <- ScanCount;
+        GapExtent <- Extent;
+        GapRevision <- StructureRevision;
     };
-    HeaderAxis = if PointerY >= TopY and PointerY < FirstY and PointerX >= FirstX and PointerX < Right then 1
-        else if PointerX >= DataLeft and PointerX < FirstX and PointerY >= FirstY and PointerY < Bottom then 2
-        else 0;
-    OnMoveGrip = if Axis == 1 then At < Start+20.0 else PointerX < FirstX-44.0;
-    OnResizeGrip = if Axis == 1 then At >= Start+Size-25.0 else PointerX >= FirstX-44.0 and At >= Start+Size-15.0;
+    local ItemSlot: Slot;
+    ParentAxis = GetParentSlot(ItemSlot);
+    AxisId = if ParentAxis == Columns then 1 else if ParentAxis == Rows then 2 else 0;
+    Label = ReadDynamicObjectVariable<string>(ItemSlot,"Table/Header").Value;
+    Header = if StringLength(Label) > 0 then Label else GetSlotName(ItemSlot);
     Hide = If(Condition=Cue.X != 0.0,OnTrue=impulse { Preview <- pack(0.0,0.0,0.0,0.0); });
     WriteCaption = If(Condition=PreviewText != CaptionValue,OnTrue=impulse { PreviewText <- CaptionValue; });
     SetCue = If(Condition=Cue.X != CueKind or Cue.Y != CueEdge or Cue.Z != CueStart,OnTrue=impulse {
         Preview <- pack(CueKind+0.0,CueEdge+0.0,CueStart+0.0,0.0);
     });
     SetResizeGuide = impulse {
-        DragAxis <- Axis;
-        TrailStart <- Start;
-        ItemSlot = GetChild(List,Index);
-        Label = ReadDynamicObjectVariable<string>(ItemSlot,"Table/Header").Value;
-        Header = if StringLength(Label) > 0 then Label else GetSlotName(ItemSlot);
+        // Only the preceding siblings contribute to the position of this known edge.
+        Start <- if Axis == 1 then FirstX else FirstY;
+        switch For(Count=Index)
+        | LoopIteration Prior |> impulse {
+            Previous = GetChild(ParentAxis,Prior.Iteration);
+            Start <- Start+ReadDynamicValueVariable<float>(Previous,"Table/Size").Value;
+        };
+        Size <- ReadDynamicValueVariable<float>(ItemSlot,"Table/Size").Value;
         CaptionValue <- ConcatenateString(Header,if Axis == 1 then "列の幅" else "行目の高さ");
         WriteCaption;
         CueKind <- if Axis == 1 then 3.0 else 4.0;
@@ -152,7 +171,6 @@ where {
         SetCue;
     };
     Send = DynamicImpulseTriggerWithValue<int4>("Table/Structure",Logic,true,Request);
-    ResizeLayout = DynamicImpulseTrigger("Table/ResizeLayout",Logic,true);
 
     // Native buttons send the cloned row/column itself. Resolve its current position at press time.
     ClearDelete = impulse { ArmedSlot <- GetChild(Columns,-1); };
@@ -190,76 +208,96 @@ where {
         If(Condition=Leave.Value == ArmedSlot,OnTrue=ClearDelete);
     };
 
-    switch ButtonEvents(Button=ButtonControl->asDrivenGlobal)
-    | Pressed Event |> impulse {
-        Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
-        Hide;
-        Dragging <- false;
-        Resizing <- false;
-        ClearDelete;
-        Axis <- HeaderAxis;
+    local ResizePress: bool;
+    BeginDrag = impulse {
+        Axis <- AxisId;
         If(Condition=SettingsOn and Axis > 0,OnTrue=impulse {
-            Scan;
-            If(Condition=Index >= 0 and (OnMoveGrip or OnResizeGrip),OnTrue=impulse {
-                DragAxis <- Axis;
-                DragSlot <- GetChild(List,Index);
-                OriginIndex <- Index;
-                DropIndex <- Index;
-                If(Condition=OnResizeGrip,OnTrue=impulse {
-                    ResizeOffset <- At-Size;
-                    Resizing <- true;
-                    SetResizeGuide;
-                },OnFalse=impulse { Dragging <- true; });
+            ClearDelete;
+            DragAxis <- Axis;
+            DragSlot <- ItemSlot;
+            Index <- IndexOfChild(ItemSlot);
+            OriginIndex <- Index;
+            DropIndex <- Index;
+            GapCount <- -1;
+            Resizing <- ResizePress;
+            Dragging <- ResizePress == false;
+            If(Condition=ResizePress,OnTrue=impulse {
+                SetResizeGuide;
+                TrailStart <- Start;
+                ResizeOffset <- (if Axis == 1 then Panel.X else Panel.Y)*0.5-Size;
+                ResizeRemainder <- (if Axis == 1 then Right+RightPadding else Panel.Y)-Size;
+            },OnFalse=impulse {
+                Hide;
+                CaptionValue <- ConcatenateString(Header,if Axis == 1 then "列をここへ" else "行目をここへ");
+                WriteCaption;
             });
         });
-    }
-    | Pressing Event |> impulse {
-        If(Condition=SettingsOn and (Dragging or Resizing),OnTrue=impulse {
-            Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
-            Axis <- DragAxis;
-            CurrentList = if Axis == 1 then Columns else Rows;
-            If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
-                If(Condition=Resizing,OnTrue=impulse {
-                    // Solve size - panelSize/2 = cursor - resizeOffset. A centered edge
-                    // travels half the size change, except at the panel's minimum width.
-                    Old = ReadDynamicValueVariable<float>(DragSlot,"Table/Size").Value;
-                    Relative = (if Axis == 1 then Point.X else -Point.Y)-ResizeOffset;
-                    Other = if Axis == 1 then Right+120.0-Old else Panel.Y-Old;
-                    Unclamped = 2.0*Relative+Other;
-                    Desired = if Axis == 1 then ValueMax<float>(Unclamped,Relative+320.0*0.5) else Unclamped;
-                    Minimum = if Axis == 1 then 90.0 else 42.0;
-                    Rounded = 2.0*Cast_int_To_float(FloorToInt_Float(Desired/2.0+0.5));
-                    Proposed = ValueMax<float>(Minimum,Rounded);
-                    If(Condition=Proposed != Old,OnTrue=impulse {
-                        // Proposed reads the old size. Capture the guide edge before changing it.
-                        CueEdge <- TrailStart+Proposed;
-                        WriteDynamicValueVariable<float>(DragSlot,"Table/Size",Proposed);
-                        CueKind <- if Axis == 1 then 3.0 else 4.0;
-                        CueStart <- TrailStart;
-                        SetCue;
-                        ResizeLayout;
-                    });
-                },OnFalse=impulse {
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/MoveBegin")
+    | OnTriggered Event |> impulse {
+        ItemSlot <- Event.Value;
+        ResizePress <- false;
+        BeginDrag;
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/ResizeBegin")
+    | OnTriggered Event |> impulse {
+        ItemSlot <- Event.Value;
+        ResizePress <- true;
+        BeginDrag;
+    };
+    UpdateDrag = impulse {
+        Axis <- DragAxis;
+        If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
+            If(Condition=Resizing,OnTrue=impulse {
+                // Solve size - panelSize/2 = cursor - resizeOffset. A centered edge
+                // travels half the size change, except at the panel's minimum width.
+                Old = ReadDynamicValueVariable<float>(DragSlot,"Table/Size").Value;
+                Relative = (if Axis == 1 then Point.X else -Point.Y)-ResizeOffset;
+                Unclamped = 2.0*Relative+ResizeRemainder;
+                Desired = if Axis == 1 then ValueMax<float>(Unclamped,Relative+PanelMinWidth*0.5) else Unclamped;
+                Minimum = if Axis == 1 then MinColumnWidth else MinRowHeight;
+                Rounded = 2.0*Cast_int_To_float(FloorToInt_Float(Desired/2.0+0.5));
+                Proposed = ValueMax<float>(Minimum,Rounded);
+                If(Condition=Proposed != Old,OnTrue=impulse {
+                    CueEdge <- TrailStart+Proposed;
+                    WriteDynamicValueVariable<float>(DragSlot,"Table/Size",Proposed);
+                    CueKind <- if Axis == 1 then 3.0 else 4.0;
+                    CueStart <- TrailStart;
+                    SetCue;
+                });
+            },OnFalse=impulse {
+                At <- if Axis == 1 then PointerX else PointerY;
+                If(Condition=InGap == false,OnTrue=impulse {
                     Scan;
-                    DropIndex <- Gap;
-                    If(Condition=Gap != OriginIndex and Gap != OriginIndex+1,OnTrue=impulse {
-                        Label = ReadDynamicObjectVariable<string>(DragSlot,"Table/Header").Value;
-                        Header = if StringLength(Label) > 0 then Label else GetSlotName(DragSlot);
-                        CaptionValue <- ConcatenateString(Header,if Axis == 1 then "列をここへ" else "行目をここへ");
-                        WriteCaption;
+                    If(Condition=DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
                         CueKind <- if Axis == 1 then 1.0 else 2.0;
                         CueEdge <- GapEdge;
                         CueStart <- 0.0;
                         SetCue;
                     },OnFalse=Hide);
                 });
-            },OnFalse=impulse { Dragging <- false; Resizing <- false; Hide; });
-        });
-    }
-    | Released |> impulse {
+            });
+        },OnFalse=impulse { Dragging <- false; Resizing <- false; Hide; });
+    };
+    switch DynamicImpulseReceiverWithValue<float2>(Tag="Table/MoveDrag")
+    | OnTriggered Event |> If(Condition=SettingsOn and Dragging,OnTrue=impulse {
+        Pointer <- Event.Value;
+        UpdateDrag;
+    });
+    switch DynamicImpulseReceiverWithValue<float2>(Tag="Table/ResizeDrag")
+    | OnTriggered Event |> If(Condition=SettingsOn and Resizing,OnTrue=impulse {
+        Pointer <- Event.Value;
+        UpdateDrag;
+    });
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/MoveEnd")
+    | OnTriggered Event |> If(Condition=Dragging and Event.Value == DragSlot,OnTrue=impulse {
         If(Condition=SettingsOn and Dragging,OnTrue=impulse {
-            CurrentList = if DragAxis == 1 then Columns else Rows;
-            If(Condition=GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
+            Axis <- DragAxis;
+            // A click with no MoveDrag has no point. Otherwise rescan even if no
+            // Pressing event followed the last change to the table.
+            If(Condition=GapCount >= 0 and GetChild(CurrentList,OriginIndex) == DragSlot,OnTrue=impulse {
+                At <- if Axis == 1 then PointerX else PointerY;
+                Scan;
                 If(Condition=DropIndex != OriginIndex and DropIndex != OriginIndex+1,OnTrue=impulse {
                     Request <- pack(3,DragAxis+0,OriginIndex+0,DropIndex+0);
                     Send;
@@ -267,22 +305,25 @@ where {
             });
         });
         Dragging <- false;
+        Hide;
+    });
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/ResizeEnd")
+    | OnTriggered Event |> If(Condition=Resizing and Event.Value == DragSlot,OnTrue=impulse {
         Resizing <- false;
         Hide;
-    }
-    | HoverStay Event |> impulse {
-        If(Condition=SettingsOn and Held == false and Dragging == false and Resizing == false,OnTrue=impulse {
-            Pointer <- GlobalPointToLocal(Canvas,Event.GlobalPoint);
-            Axis <- HeaderAxis;
-            If(Condition=Axis > 0,OnTrue=impulse {
-                Scan;
-                If(Condition=Index >= 0 and OnResizeGrip,OnTrue=SetResizeGuide,OnFalse=Hide);
-            },OnFalse=Hide);
+    });
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/ResizeHover")
+    | OnTriggered Event |> impulse {
+        ItemSlot <- Event.Value;
+        Axis <- AxisId;
+        If(Condition=SettingsOn and Axis > 0 and Dragging == false and Resizing == false,OnTrue=impulse {
+            HoverSlot <- ItemSlot;
+            Index <- IndexOfChild(ItemSlot);
+            SetResizeGuide;
         });
-    }
-    | HoverLeave |> impulse {
-        If(Condition=Held == false and Dragging == false and Resizing == false,OnTrue=Hide);
     };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/ResizeLeave")
+    | OnTriggered Event |> If(Condition=Event.Value == HoverSlot and Dragging == false and Resizing == false,OnTrue=Hide);
     FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=SettingsOn,OnChanged=impulse {
         Dragging <- false;
         Resizing <- false;
