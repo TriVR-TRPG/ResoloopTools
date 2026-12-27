@@ -26,7 +26,7 @@ FlexTableは、Resoniteのワールド内で文字や数値を表にまとめる
 
 編集中は表の外周に緑の枠が付き、セルに触れると緑のハイライトが出ます。閲覧中はセルに触れると背景がわずかに明るくなります。設定中はタイトル、行・列の構成、合計の表示、CSV取り込みを操作できます。設定中に変更したタイトルは、アイテムのRoot Slotの `Name` に反映されます。
 
-タイトルの初期値は `null` です。空欄で編集を終えると `NullOnEmpty` で `null` に戻ります。未入力時は `UIX.Text.NullContent` にツール名と `FlexTable/Version` を合わせた `FlexTable V2.3` などの文字列を見出しと同じ淡い色で表示します。ルート名にはプレースホルダーの色タグを含めません。
+タイトルの初期値は `null` です。空欄で編集を終えると `NullOnEmpty` で `null` に戻ります。未入力時は `UIX.Text.NullContent` にツール名と `FlexTable/Version` を合わせた `FlexTable V2.4` などの文字列を見出しと同じ淡い色で表示します。ルート名にはプレースホルダーの色タグを含めません。
 
 タイトル、通常セル、行・列の見出し、CSV入力欄ではリッチテキストを有効にしています。タグを含む文字列は、元の文字列を保持したまま書式を反映して表示します。
 
@@ -94,7 +94,8 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 - セル値は、各セルのネイティブなテキスト欄に文字列として保存します。行・列の並べ替えはSlotの順序を変更し、値と寸法を対応する行・列に保持します。
 - 閲覧中は各セルの `Read only` が入力欄の手前で操作を受けます。値が `null` なら子の `Grab cell` を無効にし、空文字ならその画像を操作対象から外します。値のあるセルと表示中の合計セルでは `ValueFieldProxySource<string>` がそのセルの表示文字列を参照します。編集中の通常セルでは `UIX.TextField` がGrabとPasteを処理し、貼り付け後は入力時と同様に合計を再計算します。
 - `Panel` の `VerticalLayout` が上部バー、表本体、設定フッター、CSV欄を縦に並べます。上部バーはタイトルの幅を可変にし、同じ大きさの4つのボタンを `GridLayout` で横に並べます。CSV欄は縦に並べ、ステータスと実行ボタンは横に並べます。
-- 上部バーの各 `ButtonToggle` は切り替え先のbool値を直接変更します。`ValueCopy<bool>` と `BooleanValueDriver<colorX>` が同じ値から `Button.BaseColor` を決め、`ColorDrivers` が通常・ホバー・押下の背景色を制御します。白いアイコンの色は `UIX.Image.Tint` で指定します。
+- 上部バーの4ボタンと「CSV取り込み」は `UIX.Checkbox` の `TargetState` で対象の真偽値を切り替えます。`CheckVisual` が `BooleanValueDriver<colorX>.State` を駆動し、オンなら緑、オフなら青灰色を `Button.BaseColor` に設定します。`ColorDrivers` が通常・ホバー・押下の背景色を制御します。
+- 「1行目を除外」も `UIX.Checkbox` で切り替え、`CheckVisual` から `BooleanValueDriver<string>` を通してラベルのチェック表示を更新します。`TableCsv` は除外設定が変わるとプレビューを解除します。
 - `Columns` と各行の `Cells` は `HorizontalLayout` で各列・セルの `PreferredWidth` に従って並びます。`Rows` の `VerticalLayout` は各行の `PreferredHeight` に従います。列幅は初期値130・下限90、行高は初期値48・下限42です。入力面と閲覧時の操作面はセルの四辺から1ずつ内側に配置します。
 - `LayoutElement` の未指定項目は `-1` です。CSVのステータスとプレビューは、長い文字列で表示領域が広がらないよう、テキスト由来の寸法を0で上書きするために `UseZeroMetrics` を有効にしています。
 - 列見出しは横方向、行見出しは縦方向のLayoutで入力欄とハンドルを並べます。設定をオフにするとハンドルが隠れ、その分だけ入力欄が広がります。
@@ -105,9 +106,10 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 - 入力とPasteによる合計更新は `TextEditorEvents.EditingChanged` から通知します。通知時点では `Text.Content` の変更が `Cell/Text` に反映されていない場合があります。合計が有効な場合は変更ごとにセルの参照を保持します。更新の直前に届いた変更にも反映の時間を確保するため、`DelayUpdates(2)` の後に所属する行と列を調べて合計を計算します。`EditingFinished` では再計算しません。`NullOnEmpty` で空文字が `null` になっても加算値は0のままです。
 - データ領域の `OverlappingLayout` が列と行を重ね、列の並びから幅、行の並びから高さを取得します。Canvasの `ContentSizeFitter` は縦横とも `PreferredSize` で、表示中のパネルに合わせます。パネルの最小幅は320です。
 - Canvas直下では背景をパネルの背面いっぱいに広げ、前面の編集枠とドラッグガイドを `Overlay` にまとめます。合計見出しと末尾の追加ボタンはデータ領域直下の `Overlay` にまとめます。各 `Overlay` は親全体に広がる `RectTransform` と `IgnoreLayout` だけを持ち、子をまとめて寸法の計算から外します。
+- `Backdrop/Rear cover/Logo` は `AnchorMin = (0.3, 0.3)`、`AnchorMax = (0.7, 0.7)` とし、背面の中央にパネルの幅と高さのそれぞれ40%を占める領域を取ります。`UIX.Image.PreserveAspect` を有効にし、画像の縦横比を保ったまま領域内に収まるように拡大・縮小します。背面専用のマテリアルを使い、裏から見て正しい向きになるように画像を左右反転します。ロゴは入力を受け取りません。
 - ProtoFluxは設定や合計欄の表示に合わせて余白を切り替えます。ポインターの判定とドラッグガイドは、Canvasとデータ領域の `RectSizeDriver` が読み取った配置後の寸法を使います。
-- 表のルートに `DynamicVariableSpace`（`FlexTable`）を置き、直下の `DV/Edit`、`DV/Settings`、`DV/Viewing` に同名の `DynamicValueVariable<bool>` を1つずつ置きます。`FlexTable/Edit` と `FlexTable/Settings` は各ボタンの `ButtonToggle` で独立して切り替えます。`FlexTable/Viewing` は編集状態を反転した値です。
-- ルートの `DV/ToolName` と `DV/Version` に `DynamicValueVariable<string>` として `FlexTable/ToolName` と `FlexTable/Version` を置きます。初期値はそれぞれ `FlexTable` と `2.3` です。
+- 表のルートに `DynamicVariableSpace`（`FlexTable`）を置き、直下の `DV/Edit`、`DV/Settings`、`DV/Viewing` に同名の `DynamicValueVariable<bool>` を1つずつ置きます。`FlexTable/Edit` と `FlexTable/Settings` は各ボタンの `UIX.Checkbox` で独立して切り替えます。`FlexTable/Viewing` は編集状態を反転した値です。
+- ルートの `DV/ToolName` と `DV/Version` に `DynamicValueVariable<string>` として `FlexTable/ToolName` と `FlexTable/Version` を置きます。初期値はそれぞれ `FlexTable` と `2.4` です。
 - タイトルとCSV入力欄の `Text.Content` はルートの `DV/Title` と `DV/CsvSource` から `DynamicField<string>` で公開します。設定状態は `DynamicVariableValueInput<bool>`、ツール名・バージョン・タイトル・CSV入力は `DynamicVariableObjectInput<string>` で読み取ります。集計やドラッグなど、対象の行・列・セルが変わる読み取りは対象Slotを指定して行います。
 - 表のルート直下の `Assets` にマテリアル、テクスチャ、スプライトをまとめます。
 - `DynamicValueVariableDriver<bool>` が編集枠、セル入力、ハイライト、閲覧用の操作面を編集状態に連動させます。タイトル、行・列見出しの入力、ハンドル、追加・削除ボタン、設定フッターは設定状態に連動します。同じ状態を複数のフィールドに渡す箇所には `ValueMultiDriver<bool>` を使います。
@@ -166,7 +168,7 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 
 ### CSVのプレビューと置換
 
-- **CSV**。閲覧中と編集中のそれぞれで設定をオン・オフ・オンと切り替え、どちらのオン時にも「CSV取り込み」が表示され、パネルを開閉できること。プレビューで既存データが保たれ、確定後にだけ置き換わること。
+- **CSV**。閲覧中と編集中のそれぞれで設定をオン・オフ・オンと切り替え、どちらのオン時にも「CSV取り込み」が表示され、パネルの開閉に背景色が追従すること。「1行目を除外」を切り替えるとチェック表示が変わり、プレビューが解除されること。プレビューで既存データが保たれ、確定後にだけ置き換わること。
 
 ### 保存と複製
 

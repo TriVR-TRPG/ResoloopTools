@@ -4,25 +4,21 @@ module TableCsv
 in Logic: Slot element
 in StageRows: Slot element
 in CsvOpen: bool
-in SkipHeader: bool mutable
+in SkipHeader: bool
 in PreviewSource: string mutable
 in PreviewReady: bool mutable
 in PreviewStatus: string mutable
 in PreviewSample: string mutable
-in HeaderButton: FrooxEngine.UIX.Button element
 in ApplyButton: FrooxEngine.UIX.Button element
-out HeaderLabel: string
 out ApplyLabel: string
 out Status: string
 out SampleText: string
 where {
     SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     Source = DynamicVariableObjectInput<string>(VariableName="FlexTable/CsvSource").Value;
-    HeaderControl: FrooxEngine.IButton = HeaderButton->as<FrooxEngine.IButton>;
     ApplyControl: FrooxEngine.IButton = ApplyButton->as<FrooxEngine.IButton>;
     store Armed: bool;
     store ArmedSkipHeader: bool;
-    HeaderLabel = if SkipHeader then "☑ 1行目を除外" else "□ 1行目を除外";
     InputMatches = Source == PreviewSource;
     CsvActive = SettingsOn and CsvOpen;
     ShowPreview = CsvActive and InputMatches and PreviewReady;
@@ -142,8 +138,9 @@ where {
         Armed <- false;
         If(Condition=CsvOpen == false and IsLocalUser(HostUser()),OnTrue=ClearPresentation);
     });
-    ButtonEvents(Button=HeaderControl->asDrivenGlobal,Pressed=impulse {
-        If(Condition=CsvActive,OnTrue=impulse { SkipHeader <- SkipHeader == false; Reset; });
+    FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=SkipHeader,OnChanged=impulse {
+        Armed <- false;
+        If(Condition=IsLocalUser(HostUser()),OnTrue=ClearPresentation);
     });
     PreviewOrCommit = impulse {
         If(Condition=CsvActive,OnTrue=impulse {

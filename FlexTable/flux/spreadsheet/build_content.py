@@ -8,7 +8,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 MODULES = Path(__file__).parent
 STATE = "../../.resoloop/state/spreadsheet.json"
 TOOL_NAME = "FlexTable"
-VERSION = "2.3"
+VERSION = "2.4"
 DEFAULT_TITLE = f"{TOOL_NAME} V{VERSION}"
 INK = [0.91, 0.96, 0.96, 1]
 MUTED = [0.66, 0.77, 0.78, 1]
@@ -524,8 +524,9 @@ def write_white_mask(path, size, coverage):
                      chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
                      chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
-# ResDB URLs from the Edit, Setting and Grab images in the world.
+# ResDB URLs from the Logo, Edit, Setting and Grab images in the world.
 # Keep the texture providers in the item so no reference to the source slots is needed.
+LOGO_URL = "resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png"
 TOOLBAR_ICONS = {
     "edit": "resdb:///f7f679cc164a915222876ac6f192a1ac1373c20bd77e036699701d35c82df203.png",
     "setup": "resdb:///88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp",
@@ -540,31 +541,34 @@ def icon_provider(key, url):
         comp(key + "-sprite", "SpriteProvider", {"Texture": "$component:" + texture}),
     ])
 
-def attach_toggle(control, key, target):
+def attach_checkbox(control, target, visual):
     action = next(part for part in control["components"] if part["type"].endswith(".UIX.Button"))
     action["fields"]["SendSlotEvents"] = True
-    control["components"].append(comp(key + "-toggle", "ButtonToggle", {"TargetValue": "$member:" + target}))
+    control["components"].append(comp(control["slot"]["key"] + "-checkbox", "UIX.Checkbox", {
+        "TargetState": "$member:" + target, "CheckVisual": "$member:" + visual,
+    }))
 
-def icon_toggle(key, name, target):
+def color_toggle(key, name, target, content):
     # Button multiplies each interaction color by BaseColor, which follows the actual target.
     off = [0.23, 0.31, 0.35, 1]
     on = [0.10, 0.56, 0.40, 1]
     action = button(key, key, [0.84, 0.84, 0.84, 1])
     action["fields"]["ColorDrivers"][0].update(
         HighlightColor=[1, 1, 1, 1], PressColor=[0.65, 0.65, 0.65, 1], DisabledColor=HEADER)
-    icon = image(key + "-icon", INK)
-    icon["fields"].update(Sprite="$component:" + key + "-sprite", PreserveAspect=True)
     result = anchored(key, name, FILL, [
         image(key, off, True, driven=True, sprite="control-round"), action,
         comp(key + "-base-color", "BooleanValueDriver<colorX>", {
             "TargetField": "$member:" + key + "-button.BaseColor", "FalseValue": off, "TrueValue": on,
         }),
-        comp(key + "-state", "ValueCopy<bool>", {
-            "Source": "$member:" + target, "Target": "$member:" + key + "-base-color.State", "WriteBack": False,
-        }),
-    ], [anchored(key + "-icon", "Icon", rect_fields(6, 6, -6, -6, (0, 0), (1, 1)), [icon])])
-    attach_toggle(result, key + "-mode", target)
+    ], [content])
+    attach_checkbox(result, target, key + "-base-color.State")
     return result
+
+def icon_toggle(key, name, target):
+    icon = image(key + "-icon", INK)
+    icon["fields"].update(Sprite="$component:" + key + "-sprite", PreserveAspect=True)
+    content = anchored(key + "-icon", "Icon", rect_fields(6, 6, -6, -6, (0, 0), (1, 1)), [icon])
+    return color_toggle(key, name, target, content)
 
 def toolbar():
     buttons = anchored("modes", "Modes", FILL, [
@@ -608,12 +612,15 @@ def table_body():
     return anchored("body", "Table body", FILL, [layout], [data])
 
 def csv_panel():
+    skip = tile("csv-header", "Ignore CSV header row", FILL, None, control=True, mutable=True)
+    skip["components"].append(comp("csv-header-mark", "BooleanValueDriver<string>", {
+        "TargetField": "$member:csv-header-label-text.Content",
+        "FalseValue": "□ 1行目を除外", "TrueValue": "☑ 1行目を除外",
+    }))
+    attach_checkbox(skip, "csv-skip.Value", "csv-header-mark.State")
     header = anchored("csv-options", "CSV options", FILL, [
         stack("csv-options", vertical=False, PaddingBottom=1),
-    ], [
-        layout_item(tile("csv-header", "Ignore CSV header row", FILL, "☑ 1行目を除外",
-                         control=True, mutable=True), PreferredWidth=248),
-    ])
+    ], [layout_item(skip, PreferredWidth=248)])
     # Keep arbitrary CSV strings from increasing the intrinsic size of the controls.
     actions = anchored("csv-actions", "CSV actions", FILL, [stack("csv-actions", vertical=False, Spacing=8)], [
         layout_item(label("csv-status", "", MUTED, 16, FILL, "Left", True, "Status"),
@@ -637,10 +644,9 @@ def panel():
     footer = anchored("footer", "Settings footer", FILL, [
         stack("footer", vertical=False, HorizontalAlign="Right", PaddingRight=12, PaddingTop=3, PaddingBottom=4),
     ], [
-        layout_item(tile("csv-open", "Toggle CSV", FILL, "CSV取り込み", control=True, sprite="control-round"),
-                    PreferredWidth=138),
+        layout_item(color_toggle("csv-open", "Toggle CSV", "csv-open-state.Value",
+                                 label("csv-open-label", "CSV取り込み")), PreferredWidth=138),
     ])
-    attach_toggle(footer["children"][0], "csv-open-state", "csv-open-state.Value")
     return anchored("panel", "Panel", FILL, [
         stack("panel", vertical=True), layout_element("panel-element", MinWidth=320),
     ], [
@@ -670,7 +676,16 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 ], [
     # The backdrop fills the overlapping layout behind the panel, with no intrinsic size.
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
-        anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")]),
+        anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")], [
+            # Keep the logo centered and let PreserveAspect fit it to the available space.
+            anchored("rear-logo", "Logo", rect_fields(0, 0, 0, 0, (0.3, 0.3), (0.7, 0.7)), [
+                comp("rear-logo-image", "UIX.Image", {
+                    "Sprite": "$component:logo-sprite", "Material": "$component:logo-material",
+                    "Tint": [0.882353, 0.882353, 0.87843144, 1], "PreserveAspect": True,
+                    "FlipHorizontally": True, "InteractionTarget": False,
+                }),
+            ]),
+        ]),
         anchored("settings-surface", "Settings surface", rect_fields(8, 8, -8, -51, (0, 0), (1, 1)), [
             image("settings-surface", SURFACE, initial_enabled=False),
         ]),
@@ -769,6 +784,13 @@ def main():
                         ]),
                         node("assets", "Assets", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
+                            icon_provider("logo", LOGO_URL),
+                            node("logo-material-slot", "Logo material", [
+                                comp("logo-material", "UI_UnlitMaterial", {
+                                    "Sidedness": "Back", "ZWrite": "Auto", "ZTest": "LessOrEqual",
+                                    "AlphaClip": True, "AlphaCutoff": 0.01, "OffsetFactor": -1, "OffsetUnits": 0,
+                                }),
+                            ]),
                             node("guide-material-slot", "Guide material", [
                                 comp("guide-material", "UI_UnlitMaterial", {
                                     "Sidedness": "Front", "ZWrite": "Off", "ZTest": "LessOrEqual",
@@ -853,9 +875,9 @@ def main():
         "CsvOpen": "$member:csv-open-state.Value", "SkipHeader": "$member:csv-skip.Value",
         "PreviewSource": "$member:csv-preview-source.Value", "PreviewReady": "$member:csv-preview-ready.Value",
         "PreviewStatus": "$member:csv-preview-status.Value", "PreviewSample": "$member:csv-preview-sample.Value",
-        "HeaderButton": "$component:csv-header-button", "ApplyButton": "$component:csv-apply-button",
+        "ApplyButton": "$component:csv-apply-button",
     }, {
-        "HeaderLabel": "$member:csv-header-label-text.Content", "ApplyLabel": "$member:csv-apply-label-text.Content",
+        "ApplyLabel": "$member:csv-apply-label-text.Content",
         "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
     })
     add_module(modules, "TablePointer", {

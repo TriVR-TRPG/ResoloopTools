@@ -124,17 +124,9 @@
           "mode": "source",
           "target": "$member:csv-preview-sample.Value"
         },
-        "HeaderButton": {
-          "mode": "source",
-          "target": "$component:csv-header-button"
-        },
         "ApplyButton": {
           "mode": "source",
           "target": "$component:csv-apply-button"
-        },
-        "HeaderLabel": {
-          "mode": "drive",
-          "target": "$member:csv-header-label-text.Content"
         },
         "ApplyLabel": {
           "mode": "drive",
