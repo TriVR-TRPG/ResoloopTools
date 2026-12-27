@@ -286,10 +286,6 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
-        "Variables": {
-          "mode": "source",
-          "target": "$slot:dv"
-        },
         "HasRowTotals": {
           "mode": "source",
           "target": "$member:row-totals.Value"

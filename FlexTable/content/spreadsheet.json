@@ -6921,39 +6921,17 @@
                 },
                 {
                   "slot": {
-                    "key": "column-template-width-slot",
-                    "name": "Width"
+                    "key": "column-template-size-field-slot",
+                    "name": "SizeField"
                   },
                   "components": [
                     {
-                      "key": "column-template-width",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
+                      "key": "column-template-size-field",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IField<float>>",
                       "fields": {
-                        "VariableName": "",
-                        "TargetField": "$member:column-template-size.Value",
-                        "OverrideOnLink": false
+                        "VariableName": "Table/SizeField",
+                        "Reference": "$member:column-template-size.Value"
                       }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "column-template-binding-widthname-slot",
-                    "name": "WidthName"
-                  },
-                  "components": [
-                    {
-                      "key": "column-template-binding-widthname",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-                      "fields": {
-                        "VariableName": "Table/WidthName",
-                        "TargetField": "$member:column-template-width.VariableName",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
                     }
                   ],
                   "children": []
@@ -8899,11 +8877,10 @@
             },
             {
               "key": "cell-template-width",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<float>",
+              "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>",
               "fields": {
-                "VariableName": "",
                 "Target": "$member:cell-template-layout.PreferredWidth",
-                "DefaultValue": 130
+                "WriteBack": false
               }
             }
           ],
@@ -9461,21 +9438,18 @@
                 },
                 {
                   "slot": {
-                    "key": "cell-template-binding-widthname-slot",
-                    "name": "WidthName"
+                    "key": "cell-template-width-source-slot",
+                    "name": "WidthSource"
                   },
                   "components": [
                     {
-                      "key": "cell-template-binding-widthname",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "key": "cell-template-width-source",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IField<float>>",
                       "fields": {
-                        "VariableName": "Cell/WidthName",
-                        "TargetField": "$member:cell-template-width.VariableName",
+                        "VariableName": "Cell/WidthSource",
+                        "TargetReference": "$member:cell-template-width.Source",
                         "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
+                      }
                     }
                   ],
                   "children": []

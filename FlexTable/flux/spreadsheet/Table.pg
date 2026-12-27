@@ -2,7 +2,6 @@
 module Table
 in Logic: Slot element
 in Columns: Slot element
-in Variables: Slot element
 in Rows: Slot element
 in Templates: Slot element
 in ColumnTemplate: Slot element
@@ -120,24 +119,13 @@ where {
             SetTag(ConfiguredCell,Key);
             SetSlotName(ConfiguredCell,Key);
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
-            // Cell/Text stays local to the cell. Only the width depends on its column.
+            // Bind once. ValueCopy follows this column's Size field through moves and resizes.
+            Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/SizeField").Value;
             Failed = impulse { StageFailed <- true; };
-            WriteDynamicObjectVariable<string>(ConfiguredCell,"Cell/WidthName",ConcatenateString("FlexTable/Width.",Key),
-                OnNotFound=Failed,OnFailed=Failed);
+            If(Condition=IsNull<FrooxEngine.IField<float>>(Width),OnTrue=Failed,
+                OnFalse=WriteDynamicObjectVariable<FrooxEngine.IField<float>>(ConfiguredCell,"Cell/WidthSource",Width,
+                    OnNotFound=Failed,OnFailed=Failed));
         },OnFalse=impulse { StageFailed <- true; });
-    };
-    local WidthSlot: Slot;
-    // Staged and live columns can share tags. Only publish when committing a column.
-    PublishWidth = impulse {
-        WidthSlot <- FindChildByName(NewItem,"Width",false,false,2);
-        WidthName = ConcatenateString("Width.",GetTag(NewItem));
-        SetSlotName(WidthSlot,WidthName);
-        SetParent(WidthSlot,Variables,false);
-        WriteDynamicObjectVariable<string>(NewItem,"Table/WidthName",ConcatenateString("FlexTable/",WidthName));
-    };
-    RemoveWidth = impulse {
-        Name = ConcatenateString("Width.",GetTag(SourceItem));
-        DestroySlot(FindChildByName(Variables,Name,false,false,1),true,true);
     };
     CreateAxisItem = impulse {
         PositionItem;
@@ -155,10 +143,7 @@ where {
             WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Placeholder);
             WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
-                If(Condition=CsvStaging == false,OnTrue=impulse {
-                    PublishWidth;
-                    NextColumn <- NextColumn+1;
-                });
+                If(Condition=CsvStaging == false,OnTrue=impulse { NextColumn <- NextColumn+1; });
                 CellColumn <- NewItem;
                 RowList = if CsvStaging then StageRows else Rows;
                 switch For(Count=ChildrenCount(RowList))
@@ -180,7 +165,6 @@ where {
     };
     DeleteAxisItem = impulse {
         If(Condition=AddingColumn,OnTrue=impulse {
-            RemoveWidth;
             switch For(Count=ChildrenCount(Rows))
             | LoopIteration RowIndex |> impulse {
                 CellList = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
@@ -233,18 +217,9 @@ where {
             NextColumn <- ChildrenCount(StageColumns);
             NextRow <- ChildrenCount(StageRows)+1;
             DestroySlotChildren(Rows,true,true);
-            switch For(Count=ChildrenCount(Columns))
-            | LoopIteration OldColumn |> impulse {
-                SourceItem <- GetChild(Columns,OldColumn.Iteration);
-                RemoveWidth;
-            };
             DestroySlotChildren(Columns,true,true);
             switch For(Count=ChildrenCount(StageColumns))
-            | LoopIteration MoveColumn |> impulse {
-                NewItem <- GetChild(StageColumns,0);
-                SetParent(NewItem,Columns,false);
-                PublishWidth;
-            };
+            | LoopIteration MoveColumn |> SetParent(GetChild(StageColumns,0),Columns,false);
             switch For(Count=ChildrenCount(StageRows))
             | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
             StructureChanged;

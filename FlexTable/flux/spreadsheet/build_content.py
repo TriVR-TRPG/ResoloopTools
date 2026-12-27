@@ -43,15 +43,15 @@ def table_scope(owner, space="Table"):
     # Bind after all fields have been added. Drivers stay with their active UI.
     key = owner["slot"]["key"]
     parts = owner["components"]
-    definitions = [p for p in parts if p["type"].split(".")[-1].startswith(("DynamicField<", "DynamicValueVariable<"))]
+    variable_types = {"DynamicField", "DynamicValueVariable", "DynamicReference", "DynamicReferenceVariable"}
+    definitions = [p for p in parts if p["type"].partition("<")[0].rsplit(".", 1)[-1] in variable_types]
     parts.insert(0, comp(key + "-space", "DynamicVariableSpace",
                          {"SpaceName": space, "OnlyDirectBinding": True}))
     dv = node(key + "-dv", "DV")
     owner["children"].append(dv)
     for part in definitions:
         parts.remove(part)
-        # The width publisher has no name until the column receives its stable tag.
-        name = part["fields"]["VariableName"].removeprefix(space + "/") or "Width"
+        name = part["fields"]["VariableName"].removeprefix(space + "/")
         dv["children"].append(node(part["key"] + "-slot", name, [part]))
     return owner
 
@@ -419,7 +419,6 @@ def axis_template(axis):
     if col:
         move = drag_handle(key, FILL, "⋮", 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
-        # Keep the publisher unbound until the column joins the live table.
         components += [
             variable(key, "Size", "float", COLUMN_WIDTH),
             layout_element(key + "-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
@@ -427,10 +426,9 @@ def axis_template(axis):
                 "Source": "$member:" + key + "-size.Value",
                 "Target": "$member:" + key + "-layout.PreferredWidth", "WriteBack": False,
             }),
-            comp(key + "-width", "DynamicField<float>", {
-                "VariableName": "", "TargetField": "$member:" + key + "-size.Value", "OverrideOnLink": False,
+            comp(key + "-size-field", "DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IField<float>>", {
+                "VariableName": "Table/SizeField", "Reference": "$member:" + key + "-size.Value",
             }),
-            dynamic_field(key, "string", "WidthName", key + "-width.VariableName"),
         ]
     else:
         move_shape = rect_fields(-63, 1, -45, -1, (0, 0), (0, 1))
@@ -697,10 +695,13 @@ CANVAS["slot"]["scale"] = [0.001] * 3
 CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
 CELL_TEMPLATE["components"] += [
     layout_element("cell-template-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
-    comp("cell-template-width", "DynamicValueVariableDriver<float>", {
-        "VariableName": "", "Target": "$member:cell-template-layout.PreferredWidth", "DefaultValue": COLUMN_WIDTH,
+    comp("cell-template-width", "ValueCopy<float>", {
+        "Target": "$member:cell-template-layout.PreferredWidth", "WriteBack": False,
     }),
-    dynamic_field("cell-template", "string", "WidthName", "cell-template-width.VariableName", space="Cell"),
+    comp("cell-template-width-source", "DynamicReference<[FrooxEngine]FrooxEngine.IField<float>>", {
+        "VariableName": "Cell/WidthSource", "TargetReference": "$member:cell-template-width.Source",
+        "OverrideOnLink": False,
+    }),
 ]
 TEMPLATES = node("templates", "Templates", children=[
     # During duplication cell fields must never register in the enclosing row's space.
@@ -906,7 +907,6 @@ def main():
         "modules": cell_modules,
     })
     main_bindings = {
-        "Variables": "$slot:dv",
         **total_flags,
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",
