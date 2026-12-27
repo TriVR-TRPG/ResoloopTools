@@ -14,6 +14,11 @@
 - `UIX.TextField.OnAttach` が `TextEditor` を追加するため、宣言にEditorが1個でも適用後に2個になることがある。テンプレートを複製する前に、`TextField.Editor` → `TextEditor.Text` → 表示用の `UIX.Text` をIDで照合し、入力イベントも同じEditorを参照しているか確認する。未使用と確認できた余分なEditorだけを各ツールの配置手順で除く。
 - 空欄でのGrabを調べるときは `Content` の `null`、空文字、空白文字を区別する。編集確定時に空文字を `null` にするには `FinishHandling = NullOnEmpty`、空白だけの入力も対象なら `NullOnWhitespace` を使う。表示用の代替文字列は `NullContent` に置く。初期値や外部取り込みは編集確定を経由しないため、書き込み側も確認する。
 
+### 入力やPasteで計算結果が一つ前の値になる
+
+- `TextEditorEvents.EditingChanged` の時点で `UIX.Text.Content` と、それを公開する `DynamicField` の読み取り値を比較する。反映が遅れる場合は変更元の参照をイベントごとに保持し、反映後に再読込する。必要な待機は連続入力や同時変更でも確認する。
+- 模擬テストでは `Content` の変更直後に同じ処理内で変更通知を送る。動的変数に直接書くと反映の遅れを検出できない。実操作ではPasteで `EditingChanged` と `EditingFinished` が続く場合もあり、1回の操作で計算が何回走るかと最終結果を両方確かめる。
+
 ### 読み取り専用の欄にPasteできる、または本体を離すと値が入る
 
 - 押下対象のSlotから親をたどり、値の取得元と貼り付け先を別々に調べる。無効化した `TextField` が受け取り先に残る場合は、入力欄の外に兄弟の操作面を置く。値を持ち出せるときだけ `ValueProxySource<string>` を有効にし、空欄の操作面には取得元を持たせない。
