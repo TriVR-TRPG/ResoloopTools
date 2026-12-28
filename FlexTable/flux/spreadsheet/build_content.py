@@ -787,6 +787,7 @@ def cell_presentation(cell):
         comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/Editing"}, {"Value": False}),
         dynamic_field("cell", "bool", "TextPress", "cell-template-input-face-button.SendSlotEvents", space="Cell"),
         comp("cell-bool-source", "DynamicValueVariable<string>", {"VariableName": "Cell/BoolSource"}),
+        comp("cell-accepted", "DynamicValueVariable<string>", {"VariableName": "Cell/Accepted"}),
         dynamic_field("cell", "bool", "RawVisible", "cell-template-label-text.Enabled", space="Cell"),
         dynamic_field("cell", "string", "Formatted", "cell-formatted-text.Content", space="Cell"),
         dynamic_field("cell", "bool", "Checked", "cell-check-value.Value", space="Cell"),
@@ -998,6 +999,7 @@ def main():
     cell_modules = []
     add_module(cell_modules, "CellInput", {
         "Cell": "$slot:cell-template",
+        "Face": "$component:cell-template-input-face-button",
         "Editor": "$component:cell-template-input-face-editor", "Logic": "$slot:logic",
     })
     dump(MODULES / "cell-modules.json", {

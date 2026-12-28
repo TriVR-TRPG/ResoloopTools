@@ -10364,6 +10364,22 @@
                 },
                 {
                   "slot": {
+                    "key": "cell-accepted-slot",
+                    "name": "Accepted"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-accepted",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                      "fields": {
+                        "VariableName": "Cell/Accepted"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
                     "key": "cell-binding-rawvisible-slot",
                     "name": "RawVisible"
                   },

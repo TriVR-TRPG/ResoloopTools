@@ -308,7 +308,7 @@ where {
             switch For(Count=3)
             | LoopIteration Row |> impulse { Boundary <- Row.Iteration; CreateAxisItem; };
         });
-        DynamicImpulseTrigger("Table/RestoreBools",Logic,true);
+        DynamicImpulseTrigger("Table/RestoreTypes",Logic,true);
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Rows);
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Columns);
     });

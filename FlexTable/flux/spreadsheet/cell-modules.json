@@ -14,6 +14,10 @@
           "mode": "source",
           "target": "$slot:cell-template"
         },
+        "Face": {
+          "mode": "source",
+          "target": "$component:cell-template-input-face-button"
+        },
         "Editor": {
           "mode": "source",
           "target": "$component:cell-template-input-face-editor"
