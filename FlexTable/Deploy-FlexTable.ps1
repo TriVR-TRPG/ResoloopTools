@@ -186,6 +186,8 @@ try {
         "component Root/$Name/Templates/Cell/@cell-template-binding-proxyenabled",
         "component Root/$Name/Templates/Cell/Input/@cell-template-input-face-proxy",
         "slot Root/$Name/State/Selected header",
+        "slot Root/$Name/State/CSV state/Preview",
+        "slot Root/$Name/Canvas/Panel/CSV import/CSV content/Preview",
         "slot Root/$Name/Canvas/Settings footer/Text",
         "slot Root/$Name/Canvas/Settings footer/Edit label"
     )

@@ -670,8 +670,8 @@ def csv_panel():
     actions = anchored("csv-actions", "CSV actions", FILL, [stack("csv-actions", vertical=False, Spacing=8)], [
         layout_item(label("csv-status", "", MUTED, 16, FILL, "Left", True, "Status"),
                     MinWidth=0, PreferredWidth=0, FlexibleWidth=1, MinHeight=0),
-        layout_item(tile("csv-apply", "Apply CSV", FILL, "プレビュー", GREEN, TEAL,
-                         control=True, mutable=True), PreferredWidth=168),
+        layout_item(tile("csv-apply", "Apply CSV", FILL, "表を置換", GREEN, TEAL,
+                         control=True), PreferredWidth=168),
     ])
     content = anchored("csv-content", "CSV content", rect_fields(0, 5, 0, -1, (0, 0), (1, 1)), [
         image("csv", HEADER),
@@ -679,8 +679,6 @@ def csv_panel():
     ], [
         layout_item(header, PreferredHeight=34),
         layout_item(csv_input(), FlexibleHeight=1),
-        layout_item(label("csv-preview", "", INK, 16, FILL, "Left", True, "Preview"),
-                    MinWidth=0, PreferredWidth=0, MinHeight=0, PreferredHeight=38),
         layout_item(actions, PreferredHeight=38),
     ])
     return anchored("csv", "CSV import", FILL, children=[content])
@@ -866,19 +864,6 @@ def main():
                               node("csv-skip-state", "Skip first record", [
                                   comp("csv-skip", "ValueField<bool>", initial={"Value": True}),
                               ]),
-                              node("csv-preview-state", "Preview", [
-                                  comp("csv-preview-ready", "ValueField<bool>", initial={"Value": False}),
-                              ], [
-                                  node("csv-preview-source-state", "Source snapshot", [
-                                      comp("csv-preview-source", "ValueField<string>", initial={"Value": ""}),
-                                  ]),
-                                  node("csv-preview-status-state", "Status", [
-                                      comp("csv-preview-status", "ValueField<string>", initial={"Value": ""}),
-                                  ]),
-                                  node("csv-preview-sample-state", "Sample", [
-                                      comp("csv-preview-sample", "ValueField<string>", initial={"Value": ""}),
-                                  ]),
-                              ]),
                           ]),
                           node("next-column-state", "Next column ID", [
                               comp("next-column", "ValueField<int>", initial={"Value": 0}),
@@ -922,12 +907,8 @@ def main():
     add_module(modules, "TableCsv", {
         "Logic": "$slot:logic", "StageRows": "$slot:stage-rows",
         "CsvOpen": "$member:csv-open-state.Value", "SkipHeader": "$member:csv-skip.Value",
-        "PreviewSource": "$member:csv-preview-source.Value", "PreviewReady": "$member:csv-preview-ready.Value",
-        "PreviewStatus": "$member:csv-preview-status.Value", "PreviewSample": "$member:csv-preview-sample.Value",
+        "Status": "$member:csv-status-text.Content",
         "ApplyButton": "$component:csv-apply-button",
-    }, {
-        "ApplyLabel": "$member:csv-apply-label-text.Content",
-        "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
     })
     add_module(modules, "TablePointer", {
         "Logic": "$slot:logic",

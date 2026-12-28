@@ -639,71 +639,6 @@
                 }
               ],
               "children": []
-            },
-            {
-              "slot": {
-                "key": "csv-preview-state",
-                "name": "Preview"
-              },
-              "components": [
-                {
-                  "key": "csv-preview-ready",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "csv-preview-source-state",
-                    "name": "Source snapshot"
-                  },
-                  "components": [
-                    {
-                      "key": "csv-preview-source",
-                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-                      "initialFields": {
-                        "Value": ""
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "csv-preview-status-state",
-                    "name": "Status"
-                  },
-                  "components": [
-                    {
-                      "key": "csv-preview-status",
-                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-                      "initialFields": {
-                        "Value": ""
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "csv-preview-sample-state",
-                    "name": "Sample"
-                  },
-                  "components": [
-                    {
-                      "key": "csv-preview-sample",
-                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-                      "initialFields": {
-                        "Value": ""
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
             }
           ]
         },
@@ -4751,86 +4686,6 @@
                     },
                     {
                       "slot": {
-                        "key": "csv-preview",
-                        "name": "Preview",
-                        "position": [
-                          0,
-                          0,
-                          0
-                        ],
-                        "rotation": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ],
-                        "scale": [
-                          1,
-                          1,
-                          1
-                        ]
-                      },
-                      "components": [
-                        {
-                          "key": "csv-preview-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
-                        },
-                        {
-                          "key": "csv-preview-text",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                          "fields": {
-                            "Size": 16,
-                            "Color": [
-                              0.91,
-                              0.96,
-                              0.96,
-                              1
-                            ],
-                            "HorizontalAlign": "Left",
-                            "VerticalAlign": "Middle",
-                            "InteractionTarget": false,
-                            "ParseRichText": false
-                          },
-                          "initialFields": {
-                            "Content": ""
-                          }
-                        },
-                        {
-                          "key": "csv-preview-element",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": 0,
-                            "MinHeight": 0,
-                            "PreferredWidth": 0,
-                            "PreferredHeight": 38,
-                            "FlexibleWidth": -1,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": true
-                          }
-                        }
-                      ],
-                      "children": []
-                    },
-                    {
-                      "slot": {
                         "key": "csv-actions",
                         "name": "CSV actions",
                         "position": [
@@ -5148,10 +5003,8 @@
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
-                                    "ParseRichText": false
-                                  },
-                                  "initialFields": {
-                                    "Content": "プレビュー"
+                                    "ParseRichText": false,
+                                    "Content": "表を置換"
                                   }
                                 }
                               ],

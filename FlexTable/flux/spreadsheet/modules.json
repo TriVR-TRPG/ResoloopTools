@@ -136,37 +136,13 @@
           "mode": "source",
           "target": "$member:csv-skip.Value"
         },
-        "PreviewSource": {
+        "Status": {
           "mode": "source",
-          "target": "$member:csv-preview-source.Value"
-        },
-        "PreviewReady": {
-          "mode": "source",
-          "target": "$member:csv-preview-ready.Value"
-        },
-        "PreviewStatus": {
-          "mode": "source",
-          "target": "$member:csv-preview-status.Value"
-        },
-        "PreviewSample": {
-          "mode": "source",
-          "target": "$member:csv-preview-sample.Value"
+          "target": "$member:csv-status-text.Content"
         },
         "ApplyButton": {
           "mode": "source",
           "target": "$component:csv-apply-button"
-        },
-        "ApplyLabel": {
-          "mode": "drive",
-          "target": "$member:csv-apply-label-text.Content"
-        },
-        "Status": {
-          "mode": "drive",
-          "target": "$member:csv-status-text.Content"
-        },
-        "SampleText": {
-          "mode": "drive",
-          "target": "$member:csv-preview-text.Content"
         }
       }
     },
