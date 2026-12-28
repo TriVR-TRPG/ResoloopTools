@@ -120,10 +120,10 @@ where {
             SetSlotName(ConfiguredCell,Key);
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
             // New rows start empty. Only a bool column needs a non-text presentation.
-            If(Condition=CsvStaging == false and ReadDynamicObjectVariable<string>(CellColumn,"Table/ColumnType").Value == "bool",
+            If(Condition=CsvStaging == false and ReadDynamicObjectVariable<string>(CellColumn,"Table/ColumnType").Value == "Check",
                 OnTrue=impulse {
-                    WriteDynamicValueVariable<bool>(ConfiguredCell,"Cell/TextPress",false);
-                    SetSlotActiveSelf(FindChildByName(ConfiguredCell,"Checkbox",false,false,1),true);
+                    WriteDynamicValueVariable<bool>(ConfiguredCell,"Cell/RawVisible",false);
+                    SetSlotActiveSelf(FindChildByName(ConfiguredCell,"Checkbox",false,false,2),true);
                 });
             // Bind once. ValueCopy follows this column's Size field through moves and resizes.
             Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/SizeField").Value;
@@ -288,7 +288,7 @@ where {
         // Child order is copied with the template. The read-only button intercepts drops above Input.
         Input = FindChildByName(CellTemplate,"Input",false,false,1);
         SetSlotOrderOffset(FindChildByName(Input,"Edit hover",false,false,1),Cast_int_To_long(-1));
-        Check = FindChildByName(CellTemplate,"Checkbox",false,false,1);
+        Check = FindChildByName(Input,"Checkbox",false,false,1);
         SetSlotActiveSelf(Check,false);
         SetSlotOrderOffset(Check,Cast_int_To_long(1));
         SetSlotOrderOffset(FindChildByName(CellTemplate,"Read only",false,false,1),Cast_int_To_long(2));

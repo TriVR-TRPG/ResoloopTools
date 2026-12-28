@@ -7428,10 +7428,8 @@
                             "HorizontalAlign": "Center",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
-                            "ParseRichText": false
-                          },
-                          "initialFields": {
-                            "Content": "string"
+                            "ParseRichText": false,
+                            "Content": "Text"
                           }
                         }
                       ],
@@ -9449,25 +9447,6 @@
               ]
             },
             {
-              "key": "cell-warning",
-              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-              "fields": {
-                "TargetField": "$member:cell-template-label-text.Color",
-                "TrueValue": [
-                  1,
-                  0.62,
-                  0.65,
-                  1
-                ],
-                "FalseValue": [
-                  0.91,
-                  0.96,
-                  0.96,
-                  1
-                ]
-              }
-            },
-            {
               "key": "cell-template-layout",
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
               "fields": {
@@ -9788,6 +9767,263 @@
                     }
                   ],
                   "children": []
+                },
+                {
+                  "slot": {
+                    "key": "check-area",
+                    "name": "Checkbox",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "check-area-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "check-area-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "check-area-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:check-area-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ],
+                            "HighlightColor": [
+                              0.27,
+                              0.84,
+                              0.61,
+                              0.26
+                            ],
+                            "PressColor": [
+                              0.33,
+                              0.92,
+                              0.67,
+                              0.38
+                            ],
+                            "DisabledColor": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "SendSlotEvents": true
+                      }
+                    },
+                    {
+                      "key": "check-state",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                      "initialFields": {
+                        "Value": false
+                      }
+                    },
+                    {
+                      "key": "check-area-checkbox",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+                      "fields": {
+                        "TargetState": "$member:check-state.Value",
+                        "CheckVisual": "$member:check-mark-image.Enabled"
+                      }
+                    },
+                    {
+                      "key": "check-area-press",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "Target": "$slot:logic",
+                        "PressedData": {
+                          "Tag": "Table/CheckCell",
+                          "Reference": "$slot:cell-template"
+                        }
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "check-frame",
+                        "name": "Box",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "check-frame-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -17,
+                              -17
+                            ],
+                            "OffsetMax": [
+                              17,
+                              17
+                            ]
+                          }
+                        },
+                        {
+                          "key": "check-frame-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "InteractionTarget": false,
+                            "Tint": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ],
+                            "Sprite": "$component:control-round",
+                            "PreserveAspect": false,
+                            "NineSliceSizing": "FixedSize"
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "check-mark",
+                            "name": "Check",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "check-mark-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  6,
+                                  6
+                                ],
+                                "OffsetMax": [
+                                  -6,
+                                  -6
+                                ]
+                              }
+                            },
+                            {
+                              "key": "check-mark-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "InteractionTarget": false,
+                                "Tint": [
+                                  0.6,
+                                  0.94,
+                                  0.83,
+                                  1
+                                ],
+                                "Sprite": "$component:control-round",
+                                "PreserveAspect": false,
+                                "NineSliceSizing": "FixedSize"
+                              },
+                              "initialFields": {
+                                "Enabled": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -10017,202 +10253,6 @@
             },
             {
               "slot": {
-                "key": "cell-check",
-                "name": "Checkbox",
-                "position": [
-                  0,
-                  0,
-                  0
-                ],
-                "rotation": [
-                  0,
-                  0,
-                  0,
-                  1
-                ],
-                "scale": [
-                  1,
-                  1,
-                  1
-                ]
-              },
-              "components": [
-                {
-                  "key": "cell-check-rect",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                  "fields": {
-                    "AnchorMin": [
-                      0.5,
-                      0.5
-                    ],
-                    "AnchorMax": [
-                      0.5,
-                      0.5
-                    ],
-                    "OffsetMin": [
-                      -17,
-                      -17
-                    ],
-                    "OffsetMax": [
-                      17,
-                      17
-                    ]
-                  }
-                },
-                {
-                  "key": "cell-check-image",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                  "fields": {
-                    "InteractionTarget": true,
-                    "Sprite": "$component:control-round",
-                    "PreserveAspect": false,
-                    "NineSliceSizing": "FixedSize"
-                  },
-                  "initialFields": {
-                    "Tint": [
-                      0.151,
-                      0.194,
-                      0.217,
-                      1
-                    ]
-                  }
-                },
-                {
-                  "key": "cell-check-button",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-                  "fields": {
-                    "ColorDrivers": [
-                      {
-                        "ColorDrive": "$member:cell-check-image.Tint",
-                        "TintColorMode": "Explicit",
-                        "NormalColor": [
-                          0.151,
-                          0.194,
-                          0.217,
-                          1
-                        ],
-                        "HighlightColor": [
-                          0.16,
-                          0.3,
-                          0.31,
-                          1
-                        ],
-                        "PressColor": [
-                          0.16,
-                          0.39,
-                          0.35,
-                          1
-                        ],
-                        "DisabledColor": [
-                          0.151,
-                          0.194,
-                          0.217,
-                          1
-                        ]
-                      }
-                    ],
-                    "ClearFocusOnPress": true,
-                    "SendSlotEvents": true
-                  }
-                },
-                {
-                  "key": "cell-check-value",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "cell-check-checkbox",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
-                  "fields": {
-                    "TargetState": "$member:cell-check-value.Value",
-                    "CheckVisual": "$member:cell-tick-image.Enabled"
-                  }
-                },
-                {
-                  "key": "cell-check-press",
-                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
-                  "fields": {
-                    "Target": "$slot:logic",
-                    "PressedData": {
-                      "Tag": "Table/CheckCell",
-                      "Reference": "$slot:cell-template"
-                    }
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "cell-tick",
-                    "name": "Check",
-                    "position": [
-                      0,
-                      0,
-                      0
-                    ],
-                    "rotation": [
-                      0,
-                      0,
-                      0,
-                      1
-                    ],
-                    "scale": [
-                      1,
-                      1,
-                      1
-                    ]
-                  },
-                  "components": [
-                    {
-                      "key": "cell-tick-rect",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                      "fields": {
-                        "AnchorMin": [
-                          0,
-                          0
-                        ],
-                        "AnchorMax": [
-                          1,
-                          1
-                        ],
-                        "OffsetMin": [
-                          6,
-                          6
-                        ],
-                        "OffsetMax": [
-                          -6,
-                          -6
-                        ]
-                      }
-                    },
-                    {
-                      "key": "cell-tick-image",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                      "fields": {
-                        "InteractionTarget": false,
-                        "Tint": [
-                          0.6,
-                          0.94,
-                          0.83,
-                          1
-                        ],
-                        "Sprite": "$component:control-round",
-                        "PreserveAspect": false,
-                        "NineSliceSizing": "FixedSize"
-                      },
-                      "initialFields": {
-                        "Enabled": false
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
                 "key": "cell-template-dv",
                 "name": "DV"
               },
@@ -10254,27 +10294,6 @@
                       "initialFields": {
                         "Value": false
                       }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "cell-binding-textpress-slot",
-                    "name": "TextPress"
-                  },
-                  "components": [
-                    {
-                      "key": "cell-binding-textpress",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
-                      "fields": {
-                        "VariableName": "Cell/TextPress",
-                        "TargetField": "$member:cell-template-input-face-button.SendSlotEvents",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
                     }
                   ],
                   "children": []
@@ -10343,28 +10362,7 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
                       "fields": {
                         "VariableName": "Cell/Checked",
-                        "TargetField": "$member:cell-check-value.Value",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "cell-binding-invalid-slot",
-                    "name": "Invalid"
-                  },
-                  "components": [
-                    {
-                      "key": "cell-binding-invalid",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
-                      "fields": {
-                        "VariableName": "Cell/Invalid",
-                        "TargetField": "$member:cell-warning.State",
+                        "TargetField": "$member:check-state.Value",
                         "OverrideOnLink": false
                       },
                       "identityFields": [

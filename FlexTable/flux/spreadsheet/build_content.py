@@ -429,7 +429,7 @@ def axis_template(axis):
         # Use the space between adjacent insert buttons, even at minimum width.
         selector = tile(key + "-type", "Column type",
                         rect_fields(17, 48, -17, 78, (0, 1), (1, 1)),
-                        "string", GREEN, TEAL, 16, control=True, mutable=True, sprite="control-round")
+                        "Text", GREEN, TEAL, 16, control=True, sprite="control-round")
         selector["components"][-1]["fields"]["SendSlotEvents"] = True
         selector["components"].append(comp(key + "-type-press",
             "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
@@ -763,34 +763,35 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
 def cell_presentation(cell):
-    # Keep the same TextEditor and raw string for editing, Grab and Paste.
-    # Gate presses independently of TextField.Enabled so a bool cell can
-    # still accept native drops without focusing the keyboard.
-    box = anchored("cell-check", "Checkbox", rect_fields(-17, -17, 17, 17, (.5, .5), (.5, .5)), [
-        image("cell-check", HEADER, True, driven=True, sprite="control-round"),
-        button("cell-check", "cell-check", HEADER),
-        comp("cell-check-value", "ValueField<bool>", initial={"Value": False}),
-    ], [anchored("cell-tick", "Check", rect_fields(6, 6, -6, -6, (0, 0), (1, 1)), [
-        image("cell-tick", TEAL, initial_enabled=False, sprite="control-round"),
-    ])])
-    attach_checkbox(box, "cell-check-value.Value", "cell-tick-image.Enabled")
-    box["components"].append(comp("cell-check-press",
+    # One hit surface covers Input. Its parent TextField still handles Grab/Paste.
+    # Both centered images are decorative, including the unchecked background.
+    clear = [0, 0, 0, 0]
+    action = button("check-area", "check-area", clear)
+    action["fields"]["ColorDrivers"][0].update(HighlightColor=EDIT_CELL_HOVER, PressColor=EDIT_CELL_PRESS)
+    mark = anchored("check-mark", "Check", rect_fields(6, 6, -6, -6, (0, 0), (1, 1)), [
+        image("check-mark", TEAL, initial_enabled=False, sprite="control-round"),
+    ])
+    frame = anchored("check-frame", "Box", rect_fields(-17, -17, 17, 17, (.5, .5), (.5, .5)), [
+        image("check-frame", HEADER, sprite="control-round"),
+    ], [mark])
+    box = anchored("check-area", "Checkbox", FILL, [
+        image("check-area", clear, True, driven=True), action,
+        comp("check-state", "ValueField<bool>", initial={"Value": False}),
+    ], [frame])
+    attach_checkbox(box, "check-state.Value", "check-mark-image.Enabled")
+    box["components"].append(comp("check-area-press",
         "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
             "Target": "$slot:logic",
             "PressedData": {"Tag": "Table/CheckCell", "Reference": "$slot:cell-template"},
         }))
-    cell["children"].append(box)
+    face = next(child for child in cell["children"] if child["slot"]["key"] == "cell-template-input-face")
+    face["children"].append(box)
     cell["components"].extend([
         comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/Editing"}, {"Value": False}),
-        dynamic_field("cell", "bool", "TextPress", "cell-template-input-face-button.SendSlotEvents", space="Cell"),
         comp("cell-bool-source", "DynamicValueVariable<string>", {"VariableName": "Cell/BoolSource"}),
         comp("cell-accepted", "DynamicValueVariable<string>", {"VariableName": "Cell/Accepted"}),
         dynamic_field("cell", "bool", "RawVisible", "cell-template-label-text.Enabled", space="Cell"),
-        dynamic_field("cell", "bool", "Checked", "cell-check-value.Value", space="Cell"),
-        dynamic_field("cell", "bool", "Invalid", "cell-warning.State", space="Cell"),
-        comp("cell-warning", "BooleanValueDriver<colorX>", {
-            "TargetField": "$member:cell-template-label-text.Color", "TrueValue": RED, "FalseValue": INK,
-        }),
+        dynamic_field("cell", "bool", "Checked", "check-state.Value", space="Cell"),
     ])
 
 CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
@@ -995,7 +996,6 @@ def main():
     cell_modules = []
     add_module(cell_modules, "CellInput", {
         "Cell": "$slot:cell-template",
-        "Face": "$component:cell-template-input-face-button",
         "Editor": "$component:cell-template-input-face-editor", "Logic": "$slot:logic",
     })
     dump(MODULES / "cell-modules.json", {

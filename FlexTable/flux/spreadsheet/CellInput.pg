@@ -1,18 +1,9 @@
 // This small native-event adapter is cloned with its cell.
 module CellInput
 in Editor: FrooxEngine.TextEditor element
-in Face: FrooxEngine.UIX.Button element
 in Logic: Slot element
 in Cell: Slot element
 where {
-    // ButtonEvents receives the face press even with SendSlotEvents off.
-    // The central checkbox has its own button and handles its own press.
-    FaceButton: FrooxEngine.IButton = Face->as<FrooxEngine.IButton>;
-    TextPress = DynamicVariableValueInput<bool>(VariableName="Cell/TextPress").Value;
-    ButtonEvents(Button=FaceButton->asDrivenGlobal,
-        Pressed=If(Condition=TextPress == false,
-            OnTrue=DynamicImpulseTriggerWithObject<Slot>("Table/ToggleCell",Logic,true,Cell)));
-
     // Show the original text while the user edits it. A paste can also
     // finish without ever focusing the editor.
     TextEditorEvents(Editor=Editor->asDrivenGlobal,
