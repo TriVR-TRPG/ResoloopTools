@@ -802,12 +802,12 @@ def main():
                        ],
                        [node("dv", "DV", children=[
                             node("tool-name-slot", "ToolName", [
-                                comp("tool-name", "DynamicValueVariable<string>", {"VariableName": "FlexTable/ToolName"},
-                                     {"Value": TOOL_NAME}),
+                                comp("tool-name", "DynamicValueVariable<string>",
+                                     {"VariableName": "FlexTable/ToolName", "Value": TOOL_NAME}),
                             ]),
                             node("version-slot", "Version", [
-                                comp("version", "DynamicValueVariable<string>", {"VariableName": "FlexTable/Version"},
-                                     {"Value": VERSION}),
+                                comp("version", "DynamicValueVariable<string>",
+                                     {"VariableName": "FlexTable/Version", "Value": VERSION}),
                             ]),
                             node("title-slot", "Title", [
                                 dynamic_field("title", "string", "Title", "title-label-text.Content", space="FlexTable"),

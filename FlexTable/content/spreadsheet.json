@@ -78,9 +78,7 @@
               "key": "tool-name",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "FlexTable/ToolName"
-              },
-              "initialFields": {
+                "VariableName": "FlexTable/ToolName",
                 "Value": "FlexTable"
               }
             }
@@ -97,9 +95,7 @@
               "key": "version",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "FlexTable/Version"
-              },
-              "initialFields": {
+                "VariableName": "FlexTable/Version",
                 "Value": "2.4"
               }
             }
