@@ -1,9 +1,10 @@
 // Validate the CSV before allocating a replacement. Only publish a fully populated table.
 module TableCsv
 in Logic: Slot element
+in StageColumns: Slot element
 in StageRows: Slot element
 in CsvOpen: bool
-in SkipHeader: bool
+in UseHeader: bool
 in Status: string mutable
 in ApplyButton: FrooxEngine.UIX.Button element
 where {
@@ -37,22 +38,28 @@ where {
     IsCRLF = Ch == CR and After == LF;
     Quote = "\"";
     Delimiter = Ch == Cast_int_To_char(44) or NewLine or Final;
-    FirstDataLine = if SkipHeader then 1 else 0;
+    FirstDataLine = if UseHeader then 1 else 0;
     TokenLeft = TokenStart+(if WasQuoted then 1 else 0);
     TokenLength = Offset-TokenStart-(if WasQuoted then 2 else 0);
-    CellValue = if TokenLength <= 0 then "" else if WasQuoted
+    CellValue = if TokenLength <= 0 then NullString() else if WasQuoted
         then ReplaceSubstring(Str=Substring(Csv,TokenLeft,TokenLength),SearchFor="\"\"",ReplaceWith=Quote)
         else Substring(Csv,TokenLeft,TokenLength);
 
+    Failed = impulse { FillFailed <- true; };
     Emit = impulse {
-        If(Condition=Apply and Line >= FirstDataLine,OnTrue=impulse {
-            // Staging creates cells in CSV order. Resolve the row only once per record.
-            If(Condition=Column == 0,OnTrue=impulse {
-                LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
+        If(Condition=Apply,OnTrue=impulse {
+            If(Condition=Line < FirstDataLine,OnTrue=impulse {
+                // A null heading keeps the column's position-based placeholder.
+                WriteDynamicObjectVariable<string>(GetChild(StageColumns,Column),"Table/Header",CellValue,
+                    OnNotFound=Failed,OnFailed=Failed);
+            },OnFalse=impulse {
+                // Staging creates cells in CSV order. Resolve the row only once per record.
+                If(Condition=Column == 0,OnTrue=impulse {
+                    LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
+                });
+                WriteDynamicObjectVariable<string>(GetChild(LineCells,Column),"Cell/Text",CellValue,
+                    OnNotFound=Failed,OnFailed=Failed);
             });
-            Cell = GetChild(LineCells,Column);
-            WriteDynamicObjectVariable<string>(Cell,"Cell/Text",if TokenLength <= 0 then NullString() else CellValue,
-                OnNotFound=impulse { FillFailed <- true; },OnFailed=impulse { FillFailed <- true; });
         });
         Column <- Column+1;
         If(Condition=NewLine or Final,OnTrue=impulse {
@@ -106,7 +113,7 @@ where {
     ClearError = impulse { Status <- ""; };
     OnStart(OnlyHost=true,Trigger=ClearError);
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=CsvOpen,OnChanged=ClearError);
-    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=SkipHeader,OnChanged=ClearError);
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=UseHeader,OnChanged=ClearError);
     FireOnObjectValueChange<string>(OnlyForUser=HostUser(),Value=Source,OnChanged=ClearError);
 
     ImportCsv = If(Condition=SettingsOn and CsvOpen,OnTrue=impulse {

@@ -669,15 +669,16 @@ def csv_input():
     return anchored("csv-input", "CSV input", FILL, children=[viewport, bar])
 
 def csv_panel():
-    skip = tile("csv-header", "Ignore CSV header row", FILL, None, control=True, mutable=True)
-    skip["components"].append(comp("csv-header-mark", "BooleanValueDriver<string>", {
+    use_header = tile("csv-header", "Use CSV header row", FILL, None, size=18, control=True, mutable=True)
+    use_header["components"].append(comp("csv-header-mark", "BooleanValueDriver<string>", {
         "TargetField": "$member:csv-header-label-text.Content",
-        "FalseValue": "□ 1行目を除外", "TrueValue": "☑ 1行目を除外",
+        "FalseValue": "□ 1行目をヘッダーにする", "TrueValue": "☑ 1行目をヘッダーにする",
     }))
-    attach_checkbox(skip, "csv-skip.Value", "csv-header-mark.State")
+    # Keep the existing state key so deployments retain the user's first-row setting.
+    attach_checkbox(use_header, "csv-skip.Value", "csv-header-mark.State")
     header = anchored("csv-options", "CSV options", FILL, [
         stack("csv-options", vertical=False, PaddingBottom=1),
-    ], [layout_item(skip, PreferredWidth=248)])
+    ], [layout_item(use_header, PreferredWidth=248)])
     # Keep arbitrary CSV strings from increasing the intrinsic size of the controls.
     actions = anchored("csv-actions", "CSV actions", FILL, [stack("csv-actions", vertical=False, Spacing=8)], [
         layout_item(label("csv-status", "", MUTED, 16, FILL, "Left", True, "Status"),
@@ -906,7 +907,7 @@ def main():
                           node("csv-state", "CSV state", [
                             comp("csv-open-state", "ValueField<bool>", initial={"Value": False}),
                           ], [
-                              node("csv-skip-state", "Skip first record", [
+                              node("csv-skip-state", "Use first record as header", [
                                   comp("csv-skip", "ValueField<bool>", initial={"Value": True}),
                               ]),
                           ]),
@@ -950,8 +951,8 @@ def main():
         **total_flags, "Columns": "$slot:columns", "Rows": "$slot:rows",
     })
     add_module(modules, "TableCsv", {
-        "Logic": "$slot:logic", "StageRows": "$slot:stage-rows",
-        "CsvOpen": "$member:csv-open-state.Value", "SkipHeader": "$member:csv-skip.Value",
+        "Logic": "$slot:logic", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
+        "CsvOpen": "$member:csv-open-state.Value", "UseHeader": "$member:csv-skip.Value",
         "Status": "$member:csv-status-text.Content",
         "ApplyButton": "$component:csv-apply-button",
     })

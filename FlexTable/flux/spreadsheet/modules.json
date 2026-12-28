@@ -124,6 +124,10 @@
           "mode": "source",
           "target": "$slot:logic"
         },
+        "StageColumns": {
+          "mode": "source",
+          "target": "$slot:stage-columns"
+        },
         "StageRows": {
           "mode": "source",
           "target": "$slot:stage-rows"
@@ -132,7 +136,7 @@
           "mode": "source",
           "target": "$member:csv-open-state.Value"
         },
-        "SkipHeader": {
+        "UseHeader": {
           "mode": "source",
           "target": "$member:csv-skip.Value"
         },

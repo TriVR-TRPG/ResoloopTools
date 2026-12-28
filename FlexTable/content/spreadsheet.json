@@ -623,7 +623,7 @@
             {
               "slot": {
                 "key": "csv-skip-state",
-                "name": "Skip first record"
+                "name": "Use first record as header"
               },
               "components": [
                 {
@@ -3811,7 +3811,7 @@
                         {
                           "slot": {
                             "key": "csv-header",
-                            "name": "Ignore CSV header row",
+                            "name": "Use CSV header row",
                             "position": [
                               0,
                               0,
@@ -3910,8 +3910,8 @@
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                               "fields": {
                                 "TargetField": "$member:csv-header-label-text.Content",
-                                "FalseValue": "□ 1行目を除外",
-                                "TrueValue": "☑ 1行目を除外"
+                                "FalseValue": "□ 1行目をヘッダーにする",
+                                "TrueValue": "☑ 1行目をヘッダーにする"
                               }
                             },
                             {
@@ -3985,7 +3985,7 @@
                                   "key": "csv-header-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 20,
+                                    "Size": 18,
                                     "Color": [
                                       0.91,
                                       0.96,
