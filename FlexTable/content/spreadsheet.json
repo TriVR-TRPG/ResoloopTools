@@ -630,7 +630,7 @@
                   "key": "csv-skip",
                   "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
                   "initialFields": {
-                    "Value": true
+                    "Value": false
                   }
                 }
               ],

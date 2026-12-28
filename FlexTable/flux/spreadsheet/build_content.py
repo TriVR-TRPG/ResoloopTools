@@ -908,7 +908,7 @@ def main():
                             comp("csv-open-state", "ValueField<bool>", initial={"Value": False}),
                           ], [
                               node("csv-skip-state", "Use first record as header", [
-                                  comp("csv-skip", "ValueField<bool>", initial={"Value": True}),
+                                  comp("csv-skip", "ValueField<bool>", initial={"Value": False}),
                               ]),
                           ]),
                           node("next-column-state", "Next column ID", [
