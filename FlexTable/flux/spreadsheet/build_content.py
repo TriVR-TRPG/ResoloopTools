@@ -648,7 +648,7 @@ def csv_input():
             "HandleAnchorMaxDrive": "$member:csv-handle-rect.AnchorMax",
             "ColorDrivers": [{
                 "ColorDrive": "$member:csv-handle-image.Tint", "TintColorMode": "Explicit",
-                "NormalColor": BLUE, "HighlightColor": TEAL, "PressColor": EDIT_OUTLINE, "DisabledColor": HEADER,
+                "NormalColor": BLUE, "HighlightColor": TEAL, "PressColor": EDIT_OUTLINE, "DisabledColor": MUTED,
             }],
         }, {"Value": 0}),
     ], [handle], dynamic=True)

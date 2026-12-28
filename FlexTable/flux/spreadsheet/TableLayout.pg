@@ -43,7 +43,8 @@ where {
     ContentHeight = Unpack_Float2(V=TextSize).Y+4.0;
     CanScroll = InputHeight > 0.0 and ContentHeight > InputHeight+0.01;
     // Inset the slider by half the thumb so its center follows the pointer at both ends.
-    ThumbHalf = if CanScroll then ValueMax<float>(9.0,InputHeight*InputHeight / ContentHeight*0.5) else 0.0;
+    ThumbHalf = if CanScroll then ValueMax<float>(9.0,InputHeight*InputHeight / ContentHeight*0.5)
+        else InputHeight*0.5;
     SliderMin = pack(0.0,ThumbHalf);
     SliderMax = pack(0.0,-ThumbHalf);
     HandleMin = pack(-8.0,-ThumbHalf);
