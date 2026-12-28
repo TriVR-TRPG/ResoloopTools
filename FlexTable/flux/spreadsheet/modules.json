@@ -30,6 +30,22 @@
           "mode": "source",
           "target": "$slot:csv"
         },
+        "ViewportSize": {
+          "mode": "source",
+          "target": "$member:csv-viewport-size.Value"
+        },
+        "TextSize": {
+          "mode": "source",
+          "target": "$member:csv-value-label-size.Value"
+        },
+        "ScrollPosition": {
+          "mode": "source",
+          "target": "$member:csv-scroll.NormalizedPosition"
+        },
+        "ScrollValue": {
+          "mode": "source",
+          "target": "$member:csv-slider-control.Value"
+        },
         "ColumnCaption": {
           "mode": "source",
           "target": "$slot:col-caption"
@@ -61,6 +77,18 @@
         "BodyBottom": {
           "mode": "drive",
           "target": "$member:body-layout.PaddingBottom"
+        },
+        "InputHeight": {
+          "mode": "drive",
+          "target": "$member:csv-value-input-face-element.MinHeight"
+        },
+        "HandleMin": {
+          "mode": "drive",
+          "target": "$member:csv-handle-rect.OffsetMin"
+        },
+        "HandleMax": {
+          "mode": "drive",
+          "target": "$member:csv-handle-rect.OffsetMax"
         }
       }
     },
@@ -96,6 +124,10 @@
           "mode": "source",
           "target": "$slot:logic"
         },
+        "StageColumns": {
+          "mode": "source",
+          "target": "$slot:stage-columns"
+        },
         "StageRows": {
           "mode": "source",
           "target": "$slot:stage-rows"
@@ -104,41 +136,17 @@
           "mode": "source",
           "target": "$member:csv-open-state.Value"
         },
-        "SkipHeader": {
+        "UseHeader": {
           "mode": "source",
           "target": "$member:csv-skip.Value"
         },
-        "PreviewSource": {
+        "Status": {
           "mode": "source",
-          "target": "$member:csv-preview-source.Value"
-        },
-        "PreviewReady": {
-          "mode": "source",
-          "target": "$member:csv-preview-ready.Value"
-        },
-        "PreviewStatus": {
-          "mode": "source",
-          "target": "$member:csv-preview-status.Value"
-        },
-        "PreviewSample": {
-          "mode": "source",
-          "target": "$member:csv-preview-sample.Value"
+          "target": "$member:csv-status-text.Content"
         },
         "ApplyButton": {
           "mode": "source",
           "target": "$component:csv-apply-button"
-        },
-        "ApplyLabel": {
-          "mode": "drive",
-          "target": "$member:csv-apply-label-text.Content"
-        },
-        "Status": {
-          "mode": "drive",
-          "target": "$member:csv-status-text.Content"
-        },
-        "SampleText": {
-          "mode": "drive",
-          "target": "$member:csv-preview-text.Content"
         }
       }
     },

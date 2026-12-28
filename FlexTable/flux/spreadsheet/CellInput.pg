@@ -4,8 +4,16 @@ in Editor: FrooxEngine.TextEditor element
 in Logic: Slot element
 in Cell: Slot element
 where {
-    // Paste also raises EditingFinished. NullOnEmpty only converts "" to null,
-    // which has the same numeric contribution, so finish needs no second pass.
+    // Show the original text while the user edits it. A paste can also
+    // finish without ever focusing the editor.
     TextEditorEvents(Editor=Editor->asDrivenGlobal,
-        EditingChanged=DynamicImpulseTriggerWithObject<Slot>("Table/CellChanged",Logic,true,Cell));
+        EditingStarted=impulse {
+            WriteDynamicValueVariable<bool>(Cell,"Cell/Editing",true);
+            DynamicImpulseTriggerWithObject<Slot>("Table/CellFocus",Logic,true,Cell);
+        },
+        EditingChanged=DynamicImpulseTriggerWithObject<Slot>("Table/CellChanged",Logic,true,Cell),
+        EditingFinished=impulse {
+            WriteDynamicValueVariable<bool>(Cell,"Cell/Editing",false);
+            DynamicImpulseTriggerWithObject<Slot>("Table/CellFinish",Logic,true,Cell);
+        });
 }

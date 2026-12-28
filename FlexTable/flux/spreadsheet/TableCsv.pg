@@ -1,31 +1,16 @@
-// Scan quotes and CSV separators before allocating any live rows. A confirmed
-// second press fills an inactive staging area, then publishes the checked data.
+// Validate the CSV before allocating a replacement. Only publish a fully populated table.
 module TableCsv
 in Logic: Slot element
+in StageColumns: Slot element
 in StageRows: Slot element
 in CsvOpen: bool
-in SkipHeader: bool
-in PreviewSource: string mutable
-in PreviewReady: bool mutable
-in PreviewStatus: string mutable
-in PreviewSample: string mutable
+in UseHeader: bool
+in Status: string mutable
 in ApplyButton: FrooxEngine.UIX.Button element
-out ApplyLabel: string
-out Status: string
-out SampleText: string
 where {
     SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     Source = DynamicVariableObjectInput<string>(VariableName="FlexTable/CsvSource").Value;
     ApplyControl: FrooxEngine.IButton = ApplyButton->as<FrooxEngine.IButton>;
-    store Armed: bool;
-    store ArmedSkipHeader: bool;
-    InputMatches = Source == PreviewSource;
-    CsvActive = SettingsOn and CsvOpen;
-    ShowPreview = CsvActive and InputMatches and PreviewReady;
-    ApplyLabel = if ShowPreview then "置換を確定" else "プレビュー";
-    Status = if CsvOpen and InputMatches and StringLength(PreviewStatus) > 0
-        then PreviewStatus else "CSV を貼り付けてプレビュー";
-    SampleText = if ShowPreview then PreviewSample else "";
     local Csv: string;
     local Line: int;
     local Column: int;
@@ -41,8 +26,6 @@ where {
     local Apply: bool;
     local FillFailed: bool;
     local LineCells: Slot;
-    local Sample: string;
-    store Dimensions: int2;
 
     Length = StringLength(Csv);
     Ch = GetCharacter(Csv,Offset+0);
@@ -55,28 +38,28 @@ where {
     IsCRLF = Ch == CR and After == LF;
     Quote = "\"";
     Delimiter = Ch == Cast_int_To_char(44) or NewLine or Final;
-    FirstDataLine = if SkipHeader then 1 else 0;
+    FirstDataLine = if UseHeader then 1 else 0;
     TokenLeft = TokenStart+(if WasQuoted then 1 else 0);
     TokenLength = Offset-TokenStart-(if WasQuoted then 2 else 0);
-    CellValue = if TokenLength <= 0 then "" else if WasQuoted
+    CellValue = if TokenLength <= 0 then NullString() else if WasQuoted
         then ReplaceSubstring(Str=Substring(Csv,TokenLeft,TokenLength),SearchFor="\"\"",ReplaceWith=Quote)
         else Substring(Csv,TokenLeft,TokenLength);
 
+    Failed = impulse { FillFailed <- true; };
     Emit = impulse {
-        If(Condition=Apply and Line >= FirstDataLine,OnTrue=impulse {
-            // Staging creates cells in CSV order. Resolve the row only once per record.
-            If(Condition=Column == 0,OnTrue=impulse {
-                LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
+        If(Condition=Apply,OnTrue=impulse {
+            If(Condition=Line < FirstDataLine,OnTrue=impulse {
+                // A null heading keeps the column's position-based placeholder.
+                WriteDynamicObjectVariable<string>(GetChild(StageColumns,Column),"Table/Header",CellValue,
+                    OnNotFound=Failed,OnFailed=Failed);
+            },OnFalse=impulse {
+                // Staging creates cells in CSV order. Resolve the row only once per record.
+                If(Condition=Column == 0,OnTrue=impulse {
+                    LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
+                });
+                WriteDynamicObjectVariable<string>(GetChild(LineCells,Column),"Cell/Text",CellValue,
+                    OnNotFound=Failed,OnFailed=Failed);
             });
-            Cell = GetChild(LineCells,Column);
-            WriteDynamicObjectVariable<string>(Cell,"Cell/Text",if TokenLength <= 0 then NullString() else CellValue,
-                OnNotFound=impulse { FillFailed <- true; },OnFailed=impulse { FillFailed <- true; });
-        });
-        If(Condition=Apply == false and Line == FirstDataLine and Column < 3,OnTrue=impulse {
-            Flattened = ReplaceSubstring(Str=ReplaceSubstring(Str=CellValue,SearchFor="\n",ReplaceWith=" "),
-                SearchFor="\r",ReplaceWith=" ");
-            Piece = if StringLength(Flattened) > 18 then ConcatenateString(Substring(Flattened,0,18),"…") else Flattened;
-            Sample <- ConcatenateString(Sample,ConcatenateString(if Column == 0 then "" else "  |  ",Piece));
         });
         Column <- Column+1;
         If(Condition=NewLine or Final,OnTrue=impulse {
@@ -93,10 +76,11 @@ where {
     Parse = impulse {
         Line <- 0; Column <- 0; ColumnCount <- 0; TokenStart <- 0;
         Quoted <- false; WasQuoted <- false; Closed <- false; SkipNext <- false;
-        SkipTrailing <- false; Invalid <- false; FillFailed <- false; Sample <- "";
-        HasBom = StartsWith(Source,ToString_Char(Cast_int_To_char(65279)));
+        SkipTrailing <- false; Invalid <- false; FillFailed <- false;
+        // Culture-sensitive StartsWith can match U+FEFF even when the first character is ordinary text.
+        HasBom = GetCharacter(Source,0) == Cast_int_To_char(65279);
         Csv <- if HasBom then Substring(Source,1,StringLength(Source)-1) else Source;
-        switch For(Count=Length+1)
+        switch For(Count=if Length > 0 then Length+1 else 0)
         | LoopIteration Character |> impulse {
             Offset <- Character.Iteration;
             If(Condition=Invalid == false,OnTrue=impulse {
@@ -126,71 +110,42 @@ where {
         };
     };
 
-    ClearPresentation = impulse {
-        PreviewReady <- false;
-        PreviewSource <- "";
-        PreviewStatus <- "";
-        PreviewSample <- "";
-    };
-    Reset = impulse { Armed <- false; ClearPresentation; };
-    OnStart(OnlyHost=true,Trigger=Reset);
-    FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=CsvOpen,OnChanged=impulse {
-        Armed <- false;
-        If(Condition=CsvOpen == false and IsLocalUser(HostUser()),OnTrue=ClearPresentation);
-    });
-    FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=SkipHeader,OnChanged=impulse {
-        Armed <- false;
-        If(Condition=IsLocalUser(HostUser()),OnTrue=ClearPresentation);
-    });
-    PreviewOrCommit = impulse {
-        If(Condition=CsvActive,OnTrue=impulse {
-            If(Condition=Armed and ShowPreview and SkipHeader == ArmedSkipHeader,OnTrue=impulse {
-                Armed <- false;
-                PreviewReady <- false;
-                DynamicImpulseTriggerWithValue<int2>("Table/StageCsv",Logic,true,Dimensions);
-            },OnFalse=impulse {
-                Reset;
-                PreviewSource <- Source;
-                SourceLength = StringLength(Source);
-                If(Condition=SourceLength > 0 and SourceLength <= 32768,OnTrue=impulse {
-                    Apply <- false;
-                    Parse;
-                    Rows = Line-FirstDataLine;
-                    If(Condition=Invalid,OnTrue=impulse { PreviewStatus <- "CSV の引用符を確認"; },OnFalse=impulse {
-                        If(Condition=Rows < 1 or ColumnCount < 1,OnTrue=impulse { PreviewStatus <- "データ行がありません"; },
-                        OnFalse=If(Condition=Rows*ColumnCount > 2048,OnTrue=impulse {
-                            PreviewStatus <- "取り込み上限は 2,048 セル";
-                        },OnFalse=impulse {
-                            Dimensions <- pack(ColumnCount+0,Rows);
-                            Size = ConcatenateString(ConcatenateString(ToString_Int(ColumnCount)," 列 × "),
-                                ConcatenateString(ToString_Int(Rows)," 行"));
-                            PreviewStatus <- ConcatenateString(Size," で置換します");
-                            PreviewSample <- Sample;
-                            ArmedSkipHeader <- SkipHeader;
-                            Armed <- true;
-                            PreviewReady <- true;
-                        }));
-                    });
-                },OnFalse=impulse {
-                    PreviewStatus <- if SourceLength == 0 then "CSV を貼り付けてください" else "取り込み上限は 32,768 文字";
-                });
+    ClearError = impulse { Status <- ""; };
+    OnStart(OnlyHost=true,Trigger=ClearError);
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=CsvOpen,OnChanged=ClearError);
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=UseHeader,OnChanged=ClearError);
+    FireOnObjectValueChange<string>(OnlyForUser=HostUser(),Value=Source,OnChanged=ClearError);
+
+    ImportCsv = If(Condition=SettingsOn and CsvOpen,OnTrue=impulse {
+        SourceLength = StringLength(Source);
+        If(Condition=SourceLength > 0 and SourceLength <= 32768,OnTrue=impulse {
+            Apply <- false;
+            Parse;
+            Rows = Line-FirstDataLine;
+            If(Condition=Invalid,OnTrue=impulse { Status <- "CSV の引用符を確認"; },OnFalse=impulse {
+                If(Condition=Rows < 1 or ColumnCount < 1,OnTrue=impulse { Status <- "データ行がありません"; },
+                OnFalse=If(Condition=Rows*ColumnCount > 2048,OnTrue=impulse {
+                    Status <- "取り込み上限は 2,048 セル";
+                },OnFalse=DynamicImpulseTriggerWithValue<int2>("Table/StageCsv",Logic,true,pack(ColumnCount+0,Rows))));
             });
+        },OnFalse=impulse {
+            Status <- if SourceLength == 0 then "CSV を貼り付けてください" else "取り込み上限は 32,768 文字";
         });
-    };
-    ButtonEvents(Button=ApplyControl->asDrivenGlobal,Pressed=PreviewOrCommit);
-    DynamicImpulseReceiver(Tag="Table/CsvPreviewOrCommit",OnTriggered=PreviewOrCommit);
+    });
+    ButtonEvents(Button=ApplyControl->asDrivenGlobal,Pressed=ImportCsv);
+    DynamicImpulseReceiver(Tag="Table/ImportCsv",OnTriggered=ImportCsv);
     DynamicImpulseReceiver(Tag="Table/FillCsv",OnTriggered=impulse {
         Apply <- true;
         Parse;
         If(Condition=Invalid or FillFailed,OnTrue=impulse {
             DynamicImpulseTrigger("Table/DiscardCsv",Logic,true);
-            PreviewStatus <- "取り込みに失敗しました";
+            Status <- "取り込みに失敗しました";
         },OnFalse=DynamicImpulseTrigger("Table/PublishCsv",Logic,true));
     });
     DynamicImpulseReceiver(Tag="Table/CsvPublished",OnTriggered=impulse {
         WriteDynamicObjectVariable<string>(Logic,"FlexTable/CsvSource","");
-        Reset;
+        ClearError;
     });
     DynamicImpulseReceiver(Tag="Table/CsvStageFailed",
-        OnTriggered=impulse { PreviewStatus <- "表を作れませんでした"; });
+        OnTriggered=impulse { Status <- "表を作れませんでした"; });
 }

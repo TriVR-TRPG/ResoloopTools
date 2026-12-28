@@ -23,7 +23,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "FlexTable V2.4",
+    "name": "FlexTable V2.5",
     "parent": "Root",
     "position": [
       0.0,
@@ -78,9 +78,7 @@
               "key": "tool-name",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "FlexTable/ToolName"
-              },
-              "initialFields": {
+                "VariableName": "FlexTable/ToolName",
                 "Value": "FlexTable"
               }
             }
@@ -97,10 +95,8 @@
               "key": "version",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "FlexTable/Version"
-              },
-              "initialFields": {
-                "Value": "2.4"
+                "VariableName": "FlexTable/Version",
+                "Value": "2.5"
               }
             }
           ],
@@ -627,83 +623,18 @@
             {
               "slot": {
                 "key": "csv-skip-state",
-                "name": "Skip first record"
+                "name": "Use first record as header"
               },
               "components": [
                 {
                   "key": "csv-skip",
                   "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
                   "initialFields": {
-                    "Value": true
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "csv-preview-state",
-                "name": "Preview"
-              },
-              "components": [
-                {
-                  "key": "csv-preview-ready",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
                     "Value": false
                   }
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "csv-preview-source-state",
-                    "name": "Source snapshot"
-                  },
-                  "components": [
-                    {
-                      "key": "csv-preview-source",
-                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-                      "initialFields": {
-                        "Value": ""
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "csv-preview-status-state",
-                    "name": "Status"
-                  },
-                  "components": [
-                    {
-                      "key": "csv-preview-status",
-                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-                      "initialFields": {
-                        "Value": ""
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "csv-preview-sample-state",
-                    "name": "Sample"
-                  },
-                  "components": [
-                    {
-                      "key": "csv-preview-sample",
-                      "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-                      "initialFields": {
-                        "Value": ""
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             }
           ]
         },
@@ -1396,7 +1327,7 @@
                       "key": "display-name",
                       "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
                       "initialFields": {
-                        "Value": "FlexTable V2.4"
+                        "Value": "FlexTable V2.5"
                       }
                     },
                     {
@@ -3880,7 +3811,7 @@
                         {
                           "slot": {
                             "key": "csv-header",
-                            "name": "Ignore CSV header row",
+                            "name": "Use CSV header row",
                             "position": [
                               0,
                               0,
@@ -3979,8 +3910,8 @@
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                               "fields": {
                                 "TargetField": "$member:csv-header-label-text.Content",
-                                "FalseValue": "□ 1行目を除外",
-                                "TrueValue": "☑ 1行目を除外"
+                                "FalseValue": "□ 1行目をヘッダーにする",
+                                "TrueValue": "☑ 1行目をヘッダーにする"
                               }
                             },
                             {
@@ -4054,7 +3985,7 @@
                                   "key": "csv-header-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 20,
+                                    "Size": 18,
                                     "Color": [
                                       0.91,
                                       0.96,
@@ -4076,8 +4007,8 @@
                     },
                     {
                       "slot": {
-                        "key": "csv-value",
-                        "name": "CSV text",
+                        "key": "csv-input",
+                        "name": "CSV input",
                         "position": [
                           0,
                           0,
@@ -4097,7 +4028,7 @@
                       },
                       "components": [
                         {
-                          "key": "csv-value-rect",
+                          "key": "csv-input-rect",
                           "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                           "fields": {
                             "AnchorMin": [
@@ -4119,7 +4050,7 @@
                           }
                         },
                         {
-                          "key": "csv-value-element",
+                          "key": "csv-input-element",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
                             "MinWidth": -1,
@@ -4135,8 +4066,8 @@
                       "children": [
                         {
                           "slot": {
-                            "key": "csv-value-input-face",
-                            "name": "Input",
+                            "key": "csv-viewport",
+                            "name": "Viewport",
                             "position": [
                               0,
                               0,
@@ -4156,7 +4087,7 @@
                           },
                           "components": [
                             {
-                              "key": "csv-value-input-face-rect",
+                              "key": "csv-viewport-rect",
                               "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                               "fields": {
                                 "AnchorMin": [
@@ -4172,18 +4103,16 @@
                                   0
                                 ],
                                 "OffsetMax": [
-                                  0,
+                                  -24,
                                   0
                                 ]
                               }
                             },
                             {
-                              "key": "csv-value-image",
+                              "key": "csv-viewport-image",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
-                                "InteractionTarget": true
-                              },
-                              "initialFields": {
+                                "InteractionTarget": true,
                                 "Tint": [
                                   0.072,
                                   0.115,
@@ -4193,70 +4122,29 @@
                               }
                             },
                             {
-                              "key": "csv-value-input-face-button",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-                              "fields": {
-                                "ColorDrivers": [
-                                  {
-                                    "ColorDrive": "$member:csv-value-image.Tint",
-                                    "TintColorMode": "Explicit",
-                                    "NormalColor": [
-                                      0.072,
-                                      0.115,
-                                      0.14,
-                                      1
-                                    ],
-                                    "HighlightColor": [
-                                      0.16,
-                                      0.3,
-                                      0.31,
-                                      1
-                                    ],
-                                    "PressColor": [
-                                      0.16,
-                                      0.39,
-                                      0.35,
-                                      1
-                                    ],
-                                    "DisabledColor": [
-                                      0.072,
-                                      0.115,
-                                      0.14,
-                                      1
-                                    ]
-                                  }
-                                ],
-                                "ClearFocusOnPress": false
-                              }
-                            },
-                            {
-                              "key": "csv-value-input-face-editor",
-                              "type": "[FrooxEngine]FrooxEngine.TextEditor",
-                              "fields": {
-                                "Text": "$component:csv-value-label-text"
-                              }
-                            },
-                            {
-                              "key": "csv-value-input-face-input",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.TextField",
-                              "fields": {
-                                "Editor": "$component:csv-value-input-face-editor",
-                                "__text": "$component:csv-value-label-text"
-                              }
-                            },
-                            {
-                              "key": "csv-value-input-face-mask",
+                              "key": "csv-mask",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Mask",
                               "fields": {
                                 "ShowMaskGraphic": true
+                              }
+                            },
+                            {
+                              "key": "csv-viewport-size",
+                              "type": "[FrooxEngine]FrooxEngine.ValueField<float2>"
+                            },
+                            {
+                              "key": "csv-viewport-size-reader",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectSizeDriver",
+                              "fields": {
+                                "TargetSize": "$member:csv-viewport-size.Value"
                               }
                             }
                           ],
                           "children": [
                             {
                               "slot": {
-                                "key": "csv-value-label",
-                                "name": "Text",
+                                "key": "csv-value",
+                                "name": "CSV text",
                                 "position": [
                                   0,
                                   0,
@@ -4276,7 +4164,393 @@
                               },
                               "components": [
                                 {
-                                  "key": "csv-value-label-rect",
+                                  "key": "csv-value-rect",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                                  "fields": {
+                                    "AnchorMin": [
+                                      0,
+                                      1
+                                    ],
+                                    "AnchorMax": [
+                                      1,
+                                      1
+                                    ],
+                                    "OffsetMin": [
+                                      0,
+                                      0
+                                    ],
+                                    "OffsetMax": [
+                                      0,
+                                      0
+                                    ],
+                                    "Pivot": [
+                                      0.5,
+                                      1
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "csv-value-layout",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
+                                  "fields": {
+                                    "HorizontalAlign": "Left",
+                                    "VerticalAlign": "Top",
+                                    "Spacing": 0,
+                                    "ForceExpandWidth": true,
+                                    "ForceExpandHeight": false
+                                  }
+                                },
+                                {
+                                  "key": "csv-fit",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.ContentSizeFitter",
+                                  "fields": {
+                                    "HorizontalFit": "Disabled",
+                                    "VerticalFit": "PreferredSize"
+                                  }
+                                },
+                                {
+                                  "key": "csv-scroll",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.ScrollRect",
+                                  "fields": {
+                                    "ViewportOverride": "$component:csv-viewport-rect",
+                                    "VerticalAlign": "Top",
+                                    "HorizontalAlign": "Left"
+                                  },
+                                  "initialFields": {
+                                    "NormalizedPosition": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "csv-value-input-face",
+                                    "name": "Input",
+                                    "position": [
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "rotation": [
+                                      0,
+                                      0,
+                                      0,
+                                      1
+                                    ],
+                                    "scale": [
+                                      1,
+                                      1,
+                                      1
+                                    ]
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "csv-value-input-face-rect",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                                      "fields": {
+                                        "AnchorMin": [
+                                          0,
+                                          0
+                                        ],
+                                        "AnchorMax": [
+                                          1,
+                                          1
+                                        ],
+                                        "OffsetMin": [
+                                          0,
+                                          0
+                                        ],
+                                        "OffsetMax": [
+                                          0,
+                                          0
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "csv-value-image",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                                      "fields": {
+                                        "InteractionTarget": true
+                                      },
+                                      "initialFields": {
+                                        "Tint": [
+                                          0.072,
+                                          0.115,
+                                          0.14,
+                                          1
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "csv-value-input-face-button",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                                      "fields": {
+                                        "ColorDrivers": [
+                                          {
+                                            "ColorDrive": "$member:csv-value-image.Tint",
+                                            "TintColorMode": "Explicit",
+                                            "NormalColor": [
+                                              0.072,
+                                              0.115,
+                                              0.14,
+                                              1
+                                            ],
+                                            "HighlightColor": [
+                                              0.16,
+                                              0.3,
+                                              0.31,
+                                              1
+                                            ],
+                                            "PressColor": [
+                                              0.16,
+                                              0.39,
+                                              0.35,
+                                              1
+                                            ],
+                                            "DisabledColor": [
+                                              0.072,
+                                              0.115,
+                                              0.14,
+                                              1
+                                            ]
+                                          }
+                                        ],
+                                        "ClearFocusOnPress": false
+                                      }
+                                    },
+                                    {
+                                      "key": "csv-value-input-face-editor",
+                                      "type": "[FrooxEngine]FrooxEngine.TextEditor",
+                                      "fields": {
+                                        "Text": "$component:csv-value-label-text"
+                                      }
+                                    },
+                                    {
+                                      "key": "csv-value-input-face-input",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.TextField",
+                                      "fields": {
+                                        "Editor": "$component:csv-value-input-face-editor",
+                                        "__text": "$component:csv-value-label-text"
+                                      }
+                                    },
+                                    {
+                                      "key": "csv-value-input-face-layout",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
+                                      "fields": {
+                                        "HorizontalAlign": "Left",
+                                        "VerticalAlign": "Top",
+                                        "Spacing": 0,
+                                        "ForceExpandWidth": true,
+                                        "ForceExpandHeight": false,
+                                        "PaddingLeft": 7,
+                                        "PaddingRight": 7,
+                                        "PaddingTop": 2,
+                                        "PaddingBottom": 2
+                                      }
+                                    },
+                                    {
+                                      "key": "csv-value-input-face-element",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                                      "fields": {
+                                        "MinWidth": -1,
+                                        "PreferredWidth": -1,
+                                        "PreferredHeight": -1,
+                                        "FlexibleWidth": -1,
+                                        "FlexibleHeight": -1,
+                                        "UseZeroMetrics": false
+                                      },
+                                      "initialFields": {
+                                        "MinHeight": 0
+                                      }
+                                    }
+                                  ],
+                                  "children": [
+                                    {
+                                      "slot": {
+                                        "key": "csv-value-label",
+                                        "name": "Text",
+                                        "position": [
+                                          0,
+                                          0,
+                                          0
+                                        ],
+                                        "rotation": [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                        ],
+                                        "scale": [
+                                          1,
+                                          1,
+                                          1
+                                        ]
+                                      },
+                                      "components": [
+                                        {
+                                          "key": "csv-value-label-rect",
+                                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                                          "fields": {
+                                            "AnchorMin": [
+                                              0,
+                                              0
+                                            ],
+                                            "AnchorMax": [
+                                              1,
+                                              1
+                                            ],
+                                            "OffsetMin": [
+                                              7,
+                                              2
+                                            ],
+                                            "OffsetMax": [
+                                              -7,
+                                              -2
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "key": "csv-value-label-text",
+                                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                                          "fields": {
+                                            "Size": 18,
+                                            "Color": [
+                                              0.91,
+                                              0.96,
+                                              0.96,
+                                              1
+                                            ],
+                                            "HorizontalAlign": "Left",
+                                            "VerticalAlign": "Top",
+                                            "InteractionTarget": false,
+                                            "ParseRichText": true,
+                                            "AutoSizeMin": 0,
+                                            "VerticalAutoSize": false,
+                                            "HorizontalAutoSize": false
+                                          },
+                                          "initialFields": {
+                                            "Content": ""
+                                          }
+                                        },
+                                        {
+                                          "key": "csv-value-label-size",
+                                          "type": "[FrooxEngine]FrooxEngine.ValueField<float2>"
+                                        },
+                                        {
+                                          "key": "csv-value-label-size-reader",
+                                          "type": "[FrooxEngine]FrooxEngine.UIX.RectSizeDriver",
+                                          "fields": {
+                                            "TargetSize": "$member:csv-value-label-size.Value"
+                                          }
+                                        },
+                                        {
+                                          "key": "csv-value-label-element",
+                                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                                          "fields": {
+                                            "MinWidth": 0,
+                                            "MinHeight": -1,
+                                            "PreferredWidth": 0,
+                                            "PreferredHeight": -1,
+                                            "FlexibleWidth": -1,
+                                            "FlexibleHeight": -1,
+                                            "UseZeroMetrics": true
+                                          }
+                                        }
+                                      ],
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "slot": {
+                            "key": "csv-scrollbar",
+                            "name": "Scrollbar",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "csv-scrollbar-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  1,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  -20,
+                                  0
+                                ],
+                                "OffsetMax": [
+                                  0,
+                                  0
+                                ]
+                              }
+                            },
+                            {
+                              "key": "csv-scrollbar-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "InteractionTarget": false,
+                                "Tint": [
+                                  0.09,
+                                  0.12,
+                                  0.14,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "children": [
+                            {
+                              "slot": {
+                                "key": "csv-slider",
+                                "name": "Vertical slider",
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "rotation": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ]
+                              },
+                              "components": [
+                                {
+                                  "key": "csv-slider-rect",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                                   "fields": {
                                     "AnchorMin": [
@@ -4288,123 +4562,123 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      7,
-                                      2
+                                      0,
+                                      0
                                     ],
                                     "OffsetMax": [
-                                      -7,
-                                      -2
+                                      0,
+                                      0
                                     ]
                                   }
                                 },
                                 {
-                                  "key": "csv-value-label-text",
-                                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                                  "key": "csv-slider-image",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                                   "fields": {
-                                    "Size": 18,
-                                    "Color": [
-                                      0.91,
-                                      0.96,
-                                      0.96,
+                                    "InteractionTarget": true,
+                                    "Tint": [
+                                      0.09,
+                                      0.12,
+                                      0.14,
                                       1
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "csv-slider-control",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.Slider<float>",
+                                  "fields": {
+                                    "Enabled": true,
+                                    "SlideDirection": "Vertical",
+                                    "Min": 1,
+                                    "Max": 0,
+                                    "AnchorOffset": [
+                                      0.5,
+                                      0
                                     ],
-                                    "HorizontalAlign": "Left",
-                                    "VerticalAlign": "Top",
-                                    "InteractionTarget": false,
-                                    "ParseRichText": true,
-                                    "AutoSizeMin": 0,
-                                    "VerticalAutoSize": true
+                                    "HandleAnchorMinDrive": "$member:csv-handle-rect.AnchorMin",
+                                    "HandleAnchorMaxDrive": "$member:csv-handle-rect.AnchorMax",
+                                    "ColorDrivers": [
+                                      {
+                                        "ColorDrive": "$member:csv-handle-image.Tint",
+                                        "TintColorMode": "Explicit",
+                                        "NormalColor": [
+                                          0.56,
+                                          0.78,
+                                          1,
+                                          1
+                                        ],
+                                        "HighlightColor": [
+                                          0.6,
+                                          0.94,
+                                          0.83,
+                                          1
+                                        ],
+                                        "PressColor": [
+                                          0.31,
+                                          0.8,
+                                          0.57,
+                                          1
+                                        ]
+                                      }
+                                    ]
                                   },
                                   "initialFields": {
-                                    "Content": ""
+                                    "Value": 0
                                   }
                                 }
                               ],
-                              "children": []
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "csv-handle",
+                                    "name": "Handle",
+                                    "position": [
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "rotation": [
+                                      0,
+                                      0,
+                                      0,
+                                      1
+                                    ],
+                                    "scale": [
+                                      1,
+                                      1,
+                                      1
+                                    ]
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "csv-handle-rect",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                                      "fields": {}
+                                    },
+                                    {
+                                      "key": "csv-handle-image",
+                                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                                      "fields": {
+                                        "InteractionTarget": true
+                                      },
+                                      "initialFields": {
+                                        "Tint": [
+                                          0.56,
+                                          0.78,
+                                          1,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ]
                         }
                       ]
-                    },
-                    {
-                      "slot": {
-                        "key": "csv-preview",
-                        "name": "Preview",
-                        "position": [
-                          0,
-                          0,
-                          0
-                        ],
-                        "rotation": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ],
-                        "scale": [
-                          1,
-                          1,
-                          1
-                        ]
-                      },
-                      "components": [
-                        {
-                          "key": "csv-preview-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
-                        },
-                        {
-                          "key": "csv-preview-text",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                          "fields": {
-                            "Size": 16,
-                            "Color": [
-                              0.91,
-                              0.96,
-                              0.96,
-                              1
-                            ],
-                            "HorizontalAlign": "Left",
-                            "VerticalAlign": "Middle",
-                            "InteractionTarget": false,
-                            "ParseRichText": false
-                          },
-                          "initialFields": {
-                            "Content": ""
-                          }
-                        },
-                        {
-                          "key": "csv-preview-element",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": 0,
-                            "MinHeight": 0,
-                            "PreferredWidth": 0,
-                            "PreferredHeight": 38,
-                            "FlexibleWidth": -1,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": true
-                          }
-                        }
-                      ],
-                      "children": []
                     },
                     {
                       "slot": {
@@ -4725,10 +4999,8 @@
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
-                                    "ParseRichText": false
-                                  },
-                                  "initialFields": {
-                                    "Content": "プレビュー"
+                                    "ParseRichText": false,
+                                    "Content": "表を置換"
                                   }
                                 }
                               ],
@@ -6984,6 +7256,186 @@
                       "children": []
                     }
                   ]
+                },
+                {
+                  "slot": {
+                    "key": "column-template-type",
+                    "name": "Column type",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-type-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          1
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          17,
+                          48
+                        ],
+                        "OffsetMax": [
+                          -17,
+                          78
+                        ]
+                      }
+                    },
+                    {
+                      "key": "column-template-type-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true,
+                        "Sprite": "$component:control-round",
+                        "PreserveAspect": false,
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0.09,
+                          0.25,
+                          0.23,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "column-template-type-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:column-template-type-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.09,
+                              0.25,
+                              0.23,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.09,
+                              0.25,
+                              0.23,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "SendSlotEvents": true
+                      }
+                    },
+                    {
+                      "key": "column-template-type-press",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "Target": "$slot:logic",
+                        "PressedData": {
+                          "Tag": "Table/NextType",
+                          "Reference": "$slot:column-template"
+                        }
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "column-template-type-label",
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "column-template-type-label-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "column-template-type-label-text",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 16,
+                            "Color": [
+                              0.6,
+                              0.94,
+                              0.83,
+                              1
+                            ],
+                            "HorizontalAlign": "Center",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "ParseRichText": false,
+                            "Content": "Text"
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
                 }
               ]
             },
@@ -7009,6 +7461,27 @@
                       "initialFields": {
                         "Value": false
                       }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "column-template-binding-columntype-slot",
+                    "name": "ColumnType"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-binding-columntype",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/ColumnType",
+                        "TargetField": "$member:column-template-type-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     }
                   ],
                   "children": []
@@ -9294,6 +9767,263 @@
                     }
                   ],
                   "children": []
+                },
+                {
+                  "slot": {
+                    "key": "check-area",
+                    "name": "Checkbox",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "check-area-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "check-area-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "check-area-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:check-area-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ],
+                            "HighlightColor": [
+                              0.27,
+                              0.84,
+                              0.61,
+                              0.26
+                            ],
+                            "PressColor": [
+                              0.33,
+                              0.92,
+                              0.67,
+                              0.38
+                            ],
+                            "DisabledColor": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "SendSlotEvents": true
+                      }
+                    },
+                    {
+                      "key": "check-state",
+                      "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                      "initialFields": {
+                        "Value": false
+                      }
+                    },
+                    {
+                      "key": "check-area-checkbox",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+                      "fields": {
+                        "TargetState": "$member:check-state.Value",
+                        "CheckVisual": "$member:check-mark-image.Enabled"
+                      }
+                    },
+                    {
+                      "key": "check-area-press",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "Target": "$slot:logic",
+                        "PressedData": {
+                          "Tag": "Table/CheckCell",
+                          "Reference": "$slot:cell-template"
+                        }
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "check-frame",
+                        "name": "Box",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "check-frame-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -17,
+                              -17
+                            ],
+                            "OffsetMax": [
+                              17,
+                              17
+                            ]
+                          }
+                        },
+                        {
+                          "key": "check-frame-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "InteractionTarget": false,
+                            "Tint": [
+                              0.151,
+                              0.194,
+                              0.217,
+                              1
+                            ],
+                            "Sprite": "$component:control-round",
+                            "PreserveAspect": false,
+                            "NineSliceSizing": "FixedSize"
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "check-mark",
+                            "name": "Check",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "check-mark-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  6,
+                                  6
+                                ],
+                                "OffsetMax": [
+                                  -6,
+                                  -6
+                                ]
+                              }
+                            },
+                            {
+                              "key": "check-mark-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "InteractionTarget": false,
+                                "Tint": [
+                                  0.6,
+                                  0.94,
+                                  0.83,
+                                  1
+                                ],
+                                "Sprite": "$component:control-round",
+                                "PreserveAspect": false,
+                                "NineSliceSizing": "FixedSize"
+                              },
+                              "initialFields": {
+                                "Enabled": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -9540,6 +10270,99 @@
                       "fields": {
                         "VariableName": "Cell/Text",
                         "TargetField": "$member:cell-template-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-editing-slot",
+                    "name": "Editing"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-editing",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                      "fields": {
+                        "VariableName": "Cell/Editing"
+                      },
+                      "initialFields": {
+                        "Value": false
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-bool-source-slot",
+                    "name": "BoolSource"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-bool-source",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                      "fields": {
+                        "VariableName": "Cell/BoolSource"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-accepted-slot",
+                    "name": "Accepted"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-accepted",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                      "fields": {
+                        "VariableName": "Cell/Accepted"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-binding-rawvisible-slot",
+                    "name": "RawVisible"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-binding-rawvisible",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "fields": {
+                        "VariableName": "Cell/RawVisible",
+                        "TargetField": "$member:cell-template-label-text.Enabled",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-binding-checked-slot",
+                    "name": "Checked"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-binding-checked",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "fields": {
+                        "VariableName": "Cell/Checked",
+                        "TargetField": "$member:check-state.Value",
                         "OverrideOnLink": false
                       },
                       "identityFields": [

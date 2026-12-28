@@ -1,6 +1,6 @@
 # FlexTable for Resonite
 
-Resonite内で使う表計算アイテムの開発用ソースです。セルの編集と値の持ち出し、行・列の追加・削除・並べ替え・リサイズ、合計、CSVのプレビューと取り込みに対応しています。
+Resonite内で使う表計算アイテムの開発用ソースです。列ごとの型指定（`Text` と `Check`）、セルの編集と値の持ち出し、行・列の追加・削除・並べ替え・リサイズ、合計、CSVの取り込みに対応しています。
 
 操作方法と挙動は [SPEC.md](SPEC.md)、配布用の表の生成方針は[共通ルール](../AGENTS.md#配布とレビュー)を参照してください。以下の既存アイテムへの反映手順は開発用です。
 
@@ -31,7 +31,7 @@ UI定義と画像を再生成し、7つのProtoFluxモジュールを `build/` �
 $config = @{
     Port = 12345
     ResonitePath = 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
-    Name = 'FlexTable Dev'
+    Version = '2.5-dev'
 }
 
 # 接続、定義、既存ワールドとの差分を確認
@@ -43,13 +43,21 @@ $config = @{
 
 スクリプトはUI定義を再生成し、入力と表の処理を設定します。初回は3列×3行で、タイトルの初期値は `null` です。`-Python` にPython実行ファイルのパスも指定できます。
 
-`-Name` は未入力時に表示するツール名です。既定の `FlexTable` に `DV/Version` の値を付けて `FlexTable V2.4` と表示します。上の例では `FlexTable Dev V2.4` になります。リリース時は `build_content.py` の `VERSION` を変更して再生成します。
+開発・検証用の表でも `DV/ToolName` は `FlexTable` に固定します。区別する場合は `-Version` で `DV/Version` を指定します。先頭の `V` は自動で付くため、上の例でタイトルが空欄のときは `FlexTable V2.5-dev` と表示されます。
 
-差分確認と配置の際には、リポジトリ直下の `.work/FlexTable/` に配置用の `.spreadsheet-deploy.json` と参照画像を自動生成します。Gitで管理する `content/spreadsheet.json` には配置時に指定した名前は入りません。
+`-Version` を省略すると `build_content.py` の `VERSION` を使います。リリース時はこの値を変更して再生成します。
 
-差分確認と配置は同じ名前・ワールドで行います。同じ版を再配置するときはタイトル欄を空にして、ルート名が既定の表示に戻ったことを確認してください。ワールドや開発用アイテムを切り替える場合は別のチェックアウトを使うと、配置先を記録する `.resoloop/` のチェックポイントを混同せずに済みます。
+差分確認と配置の際には、リポジトリ直下の `.work/FlexTable/` に配置用の `.spreadsheet-deploy.json` と参照画像を自動生成します。Gitで管理する `content/spreadsheet.json` には配置時のバージョン指定は反映されません。
+
+差分確認と配置は同じバージョン指定・ワールドで行います。再配置するときはタイトル欄を空にして、ルート名が既定の表示に戻ったことを確認してください。バージョンを変更すると、配置記録にある表をそのまま更新します。ワールドや開発用アイテムを切り替える場合は別のチェックアウトを使うと、配置先を記録する `.resoloop/` のチェックポイントを混同せずに済みます。
 
 ワールドから表を削除した場合も、同じ手順で差分を確認し、`-Apply` で最新のコードから再生成できます。新しい表は空の3列×3行で始まります。接続に失敗した場合や、配置記録の対象が見つからず同名のアイテムが別にある場合は、重複作成を避けるため処理を停止します。
+
+### UIXの退避と表示の復旧
+
+セルを退避するときは表のルートごと複製し、元のセルはCanvas内に残します。CSV取り込みでは一時領域で新しい行・列を作り、Canvas内へ一方向に移します。既存セルを一時領域へ移すと、表が消える場合があります。
+
+表示が消えたときは[Canvasの復旧手順](../.agents/skills/resonite-item-architecture/references/ui-reuse.md#slotの移動後にcanvasが消える)を参照してください。FlexTableでは、列の型ボタンに古いラベルが残った状態から、Canvasを再度有効にして表のルートごと複製すると表示が復旧しました。切り替え前にセル値、変換前の文字列、列幅の参照、合計とラベルの描画を確認します。
 
 ## 変更する場所
 
@@ -60,8 +68,8 @@ $config = @{
 | `TableLayout.pg` | タイトルのプレースホルダーとルート名、設定・合計の表示に応じた余白、合計見出しとCSV欄の表示 |
 | `HandleInput.pg` | 行と列のテンプレートに配置し、ドラッグ中のCanvas内座標を表に渡す |
 | `TablePointer.pg` | 表全体で共有するドラッグ、リサイズ、ガイドの処理 |
-| `TableCsv.pg` | CSVプレビュー・確定 |
-| `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |
+| `TableCsv.pg` | CSVの検証と作業用セルへの書き込み |
+| `TableTotals.pg` と `CellInput.pg` | 列の型、セルの表示とチェック操作、入力イベント、合計の再計算 |
 | `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |
 
 背面の `Logo` と上部バーの `Grab`、`Setting`、`Edit` にはワールドに置かれた画像のResDB URLを使います。`build_content.py` の `LOGO_URL` にロゴの参照先を、`TOOLBAR_ICONS` に各アイコンの参照先をまとめています。

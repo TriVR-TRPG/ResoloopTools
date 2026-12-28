@@ -8,7 +8,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 MODULES = Path(__file__).parent
 STATE = "../../.resoloop/state/spreadsheet.json"
 TOOL_NAME = "FlexTable"
-VERSION = "2.4"
+VERSION = "2.5"
 DEFAULT_TITLE = f"{TOOL_NAME} V{VERSION}"
 INK = [0.91, 0.96, 0.96, 1]
 MUTED = [0.66, 0.77, 0.78, 1]
@@ -220,8 +220,15 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
         editable_text(key, value, size, rect_fields(7, 2, -7, -2, (0, 0), (1, 1)), align)
     ])
     if multiline:
-        face["components"].append(comp(input_key + "-mask", "UIX.Mask", {"ShowMaskGraphic": True}))
-        face["children"][0]["components"][-1]["fields"]["VerticalAlign"] = "Top"
+        # Let the wrapped text determine the scroll range, while keeping empty space clickable.
+        text = face["children"][0]
+        text["components"][-1]["fields"].update(VerticalAlign="Top", VerticalAutoSize=False,
+                                                HorizontalAutoSize=False)
+        text["components"].extend(size_reader(key + "-label"))
+        layout_item(text, MinWidth=0, PreferredWidth=0)
+        face["components"].append(stack(input_key, vertical=True, PaddingLeft=7, PaddingRight=7,
+                                        PaddingTop=2, PaddingBottom=2))
+        layout_item(face, initial={"MinHeight": 0})
     if cell:
         hover_key = input_key + "-edit-hover"
         clear = [0, 0, 0, 0]
@@ -419,7 +426,19 @@ def axis_template(axis):
     if col:
         move = drag_handle(key, FILL, "⋮", 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
+        # Use the space between adjacent insert buttons, even at minimum width.
+        selector = tile(key + "-type", "Column type",
+                        rect_fields(17, 48, -17, 78, (0, 1), (1, 1)),
+                        "Text", GREEN, TEAL, 16, control=True, sprite="control-round")
+        selector["components"][-1]["fields"]["SendSlotEvents"] = True
+        selector["components"].append(comp(key + "-type-press",
+            "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
+                "Target": "$slot:logic",
+                "PressedData": {"Tag": "Table/NextType", "Reference": "$slot:" + key},
+            }))
+        setup["children"].append(selector)
         components += [
+            dynamic_field(key, "string", "ColumnType", key + "-type-label-text.Content"),
             variable(key, "Size", "float", COLUMN_WIDTH),
             layout_element(key + "-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
             comp(key + "-width-drive", "ValueCopy<float>", {
@@ -611,31 +630,68 @@ def table_body():
     layout["initialFields"] = {"PaddingLeft": 54, "PaddingTop": 42, "PaddingRight": 12, "PaddingBottom": 12}
     return anchored("body", "Table body", FILL, [layout], [data])
 
+def csv_input():
+    # The button must be inside ScrollRect so wheel events on the editor reach it.
+    content = input_tile("csv-value", "CSV text",
+                         {**rect_fields(0, 0, 0, 0, (0, 1), (1, 1)), "Pivot": [0.5, 1]},
+                         "", 18, "Left", multiline=True)
+    content["components"].extend([
+        stack("csv-value", vertical=True),
+        comp("csv-fit", "UIX.ContentSizeFitter", {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}),
+        comp("csv-scroll", "UIX.ScrollRect", {
+            "ViewportOverride": "$component:csv-viewport-rect", "VerticalAlign": "Top", "HorizontalAlign": "Left",
+        }, {"NormalizedPosition": [0, 0]}),
+    ])
+    # UIX tests the mask graphic before checking any of its children for pointer hits.
+    viewport = anchored("csv-viewport", "Viewport", rect_fields(0, 0, -24, 0, (0, 0), (1, 1)), [
+        image("csv-viewport", CELL, hit=True), comp("csv-mask", "UIX.Mask", {"ShowMaskGraphic": True}),
+        *size_reader("csv-viewport"),
+    ], [content])
+    # ScrollRect starts at the top (0). A vertical slider starts at the bottom.
+    # The slider drives both anchors and TableLayout supplies the offsets.
+    handle = anchored("csv-handle", "Handle", {}, [
+        image("csv-handle", BLUE, hit=True, driven=True),
+    ])
+    slider = anchored("csv-slider", "Vertical slider", FILL, [
+        image("csv-slider", PANEL, hit=True),
+        comp("csv-slider-control", "UIX.Slider<float>", {
+            "Enabled": True, "SlideDirection": "Vertical", "Min": 1, "Max": 0, "AnchorOffset": [0.5, 0],
+            "HandleAnchorMinDrive": "$member:csv-handle-rect.AnchorMin",
+            "HandleAnchorMaxDrive": "$member:csv-handle-rect.AnchorMax",
+            "ColorDrivers": [{
+                "ColorDrive": "$member:csv-handle-image.Tint", "TintColorMode": "Explicit",
+                "NormalColor": BLUE, "HighlightColor": TEAL, "PressColor": EDIT_OUTLINE,
+            }],
+        }, {"Value": 0}),
+    ], [handle])
+    bar = anchored("csv-scrollbar", "Scrollbar", rect_fields(-20, 0, 0, 0, (1, 0), (1, 1)),
+                   [image("csv-scrollbar", PANEL)], [slider])
+    return anchored("csv-input", "CSV input", FILL, children=[viewport, bar])
+
 def csv_panel():
-    skip = tile("csv-header", "Ignore CSV header row", FILL, None, control=True, mutable=True)
-    skip["components"].append(comp("csv-header-mark", "BooleanValueDriver<string>", {
+    use_header = tile("csv-header", "Use CSV header row", FILL, None, size=18, control=True, mutable=True)
+    use_header["components"].append(comp("csv-header-mark", "BooleanValueDriver<string>", {
         "TargetField": "$member:csv-header-label-text.Content",
-        "FalseValue": "□ 1行目を除外", "TrueValue": "☑ 1行目を除外",
+        "FalseValue": "□ 1行目をヘッダーにする", "TrueValue": "☑ 1行目をヘッダーにする",
     }))
-    attach_checkbox(skip, "csv-skip.Value", "csv-header-mark.State")
+    # Keep the existing state key so deployments retain the user's first-row setting.
+    attach_checkbox(use_header, "csv-skip.Value", "csv-header-mark.State")
     header = anchored("csv-options", "CSV options", FILL, [
         stack("csv-options", vertical=False, PaddingBottom=1),
-    ], [layout_item(skip, PreferredWidth=248)])
+    ], [layout_item(use_header, PreferredWidth=248)])
     # Keep arbitrary CSV strings from increasing the intrinsic size of the controls.
     actions = anchored("csv-actions", "CSV actions", FILL, [stack("csv-actions", vertical=False, Spacing=8)], [
         layout_item(label("csv-status", "", MUTED, 16, FILL, "Left", True, "Status"),
                     MinWidth=0, PreferredWidth=0, FlexibleWidth=1, MinHeight=0),
-        layout_item(tile("csv-apply", "Apply CSV", FILL, "プレビュー", GREEN, TEAL,
-                         control=True, mutable=True), PreferredWidth=168),
+        layout_item(tile("csv-apply", "Apply CSV", FILL, "表を置換", GREEN, TEAL,
+                         control=True), PreferredWidth=168),
     ])
     content = anchored("csv-content", "CSV content", rect_fields(0, 5, 0, -1, (0, 0), (1, 1)), [
         image("csv", HEADER),
         stack("csv-content", vertical=True, PaddingLeft=12, PaddingRight=12, PaddingTop=5, PaddingBottom=4, Spacing=5),
     ], [
         layout_item(header, PreferredHeight=34),
-        layout_item(input_tile("csv-value", "CSV text", FILL, "", 18, "Left", multiline=True), FlexibleHeight=1),
-        layout_item(label("csv-preview", "", INK, 16, FILL, "Left", True, "Preview"),
-                    MinWidth=0, PreferredWidth=0, MinHeight=0, PreferredHeight=38),
+        layout_item(csv_input(), FlexibleHeight=1),
         layout_item(actions, PreferredHeight=38),
     ])
     return anchored("csv", "CSV import", FILL, children=[content])
@@ -707,7 +763,40 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
+def cell_presentation(cell):
+    # One hit surface covers Input. Its parent TextField still handles Grab/Paste.
+    # Both centered images are decorative, including the unchecked background.
+    clear = [0, 0, 0, 0]
+    action = button("check-area", "check-area", clear)
+    action["fields"]["ColorDrivers"][0].update(HighlightColor=EDIT_CELL_HOVER, PressColor=EDIT_CELL_PRESS)
+    mark = anchored("check-mark", "Check", rect_fields(6, 6, -6, -6, (0, 0), (1, 1)), [
+        image("check-mark", TEAL, initial_enabled=False, sprite="control-round"),
+    ])
+    frame = anchored("check-frame", "Box", rect_fields(-17, -17, 17, 17, (.5, .5), (.5, .5)), [
+        image("check-frame", HEADER, sprite="control-round"),
+    ], [mark])
+    box = anchored("check-area", "Checkbox", FILL, [
+        image("check-area", clear, True, driven=True), action,
+        comp("check-state", "ValueField<bool>", initial={"Value": False}),
+    ], [frame])
+    attach_checkbox(box, "check-state.Value", "check-mark-image.Enabled")
+    box["components"].append(comp("check-area-press",
+        "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
+            "Target": "$slot:logic",
+            "PressedData": {"Tag": "Table/CheckCell", "Reference": "$slot:cell-template"},
+        }))
+    face = next(child for child in cell["children"] if child["slot"]["key"] == "cell-template-input-face")
+    face["children"].append(box)
+    cell["components"].extend([
+        comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/Editing"}, {"Value": False}),
+        comp("cell-bool-source", "DynamicValueVariable<string>", {"VariableName": "Cell/BoolSource"}),
+        comp("cell-accepted", "DynamicValueVariable<string>", {"VariableName": "Cell/Accepted"}),
+        dynamic_field("cell", "bool", "RawVisible", "cell-template-label-text.Enabled", space="Cell"),
+        dynamic_field("cell", "bool", "Checked", "check-state.Value", space="Cell"),
+    ])
+
 CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
+cell_presentation(CELL_TEMPLATE)
 CELL_TEMPLATE["components"] += [
     layout_element("cell-template-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
     comp("cell-template-width", "ValueCopy<float>", {
@@ -759,12 +848,12 @@ def main():
                        ],
                        [node("dv", "DV", children=[
                             node("tool-name-slot", "ToolName", [
-                                comp("tool-name", "DynamicValueVariable<string>", {"VariableName": "FlexTable/ToolName"},
-                                     {"Value": TOOL_NAME}),
+                                comp("tool-name", "DynamicValueVariable<string>",
+                                     {"VariableName": "FlexTable/ToolName", "Value": TOOL_NAME}),
                             ]),
                             node("version-slot", "Version", [
-                                comp("version", "DynamicValueVariable<string>", {"VariableName": "FlexTable/Version"},
-                                     {"Value": VERSION}),
+                                comp("version", "DynamicValueVariable<string>",
+                                     {"VariableName": "FlexTable/Version", "Value": VERSION}),
                             ]),
                             node("title-slot", "Title", [
                                 dynamic_field("title", "string", "Title", "title-label-text.Content", space="FlexTable"),
@@ -818,21 +907,8 @@ def main():
                           node("csv-state", "CSV state", [
                             comp("csv-open-state", "ValueField<bool>", initial={"Value": False}),
                           ], [
-                              node("csv-skip-state", "Skip first record", [
-                                  comp("csv-skip", "ValueField<bool>", initial={"Value": True}),
-                              ]),
-                              node("csv-preview-state", "Preview", [
-                                  comp("csv-preview-ready", "ValueField<bool>", initial={"Value": False}),
-                              ], [
-                                  node("csv-preview-source-state", "Source snapshot", [
-                                      comp("csv-preview-source", "ValueField<string>", initial={"Value": ""}),
-                                  ]),
-                                  node("csv-preview-status-state", "Status", [
-                                      comp("csv-preview-status", "ValueField<string>", initial={"Value": ""}),
-                                  ]),
-                                  node("csv-preview-sample-state", "Sample", [
-                                      comp("csv-preview-sample", "ValueField<string>", initial={"Value": ""}),
-                                  ]),
+                              node("csv-skip-state", "Use first record as header", [
+                                  comp("csv-skip", "ValueField<bool>", initial={"Value": False}),
                               ]),
                           ]),
                           node("next-column-state", "Next column ID", [
@@ -861,24 +937,24 @@ def main():
     add_module(modules, "TableLayout", {
         **total_flags, "Logic": "$slot:logic", "CsvOpen": "$member:csv-open-state.Value",
         "CsvPanel": "$slot:csv",
+        "ViewportSize": "$member:csv-viewport-size.Value", "TextSize": "$member:csv-value-label-size.Value",
+        "ScrollPosition": "$member:csv-scroll.NormalizedPosition", "ScrollValue": "$member:csv-slider-control.Value",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
     }, {
         "TitlePlaceholder": "$member:title-label-text.NullContent", "DisplayName": "$member:display-name.Value",
         "BodyLeft": "$member:body-layout.PaddingLeft", "BodyTop": "$member:body-layout.PaddingTop",
         "BodyRight": "$member:body-layout.PaddingRight", "BodyBottom": "$member:body-layout.PaddingBottom",
+        "InputHeight": "$member:csv-value-input-face-element.MinHeight",
+        "HandleMin": "$member:csv-handle-rect.OffsetMin", "HandleMax": "$member:csv-handle-rect.OffsetMax",
     })
     add_module(modules, "TableTotals", {
         **total_flags, "Columns": "$slot:columns", "Rows": "$slot:rows",
     })
     add_module(modules, "TableCsv", {
-        "Logic": "$slot:logic", "StageRows": "$slot:stage-rows",
-        "CsvOpen": "$member:csv-open-state.Value", "SkipHeader": "$member:csv-skip.Value",
-        "PreviewSource": "$member:csv-preview-source.Value", "PreviewReady": "$member:csv-preview-ready.Value",
-        "PreviewStatus": "$member:csv-preview-status.Value", "PreviewSample": "$member:csv-preview-sample.Value",
+        "Logic": "$slot:logic", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
+        "CsvOpen": "$member:csv-open-state.Value", "UseHeader": "$member:csv-skip.Value",
+        "Status": "$member:csv-status-text.Content",
         "ApplyButton": "$component:csv-apply-button",
-    }, {
-        "ApplyLabel": "$member:csv-apply-label-text.Content",
-        "Status": "$member:csv-status-text.Content", "SampleText": "$member:csv-preview-text.Content",
     })
     add_module(modules, "TablePointer", {
         "Logic": "$slot:logic",

@@ -7,7 +7,7 @@ param(
     [string]$ResonitePath,
 
     [ValidateNotNullOrEmpty()]
-    [string]$Name = 'FlexTable',
+    [string]$Version,
 
     [string]$Python = 'py',
 
@@ -132,19 +132,20 @@ try {
         return
     }
 
-    # Stage a private manifest so the developer's name does not enter the source definition.
+    # Only the deployment manifest can override the generated version.
     $document = Get-Content 'content/spreadsheet.json' -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
     $dv = $document.children | Where-Object { $_.slot.key -eq 'dv' }
-    $version = ($dv.children | Where-Object { $_.slot.key -eq 'version-slot' }).components[0].initialFields.Value
-    if (!$version) { throw 'Missing FlexTable/Version in the generated definition.' }
+    $toolName = ($dv.children | Where-Object { $_.slot.key -eq 'tool-name-slot' }).components[0].fields.Value
+    $versionFields = ($dv.children | Where-Object { $_.slot.key -eq 'version-slot' }).components[0].fields
+    if (!$toolName -or !$versionFields.Value) { throw 'Missing FlexTable/ToolName or FlexTable/Version.' }
+    if ($Version) { $versionFields.Value = $Version }
+    $itemName = "$toolName V$($versionFields.Value)"
     $canvas = $document.children | Where-Object { $_.slot.key -eq 'canvas' }
     $panel = $canvas.children | Where-Object { $_.slot.key -eq 'panel' }
     $toolbar = $panel.children | Where-Object { $_.slot.key -eq 'toolbar' }
     $title = $toolbar.children | Where-Object { $_.slot.key -eq 'title' }
-    ($dv.children | Where-Object { $_.slot.key -eq 'tool-name-slot' }).components[0].initialFields.Value = $Name
-    $Name = "$Name V$version"
-    $document.slot.name = $Name
-    ($title.components | Where-Object key -eq 'display-name').initialFields.Value = $Name
+    $document.slot.name = $itemName
+    ($title.components | Where-Object key -eq 'display-name').initialFields.Value = $itemName
     $workDir = Join-Path (Split-Path -Parent $PSScriptRoot) '.work/FlexTable'
     $null = New-Item -ItemType Directory -Path $workDir -Force
     # ResoLoop resolves texture paths relative to the deployment manifest.
@@ -166,13 +167,16 @@ try {
         $saved = Get-Content -LiteralPath $state -Raw | ConvertFrom-Json
         if ($saved.slots.item) {
             $existing = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0') -AllowMissingSlot
-            if ($existing -and $existing.name -cne $Name) { throw 'The item in the checkpoint has a different name.' }
+            # Allow a version change on the recorded item while guarding against a user-entered title.
+            if ($existing -and $existing.name -cne $itemName -and $existing.name -cne $saved.slots.item.pathSegments[-1]) {
+                throw 'The item in the checkpoint has a different name.'
+            }
         }
     }
-    if (!$existing) {
-        $sameName = @(Invoke-ResoLoop @('find', '--name', $Name, '--exact'))
-        if ($sameName.Count) { throw "Found '$Name' outside the deployment checkpoint. Check the target before creating a duplicate." }
-        Write-Host "No existing '$Name' found. Planning a new table."
+    if (!$existing -or $existing.name -cne $itemName) {
+        $sameName = @(Invoke-ResoLoop @('find', '--name', $itemName, '--exact'))
+        if ($sameName.Count) { throw "Found '$itemName' outside the deployment checkpoint. Check the target before creating a duplicate." }
+        if (!$existing) { Write-Host "No existing '$itemName' found. Planning a new table." }
     }
     $plan = Invoke-ResoLoop @('diff', $manifest, '--state', $state, '--brief')
     $plan.operations | Select-Object action, kind, path | Format-Table -Wrap
@@ -183,11 +187,13 @@ try {
     $applyArgs = @('apply', $manifest, '--state', $state, '--brief')
     $removals = @($plan.operations | Where-Object action -eq 'delete')
     $obsolete = @(
-        "component Root/$Name/Templates/Cell/@cell-template-binding-proxyenabled",
-        "component Root/$Name/Templates/Cell/Input/@cell-template-input-face-proxy",
-        "slot Root/$Name/State/Selected header",
-        "slot Root/$Name/Canvas/Settings footer/Text",
-        "slot Root/$Name/Canvas/Settings footer/Edit label"
+        "component Root/$itemName/Templates/Cell/@cell-template-binding-proxyenabled",
+        "component Root/$itemName/Templates/Cell/Input/@cell-template-input-face-proxy",
+        "slot Root/$itemName/State/Selected header",
+        "slot Root/$itemName/State/CSV state/Preview",
+        "slot Root/$itemName/Canvas/Panel/CSV import/CSV content/Preview",
+        "slot Root/$itemName/Canvas/Settings footer/Text",
+        "slot Root/$itemName/Canvas/Settings footer/Edit label"
     )
     if ($plan.deletes -gt 0 -and $removals.Count -eq $plan.deletes -and !($removals | Where-Object {
         "$($_.kind) $($_.path)" -cnotin $obsolete
@@ -200,7 +206,7 @@ try {
         throw 'The content did not stabilize after apply.'
     }
 
-    foreach ($key in 'title-input-face', 'column-template-header', 'row-template-header') {
+    foreach ($key in 'title-input-face', 'csv-value-input-face', 'column-template-header', 'row-template-header') {
         $header = Invoke-ResoLoop @('inspect', ('$slot:' + $key), '--state', $state, '--depth', '1', '--members')
         Repair-TextInput $header
     }
