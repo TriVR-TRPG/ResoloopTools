@@ -5,6 +5,10 @@ in HasRowTotals: bool
 in HasColumnTotals: bool
 in CsvOpen: bool mutable
 in CsvPanel: Slot element
+in ViewportSize: float2
+in TextSize: float2
+in ScrollPosition: float2 mutable
+in ScrollValue: float mutable
 in ColumnCaption: Slot element
 in RowCaption: Slot element
 out TitlePlaceholder: string
@@ -13,6 +17,12 @@ out BodyLeft: float
 out BodyTop: float
 out BodyRight: float
 out BodyBottom: float
+out InputHeight: float
+out CanScroll: bool
+out SliderMin: float2
+out SliderMax: float2
+out HandleMin: float2
+out HandleMax: float2
 where {
     SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     ToolName = DynamicVariableObjectInput<string>(VariableName="FlexTable/ToolName").Value;
@@ -28,6 +38,24 @@ where {
     ShowRight = SettingsOn or HasRowTotals;
     ShowBottom = SettingsOn or HasColumnTotals;
     Open = SettingsOn and CsvOpen;
+    // Include the two pixels of padding above and below the editable text.
+    InputHeight = Unpack_Float2(V=ViewportSize).Y;
+    ContentHeight = Unpack_Float2(V=TextSize).Y+4.0;
+    CanScroll = InputHeight > 0.0 and ContentHeight > InputHeight+0.01;
+    // Inset the slider by half the thumb so its center follows the pointer at both ends.
+    ThumbHalf = if CanScroll then ValueMax<float>(9.0,InputHeight*InputHeight / ContentHeight*0.5) else 0.0;
+    SliderMin = pack(0.0,ThumbHalf);
+    SliderMax = pack(0.0,-ThumbHalf);
+    HandleMin = pack(-8.0,-ThumbHalf);
+    HandleMax = pack(8.0,ThumbHalf);
+    ScrollY = Unpack_Float2(V=ScrollPosition).Y;
+    // Clearing the field should not leave the next paste scrolled to the bottom.
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=CanScroll,
+        OnChanged=If(Condition=CanScroll == false,OnTrue=impulse { ScrollPosition <- pack(0.0,0.0); }));
+    FireOnValueChange<float>(OnlyForUser=HostUser(),Value=ScrollY,
+        OnChanged=If(Condition=ScrollY != ScrollValue,OnTrue=impulse { ScrollValue <- ScrollY; }));
+    FireOnValueChange<float>(OnlyForUser=HostUser(),Value=ScrollValue,
+        OnChanged=If(Condition=ScrollY != ScrollValue,OnTrue=impulse { ScrollPosition <- pack(0.0,ScrollValue); }));
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=ShowRight,
         OnChanged=SetSlotActiveSelf(ColumnCaption,ShowRight));
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=ShowBottom,

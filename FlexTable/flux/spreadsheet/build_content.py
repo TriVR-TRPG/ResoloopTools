@@ -220,8 +220,15 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
         editable_text(key, value, size, rect_fields(7, 2, -7, -2, (0, 0), (1, 1)), align)
     ])
     if multiline:
-        face["components"].append(comp(input_key + "-mask", "UIX.Mask", {"ShowMaskGraphic": True}))
-        face["children"][0]["components"][-1]["fields"]["VerticalAlign"] = "Top"
+        # Let the wrapped text determine the scroll range, while keeping empty space clickable.
+        text = face["children"][0]
+        text["components"][-1]["fields"].update(VerticalAlign="Top", VerticalAutoSize=False,
+                                                HorizontalAutoSize=False)
+        text["components"].extend(size_reader(key + "-label"))
+        layout_item(text, MinWidth=0, PreferredWidth=0)
+        face["components"].append(stack(input_key, vertical=True, PaddingLeft=7, PaddingRight=7,
+                                        PaddingTop=2, PaddingBottom=2))
+        layout_item(face, initial={"MinHeight": 0})
     if cell:
         hover_key = input_key + "-edit-hover"
         clear = [0, 0, 0, 0]
@@ -611,6 +618,43 @@ def table_body():
     layout["initialFields"] = {"PaddingLeft": 54, "PaddingTop": 42, "PaddingRight": 12, "PaddingBottom": 12}
     return anchored("body", "Table body", FILL, [layout], [data])
 
+def csv_input():
+    # The button must be inside ScrollRect so wheel events on the editor reach it.
+    content = input_tile("csv-value", "CSV text",
+                         {**rect_fields(0, 0, 0, 0, (0, 1), (1, 1)), "Pivot": [0.5, 1]},
+                         "", 18, "Left", multiline=True)
+    content["components"].extend([
+        stack("csv-value", vertical=True),
+        comp("csv-fit", "UIX.ContentSizeFitter", {"HorizontalFit": "Disabled", "VerticalFit": "PreferredSize"}),
+        comp("csv-scroll", "UIX.ScrollRect", {
+            "ViewportOverride": "$component:csv-viewport-rect", "VerticalAlign": "Top", "HorizontalAlign": "Left",
+        }, {"NormalizedPosition": [0, 0]}),
+    ])
+    viewport = anchored("csv-viewport", "Viewport", rect_fields(0, 0, -24, 0, (0, 0), (1, 1)), [
+        image("csv-viewport", CELL), comp("csv-mask", "UIX.Mask", {"ShowMaskGraphic": True}),
+        *size_reader("csv-viewport"),
+    ], [content])
+    # ScrollRect starts at the top (0). A vertical slider starts at the bottom.
+    # The slider drives both anchors and TableLayout supplies the offsets.
+    handle = anchored("csv-handle", "Handle", {}, [
+        image("csv-handle", BLUE, hit=True, driven=True),
+    ])
+    slider = anchored("csv-slider", "Vertical slider", FILL, [
+        image("csv-slider", PANEL, hit=True),
+        comp("csv-slider-control", "UIX.Slider<float>", {
+            "SlideDirection": "Vertical", "Min": 1, "Max": 0, "AnchorOffset": [0.5, 0],
+            "HandleAnchorMinDrive": "$member:csv-handle-rect.AnchorMin",
+            "HandleAnchorMaxDrive": "$member:csv-handle-rect.AnchorMax",
+            "ColorDrivers": [{
+                "ColorDrive": "$member:csv-handle-image.Tint", "TintColorMode": "Explicit",
+                "NormalColor": BLUE, "HighlightColor": TEAL, "PressColor": EDIT_OUTLINE, "DisabledColor": HEADER,
+            }],
+        }, {"Value": 0}),
+    ], [handle], dynamic=True)
+    bar = anchored("csv-scrollbar", "Scrollbar", rect_fields(-20, 0, 0, 0, (1, 0), (1, 1)),
+                   [image("csv-scrollbar", PANEL)], [slider])
+    return anchored("csv-input", "CSV input", FILL, children=[viewport, bar])
+
 def csv_panel():
     skip = tile("csv-header", "Ignore CSV header row", FILL, None, control=True, mutable=True)
     skip["components"].append(comp("csv-header-mark", "BooleanValueDriver<string>", {
@@ -633,7 +677,7 @@ def csv_panel():
         stack("csv-content", vertical=True, PaddingLeft=12, PaddingRight=12, PaddingTop=5, PaddingBottom=4, Spacing=5),
     ], [
         layout_item(header, PreferredHeight=34),
-        layout_item(input_tile("csv-value", "CSV text", FILL, "", 18, "Left", multiline=True), FlexibleHeight=1),
+        layout_item(csv_input(), FlexibleHeight=1),
         layout_item(label("csv-preview", "", INK, 16, FILL, "Left", True, "Preview"),
                     MinWidth=0, PreferredWidth=0, MinHeight=0, PreferredHeight=38),
         layout_item(actions, PreferredHeight=38),
@@ -861,11 +905,17 @@ def main():
     add_module(modules, "TableLayout", {
         **total_flags, "Logic": "$slot:logic", "CsvOpen": "$member:csv-open-state.Value",
         "CsvPanel": "$slot:csv",
+        "ViewportSize": "$member:csv-viewport-size.Value", "TextSize": "$member:csv-value-label-size.Value",
+        "ScrollPosition": "$member:csv-scroll.NormalizedPosition", "ScrollValue": "$member:csv-slider-control.Value",
         "ColumnCaption": "$slot:col-caption", "RowCaption": "$slot:row-caption",
     }, {
         "TitlePlaceholder": "$member:title-label-text.NullContent", "DisplayName": "$member:display-name.Value",
         "BodyLeft": "$member:body-layout.PaddingLeft", "BodyTop": "$member:body-layout.PaddingTop",
         "BodyRight": "$member:body-layout.PaddingRight", "BodyBottom": "$member:body-layout.PaddingBottom",
+        "InputHeight": "$member:csv-value-input-face-element.MinHeight",
+        "CanScroll": "$member:csv-slider-control.Enabled",
+        "SliderMin": "$member:csv-slider-rect.OffsetMin", "SliderMax": "$member:csv-slider-rect.OffsetMax",
+        "HandleMin": "$member:csv-handle-rect.OffsetMin", "HandleMax": "$member:csv-handle-rect.OffsetMax",
     })
     add_module(modules, "TableTotals", {
         **total_flags, "Columns": "$slot:columns", "Rows": "$slot:rows",

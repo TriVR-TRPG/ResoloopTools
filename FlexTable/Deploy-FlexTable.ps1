@@ -200,7 +200,7 @@ try {
         throw 'The content did not stabilize after apply.'
     }
 
-    foreach ($key in 'title-input-face', 'column-template-header', 'row-template-header') {
+    foreach ($key in 'title-input-face', 'csv-value-input-face', 'column-template-header', 'row-template-header') {
         $header = Invoke-ResoLoop @('inspect', ('$slot:' + $key), '--state', $state, '--depth', '1', '--members')
         Repair-TextInput $header
     }
