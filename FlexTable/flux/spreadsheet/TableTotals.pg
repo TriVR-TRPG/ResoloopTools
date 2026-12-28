@@ -1,4 +1,5 @@
-// Totals are derived from the native string fields, only on edit or structural events.
+// Share the conversion rules between presentation and totals. Only native
+// editing and explicit checkbox operations change Cell/Text.
 module TableTotals
 in Columns: Slot element
 in Rows: Slot element
@@ -6,33 +7,76 @@ in HasRowTotals: bool mutable
 in HasColumnTotals: bool mutable
 where {
     SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
+    EditOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Edit").Value;
     local Total: double;
     local Target: Slot;
     local ValueCell: Slot;
     local ColumnIndex: int;
     Zero = Cast_float_To_double(0.0);
     local Raw: string;
-    Parsed = Parse_Double(Str=Raw);
+    local Kind: string;
+    IsBool = Kind == "bool";
+    IsInt = Kind == "int";
+    IsFloat = Kind == "float";
+    Empty = StringLength(Raw) == 0;
+    Token = TrimString(Raw);
+    Boolean = Parse_Bool(Str=Token);
+    Checked = Token == "1" or (Boolean.IsParsed and Boolean.Value);
+    BoolValid = Empty or Boolean.IsParsed or Token == "0" or Token == "1";
+    Integer = Parse_Int(Str=Raw);
+    Real = Parse_Float(Str=Raw);
+    RealValid = Real.IsParsed and IsInfinity_Float(Real.Value) == false and IsNaN_Float(Real.Value) == false;
+    Valid = if IsBool then BoolValid else if IsInt then Integer.IsParsed else if IsFloat then RealValid else true;
+    Formatted = if IsInt then ToString_Int(Integer.Value) else ToString_Float(Real.Value);
+    // Sum the displayed decimal, avoiding single-precision noise in double totals.
+    Parsed = Parse_Double(Str=if IsFloat then Formatted else Raw);
     Number = if Parsed.IsParsed and IsNaN_Double(Parsed.Value) == false
         and IsInfinity_Double(Parsed.Value) == false then Parsed.Value else Zero;
     ShowTotal = ReadDynamicValueVariable<bool>(Target,"Table/Sum").Value;
-    ResultText = if IsInfinity_Double(Total) or IsNaN_Double(Total) then "範囲外" else ToString_Double(Total);
+    local HasFloat: bool;
+    ResultText = if IsInfinity_Double(Total) or IsNaN_Double(Total) then "範囲外"
+        else if HasFloat then ToString_Double(V=Total,Format="G15") else ToString_Double(Total);
     AddCell = impulse {
         Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Cell/Text").Value;
-        Total <- Total+Number;
+        HasFloat <- HasFloat or (IsFloat and RealValid);
+        Contribution = if Empty or Valid == false then Zero
+            else if IsBool then (if Checked then Cast_float_To_double(1.0) else Zero)
+            else if IsInt then Cast_int_To_double(Integer.Value) else Number;
+        Total <- Total+Contribution;
+    };
+
+    local Cell: Slot;
+    Column = GetChild(Columns,IndexOfChild(Cell));
+    Live = IsNull<Slot>(Cell) == false and GetParentSlot(GetParentSlot(GetParentSlot(Cell))) == Rows;
+    CellType = ReadDynamicObjectVariable<string>(Column,"Table/ColumnType").Value;
+    Editing = ReadDynamicValueVariable<bool>(Cell,"Cell/Editing").Value;
+    Box = FindChildByName(Cell,"Checkbox",false,false,1);
+    Present = impulse {
+        Kind <- CellType;
+        Raw <- ReadDynamicObjectVariable<string>(Cell,"Cell/Text").Value;
+        ShowBox = IsBool and BoolValid and Editing == false;
+        ShowNumber = (IsInt or IsFloat) and Valid and Empty == false and Editing == false;
+        WriteDynamicValueVariable<bool>(Cell,"Cell/RawVisible",ShowBox == false and ShowNumber == false);
+        WriteDynamicObjectVariable<string>(Cell,"Cell/Formatted",if ShowNumber then Formatted else NullString());
+        WriteDynamicValueVariable<bool>(Cell,"Cell/Invalid",Editing == false and Empty == false and Valid == false);
+        SetSlotActiveSelf(Box,ShowBox);
+        WriteDynamicValueVariable<bool>(Cell,"Cell/Checked",ShowBox and Checked);
     };
 
     // Cells mirror the column order, including after inserts, moves and order rebases.
     Recalculate = impulse {
         Total <- Zero;
+        HasFloat <- false;
         If(Condition=GetParentSlot(Target) == Rows,OnTrue=impulse {
             Cells = FindChildByName(Target,"Cells",false,false,1);
             switch For(Count=ChildrenCount(Cells))
             | LoopIteration CellIndex |> impulse {
                 ValueCell <- GetChild(Cells,CellIndex.Iteration);
+                Kind <- ReadDynamicObjectVariable<string>(GetChild(Columns,CellIndex.Iteration),"Table/ColumnType").Value;
                 AddCell;
             };
         },OnFalse=impulse {
+            Kind <- ReadDynamicObjectVariable<string>(Target,"Table/ColumnType").Value;
             switch For(Count=ChildrenCount(Rows))
             | LoopIteration RowIndex |> impulse {
                 Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
@@ -97,7 +141,6 @@ where {
     store LastRowTime: double;
     store LastColumnTime: double;
     Now = WorldTimeDouble();
-    local Cell: Slot;
     RefreshCell = impulse {
         Row = GetParentSlot(GetParentSlot(Cell));
         If(Condition=IsNull<Slot>(Cell) == false and GetParentSlot(Row) == Rows,OnTrue=impulse {
@@ -118,6 +161,61 @@ where {
                     LastColumnTime <- Now;
                 });
             });
+        });
+    };
+
+    // The button changes its target field in the same press. Wait for the
+    // native Checkbox and DynamicField before reading it, regardless of event order.
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CheckCell")
+    | OnTriggered Click |> impulse {
+        Cell <- Click.Value;
+        If(Condition=EditOn and Live and CellType == "bool" and GetSlotActiveSelf(Box),OnTrue=impulse {
+            StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=impulse {
+                If(Condition=Live and CellType == "bool",OnTrue=impulse {
+                    State = ReadDynamicValueVariable<bool>(Cell,"Cell/Checked").Value;
+                    WriteDynamicObjectVariable<string>(Cell,"Cell/Text",if State then "true" else "false");
+                    If(Condition=HasRowTotals or HasColumnTotals,OnTrue=DelayUpdates(Updates=2,Next=RefreshCell));
+                });
+            }));
+        });
+    };
+
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellFocus")
+    | OnTriggered Focus |> impulse {
+        Cell <- Focus.Value;
+        If(Condition=Live and CellType != "string",OnTrue=Present);
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellFinish")
+    | OnTriggered Finish |> impulse {
+        Cell <- Finish.Value;
+        If(Condition=Live and CellType != "string",OnTrue=impulse {
+            StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=If(Condition=Live,OnTrue=Present)));
+        });
+    };
+
+    // A type change affects this column and any enabled row totals.
+    local ChangedColumn: Slot;
+    PresentColumn = impulse {
+        ColumnIndex <- IndexOfChild(ChangedColumn);
+        switch For(Count=ChildrenCount(Rows))
+        | LoopIteration Index |> impulse {
+            Target <- GetChild(Rows,Index.Iteration);
+            Cells = FindChildByName(Target,"Cells",false,false,1);
+            Cell <- GetChild(Cells,ColumnIndex);
+            Present;
+            If(Condition=HasRowTotals and ShowTotal,OnTrue=Recalculate);
+        };
+        Target <- ChangedColumn;
+        If(Condition=ShowTotal,OnTrue=Recalculate);
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/NextType")
+    | OnTriggered Select |> impulse {
+        ChangedColumn <- Select.Value;
+        If(Condition=SettingsOn and GetParentSlot(ChangedColumn) == Columns,OnTrue=impulse {
+            Kind <- ReadDynamicObjectVariable<string>(ChangedColumn,"Table/ColumnType").Value;
+            NextKind = if Kind == "string" then "bool" else if IsBool then "int" else if IsInt then "float" else "string";
+            WriteDynamicObjectVariable<string>(ChangedColumn,"Table/ColumnType",NextKind);
+            PresentColumn;
         });
     };
 

@@ -1,6 +1,6 @@
 # FlexTable for Resonite
 
-Resonite内で使う表計算アイテムの開発用ソースです。セルの編集と値の持ち出し、行・列の追加・削除・並べ替え・リサイズ、合計、CSVの取り込みに対応しています。
+Resonite内で使う表計算アイテムの開発用ソースです。列ごとの型指定、セルの編集と値の持ち出し、行・列の追加・削除・並べ替え・リサイズ、合計、CSVの取り込みに対応しています。
 
 操作方法と挙動は [SPEC.md](SPEC.md)、配布用の表の生成方針は[共通ルール](../AGENTS.md#配布とレビュー)を参照してください。以下の既存アイテムへの反映手順は開発用です。
 
@@ -63,7 +63,7 @@ $config = @{
 | `HandleInput.pg` | 行と列のテンプレートに配置し、ドラッグ中のCanvas内座標を表に渡す |
 | `TablePointer.pg` | 表全体で共有するドラッグ、リサイズ、ガイドの処理 |
 | `TableCsv.pg` | CSVの検証と作業用セルへの書き込み |
-| `TableTotals.pg` と `CellInput.pg` | 合計と、セル編集後に再計算を起こす入力イベント |
+| `TableTotals.pg` と `CellInput.pg` | 列の型、セルの表示とチェック操作、入力イベント、合計の再計算 |
 | `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |
 
 背面の `Logo` と上部バーの `Grab`、`Setting`、`Edit` にはワールドに置かれた画像のResDB URLを使います。`build_content.py` の `LOGO_URL` にロゴの参照先を、`TOOLBAR_ICONS` に各アイコンの参照先をまとめています。

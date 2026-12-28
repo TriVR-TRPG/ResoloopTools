@@ -7256,6 +7256,188 @@
                       "children": []
                     }
                   ]
+                },
+                {
+                  "slot": {
+                    "key": "column-template-type",
+                    "name": "Column type",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-type-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          1
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          17,
+                          48
+                        ],
+                        "OffsetMax": [
+                          -17,
+                          78
+                        ]
+                      }
+                    },
+                    {
+                      "key": "column-template-type-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true,
+                        "Sprite": "$component:control-round",
+                        "PreserveAspect": false,
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0.09,
+                          0.25,
+                          0.23,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "key": "column-template-type-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:column-template-type-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0.09,
+                              0.25,
+                              0.23,
+                              1
+                            ],
+                            "HighlightColor": [
+                              0.16,
+                              0.3,
+                              0.31,
+                              1
+                            ],
+                            "PressColor": [
+                              0.16,
+                              0.39,
+                              0.35,
+                              1
+                            ],
+                            "DisabledColor": [
+                              0.09,
+                              0.25,
+                              0.23,
+                              1
+                            ]
+                          }
+                        ],
+                        "ClearFocusOnPress": true,
+                        "SendSlotEvents": true
+                      }
+                    },
+                    {
+                      "key": "column-template-type-press",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "Target": "$slot:logic",
+                        "PressedData": {
+                          "Tag": "Table/NextType",
+                          "Reference": "$slot:column-template"
+                        }
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "column-template-type-label",
+                        "name": "Text",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "column-template-type-label-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "column-template-type-label-text",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Size": 16,
+                            "Color": [
+                              0.6,
+                              0.94,
+                              0.83,
+                              1
+                            ],
+                            "HorizontalAlign": "Center",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "ParseRichText": false
+                          },
+                          "initialFields": {
+                            "Content": "string"
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
                 }
               ]
             },
@@ -7281,6 +7463,27 @@
                       "initialFields": {
                         "Value": false
                       }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "column-template-binding-columntype-slot",
+                    "name": "ColumnType"
+                  },
+                  "components": [
+                    {
+                      "key": "column-template-binding-columntype",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Table/ColumnType",
+                        "TargetField": "$member:column-template-type-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     }
                   ],
                   "children": []
@@ -9246,6 +9449,25 @@
               ]
             },
             {
+              "key": "cell-warning",
+              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+              "fields": {
+                "TargetField": "$member:cell-template-label-text.Color",
+                "TrueValue": [
+                  1,
+                  0.62,
+                  0.65,
+                  1
+                ],
+                "FalseValue": [
+                  0.91,
+                  0.96,
+                  0.96,
+                  1
+                ]
+              }
+            },
+            {
               "key": "cell-template-layout",
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
               "fields": {
@@ -9795,6 +10017,269 @@
             },
             {
               "slot": {
+                "key": "cell-formatted",
+                "name": "Formatted",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "cell-formatted-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      8,
+                      3
+                    ],
+                    "OffsetMax": [
+                      -8,
+                      -3
+                    ]
+                  }
+                },
+                {
+                  "key": "cell-formatted-text",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 20,
+                    "Color": [
+                      0.91,
+                      0.96,
+                      0.96,
+                      1
+                    ],
+                    "HorizontalAlign": "Center",
+                    "VerticalAlign": "Middle",
+                    "InteractionTarget": false,
+                    "ParseRichText": false,
+                    "HorizontalAutoSize": true,
+                    "AutoSizeMin": 0,
+                    "AutoSizeMax": 20
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "cell-check",
+                "name": "Checkbox",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "cell-check-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0.5,
+                      0.5
+                    ],
+                    "AnchorMax": [
+                      0.5,
+                      0.5
+                    ],
+                    "OffsetMin": [
+                      -17,
+                      -17
+                    ],
+                    "OffsetMax": [
+                      17,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "key": "cell-check-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "InteractionTarget": true,
+                    "Sprite": "$component:control-round",
+                    "PreserveAspect": false,
+                    "NineSliceSizing": "FixedSize"
+                  },
+                  "initialFields": {
+                    "Tint": [
+                      0.151,
+                      0.194,
+                      0.217,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "cell-check-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:cell-check-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0.151,
+                          0.194,
+                          0.217,
+                          1
+                        ],
+                        "HighlightColor": [
+                          0.16,
+                          0.3,
+                          0.31,
+                          1
+                        ],
+                        "PressColor": [
+                          0.16,
+                          0.39,
+                          0.35,
+                          1
+                        ],
+                        "DisabledColor": [
+                          0.151,
+                          0.194,
+                          0.217,
+                          1
+                        ]
+                      }
+                    ],
+                    "ClearFocusOnPress": true,
+                    "SendSlotEvents": true
+                  }
+                },
+                {
+                  "key": "cell-check-value",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "cell-check-checkbox",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+                  "fields": {
+                    "TargetState": "$member:cell-check-value.Value",
+                    "CheckVisual": "$member:cell-tick-image.Enabled"
+                  }
+                },
+                {
+                  "key": "cell-check-press",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Target": "$slot:logic",
+                    "PressedData": {
+                      "Tag": "Table/CheckCell",
+                      "Reference": "$slot:cell-template"
+                    }
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "cell-tick",
+                    "name": "Check",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "cell-tick-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          6,
+                          6
+                        ],
+                        "OffsetMax": [
+                          -6,
+                          -6
+                        ]
+                      }
+                    },
+                    {
+                      "key": "cell-tick-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": false,
+                        "Tint": [
+                          0.6,
+                          0.94,
+                          0.83,
+                          1
+                        ],
+                        "Sprite": "$component:control-round",
+                        "PreserveAspect": false,
+                        "NineSliceSizing": "FixedSize"
+                      },
+                      "initialFields": {
+                        "Enabled": false
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
                 "key": "cell-template-dv",
                 "name": "DV"
               },
@@ -9812,6 +10297,109 @@
                       "fields": {
                         "VariableName": "Cell/Text",
                         "TargetField": "$member:cell-template-label-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-editing-slot",
+                    "name": "Editing"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-editing",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+                      "fields": {
+                        "VariableName": "Cell/Editing"
+                      },
+                      "initialFields": {
+                        "Value": false
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-binding-rawvisible-slot",
+                    "name": "RawVisible"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-binding-rawvisible",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "fields": {
+                        "VariableName": "Cell/RawVisible",
+                        "TargetField": "$member:cell-template-label-text.Enabled",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-binding-formatted-slot",
+                    "name": "Formatted"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-binding-formatted",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
+                      "fields": {
+                        "VariableName": "Cell/Formatted",
+                        "TargetField": "$member:cell-formatted-text.Content",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-binding-checked-slot",
+                    "name": "Checked"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-binding-checked",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "fields": {
+                        "VariableName": "Cell/Checked",
+                        "TargetField": "$member:cell-check-value.Value",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-binding-invalid-slot",
+                    "name": "Invalid"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-binding-invalid",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "fields": {
+                        "VariableName": "Cell/Invalid",
+                        "TargetField": "$member:cell-warning.State",
                         "OverrideOnLink": false
                       },
                       "identityFields": [

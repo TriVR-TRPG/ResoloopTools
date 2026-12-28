@@ -426,7 +426,19 @@ def axis_template(axis):
     if col:
         move = drag_handle(key, FILL, "⋮", 20)
         heading["children"].insert(0, layout_item(move, PreferredWidth=18))
+        # Use the space between adjacent insert buttons, even at minimum width.
+        selector = tile(key + "-type", "Column type",
+                        rect_fields(17, 48, -17, 78, (0, 1), (1, 1)),
+                        "string", GREEN, TEAL, 16, control=True, mutable=True, sprite="control-round")
+        selector["components"][-1]["fields"]["SendSlotEvents"] = True
+        selector["components"].append(comp(key + "-type-press",
+            "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
+                "Target": "$slot:logic",
+                "PressedData": {"Tag": "Table/NextType", "Reference": "$slot:" + key},
+            }))
+        setup["children"].append(selector)
         components += [
+            dynamic_field(key, "string", "ColumnType", key + "-type-label-text.Content"),
             variable(key, "Size", "float", COLUMN_WIDTH),
             layout_element(key + "-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
             comp(key + "-width-drive", "ValueCopy<float>", {
@@ -750,7 +762,39 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
 ], dynamic=False)
 CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
+def cell_presentation(cell):
+    # Keep the same TextEditor and raw string for editing, Grab and Paste.
+    # The centered checkbox leaves room at the sides for native text interaction.
+    formatted = label("cell-formatted", None, size=20, mutable=True, name="Formatted",
+                      shape=rect_fields(8, 3, -8, -3, (0, 0), (1, 1)))
+    formatted["components"][-1]["fields"].update(HorizontalAutoSize=True, AutoSizeMin=0, AutoSizeMax=20)
+    box = anchored("cell-check", "Checkbox", rect_fields(-17, -17, 17, 17, (.5, .5), (.5, .5)), [
+        image("cell-check", HEADER, True, driven=True, sprite="control-round"),
+        button("cell-check", "cell-check", HEADER),
+        comp("cell-check-value", "ValueField<bool>", initial={"Value": False}),
+    ], [anchored("cell-tick", "Check", rect_fields(6, 6, -6, -6, (0, 0), (1, 1)), [
+        image("cell-tick", TEAL, initial_enabled=False, sprite="control-round"),
+    ])])
+    attach_checkbox(box, "cell-check-value.Value", "cell-tick-image.Enabled")
+    box["components"].append(comp("cell-check-press",
+        "ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>", {
+            "Target": "$slot:logic",
+            "PressedData": {"Tag": "Table/CheckCell", "Reference": "$slot:cell-template"},
+        }))
+    cell["children"].extend([formatted, box])
+    cell["components"].extend([
+        comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/Editing"}, {"Value": False}),
+        dynamic_field("cell", "bool", "RawVisible", "cell-template-label-text.Enabled", space="Cell"),
+        dynamic_field("cell", "string", "Formatted", "cell-formatted-text.Content", space="Cell"),
+        dynamic_field("cell", "bool", "Checked", "cell-check-value.Value", space="Cell"),
+        dynamic_field("cell", "bool", "Invalid", "cell-warning.State", space="Cell"),
+        comp("cell-warning", "BooleanValueDriver<colorX>", {
+            "TargetField": "$member:cell-template-label-text.Color", "TrueValue": RED, "FalseValue": INK,
+        }),
+    ])
+
 CELL_TEMPLATE = input_tile("cell-template", "Cell", FILL, None, edit_gate=True, cell=True)
+cell_presentation(CELL_TEMPLATE)
 CELL_TEMPLATE["components"] += [
     layout_element("cell-template-layout", MinWidth=MIN_COLUMN_WIDTH, initial={"PreferredWidth": COLUMN_WIDTH}),
     comp("cell-template-width", "ValueCopy<float>", {
