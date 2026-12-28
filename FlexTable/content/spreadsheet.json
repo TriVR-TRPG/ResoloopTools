@@ -10327,6 +10327,43 @@
                 },
                 {
                   "slot": {
+                    "key": "cell-binding-textpress-slot",
+                    "name": "TextPress"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-binding-textpress",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
+                      "fields": {
+                        "VariableName": "Cell/TextPress",
+                        "TargetField": "$member:cell-template-input-face-button.SendSlotEvents",
+                        "OverrideOnLink": false
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "cell-bool-source-slot",
+                    "name": "BoolSource"
+                  },
+                  "components": [
+                    {
+                      "key": "cell-bool-source",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+                      "fields": {
+                        "VariableName": "Cell/BoolSource"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
                     "key": "cell-binding-rawvisible-slot",
                     "name": "RawVisible"
                   },

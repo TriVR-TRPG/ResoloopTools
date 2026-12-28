@@ -121,7 +121,10 @@ where {
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
             // New rows start empty. Only a bool column needs a non-text presentation.
             If(Condition=CsvStaging == false and ReadDynamicObjectVariable<string>(CellColumn,"Table/ColumnType").Value == "bool",
-                OnTrue=SetSlotActiveSelf(FindChildByName(ConfiguredCell,"Checkbox",false,false,1),true));
+                OnTrue=impulse {
+                    WriteDynamicValueVariable<bool>(ConfiguredCell,"Cell/TextPress",false);
+                    SetSlotActiveSelf(FindChildByName(ConfiguredCell,"Checkbox",false,false,1),true);
+                });
             // Bind once. ValueCopy follows this column's Size field through moves and resizes.
             Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/SizeField").Value;
             Failed = impulse { StageFailed <- true; };
@@ -305,6 +308,7 @@ where {
             switch For(Count=3)
             | LoopIteration Row |> impulse { Boundary <- Row.Iteration; CreateAxisItem; };
         });
+        DynamicImpulseTrigger("Table/RestoreBools",Logic,true);
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Rows);
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Columns);
     });

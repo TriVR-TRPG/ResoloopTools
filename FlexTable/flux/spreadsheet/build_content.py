@@ -764,7 +764,8 @@ CANVAS["components"].pop(0)  # Canvas creates its own root RectTransform.
 CANVAS["slot"]["scale"] = [0.001] * 3
 def cell_presentation(cell):
     # Keep the same TextEditor and raw string for editing, Grab and Paste.
-    # The centered checkbox leaves room at the sides for native text interaction.
+    # Gate presses independently of TextField.Enabled so a bool cell can
+    # still accept native drops without focusing the keyboard.
     formatted = label("cell-formatted", None, size=20, mutable=True, name="Formatted",
                       shape=rect_fields(8, 3, -8, -3, (0, 0), (1, 1)))
     formatted["components"][-1]["fields"].update(HorizontalAutoSize=True, AutoSizeMin=0, AutoSizeMax=20)
@@ -784,6 +785,8 @@ def cell_presentation(cell):
     cell["children"].extend([formatted, box])
     cell["components"].extend([
         comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/Editing"}, {"Value": False}),
+        dynamic_field("cell", "bool", "TextPress", "cell-template-input-face-button.SendSlotEvents", space="Cell"),
+        comp("cell-bool-source", "DynamicValueVariable<string>", {"VariableName": "Cell/BoolSource"}),
         dynamic_field("cell", "bool", "RawVisible", "cell-template-label-text.Enabled", space="Cell"),
         dynamic_field("cell", "string", "Formatted", "cell-formatted-text.Content", space="Cell"),
         dynamic_field("cell", "bool", "Checked", "cell-check-value.Value", space="Cell"),

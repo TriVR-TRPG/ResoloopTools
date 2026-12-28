@@ -1,5 +1,5 @@
-// Share the conversion rules between presentation and totals. Only native
-// editing and explicit checkbox operations change Cell/Text.
+// Share conversion rules between presentation and totals. Bool cells expose
+// canonical text to Grab, retaining the original spelling until an edit.
 module TableTotals
 in Columns: Slot element
 in Rows: Slot element
@@ -22,6 +22,7 @@ where {
     Token = TrimString(Raw);
     Boolean = Parse_Bool(Str=Token);
     Checked = Token == "1" or (Boolean.IsParsed and Boolean.Value);
+    BoolText = if Checked then "True" else "False";
     BoolValid = Empty or Boolean.IsParsed or Token == "0" or Token == "1";
     Integer = Parse_Int(Str=Raw);
     Real = Parse_Float(Str=Raw);
@@ -51,16 +52,41 @@ where {
     CellType = ReadDynamicObjectVariable<string>(Column,"Table/ColumnType").Value;
     Editing = ReadDynamicValueVariable<bool>(Cell,"Cell/Editing").Value;
     Box = FindChildByName(Cell,"Checkbox",false,false,1);
-    Present = impulse {
+    ReadCell = impulse {
         Kind <- CellType;
         Raw <- ReadDynamicObjectVariable<string>(Cell,"Cell/Text").Value;
+    };
+    Present = impulse {
         ShowBox = IsBool and BoolValid and Editing == false;
-        ShowNumber = (IsInt or IsFloat) and Valid and Empty == false and Editing == false;
-        WriteDynamicValueVariable<bool>(Cell,"Cell/RawVisible",ShowBox == false and ShowNumber == false);
+        ShowNumber = (IsInt or IsFloat) and Empty == false and Valid and Editing == false;
+        // Never display the parser's default value after a failed conversion.
+        // Clear any previous formatted value and show the original text field.
         WriteDynamicObjectVariable<string>(Cell,"Cell/Formatted",if ShowNumber then Formatted else NullString());
+        WriteDynamicValueVariable<bool>(Cell,"Cell/RawVisible",ShowBox == false and ShowNumber == false);
         WriteDynamicValueVariable<bool>(Cell,"Cell/Invalid",Editing == false and Empty == false and Valid == false);
         SetSlotActiveSelf(Box,ShowBox);
         WriteDynamicValueVariable<bool>(Cell,"Cell/Checked",ShowBox and Checked);
+    };
+    ClearSource = WriteDynamicObjectVariable<string>(Cell,"Cell/BoolSource",NullString());
+    ApplyType = impulse {
+        ReadCell;
+        WriteDynamicValueVariable<bool>(Cell,"Cell/TextPress",IsBool == false);
+        If(Condition=IsBool,OnTrue=impulse {
+            // Save aliases on conversion only. An already normalized value
+            // can still have an original spelling from before save/duplicate.
+            If(Condition=BoolValid and Empty == false and Raw != BoolText,OnTrue=impulse {
+                WriteDynamicObjectVariable<string>(Cell,"Cell/BoolSource",Raw,
+                    OnSuccess=WriteDynamicObjectVariable<string>(Cell,"Cell/Text",BoolText));
+            });
+        },OnFalse=impulse {
+            Source = ReadDynamicObjectVariable<string>(Cell,"Cell/BoolSource").Value;
+            If(Condition=StringLength(Source) > 0,OnTrue=impulse {
+                Raw <- Source;
+                WriteDynamicObjectVariable<string>(Cell,"Cell/Text",Raw);
+                ClearSource;
+            });
+        });
+        Present;
     };
 
     // Cells mirror the column order, including after inserts, moves and order rebases.
@@ -173,7 +199,8 @@ where {
             StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=impulse {
                 If(Condition=Live and CellType == "bool",OnTrue=impulse {
                     State = ReadDynamicValueVariable<bool>(Cell,"Cell/Checked").Value;
-                    WriteDynamicObjectVariable<string>(Cell,"Cell/Text",if State then "true" else "false");
+                    ClearSource;
+                    WriteDynamicObjectVariable<string>(Cell,"Cell/Text",if State then "True" else "False");
                     If(Condition=HasRowTotals or HasColumnTotals,OnTrue=DelayUpdates(Updates=2,Next=RefreshCell));
                 });
             }));
@@ -183,18 +210,22 @@ where {
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellFocus")
     | OnTriggered Focus |> impulse {
         Cell <- Focus.Value;
-        If(Condition=Live and CellType != "string",OnTrue=Present);
+        If(Condition=Live and CellType != "string",OnTrue=impulse { ReadCell; Present; });
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellFinish")
     | OnTriggered Finish |> impulse {
         Cell <- Finish.Value;
         If(Condition=Live and CellType != "string",OnTrue=impulse {
-            StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=If(Condition=Live,OnTrue=Present)));
+            StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=If(Condition=Live,OnTrue=impulse {
+                ReadCell;
+                Present;
+            })));
         });
     };
 
     // A type change affects this column and any enabled row totals.
     local ChangedColumn: Slot;
+    local Restoring: bool;
     PresentColumn = impulse {
         ColumnIndex <- IndexOfChild(ChangedColumn);
         switch For(Count=ChildrenCount(Rows))
@@ -202,12 +233,22 @@ where {
             Target <- GetChild(Rows,Index.Iteration);
             Cells = FindChildByName(Target,"Cells",false,false,1);
             Cell <- GetChild(Cells,ColumnIndex);
-            Present;
-            If(Condition=HasRowTotals and ShowTotal,OnTrue=Recalculate);
+            ApplyType;
+            If(Condition=Restoring == false and HasRowTotals and ShowTotal,OnTrue=Recalculate);
         };
         Target <- ChangedColumn;
-        If(Condition=ShowTotal,OnTrue=Recalculate);
+        If(Condition=Restoring == false and ShowTotal,OnTrue=Recalculate);
     };
+    // Table recalculates both axes after restoring saved columns.
+    DynamicImpulseReceiver(Tag="Table/RestoreBools",OnTriggered=impulse {
+        Restoring <- true;
+        switch For(Count=ChildrenCount(Columns))
+        | LoopIteration Index |> impulse {
+            ChangedColumn <- GetChild(Columns,Index.Iteration);
+            If(Condition=ReadDynamicObjectVariable<string>(ChangedColumn,"Table/ColumnType").Value == "bool",
+                OnTrue=PresentColumn);
+        };
+    });
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/NextType")
     | OnTriggered Select |> impulse {
         ChangedColumn <- Select.Value;
@@ -220,10 +261,26 @@ where {
     };
 
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/CellChanged")
-    | OnTriggered Changed |> If(Condition=HasRowTotals or HasColumnTotals,OnTrue=impulse {
+    | OnTriggered Changed |> impulse {
         Cell <- Changed.Value;
-        StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=RefreshCell));
-    });
+        // A drop can change Text.Content without an editing session. Refresh
+        // even when no totals are enabled, after DynamicField has caught up.
+        If(Condition=HasRowTotals or HasColumnTotals or (CellType != "string" and Editing == false),
+            OnTrue=impulse {
+                StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=If(Condition=Live,OnTrue=impulse {
+                    If(Condition=CellType != "string" and Editing == false,OnTrue=impulse {
+                        ReadCell;
+                        If(Condition=IsBool,OnTrue=impulse {
+                            ClearSource;
+                            If(Condition=BoolValid and Empty == false,
+                                OnTrue=WriteDynamicObjectVariable<string>(Cell,"Cell/Text",BoolText));
+                        });
+                        Present;
+                    });
+                    If(Condition=HasRowTotals or HasColumnTotals,OnTrue=RefreshCell);
+                })));
+            });
+    };
 
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/Recalculate")
     | OnTriggered Request |> impulse {
