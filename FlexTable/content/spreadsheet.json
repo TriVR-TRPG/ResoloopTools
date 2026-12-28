@@ -4629,9 +4629,7 @@
                                     "AnchorMax": [
                                       1,
                                       1
-                                    ]
-                                  },
-                                  "initialFields": {
+                                    ],
                                     "OffsetMin": [
                                       0,
                                       0
@@ -4659,6 +4657,7 @@
                                   "key": "csv-slider-control",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Slider<float>",
                                   "fields": {
+                                    "Enabled": true,
                                     "SlideDirection": "Vertical",
                                     "Min": 1,
                                     "Max": 0,
@@ -4688,12 +4687,6 @@
                                           0.31,
                                           0.8,
                                           0.57,
-                                          1
-                                        ],
-                                        "DisabledColor": [
-                                          0.66,
-                                          0.77,
-                                          0.78,
                                           1
                                         ]
                                       }

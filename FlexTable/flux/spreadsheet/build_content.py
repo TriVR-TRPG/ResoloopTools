@@ -643,15 +643,15 @@ def csv_input():
     slider = anchored("csv-slider", "Vertical slider", FILL, [
         image("csv-slider", PANEL, hit=True),
         comp("csv-slider-control", "UIX.Slider<float>", {
-            "SlideDirection": "Vertical", "Min": 1, "Max": 0, "AnchorOffset": [0.5, 0],
+            "Enabled": True, "SlideDirection": "Vertical", "Min": 1, "Max": 0, "AnchorOffset": [0.5, 0],
             "HandleAnchorMinDrive": "$member:csv-handle-rect.AnchorMin",
             "HandleAnchorMaxDrive": "$member:csv-handle-rect.AnchorMax",
             "ColorDrivers": [{
                 "ColorDrive": "$member:csv-handle-image.Tint", "TintColorMode": "Explicit",
-                "NormalColor": BLUE, "HighlightColor": TEAL, "PressColor": EDIT_OUTLINE, "DisabledColor": MUTED,
+                "NormalColor": BLUE, "HighlightColor": TEAL, "PressColor": EDIT_OUTLINE,
             }],
         }, {"Value": 0}),
-    ], [handle], dynamic=True)
+    ], [handle])
     bar = anchored("csv-scrollbar", "Scrollbar", rect_fields(-20, 0, 0, 0, (1, 0), (1, 1)),
                    [image("csv-scrollbar", PANEL)], [slider])
     return anchored("csv-input", "CSV input", FILL, children=[viewport, bar])
@@ -914,8 +914,6 @@ def main():
         "BodyLeft": "$member:body-layout.PaddingLeft", "BodyTop": "$member:body-layout.PaddingTop",
         "BodyRight": "$member:body-layout.PaddingRight", "BodyBottom": "$member:body-layout.PaddingBottom",
         "InputHeight": "$member:csv-value-input-face-element.MinHeight",
-        "CanScroll": "$member:csv-slider-control.Enabled",
-        "SliderMin": "$member:csv-slider-rect.OffsetMin", "SliderMax": "$member:csv-slider-rect.OffsetMax",
         "HandleMin": "$member:csv-handle-rect.OffsetMin", "HandleMax": "$member:csv-handle-rect.OffsetMax",
     })
     add_module(modules, "TableTotals", {
