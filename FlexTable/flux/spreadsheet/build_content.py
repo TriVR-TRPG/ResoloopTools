@@ -766,9 +766,6 @@ def cell_presentation(cell):
     # Keep the same TextEditor and raw string for editing, Grab and Paste.
     # Gate presses independently of TextField.Enabled so a bool cell can
     # still accept native drops without focusing the keyboard.
-    formatted = label("cell-formatted", None, size=20, mutable=True, name="Formatted",
-                      shape=rect_fields(8, 3, -8, -3, (0, 0), (1, 1)))
-    formatted["components"][-1]["fields"].update(HorizontalAutoSize=True, AutoSizeMin=0, AutoSizeMax=20)
     box = anchored("cell-check", "Checkbox", rect_fields(-17, -17, 17, 17, (.5, .5), (.5, .5)), [
         image("cell-check", HEADER, True, driven=True, sprite="control-round"),
         button("cell-check", "cell-check", HEADER),
@@ -782,14 +779,13 @@ def cell_presentation(cell):
             "Target": "$slot:logic",
             "PressedData": {"Tag": "Table/CheckCell", "Reference": "$slot:cell-template"},
         }))
-    cell["children"].extend([formatted, box])
+    cell["children"].append(box)
     cell["components"].extend([
         comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/Editing"}, {"Value": False}),
         dynamic_field("cell", "bool", "TextPress", "cell-template-input-face-button.SendSlotEvents", space="Cell"),
         comp("cell-bool-source", "DynamicValueVariable<string>", {"VariableName": "Cell/BoolSource"}),
         comp("cell-accepted", "DynamicValueVariable<string>", {"VariableName": "Cell/Accepted"}),
         dynamic_field("cell", "bool", "RawVisible", "cell-template-label-text.Enabled", space="Cell"),
-        dynamic_field("cell", "string", "Formatted", "cell-formatted-text.Content", space="Cell"),
         dynamic_field("cell", "bool", "Checked", "cell-check-value.Value", space="Cell"),
         dynamic_field("cell", "bool", "Invalid", "cell-warning.State", space="Cell"),
         comp("cell-warning", "BooleanValueDriver<colorX>", {

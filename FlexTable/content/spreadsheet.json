@@ -10017,73 +10017,6 @@
             },
             {
               "slot": {
-                "key": "cell-formatted",
-                "name": "Formatted",
-                "position": [
-                  0,
-                  0,
-                  0
-                ],
-                "rotation": [
-                  0,
-                  0,
-                  0,
-                  1
-                ],
-                "scale": [
-                  1,
-                  1,
-                  1
-                ]
-              },
-              "components": [
-                {
-                  "key": "cell-formatted-rect",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                  "fields": {
-                    "AnchorMin": [
-                      0,
-                      0
-                    ],
-                    "AnchorMax": [
-                      1,
-                      1
-                    ],
-                    "OffsetMin": [
-                      8,
-                      3
-                    ],
-                    "OffsetMax": [
-                      -8,
-                      -3
-                    ]
-                  }
-                },
-                {
-                  "key": "cell-formatted-text",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                  "fields": {
-                    "Size": 20,
-                    "Color": [
-                      0.91,
-                      0.96,
-                      0.96,
-                      1
-                    ],
-                    "HorizontalAlign": "Center",
-                    "VerticalAlign": "Middle",
-                    "InteractionTarget": false,
-                    "ParseRichText": false,
-                    "HorizontalAutoSize": true,
-                    "AutoSizeMin": 0,
-                    "AutoSizeMax": 20
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "cell-check",
                 "name": "Checkbox",
                 "position": [
@@ -10390,27 +10323,6 @@
                       "fields": {
                         "VariableName": "Cell/RawVisible",
                         "TargetField": "$member:cell-template-label-text.Enabled",
-                        "OverrideOnLink": false
-                      },
-                      "identityFields": [
-                        "VariableName"
-                      ]
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "cell-binding-formatted-slot",
-                    "name": "Formatted"
-                  },
-                  "components": [
-                    {
-                      "key": "cell-binding-formatted",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
-                      "fields": {
-                        "VariableName": "Cell/Formatted",
-                        "TargetField": "$member:cell-formatted-text.Content",
                         "OverrideOnLink": false
                       },
                       "identityFields": [
