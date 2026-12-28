@@ -31,7 +31,7 @@ UI定義と画像を再生成し、7つのProtoFluxモジュールを `build/` �
 $config = @{
     Port = 12345
     ResonitePath = 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
-    Version = '2.4-dev'
+    Version = '2.5-dev'
 }
 
 # 接続、定義、既存ワールドとの差分を確認
@@ -43,7 +43,7 @@ $config = @{
 
 スクリプトはUI定義を再生成し、入力と表の処理を設定します。初回は3列×3行で、タイトルの初期値は `null` です。`-Python` にPython実行ファイルのパスも指定できます。
 
-開発・検証用の表でも `DV/ToolName` は `FlexTable` に固定します。区別する場合は `-Version` で `DV/Version` を指定します。先頭の `V` は自動で付くため、上の例でタイトルが空欄のときは `FlexTable V2.4-dev` と表示されます。
+開発・検証用の表でも `DV/ToolName` は `FlexTable` に固定します。区別する場合は `-Version` で `DV/Version` を指定します。先頭の `V` は自動で付くため、上の例でタイトルが空欄のときは `FlexTable V2.5-dev` と表示されます。
 
 `-Version` を省略すると `build_content.py` の `VERSION` を使います。リリース時はこの値を変更して再生成します。
 
