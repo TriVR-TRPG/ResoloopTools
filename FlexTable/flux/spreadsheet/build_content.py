@@ -630,8 +630,9 @@ def csv_input():
             "ViewportOverride": "$component:csv-viewport-rect", "VerticalAlign": "Top", "HorizontalAlign": "Left",
         }, {"NormalizedPosition": [0, 0]}),
     ])
+    # UIX tests the mask graphic before checking any of its children for pointer hits.
     viewport = anchored("csv-viewport", "Viewport", rect_fields(0, 0, -24, 0, (0, 0), (1, 1)), [
-        image("csv-viewport", CELL), comp("csv-mask", "UIX.Mask", {"ShowMaskGraphic": True}),
+        image("csv-viewport", CELL, hit=True), comp("csv-mask", "UIX.Mask", {"ShowMaskGraphic": True}),
         *size_reader("csv-viewport"),
     ], [content])
     # ScrollRect starts at the top (0). A vertical slider starts at the bottom.

@@ -4181,7 +4181,7 @@
                               "key": "csv-viewport-image",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
-                                "InteractionTarget": false,
+                                "InteractionTarget": true,
                                 "Tint": [
                                   0.072,
                                   0.115,
