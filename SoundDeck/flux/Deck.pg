@@ -12,7 +12,6 @@ in Music: FrooxEngine.VideoTextureProvider element
 in Effect: FrooxEngine.VideoTextureProvider element
 in MusicUrl: System.Uri mutable
 in EffectUrl: System.Uri mutable
-in Status: string mutable
 in Master: float
 out MusicPaused: bool
 out EffectPaused: bool
@@ -201,7 +200,6 @@ where {
                 CancelRemove;
                 ClearRow;
                 DestroySlot(Row,true,true);
-                Status <- "リストから削除しました";
             },OnFalse=impulse {
                 ArmedRow <- Row;
                 ArmedBy <- LocalUser();
@@ -234,9 +232,6 @@ where {
                 NewClip <- AssetCopy.DuplicatedInstance->as<FrooxEngine.StaticAudioClip>;
                 WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Row,"Track/Clip",NewClip->as<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>);
             });
-            Status <- "BGM に追加しました";
-        },OnFalse=impulse {
-            Status <- "標準の動画・音声プレイヤーを1つ手に持ってください";
         });
     };
     Right = GrabbedGrabbables(GetUserGrabber(LocalUser(),RightHand));
@@ -248,8 +243,6 @@ where {
         If(Condition=CountR+CountL == 1,OnTrue=impulse {
             Source <- GetSlot(Held->as<FrooxEngine.IComponent>);
             Register;
-        },OnFalse=impulse {
-            Status <- "登録するプレイヤーを1つだけ持ってください";
         });
     };
     DynamicImpulseReceiver(Tag="Deck/Add",OnTriggered=If(Condition=Editing,OnTrue=Add));

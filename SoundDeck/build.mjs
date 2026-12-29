@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.5.0'
+const version = '1.6.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
 const icons = {
+  Remove: '0406ab2384880fcfb06beeec41a22996145c561cfa723de1c067bcb186222772.png',
   Edit: '88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp',
   Play: 'f74cb300840a1dba52ef93ef45767a608822a9036b009fe20624f068851d97b7.png',
   Pause: 'dd2276baf7aa4afc633dc1f5a88989e92fe28a5743ad8cff1b70490ce120d427.png',
@@ -86,7 +87,7 @@ function button(action, rect, text, bg, fg, row = false) {
   const all = action === 'StopAll' || action === 'PauseAll'
   const pause = symbol === 'Pause' && !all
   const children = hit ? [] : [label(key, all ? box(46,0,rect.OffsetMax[0]-rect.OffsetMin[0]-50,56) : fill,
-    symbol && !all ? '' : text, pause ? 18 : 21, fg, all ? 'Left' : 'Center', ['Kind','Distance'].includes(action))]
+    symbol && !all ? '' : text, pause ? 18 : 21, action === 'Kind' ? null : fg, all ? 'Left' : 'Center', ['Kind','Distance'].includes(action))]
   if (symbol) children.push(icon(key+'-icon', symbol, all ? box(14,17,22,22) : {
     AnchorMin:[0.5,0.5], AnchorMax:[0.5,0.5], OffsetMin:[-12,-12], OffsetMax:[12,12]
   }))
@@ -99,6 +100,14 @@ function button(action, rect, text, bg, fg, row = false) {
       HighlightColor: toggle ? white : hit ? [0.34,0.7,0.96,0.16] : [0.22,0.38,0.46,1],
       PressColor: toggle ? dim : hit ? [0.34,0.7,0.96,0.3] : [0.08,0.12,0.17,1], DisabledColor: base
     }] }), trigger,
+    ...(action === 'Kind' ? [
+      comp('kind-is-bgm', 'ValueEqualityDriver<string>', {
+        TargetValue: field('btn-Kind-text.Content'), Reference: 'BGM', Target: field('kind-color.State')
+      }),
+      comp('kind-color', 'BooleanValueDriver<colorX>', {
+        TargetField: field('btn-Kind-text.Color'), TrueValue: mint, FalseValue: blue
+      })
+    ] : []),
     ...(pause ? [
       comp(key+'-paused', 'ValueMultiDriver<bool>', {
         Drives: [field(key+'-hide.State'), '$slot-member:'+key+'-resume.IsActive']
@@ -158,8 +167,8 @@ function volume(key, x, y, width, personal = false) {
 }
 
 // The only paste/edit receiver is on this inactive-in-view-mode hit surface.
-const title = label('title', { ...box(128,4,382,54), OffsetMax: undefined }, '', 21, white, 'Left', true)
-Object.assign(title.components[1].fields, { ParseRichText: true, NullContent: '名前を入力' })
+const title = label('title', { ...fill, OffsetMin:[28,0] }, '', 21, white, 'Left', true)
+Object.assign(title.components[1].fields, { Size: undefined, ParseRichText: true, NullContent: '名前を入力' })
 title.children.push(button('Toggle', fill, '', [0,0,0,0], white, true))
 title.children.push(ui('rename', 'Rename', fill, [
   comp('rename-image', 'UIX.Image', { InteractionTarget: true }, { Tint: [0,0,0,0] }),
@@ -171,13 +180,13 @@ title.children.push(ui('rename', 'Rename', fill, [
     }]
   }),
   comp('rename-editor', 'TextEditor', { Text: ref('title-text'), FinishHandling: 'NullOnWhitespace' }),
-  comp('rename-field', 'UIX.TextField', { Editor: ref('rename-editor'), __text: ref('title-text') })
+  comp('rename-field', 'UIX.TextField', { Editor: ref('rename-editor') })
 ]))
 
 function marker(key, symbol, tint) {
   const paused = symbol === 'Pause'
   const id = key+(paused ? '-paused' : '-marker')
-  const node = icon(id, symbol, box(100,21,20,20), tint)
+  const node = icon(id, symbol, box(0,13,20,20), tint)
   node.slot.name = key+(paused ? ' paused' : ' playing')
   node.components.push(comp(key+(paused ? '-paused-match' : '-match'),'ReferenceEqualityDriver<'+fe+'Slot>', {
     TargetReference: field(key+(paused ? '-paused-row' : '-active')+'.Reference'),
@@ -186,6 +195,36 @@ function marker(key, symbol, tint) {
   return node
 }
 
+// Layout owns the cell rectangles. Only the title takes surplus width.
+function cell(key, width, children) {
+  return ui(key+'-cell', key+' cell', fill, [
+    comp(key+'-size','UIX.LayoutElement', {
+      MinWidth: width, PreferredWidth: width, FlexibleWidth: width ? 0 : 1,
+      MinHeight: 46, PreferredHeight: 46, FlexibleHeight: 0
+    })
+  ], children)
+}
+const line = ui('line', 'Controls', { ...fill, OffsetMin: [8,8], OffsetMax: [-8,-8] }, [
+  comp('row-layout', 'UIX.HorizontalLayout', {
+    HorizontalAlign: 'Left', VerticalAlign: 'Middle', Spacing: 8,
+    ForceExpandWidth: false, ForceExpandHeight: false
+  })
+], [
+  cell('up', 44, [button('Up', fill, '↑', blueBg, white, true)]),
+  cell('down', 44, [button('Down', fill, '↓', blueBg, white, true)]),
+  cell('remove', 44, [button('Remove', fill, '', [0.29,0.14,0.19,1], white, true)]),
+  cell('kind', 84, [button('Kind', fill, 'BGM', base, blue, true)]),
+  cell('title', 0, [
+    ...channels.map((key,i) => marker(key, 'Play', i ? blue : mint)),
+    ...channels.map(key => marker(key, 'Pause', amber)),
+    title
+  ]),
+  cell('gain', 244, [volume('level', 10,1,146)]),
+  cell('play', 62, [button('Play', fill, '', greenBg, mint, true)]),
+  cell('pause', 62, [button('Pause', fill, '', blueBg, blue, true)]),
+  cell('stop', 62, [button('Stop', fill, '', base, white, true)])
+])
+
 const template = ui('template', 'Track', fill, [
   space('Track'), image('row', surface, true),
   // The two title hit surfaces are mutually exclusive.
@@ -193,16 +232,16 @@ const template = ui('template', 'Track', fill, [
     VariableName: 'SoundDeck/Edit', Target: field('edit-targets.Value'), DefaultValue: false
   }),
   comp('edit-targets', 'ValueMultiDriver<bool>', {
-    Drives: ['$slot-member:btn-Remove.IsActive', field('title-width.State'),
+    Drives: ['$slot-member:remove-cell.IsActive', field('title-font.State'),
              '$slot-member:rename.IsActive', field('btn-Kind-button.Enabled'),
              field('btn-Kind-image.InteractionTarget'), field('toggle-visible.State'),
-             '$slot-member:btn-Up.IsActive', '$slot-member:btn-Down.IsActive']
+             '$slot-member:up-cell.IsActive', '$slot-member:down-cell.IsActive']
   }),
   comp('toggle-visible', 'BooleanValueDriver<bool>', {
     TargetField: '$slot-member:btn-Toggle.IsActive', FalseValue: true, TrueValue: false
   }),
-  comp('title-width', 'BooleanValueDriver<float2>', {
-    TargetField: field('title-label-rect.OffsetMax'), FalseValue: [510,-4], TrueValue: [328,-4]
+  comp('title-font', 'BooleanValueDriver<float>', {
+    TargetField: field('title-text.Size'), FalseValue: 21, TrueValue: 18
   }),
   comp('row-paused', 'MultiBoolConditionDriver', {
     Mode: 'None', Target: field('btn-Pause-paused.Value'),
@@ -221,17 +260,7 @@ const template = ui('template', 'Track', fill, [
     variable('Track', 'Url', 'DynamicValueVariable<Uri>'),
     variable('Track', 'Clip', 'DynamicReferenceVariable<'+provider+'>')
   ]),
-  button('Kind', box(8,8,84,46), 'BGM', base, blue, true),
-  ...channels.map((key,i) => marker(key, 'Play', i ? blue : mint)),
-  ...channels.map(key => marker(key, 'Pause', amber)),
-  title,
-  button('Up', box(336,8,44,46), '↑', blueBg, white, true),
-  button('Down', box(388,8,44,46), '↓', blueBg, white, true),
-  volume('level', 536,9,146),
-  button('Play', box(778,8,62,46), '', greenBg, mint, true),
-  button('Pause', box(848,8,62,46), '', blueBg, blue, true),
-  button('Stop', box(918,8,62,46), '', base, white, true),
-  button('Remove', box(440,8,74,46), '削除', [0.29,0.14,0.19,1], [1,0.72,0.74,1], true)
+  line
 ])
 const rows = ui('rows', 'Tracks', { AnchorMin: [0,1], AnchorMax: [1,1], Pivot: [0.5,1] }, [
   comp('layout', 'UIX.VerticalLayout', {
@@ -356,16 +385,12 @@ distance.components.push(
 )
 const panel = ui('panel', 'Panel', fill, [
   comp('show-add', 'DynamicValueVariableDriver<bool>', {
-    VariableName: 'SoundDeck/Edit', Target: field('editing.Value'), DefaultValue: false
-  }),
-  comp('editing', 'ValueMultiDriver<bool>', {
-    Drives: ['$slot-member:btn-Add.IsActive', '$slot-member:status-label.IsActive']
+    VariableName: 'SoundDeck/Edit', Target: '$slot-member:btn-Add.IsActive', DefaultValue: false
   }),
   comp('panel-image', 'UIX.Image', { Material: ref('Front-material'), Tint: base, InteractionTarget: true })
 ], [
   rear,
   label('brand', box(26,10,260,52), displayName, 28, white, 'Left', true),
-  label('status', box(310,12,704,48), 'プレイヤーを手に持って追加', 17, mint, 'Right', true),
   button('Add', box(90,260,190,44), '＋ リストに追加', greenBg, mint),
   button('Edit', box(26,260,54,44), '', blueBg, white),
   channel('Music', 26, 'BGM', 'ループ', greenBg, mint),
@@ -417,7 +442,6 @@ const source = target => ({ mode:'source', target })
 const bindings = {
   Root: source('$slot:item'), Rows: source('$slot:rows'), Template: source('$slot:template'),
   LeftHand: source(field('Left-hand.Value')), RightHand: source(field('Right-hand.Value')),
-  Status: source(field('status-text.Content')),
   Master: source(field('master-slider.Value')),
   DisplayName: { mode: 'drive', target: field('name-copy.Value') }
 }

@@ -30,10 +30,6 @@
           "mode": "source",
           "target": "$member:Right-hand.Value"
         },
-        "Status": {
-          "mode": "source",
-          "target": "$member:status-text.Content"
-        },
         "Master": {
           "mode": "source",
           "target": "$member:master-slider.Value"
