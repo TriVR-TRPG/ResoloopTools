@@ -66,6 +66,14 @@
           "mode": "drive",
           "target": "$member:Music-live.State"
         },
+        "MusicStopped": {
+          "mode": "drive",
+          "target": "$member:Music-state-Stop-image.Enabled"
+        },
+        "MusicTime": {
+          "mode": "drive",
+          "target": "$member:Music-time-text.Content"
+        },
         "MusicTitle": {
           "mode": "drive",
           "target": "$member:Music-now-text.Content"
@@ -97,6 +105,14 @@
         "EffectPlaying": {
           "mode": "drive",
           "target": "$member:Effect-live.State"
+        },
+        "EffectStopped": {
+          "mode": "drive",
+          "target": "$member:Effect-state-Stop-image.Enabled"
+        },
+        "EffectTime": {
+          "mode": "drive",
+          "target": "$member:Effect-time-text.Content"
         },
         "EffectTitle": {
           "mode": "drive",

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.6.0'
+const version = '1.7.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
@@ -86,7 +86,7 @@ function button(action, rect, text, bg, fg, row = false) {
   const symbol = action.startsWith('Resume') ? 'Play' : Object.keys(icons).find(name => action.startsWith(name))
   const all = action === 'StopAll' || action === 'PauseAll'
   const pause = symbol === 'Pause' && !all
-  const children = hit ? [] : [label(key, all ? box(46,0,rect.OffsetMax[0]-rect.OffsetMin[0]-50,56) : fill,
+  const children = hit ? [] : [label(key, all ? { ...fill, OffsetMin:[46,0], OffsetMax:[-4,0] } : fill,
     symbol && !all ? '' : text, pause ? 18 : 21, action === 'Kind' ? null : fg, all ? 'Left' : 'Center', ['Kind','Distance'].includes(action))]
   if (symbol) children.push(icon(key+'-icon', symbol, all ? box(14,17,22,22) : {
     AnchorMin:[0.5,0.5], AnchorMax:[0.5,0.5], OffsetMin:[-12,-12], OffsetMax:[12,12]
@@ -156,14 +156,17 @@ function volume(key, x, y, width, personal = false) {
     Default: 0.25, CreateOverrideOnWrite: true, PersistentOverrides: false, ClearOnUserLeave: true,
     Target: field(control+'.Value')
   }))
-  return ui(key, key, box(x,y,width,44), parts, [
+  const number = label(key+'-number', personal ? fill : box(width+12,0,64,44), '',
+    19, personal ? purple : white, 'Right', true)
+  const slider = ui(key, key, personal ? fill : box(x,y,width,44), parts, [
     ui(key+'-rail', 'Rail', rail, [image(key+'-rail',[0.24,0.31,0.39,1])]),
     ui(key+'-fill', 'Fill', { ...rail, AnchorMax: undefined }, [image(key+'-fill',accent)]),
     ui(key+'-handle', 'Handle', { OffsetMin: [-7,-14], OffsetMax: [7,14] }, [
       comp(key+'-handle-image', 'UIX.Image', { InteractionTarget: true }, { Tint: accent })
     ]),
-    label(key+'-number', box(width+12,0,64,44), '', 19, personal ? purple : white, 'Right', true)
+    ...(personal ? [] : [number])
   ])
+  return personal ? [cell('master-slider',width,[slider],44), cell('master-value',64,[number],56)] : slider
 }
 
 // The only paste/edit receiver is on this inactive-in-view-mode hit surface.
@@ -195,24 +198,36 @@ function marker(key, symbol, tint) {
   return node
 }
 
-// Layout owns the cell rectangles. Only the title takes surplus width.
-function cell(key, width, children) {
+// Zero width means flexible. Keep graphic anchors local to the control.
+function cell(key, width, children, height = 46) {
   return ui(key+'-cell', key+' cell', fill, [
     comp(key+'-size','UIX.LayoutElement', {
       MinWidth: width, PreferredWidth: width, FlexibleWidth: width ? 0 : 1,
-      MinHeight: 46, PreferredHeight: 46, FlexibleHeight: 0
+      MinHeight: height, PreferredHeight: height, FlexibleHeight: 0
+    })
+  ], children)
+}
+function layout(key, direction, spacing) {
+  return comp(key, 'UIX.'+direction+'Layout', {
+    HorizontalAlign: 'Left', VerticalAlign: direction === 'Vertical' ? 'Top' : 'Middle',
+    Spacing: spacing, ForceExpandWidth: direction === 'Vertical', ForceExpandHeight: false
+  })
+}
+function band(key, height, spacing, children) {
+  return ui(key, key, fill, [
+    layout(key+'-layout', 'Horizontal', spacing),
+    comp(key+'-height', 'UIX.LayoutElement', {
+      MinHeight: height, PreferredHeight: height, FlexibleHeight: 0,
+      MinWidth: 0, PreferredWidth: 0, FlexibleWidth: 1
     })
   ], children)
 }
 const line = ui('line', 'Controls', { ...fill, OffsetMin: [8,8], OffsetMax: [-8,-8] }, [
-  comp('row-layout', 'UIX.HorizontalLayout', {
-    HorizontalAlign: 'Left', VerticalAlign: 'Middle', Spacing: 8,
-    ForceExpandWidth: false, ForceExpandHeight: false
-  })
+  layout('row-layout', 'Horizontal', 8)
 ], [
+  cell('remove', 44, [button('Remove', fill, '', [0.29,0.14,0.19,1], white, true)]),
   cell('up', 44, [button('Up', fill, '↑', blueBg, white, true)]),
   cell('down', 44, [button('Down', fill, '↓', blueBg, white, true)]),
-  cell('remove', 44, [button('Remove', fill, '', [0.29,0.14,0.19,1], white, true)]),
   cell('kind', 84, [button('Kind', fill, 'BGM', base, blue, true)]),
   cell('title', 0, [
     ...channels.map((key,i) => marker(key, 'Play', i ? blue : mint)),
@@ -271,7 +286,11 @@ const rows = ui('rows', 'Tracks', { AnchorMin: [0,1], AnchorMax: [1,1], Pivot: [
     ViewportOverride: ref('viewport-rect'), VerticalAlign: 'Top', HorizontalAlign: 'Left'
   }, { NormalizedPosition: [0,0] })
 ])
-const viewport = ui('viewport', 'Viewport', box(26,312,988,334), [
+const viewport = ui('viewport', 'Viewport', fill, [
+  comp('viewport-size','UIX.LayoutElement', {
+    MinHeight: 62, PreferredHeight: 334, FlexibleHeight: 1,
+    MinWidth: 0, PreferredWidth: 0, FlexibleWidth: 1
+  }),
   image('viewport', [0.045,0.07,0.1,1], true), comp('mask','UIX.Mask',{ ShowMaskGraphic: true })
 ], [rows])
 
@@ -305,28 +324,44 @@ function player(key) {
       Source: field('SoundDeck-'+key+'-Row-var.Reference'), Target: field(key+'-paused-ref.TrueTarget'), WriteBack: false
     }),
     comp(key+'-paused-state', 'ValueMultiDriver<bool>', {
-      Drives: [field(key+'-paused-ref.State'), field(key+'-paused-tint.State')]
+      Drives: [field(key+'-paused-ref.State'), field(key+'-paused-tint.State'), field(key+'-state-Pause-image.Enabled')]
     })
   ])])
 }
-function channel(key, x, kind, repeat, bg, fg) {
-  return ui(key+'-panel', kind, box(x,74,486,106), [
+function channel(key, kind, repeat, bg, fg) {
+  const controls = band(key+'-controls', 40, 8, [
+    cell(key+'-tag', 62, [label(key+'-kind', fill, kind, 25, fg)], 40),
+    cell(key+'-repeat', 0, [label(key+'-mode', fill, repeat, 17, dim)], 40),
+    cell(key+'-start', 58, [button('Resume'+kind, fill, '', bg, fg)], 40),
+    cell(key+'-toggle', 58, [button('Pause'+kind, fill, '', bg, fg)], 40),
+    cell(key+'-end', 58, [button('Stop'+kind, fill, '', bg, fg)], 40)
+  ])
+  // The three mutually exclusive symbols share one fixed-width column.
+  const track = band(key+'-track', 44, 10, [
+    cell(key+'-symbol', 20, [
+      icon(key+'-state-Play', 'Play', fill, fg),
+      icon(key+'-state-Pause', 'Pause', fill, amber),
+      icon(key+'-state-Stop', 'Stop', fill, dim)
+    ], 20),
+    cell(key+'-song', 0, [label(key+'-now', fill, '未選択', 21, white, 'Left', true)], 44),
+    cell(key+'-clock', 84, [label(key+'-time', fill, '', 18, null, 'Right', true)], 44)
+  ])
+  return cell(key+'-channel', 0, [ui(key+'-panel', kind, fill, [
     image(key, surface),
     comp(key+'-paused-tint', 'BooleanValueDriver<colorX>', {
-      TargetField: field(key+'-now-text.Color'), FalseValue: white, TrueValue: amber
+      TargetField: field(key+'-time-text.Color'), FalseValue: dim, TrueValue: amber
+    }),
+    comp(key+'-show-play', 'ValueCopy<bool>', {
+      Source: field(key+'-live.State'), Target: field(key+'-state-Play-image.Enabled'), WriteBack: false
     }),
     comp(key+'-idle', 'MultiBoolConditionDriver', {
       Mode: 'None', Target: field('btn-Pause'+kind+'-paused.Value'),
       Conditions: [{ Field: field(key+'-live.State'), Invert: false }]
     })
   ], [
-    label(key+'-kind', box(16,8,66,36), kind, 25, fg),
-    label(key+'-mode', box(87,10,132,32), repeat, 17, dim),
-    label(key+'-now', box(16,49,454,48), '停止中', 22, null, 'Left', true),
-    button('Resume'+kind, box(286,8,58,40), '', bg, fg),
-    button('Pause'+kind, box(352,8,58,40), '', bg, fg),
-    button('Stop'+kind, box(418,8,58,40), '', bg, fg)
-  ])
+    ui(key+'-stack', 'Channel layout', { ...fill, OffsetMin:[14,10], OffsetMax:[-14,-10] },
+      [layout(key+'-stack-layout', 'Vertical', 8)], [controls, track])
+  ])], 112)
 }
 // Write the panel depth on both faces so other transparent canvases are occluded.
 function cover(side) {
@@ -362,7 +397,7 @@ const rear = ui('rear', 'Rear cover', fill, [
   ])
 ])
 // Both channels follow this listener's local override. Zero blend gives global audio.
-const distance = button('Distance', box(444,194,166,56), '', purpleBg, purple)
+const distance = button('Distance', fill, '', purpleBg, purple)
 distance.components.push(
   comp('distance', 'ValueField<bool>'),
   comp('distance-local', 'ValueUserOverride<bool>', {
@@ -390,19 +425,32 @@ const panel = ui('panel', 'Panel', fill, [
   comp('panel-image', 'UIX.Image', { Material: ref('Front-material'), Tint: base, InteractionTarget: true })
 ], [
   rear,
-  label('brand', box(26,10,260,52), displayName, 28, white, 'Left', true),
-  button('Add', box(90,260,190,44), '＋ リストに追加', greenBg, mint),
-  button('Edit', box(26,260,54,44), '', blueBg, white),
-  channel('Music', 26, 'BGM', 'ループ', greenBg, mint),
-  channel('Effect', 528, 'SE', '1 回', blueBg, blue),
-  label('master-heading', box(30,194,164,56), '音量（ローカル）', 20, purple),
-  volume('master', 206,200,146,true),
-  distance,
-  button('PauseAll', box(628,194,202,56), 'すべて一時停止', blueBg, blue),
-  button('StopAll', box(842,194,172,56), 'すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1]),
-  label('level-heading', box(547,260,251,44), '音源の音量（グローバル）', 18, dim, 'Center'),
-  label('transport-heading', box(800,260,212,44), '再生   一時停止/再開   停止', 16, dim, 'Center'),
-  viewport
+  ui('content', 'Content', { ...fill, OffsetMin:[26,26], OffsetMax:[-26,-10] }, [
+    layout('content-layout','Vertical',10)
+  ], [
+    band('heading', 48, 0, [
+      cell('brand', 0, [label('brand', fill, displayName, 28, white, 'Left', true)], 48)
+    ]),
+    band('channels', 112, 16, [
+      channel('Music', 'BGM', 'ループ', greenBg, mint),
+      channel('Effect', 'SE', '1 回', blueBg, blue)
+    ]),
+    band('mixer', 56, 14, [
+      cell('listener-label', 0, [label('master-heading', fill, '音量（ローカル）', 20, purple)], 56),
+      ...volume('master', 0, 0, 146, true),
+      cell('distance', 166, [distance], 56),
+      cell('pause-all', 202, [button('PauseAll', fill, 'すべて一時停止', blueBg, blue)], 56),
+      cell('stop-all', 172, [button('StopAll', fill, 'すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1])], 56)
+    ]),
+    band('toolbar', 46, 10, [
+      cell('edit', 54, [button('Edit', fill, '', blueBg, white)]),
+      cell('add', 190, [button('Add', fill, '＋ リストに追加', greenBg, mint)]),
+      cell('gap', 0, []),
+      cell('volume-heading', 244, [label('level-heading', fill, '音源の音量（グローバル）', 18, dim, 'Center')]),
+      cell('actions-heading', 218, [label('transport-heading', fill, '再生   一時停止/再開   停止', 16, dim, 'Center')])
+    ]),
+    viewport
+  ])
 ])
 const canvas = slot('canvas', 'Canvas', [
   comp('canvas-ui', 'UIX.Canvas', {
@@ -453,6 +501,8 @@ for (const key of channels) {
   bindings[key+'Gain'] = { mode:'drive', target: field(key+'-out.Volume') }
   bindings[key+'Paused'] = { mode:'drive', target: field(key+'-paused-state.Value') }
   bindings[key+'Playing'] = { mode:'drive', target: field(key+'-live.State') }
+  bindings[key+'Stopped'] = { mode:'drive', target: field(key+'-state-Stop-image.Enabled') }
+  bindings[key+'Time'] = { mode:'drive', target: field(key+'-time-text.Content') }
   bindings[key+'Title'] = { mode:'drive', target: field(key+'-now-text.Content') }
 }
 mkdirSync('content', { recursive:true })

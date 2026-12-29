@@ -68,7 +68,7 @@ function normalizeLayout() {
       yield* changed(child, rows || node.id === slots.rows.id, fluxAssets || assets)
     }
   }
-  const inspect = () => run('inspect', slots.item.id, '--depth', '10')
+  const inspect = () => run('inspect', slots.item.id, '--depth', '16')
   const pending = [...changed(inspect())]
   if (!pending.length) return
   console.log('Resetting', pending.length, 'local transforms')

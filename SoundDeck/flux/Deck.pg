@@ -20,6 +20,10 @@ out EffectPlaying: bool
 out MusicGain: float
 out EffectGain: float
 out DisplayName: string
+out MusicStopped: bool
+out EffectStopped: bool
+out MusicTime: string
+out EffectTime: string
 out MusicTitle: string
 out EffectTitle: string
 where {
@@ -50,13 +54,17 @@ where {
     MusicPlaying = NotNull<Slot>(MusicRow) and IsPlaying(BGM);
     EffectPlaying = NotNull<Slot>(EffectRow) and IsPlaying(SE);
     MusicPaused = NotNull<Slot>(MusicRow) and IsPlaying(BGM) == false and NormalizedPosition(BGM) > 0.0 and NormalizedPosition(BGM) < 1.0;
-    MusicState = if MusicPaused then "一時停止  /  " else "停止中  /  ";
     EffectPaused = NotNull<Slot>(EffectRow) and IsPlaying(SE) == false and NormalizedPosition(SE) > 0.0 and NormalizedPosition(SE) < 1.0;
-    EffectState = if EffectPaused then "一時停止  /  " else "停止中  /  ";
-    MusicTitle = if IsNull<Slot>(MusicRow) then "停止中" else if MusicPlaying then MusicLabel
-        else ConcatenateString(MusicState,MusicLabel);
-    EffectTitle = if IsNull<Slot>(EffectRow) then "停止中" else if EffectPlaying then EffectLabel
-        else ConcatenateString(EffectState,EffectLabel);
+    MusicStopped = NotNull<Slot>(MusicRow) and MusicPlaying == false and MusicPaused == false;
+    MusicTitle = if IsNull<Slot>(MusicRow) then "未選択" else MusicLabel;
+    MusicPosition = Position(BGM);
+    MusicSeconds = if MusicPosition > 0.0 and MusicPosition < 2147483647.0 then Floor_Float(MusicPosition) else 0.0;
+    MusicTime = if IsNull<Slot>(MusicRow) then "" else FormatTimespan(TimeSpanFromSeconds(Cast_float_To_double(MusicSeconds)),true,false);
+    EffectStopped = NotNull<Slot>(EffectRow) and EffectPlaying == false and EffectPaused == false;
+    EffectTitle = if IsNull<Slot>(EffectRow) then "未選択" else EffectLabel;
+    EffectPosition = Position(SE);
+    EffectSeconds = if EffectPosition > 0.0 and EffectPosition < 2147483647.0 then Floor_Float(EffectPosition) else 0.0;
+    EffectTime = if IsNull<Slot>(EffectRow) then "" else FormatTimespan(TimeSpanFromSeconds(Cast_float_To_double(EffectSeconds)),true,false);
 
     PauseMusic = If(Condition=MusicPlaying,OnTrue=Pause(BGM));
     PauseEffect = If(Condition=EffectPlaying,OnTrue=Pause(SE));
