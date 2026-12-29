@@ -1,6 +1,6 @@
 ---
 name: resonite-item-architecture
-description: ResoniteアイテムのSlot階層、動的変数、複製用テンプレートを設計し、ComponentとProtoFluxの役割や計算量を見直す。TextureRefEditorなどのUIX部品の移植、Canvasの表示消失、スクロール入力欄のフォーカス、TextEditorの重複、Grab・Pasteやボタンの操作判定を調べるときにも使う。
+description: ResoniteアイテムのSlot階層、動的変数、複製用テンプレートを設計し、ComponentとProtoFluxの役割や計算量を見直す。UIX部品の移植、複製時の異常やTransformのずれ、Canvasの表示消失や背後の透け、TextEditorの重複、Grab・Pasteやボタンの操作判定を調べるときにも使う。
 ---
 
 # Resoniteアイテムの構造設計と部品の再利用
@@ -27,6 +27,7 @@ description: ResoniteアイテムのSlot階層、動的変数、複製用テン�
 ## UIXと複製用テンプレート
 
 - 幅や内容が変わるパネルは、セクションの `VerticalLayout`、行の `HorizontalLayout`、伸縮や最小サイズの `LayoutElement` などで構成する。各軸を親Layout、子のContentFit、固定値、Driverのどれが制御するか決める。開閉するパネルは、固定する辺と伸縮する辺を明示する。
+- 透けて見える別のパネルや、行・カード内の二重反応は[パネルの遮蔽](references/ui-reuse.md#背後のパネルが透ける)と[操作範囲の切り分け](references/ui-reuse.md#行やカードと内側の操作が同時に反応する)を参照する。
 - 原型の保管、複製範囲、複製先のローカル変換は[複製用テンプレート](references/ui-reuse.md#複製用テンプレート)を参照する。
 - Canvasをまたぐ移動や表示消失は[Canvasの復旧](references/ui-reuse.md#slotの移動後にcanvasが消える)、Mask配下のフォーカスやスクロールは[スクロール入力欄](references/ui-reuse.md#スクロール入力欄にフォーカスできない)を参照する。
 - Editorの重複、Pasteの反映順、モード切り替えやボタンの反応は[UIXの入力と操作判定](references/ui-reuse.md#uixの入力と操作判定)を参照する。
