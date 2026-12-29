@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.1'
+const version = '1.2.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const fe = '[FrooxEngine]FrooxEngine.'
@@ -36,7 +36,7 @@ function label(key, rect, text, size = 21, color = white, align = 'Left', mutabl
 function button(action, rect, text, bg, fg, row = false) {
   const key = 'btn-' + action
   const event = { Target: '$slot:logic', ExcludeDisabled: true }
-  const tag = 'Deck/' + action
+  const tag = 'Deck/' + (action === 'Play' ? 'Resume' : action)
   const trigger = action === 'Edit'
     ? comp('edit-check', 'UIX.Checkbox', {
         TargetState: field('SoundDeck-Edit-var.Value'), CheckVisual: field('edit-color.State')
@@ -48,7 +48,7 @@ function button(action, rect, text, bg, fg, row = false) {
     : comp(key+'-send', 'ButtonDynamicImpulseTrigger', { ...event, PressedTag: tag })
   const toggle = action === 'Edit'
   return ui(key, action, rect, [
-    comp(key+'-image', 'UIX.Image', { InteractionTarget: true }, { Tint: bg }),
+    comp(key+'-image', 'UIX.Image', { InteractionTarget: action === 'Kind' ? undefined : true }, { Tint: bg }),
     comp(key+'-button', 'UIX.Button', { SendSlotEvents: true, ColorDrivers: [{
       ColorDrive: field(key+'-image.Tint'), TintColorMode: 'Explicit',
       NormalColor: toggle ? [0.84,0.84,0.84,1] : bg,
@@ -69,6 +69,58 @@ function variable(scope, name, type, fields = {}, initial) {
 const trackText = (name, key) => variable('Track', name, 'DynamicField<string>', {
   TargetField: field(key+'-text.Content'), OverrideOnLink: false
 })
+// Slider.Value is a normal shared field for tracks. The master intercepts writes
+// on the local client, so it never changes another listener's multiplier.
+function volume(key, x, y, width, personal = false) {
+  const accent = personal ? mint : blue
+  const control = key+'-slider'
+  const rail = { AnchorMin: [0,0.5], AnchorMax: [1,0.5], OffsetMin: [0,-3], OffsetMax: [0,3] }
+  const parts = [
+    image(key+'-hit', [0,0,0,0], true),
+    comp(control, 'UIX.Slider<float>', {
+      Min: 0, Max: personal ? 1 : 2, Clamp: true, SlideDirection: 'Horizontal',
+      AnchorOffset: [0,0.5], FillLineDrive: field(key+'-fill-rect.AnchorMax'),
+      HandleAnchorMinDrive: field(key+'-handle-rect.AnchorMin'),
+      HandleAnchorMaxDrive: field(key+'-handle-rect.AnchorMax'),
+      ColorDrivers: [{
+        ColorDrive: field(key+'-handle-image.Tint'), TintColorMode: 'Explicit',
+        NormalColor: accent, HighlightColor: white, PressColor: [0.3,0.66,0.99,1]
+      }]
+    }, { Value: personal ? 0.25 : 1 }),
+    comp(key+'-format', 'ValueTextFormatDriver<float>', {
+      Source: field(control+'.Value'), Text: field(key+'-number-text.Content'), Format: '{0:0%}'
+    })
+  ]
+  if (personal) parts.push(comp('listener', 'ValueUserOverride<float>', {
+    Default: 0.25, CreateOverrideOnWrite: true, PersistentOverrides: false, ClearOnUserLeave: true,
+    Target: field(control+'.Value')
+  }))
+  return ui(key, key, box(x,y,width,44), parts, [
+    ui(key+'-rail', 'Rail', rail, [image(key+'-rail',[0.24,0.31,0.39,1])]),
+    ui(key+'-fill', 'Fill', { ...rail, AnchorMax: undefined }, [image(key+'-fill',accent)]),
+    ui(key+'-handle', 'Handle', { OffsetMin: [-7,-14], OffsetMax: [7,14] }, [
+      comp(key+'-handle-image', 'UIX.Image', { InteractionTarget: true }, { Tint: accent })
+    ]),
+    label(key+'-number', box(width+12,0,64,44), '', 19, white, 'Right', true)
+  ])
+}
+
+// The only paste/edit receiver is on this inactive-in-view-mode hit surface.
+const title = label('title', { ...box(106,4,404,54), OffsetMax: undefined }, '', 21, white, 'Left', true)
+Object.assign(title.components[1].fields, { ParseRichText: true, NullContent: '名前を入力' })
+title.children.push(ui('rename', 'Rename', fill, [
+  comp('rename-image', 'UIX.Image', { InteractionTarget: true }, { Tint: [0,0,0,0] }),
+  comp('rename-button', 'UIX.Button', {
+    ClearFocusOnPress: false, SendSlotEvents: true, ColorDrivers: [{
+      ColorDrive: field('rename-image.Tint'), TintColorMode: 'Explicit',
+      NormalColor: [0.34,0.7,0.96,0.08], HighlightColor: [0.34,0.7,0.96,0.2],
+      PressColor: [0.34,0.7,0.96,0.32]
+    }]
+  }),
+  comp('rename-editor', 'TextEditor', { Text: ref('title-text'), FinishHandling: 'NullOnWhitespace' }),
+  comp('rename-field', 'UIX.TextField', { Editor: ref('rename-editor'), __text: ref('title-text') })
+]))
+
 const template = ui('template', 'Track', fill, [
   space('Track'), image('row', surface, true),
   // Keep play and stop in place when editing. Delete takes the end of the title area.
@@ -76,26 +128,33 @@ const template = ui('template', 'Track', fill, [
     VariableName: 'SoundDeck/Edit', Target: field('edit-targets.Value'), DefaultValue: false
   }),
   comp('edit-targets', 'ValueMultiDriver<bool>', {
-    Drives: ['$slot-member:btn-Remove.IsActive', field('title-width.State')]
+    Drives: ['$slot-member:btn-Remove.IsActive', field('title-width.State'),
+             '$slot-member:rename.IsActive', field('btn-Kind-button.Enabled'),
+             field('btn-Kind-image.InteractionTarget')]
   }),
   comp('title-width', 'BooleanValueDriver<float2>', {
-    TargetField: field('title-label-rect.OffsetMax'), FalseValue: [552,-4], TrueValue: [454,-4]
+    TargetField: field('title-label-rect.OffsetMax'), FalseValue: [510,-4], TrueValue: [430,-4]
   }),
   comp('row-size', 'UIX.LayoutElement', {
     MinWidth: -1, MinHeight: -1, FlexibleWidth: -1, FlexibleHeight: -1,
-    PreferredWidth: -1, PreferredHeight: 58
+    PreferredWidth: -1, PreferredHeight: 62
   })
 ], [
   slot('row-dv', 'DV', [], [
     trackText('Title', 'title'), trackText('Kind', 'btn-Kind'),
+    variable('Track', 'Level', 'DynamicField<float>', {
+      TargetField: field('level-slider.Value'), OverrideOnLink: false
+    }),
     variable('Track', 'Url', 'DynamicValueVariable<Uri>'),
     variable('Track', 'Clip', 'DynamicReferenceVariable<'+provider+'>')
   ]),
-  button('Kind', box(8,6,92,46), 'BGM', base, blue, true),
-  label('title', { ...box(116,4,436,50), OffsetMax: undefined }, '', 22, white, 'Left', true),
-  button('Play', box(566,6,94,46), '再生', greenBg, mint, true),
-  button('Stop', box(668,6,92,46), '停止', blueBg, blue, true),
-  button('Remove', box(466,6,88,46), '削除', [0.29,0.14,0.19,1], [1,0.72,0.74,1], true)
+  button('Kind', box(8,8,84,46), 'BGM', base, blue, true),
+  title,
+  volume('level', 536,9,146),
+  button('Play', box(778,8,62,46), '▶', greenBg, mint, true),
+  button('Pause', box(848,8,62,46), 'Ⅱ', blueBg, blue, true),
+  button('Stop', box(918,8,62,46), '■', base, white, true),
+  button('Remove', box(440,8,74,46), '削除', [0.29,0.14,0.19,1], [1,0.72,0.74,1], true)
 ])
 const rows = ui('rows', 'Tracks', { AnchorMin: [0,1], AnchorMax: [1,1], Pivot: [0.5,1] }, [
   comp('layout', 'UIX.VerticalLayout', {
@@ -106,7 +165,7 @@ const rows = ui('rows', 'Tracks', { AnchorMin: [0,1], AnchorMax: [1,1], Pivot: [
     ViewportOverride: ref('viewport-rect'), VerticalAlign: 'Top', HorizontalAlign: 'Left'
   }, { NormalizedPosition: [0,0] })
 ])
-const viewport = ui('viewport', 'Viewport', box(26,312,768,314), [
+const viewport = ui('viewport', 'Viewport', box(26,312,988,334), [
   image('viewport', [0.045,0.07,0.1,1], true), comp('mask','UIX.Mask',{ ShowMaskGraphic: true })
 ], [rows])
 
@@ -127,11 +186,13 @@ function player(key) {
   ])
 }
 function channel(key, x, kind, repeat, bg, fg) {
-  return ui(key+'-panel', kind, box(x,74,376,106), [image(key, surface)], [
+  return ui(key+'-panel', kind, box(x,74,486,106), [image(key, surface)], [
     label(key+'-kind', box(16,8,66,36), kind, 25, fg),
     label(key+'-mode', box(87,10,132,32), repeat, 17, dim),
-    label(key+'-now', box(16,46,342,50), '停止中', 22, white, 'Left', true),
-    button('Stop'+kind, box(266,8,100,38), '停止', bg, fg)
+    label(key+'-now', box(16,49,454,48), '停止中', 22, white, 'Left', true),
+    button('Resume'+kind, box(286,8,58,40), '▶', bg, fg),
+    button('Pause'+kind, box(352,8,58,40), 'Ⅱ', bg, fg),
+    button('Stop'+kind, box(418,8,58,40), '■', bg, fg)
   ])
 }
 // Write the panel depth on both faces so other transparent canvases are occluded.
@@ -156,7 +217,7 @@ const assets = slot('assets', 'Assets', [], [
 const rear = ui('rear', 'Rear cover', fill, [
   comp('rear-image', 'UIX.Image', { Material: ref('Back-material'), Tint: base, InteractionTarget: false })
 ], [
-  ui('rear-logo', 'Logo', box(255,171,310,310), [
+  ui('rear-logo', 'Logo', box(365,181,310,310), [
     comp('logo-image', 'UIX.Image', {
       Sprite: ref('logo-sprite'), Material: ref('logo-material'), PreserveAspect: true,
       FlipHorizontally: true, InteractionTarget: false, Tint: white
@@ -164,22 +225,38 @@ const rear = ui('rear', 'Rear cover', fill, [
   ])
 ])
 const panel = ui('panel', 'Panel', fill, [
+  comp('show-add', 'DynamicValueVariableDriver<bool>', {
+    VariableName: 'SoundDeck/Edit', Target: field('editing.Value'), DefaultValue: false
+  }),
+  comp('editing', 'ValueMultiDriver<bool>', {
+    Drives: ['$slot-member:btn-Add.IsActive', '$slot-member:status-label.IsActive', field('hint.State')]
+  }),
+  comp('hint', 'BooleanValueDriver<string>', {
+    TargetField: field('help-text.Content'),
+    FalseValue: '編集モードで追加・名前変更・種別変更',
+    TrueValue: '名前や種別を押して変更'
+  }),
   comp('panel-image', 'UIX.Image', { Material: ref('Front-material'), Tint: base, InteractionTarget: true })
 ], [
   rear,
-  label('brand', box(26,10,236,52), displayName, 28, white, 'Left', true),
-  label('status', box(270,12,524,48), '動画・音声プレイヤーを手に持って追加', 19, mint, 'Right', true),
+  label('brand', box(26,10,260,52), displayName, 28, white, 'Left', true),
+  label('status', box(288,12,340,48), 'プレイヤーを手に持って追加', 17, mint, 'Right', true),
+  button('Add', box(646,12,180,48), '＋ リストに追加', greenBg, mint),
+  button('Edit', box(838,12,176,48), '編集モード', blueBg, white),
   channel('Music', 26, 'BGM', 'ループ', greenBg, mint),
-  channel('Effect', 418, 'SE', '1 回', blueBg, blue),
-  button('Add', box(26,194,572,56), '＋  リストに追加', greenBg, mint),
-  button('Edit', box(610,194,184,56), '編集モード', blueBg, white),
-  label('list', box(28,260,160,44), '登録リスト', 21),
-  label('help', box(198,260,595,44), '追加時は BGM   /   左の種別を押すと BGM・SE を切替', 17, dim, 'Right'),
+  channel('Effect', 528, 'SE', '1 回', blueBg, blue),
+  label('master-heading', box(30,194,212,56), '全体音量（自分）', 21),
+  volume('master', 242,200,410,true),
+  button('StopAll', box(778,194,236,56), '■   すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1]),
+  label('list', box(28,260,132,44), '登録リスト', 21),
+  label('help', box(168,260,375,44), '', 17, dim, 'Left', true),
+  label('level-heading', box(555,260,237,44), '個別音量（全員）', 18, dim, 'Center'),
+  label('transport-heading', box(800,260,212,44), '再開    一時停止    停止', 17, dim, 'Center'),
   viewport
 ])
 const canvas = slot('canvas', 'Canvas', [
   comp('canvas-ui', 'UIX.Canvas', {
-    Size: [820,652], AcceptRemoteTouch: true, AcceptPhysicalTouch: true, IgnoreTouchesFromBehind: true
+    Size: [1040,672], AcceptRemoteTouch: true, AcceptPhysicalTouch: true, IgnoreTouchesFromBehind: true
   })
 ], [panel], { scale: [0.001,0.001,0.001] })
 const logic = slot('logic', 'System', [], ['Left','Right'].map(side =>
@@ -216,6 +293,7 @@ const bindings = {
   Root: source('$slot:item'), Rows: source('$slot:rows'), Template: source('$slot:template'),
   LeftHand: source(field('Left-hand.Value')), RightHand: source(field('Right-hand.Value')),
   Status: source(field('status-text.Content')),
+  Master: source(field('master-slider.Value')),
   DisplayName: { mode: 'drive', target: field('name-copy.Value') }
 }
 for (const key of channels) {
@@ -223,6 +301,7 @@ for (const key of channels) {
   bindings[key+'Clip'] = source(ref(key+'-clip'))
   bindings[key+'Url'] = source(field(key+'-video.URL'))
   bindings[key+'UseClip'] = source(field(key+'-switch.State'))
+  bindings[key+'Gain'] = { mode:'drive', target: field(key+'-out.Volume') }
   bindings[key+'Title'] = { mode:'drive', target: field(key+'-now-text.Content') }
 }
 mkdirSync('content', { recursive:true })

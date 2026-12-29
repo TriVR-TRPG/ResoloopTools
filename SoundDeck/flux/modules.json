@@ -34,6 +34,10 @@
           "mode": "source",
           "target": "$member:status-text.Content"
         },
+        "Master": {
+          "mode": "source",
+          "target": "$member:master-slider.Value"
+        },
         "DisplayName": {
           "mode": "drive",
           "target": "$member:name-copy.Value"
@@ -54,6 +58,10 @@
           "mode": "source",
           "target": "$member:Music-switch.State"
         },
+        "MusicGain": {
+          "mode": "drive",
+          "target": "$member:Music-out.Volume"
+        },
         "MusicTitle": {
           "mode": "drive",
           "target": "$member:Music-now-text.Content"
@@ -73,6 +81,10 @@
         "EffectUseClip": {
           "mode": "source",
           "target": "$member:Effect-switch.State"
+        },
+        "EffectGain": {
+          "mode": "drive",
+          "target": "$member:Effect-out.Volume"
         },
         "EffectTitle": {
           "mode": "drive",

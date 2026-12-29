@@ -25,6 +25,26 @@ function run(...args) {
   return data
 }
 
+// UIX.TextField.OnAttach creates its own TextEditor before the declared binding is set.
+// Check the complete chain before removing an unused, unbound editor on the template.
+function checkTitleEditor() {
+  const { components } = read(state)
+  const face = run('inspect', '$slot:rename', '--depth', '0', '--members', '--state', state)
+  const editors = face.components.filter(c => c.type === '[FrooxEngine]FrooxEngine.TextEditor')
+  const field = face.components.find(c => c.id === components['rename-field'].id)
+  const active = editors.find(c => c.id === field?.members.Editor.targetId)
+  if (active?.id !== components['rename-editor'].id ||
+      active.members.Text.targetId !== components['title-text'].id) {
+    throw Error('Unexpected title input binding')
+  }
+  const unused = editors.filter(c => c !== active)
+  if (unused.length === 0) return
+  if (unused.length !== 1 || Object.values(unused[0].members).some(m => m.targetId)) {
+    throw Error('Unexpected extra title editor')
+  }
+  run('component', 'remove', unused[0].id, '--yes')
+}
+
 function check() {
   const connected = mode !== 'build'
   if (connected && !process.env.RESONITE_LINK_URL) throw Error('Set RESONITE_LINK_URL to the development world.')
@@ -57,6 +77,7 @@ function check() {
   if (mode !== 'apply') return
 
   run('apply', ui, '--state', state, '--brief')
+  checkTitleEditor()
   const deployment = run('flux', 'deploy-manifest', flux, '--state', state)
   if (!deployment.success) throw Error('Flux deployment failed')
   console.log('Deck', deployment.modules[0].action)

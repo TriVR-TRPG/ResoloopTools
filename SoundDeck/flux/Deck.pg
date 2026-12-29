@@ -13,6 +13,9 @@ in Effect: FrooxEngine.VideoTextureProvider element
 in MusicUrl: System.Uri mutable
 in EffectUrl: System.Uri mutable
 in Status: string mutable
+in Master: float
+out MusicGain: float
+out EffectGain: float
 out DisplayName: string
 out MusicTitle: string
 out EffectTitle: string
@@ -32,8 +35,28 @@ where {
     EffectPlayer = Effect->as<FrooxEngine.IPlayable>;
     MusicAudio = MusicClip->as<FrooxEngine.IPlayable>;
     EffectAudio = EffectClip->as<FrooxEngine.IPlayable>;
-    MusicTitle = if IsPlaying(MusicPlayer) or IsPlaying(MusicAudio) then GetSlotName(MusicRow) else "停止中";
-    EffectTitle = if IsPlaying(EffectPlayer) or IsPlaying(EffectAudio) then GetSlotName(EffectRow) else "停止中";
+    // The slider is overridden per listener. Only the two selected rows feed the outputs.
+    MusicGain = Master * ReadDynamicValueVariable<float>(MusicRow,"Track/Level").Value;
+    EffectGain = Master * ReadDynamicValueVariable<float>(EffectRow,"Track/Level").Value;
+    BGM = if MusicUseClip then MusicAudio else MusicPlayer;
+    SE = if EffectUseClip then EffectAudio else EffectPlayer;
+    MusicName = ReadDynamicObjectVariable<string>(MusicRow,"Track/Title").Value;
+    EffectName = ReadDynamicObjectVariable<string>(EffectRow,"Track/Title").Value;
+    MusicLabel = if StringLength(TrimString(MusicName)) > 0 then MusicName else GetSlotName(MusicRow);
+    EffectLabel = if StringLength(TrimString(EffectName)) > 0 then EffectName else GetSlotName(EffectRow);
+    MusicTitle = if IsNull<Slot>(MusicRow) then "停止中" else if IsPlaying(BGM) then MusicLabel
+        else ConcatenateString("一時停止  /  ",MusicLabel);
+    EffectTitle = if IsNull<Slot>(EffectRow) or NormalizedPosition(SE) >= 1.0 then "停止中"
+        else if IsPlaying(SE) then EffectLabel else ConcatenateString("一時停止  /  ",EffectLabel);
+
+    PauseMusic = If(Condition=NotNull<Slot>(MusicRow) and IsPlaying(BGM),OnTrue=Pause(BGM));
+    PauseEffect = If(Condition=NotNull<Slot>(EffectRow) and IsPlaying(SE),OnTrue=Pause(SE));
+    ResumeMusic = If(Condition=NotNull<Slot>(MusicRow),OnTrue=Resume(BGM));
+    ResumeEffect = If(Condition=NotNull<Slot>(EffectRow),OnTrue=Resume(SE));
+    DynamicImpulseReceiver(Tag="Deck/ResumeBGM",OnTriggered=ResumeMusic);
+    DynamicImpulseReceiver(Tag="Deck/ResumeSE",OnTriggered=ResumeEffect);
+    DynamicImpulseReceiver(Tag="Deck/PauseBGM",OnTriggered=PauseMusic);
+    DynamicImpulseReceiver(Tag="Deck/PauseSE",OnTriggered=PauseEffect);
 
     StopMusic = impulse {
         Stop(MusicPlayer);
@@ -52,42 +75,60 @@ where {
     DynamicImpulseReceiver(Tag="Deck/StopBGM",OnTriggered=StopMusic);
     DynamicImpulseReceiver(Tag="Deck/StopSE",OnTriggered=StopEffect);
 
+    DynamicImpulseReceiver(Tag="Deck/StopAll",OnTriggered=impulse {
+        StopMusic;
+        StopEffect;
+    });
+
     IsMusic = ReadDynamicObjectVariable<string>(Row,"Track/Kind").Value == "BGM";
     Url = ReadDynamicObjectVariable<System.Uri>(Row,"Track/Url").Value;
     Clip = ReadDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Row,"Track/Clip").Value;
     UseClip = NotNull<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Clip);
     Valid = NotNull<Slot>(Row) and GetParentSlot(Row) == Rows;
-    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Play")
+    StartMusic = impulse {
+        StopMusic;
+        WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Music.Row",Row);
+        MusicUseClip <- UseClip;
+        If(Condition=UseClip,OnTrue=impulse {
+            WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Music.Clip",Clip);
+            SetLoop(MusicAudio,true);
+            Play(MusicAudio);
+        },OnFalse=impulse {
+            MusicUrl <- Url;
+            SetLoop(MusicPlayer,true);
+            Play(MusicPlayer);
+        });
+    };
+    StartEffect = impulse {
+        StopEffect;
+        WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Effect.Row",Row);
+        EffectUseClip <- UseClip;
+        If(Condition=UseClip,OnTrue=impulse {
+            WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Effect.Clip",Clip);
+            SetLoop(EffectAudio,false);
+            Play(EffectAudio);
+        },OnFalse=impulse {
+            EffectUrl <- Url;
+            SetLoop(EffectPlayer,false);
+            Play(EffectPlayer);
+        });
+    };
+    // A paused row keeps its URL/clip and position. Only switching tracks reloads the source.
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Resume")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
         If(Condition=Valid and (UseClip or NotNull<System.Uri>(Url)),OnTrue=impulse {
-            If(Condition=IsMusic,OnTrue=impulse {
-                StopMusic;
-                WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Music.Row",Row);
-                MusicUseClip <- UseClip;
-                If(Condition=UseClip,OnTrue=impulse {
-                    WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Music.Clip",Clip);
-                    SetLoop(MusicAudio,true);
-                    Play(MusicAudio);
-                },OnFalse=impulse {
-                    MusicUrl <- Url;
-                    SetLoop(MusicPlayer,true);
-                    Play(MusicPlayer);
-                });
-            },OnFalse=impulse {
-                StopEffect;
-                WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Effect.Row",Row);
-                EffectUseClip <- UseClip;
-                If(Condition=UseClip,OnTrue=impulse {
-                    WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Effect.Clip",Clip);
-                    SetLoop(EffectAudio,false);
-                    Play(EffectAudio);
-                },OnFalse=impulse {
-                    EffectUrl <- Url;
-                    SetLoop(EffectPlayer,false);
-                    Play(EffectPlayer);
-                });
-            });
+            If(Condition=Row == MusicRow,OnTrue=ResumeMusic,OnFalse=
+                If(Condition=Row == EffectRow,OnTrue=ResumeEffect,OnFalse=
+                    If(Condition=IsMusic,OnTrue=StartMusic,OnFalse=StartEffect)));
+        });
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Pause")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Valid,OnTrue=impulse {
+            If(Condition=MusicRow == Row,OnTrue=PauseMusic);
+            If(Condition=EffectRow == Row,OnTrue=PauseEffect);
         });
     };
     StopRow = impulse {
@@ -102,7 +143,7 @@ where {
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Kind")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        If(Condition=Valid,OnTrue=impulse {
+        If(Condition=Valid and Editing,OnTrue=impulse {
             StopRow;
             WriteDynamicObjectVariable<string>(Row,"Track/Kind",if IsMusic then "SE" else "BGM");
         });
@@ -125,7 +166,7 @@ where {
     // A bad template binding must never ask Resonite to duplicate into itself.
     SafeTarget = NotNull<Slot>(Rows) and NotNull<Slot>(Template) and IsChildOf(Rows,Template,true) == false;
     Register = impulse {
-        If(Condition=SafeTarget and NotNull<Slot>(Source) and (HasUri or NotNull<FrooxEngine.StaticAudioClip>(SourceClip)),OnTrue=impulse {
+        If(Condition=Editing and SafeTarget and NotNull<Slot>(Source) and (HasUri or NotNull<FrooxEngine.StaticAudioClip>(SourceClip)),OnTrue=impulse {
             Copy = DuplicateSlot(Template,Rows);
             Copy;
             Row <- Copy.Duplicate;
@@ -159,5 +200,5 @@ where {
             Status <- "登録するプレイヤーを1つだけ持ってください";
         });
     };
-    DynamicImpulseReceiver(Tag="Deck/Add",OnTriggered=Add);
+    DynamicImpulseReceiver(Tag="Deck/Add",OnTriggered=If(Condition=Editing,OnTrue=Add));
 }
