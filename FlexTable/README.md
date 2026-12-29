@@ -21,7 +21,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 .\Deploy-FlexTable.ps1 -BuildOnly -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
 ```
 
-UI定義と画像を再生成し、7つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
+UI定義を再生成し、7つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
 
 ## Gitから取得したソースで生成する
 
@@ -46,7 +46,7 @@ $config = @{
 
 新しい公開版は[共通のバージョン規則](../AGENTS.md#バージョン管理)に従い、`FlexTable/` と `shared/` を並べた独立した作業コピーで生成します。コピーの `FlexTable/VERSION` に公開番号を書き、`-BuildOnly` で生成します。成功後に開発側の `VERSION` を同じ番号の `-dev` に更新して再生成します。
 
-差分確認と配置の際には、リポジトリ直下の `.work/FlexTable/` に配置用の `.spreadsheet-deploy.json` と参照画像を自動生成します。Gitで管理する `content/spreadsheet.json` には配置時のバージョン指定は反映されません。
+差分確認と配置の際には、リポジトリ直下の `.work/FlexTable/` に配置用の `.spreadsheet-deploy.json` を生成します。Gitで管理する `content/spreadsheet.json` には配置時のバージョン指定は反映されません。両方の定義から同じ `../../shared/images/` を参照します。
 
 差分確認と配置は同じバージョン指定・ワールドで行います。再配置するときはタイトル欄を空にして、ルート名が既定の表示に戻ったことを確認してください。バージョンを変更すると、配置記録にある表をそのまま更新します。ワールドや開発用アイテムを切り替える場合は別のチェックアウトを使うと、配置先を記録する `.resoloop/` のチェックポイントを混同せずに済みます。
 
@@ -69,13 +69,13 @@ $config = @{
 | `TablePointer.pg` | 表全体で共有するドラッグ、リサイズ、ガイドの処理 |
 | `TableCsv.pg` | CSVの検証と作業用セルへの書き込み |
 | `TableTotals.pg` と `CellInput.pg` | 列の型、セルの表示とチェック操作、入力イベント、合計の再計算 |
-| `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |
+| [`../shared/images/`](../shared/images/) | 表の描画に使う画像とReceivableアイコン |
 
-背面の `Logo` と上部バーの `Grab`、`Setting`、`Edit` は [共通画像定義](../shared/images.json) を参照します。`build_content.py` の `TOOLBAR_ICONS` で表の各操作に画像を割り当てます。
+背面の `trivrLogo` と上部バーの `Grab`、`Setting`、`Edit` は [共通画像定義](../shared/images.json) を参照します。`build_content.py` の `TOOLBAR_ICONS` で表の各操作に画像を割り当てます。
 
-Receivableアイコン、角丸背景、編集枠、行・列の追加ボタンの円は、ビルド時に [共通の描画処理](../shared/ui_masks.py) で白単色の画像として生成します。形や濃淡はアルファ値で表し、表示色は `UIX.Image.Tint` で指定します。追加ボタンの円は `Button.BaseColor` に基準色を設定し、`ColorDrivers` で操作に応じて `Tint` を変えます。
+Receivableアイコン、角丸背景、編集枠、行・列の追加ボタンの円は、Gitで管理する白単色のPNGです。形や濃淡はアルファ値で表し、表示色は `UIX.Image.Tint` で指定します。追加ボタンの円は `Button.BaseColor` に基準色を設定し、`ColorDrivers` で操作に応じて `Tint` を変えます。
 
-UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json`、モジュールマニフェスト、画像を再生成します。[生成物のコミット方法](../AGENTS.md#作業ファイルとコミット)は各ツールで共通です。
+UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json` とモジュールマニフェストを再生成します。[生成物のコミット方法](../AGENTS.md#作業ファイルとコミット)は各ツールで共通です。
 
 テスト用の表での検証には、[変更時の確認項目](SPEC.md#変更時の確認項目)を使います。
 

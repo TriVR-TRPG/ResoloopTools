@@ -105,9 +105,16 @@ function check() {
   const changes = plan()
   const { creates, updates, renames, deletes } = changes
   console.log(process.env.RESONITE_LINK_URL, name, { creates, updates, renames, deletes })
-  const safeRename = renames === 1 && changes.operations.some(op =>
-    op.action === 'rename' && op.key === 'item' && op.path === 'Root/'+name)
-  if (!changes.valid || deletes || (renames && !safeRename)) throw Error('Review the plan before changing the world.')
+  const renameOps = changes.operations.filter(op => op.action === 'rename')
+  const allowedRename = op => {
+    if (op.key === 'item') return op.path === 'Root/'+name
+    const parent = op.key === 'logo' ? 'Assets' : op.key === 'rear-logo' ? 'Canvas/Panel/Rear cover' : null
+    if (!parent || op.path !== `Root/${name}/${parent}/trivrLogo`) return false
+    return run('inspect', '$slot:'+op.key, '--state', state, '--depth', '0').name === 'Logo'
+  }
+  if (!changes.valid || deletes || renameOps.length !== renames || !renameOps.every(allowedRename)) {
+    throw Error('Review the plan before changing the world.')
+  }
   if (mode !== 'apply') return
 
   run('apply', ui, '--state', state, '--brief')

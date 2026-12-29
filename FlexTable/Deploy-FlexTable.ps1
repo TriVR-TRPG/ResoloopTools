@@ -148,8 +148,7 @@ try {
     ($title.components | Where-Object key -eq 'display-name').initialFields.Value = $itemName
     $workDir = Join-Path (Split-Path -Parent $PSScriptRoot) '.work/FlexTable'
     $null = New-Item -ItemType Directory -Path $workDir -Force
-    # ResoLoop resolves texture paths relative to the deployment manifest.
-    Copy-Item -LiteralPath 'content/spreadsheet-assets' -Destination $workDir -Recurse -Force
+    # Both FlexTable/content and .work/FlexTable resolve ../../shared to the same directory.
     $manifest = Join-Path $workDir '.spreadsheet-deploy.json'
     $document | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
 

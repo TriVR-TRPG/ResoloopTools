@@ -13,6 +13,6 @@
 
 ## 共通画像
 
-[shared/images.json](shared/images.json) で、背面ロゴと配置設定を `rearLogo`、ResDB アイコンを `icons`、生成するPNGのファイル名を `masks` にまとめています。歯車は FlexTable の設定と SoundDeck の編集の両方で `icons.settings` を使います。各ツールでは操作と画像キーの対応、色、表示サイズを決めます。
+[shared/images.json](shared/images.json) で、背面ロゴと配置設定を `trivrLogo`、ResDB アイコンを `icons`、PNG の相対パスを `masks` にまとめています。歯車は FlexTable の設定と SoundDeck の編集の両方で `icons.settings` を使います。各ツールでは操作と画像キーの対応、色、表示サイズを決めます。
 
-PNG は [shared/ui_masks.py](shared/ui_masks.py) の `write_masks` に出力先と必要なキーを渡して生成します。共通画像を更新したら、利用するツールの生成物も更新します。[背面ロゴの配置](AGENTS.md#背面ロゴと画像)と[バージョン管理](AGENTS.md#バージョン管理)は全ツール共通です。
+PNG は [shared/images/](shared/images/) のファイルを直接参照します。追加するときは画像と `images.json` からの相対パスを一緒にコミットします。ビルドで画像は生成しません。[背面ロゴの配置](AGENTS.md#背面ロゴと画像)と[バージョン管理](AGENTS.md#バージョン管理)は全ツール共通です。

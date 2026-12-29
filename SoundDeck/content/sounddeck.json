@@ -421,7 +421,7 @@
         {
           "slot": {
             "key": "logo",
-            "name": "Logo"
+            "name": "trivrLogo"
           },
           "components": [
             {
@@ -979,7 +979,7 @@
                 {
                   "slot": {
                     "key": "rear-logo",
-                    "name": "Logo",
+                    "name": "trivrLogo",
                     "position": [
                       0,
                       0,

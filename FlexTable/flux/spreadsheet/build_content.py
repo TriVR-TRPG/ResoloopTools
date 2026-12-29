@@ -1,16 +1,12 @@
 """Build the declarative UIX and the binding manifest for the spreadsheet item."""
 import json
 import re
-import sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 SHARED = PROJECT.parent / "shared"
-sys.path.insert(0, str(SHARED))
-from ui_masks import write_masks
-
 IMAGES = json.loads((SHARED / "images.json").read_text(encoding="utf-8"))
-REAR_LOGO = IMAGES["rearLogo"]
+TRIVR_LOGO = IMAGES["trivrLogo"]
 MODULES = Path(__file__).parent
 STATE = "../../.resoloop/state/spreadsheet.json"
 TOOL_NAME = "FlexTable"
@@ -498,9 +494,9 @@ TOOLBAR_ICONS = {
     "receivable": "$asset:receive-icon",
 }
 
-def icon_provider(key, url):
+def icon_provider(key, url, name=None):
     texture = key + "-icon-texture"
-    return node(key + "-icon-provider", key.capitalize() + " icon", [
+    return node(key + "-icon-provider", name or key.capitalize() + " icon", [
         comp(texture, "StaticTexture2D", {"URL": url}),
         comp(key + "-sprite", "SpriteProvider", {"Texture": "$component:" + texture}),
     ])
@@ -679,10 +675,10 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
         anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")], [
             # Keep the logo centered and let PreserveAspect fit it to the available space.
-            anchored("rear-logo", "Logo", REAR_LOGO["rect"], [
+            anchored("rear-logo", "trivrLogo", TRIVR_LOGO["rect"], [
                 comp("rear-logo-image", "UIX.Image", {
                     "Sprite": "$component:logo-sprite", "Material": "$component:logo-material",
-                    "Tint": [0.882353, 0.882353, 0.87843144, 1], **REAR_LOGO["image"],
+                    "Tint": [0.882353, 0.882353, 0.87843144, 1], **TRIVR_LOGO["image"],
                 }),
             ]),
         ]),
@@ -756,6 +752,7 @@ TEMPLATES = node("templates", "Templates", children=[
     axis_template("column"), axis_template("row"), table_scope(CELL_TEMPLATE, "Cell"),
 ])
 def dump(path, document):
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 def binding(selector, drive=False):
@@ -774,8 +771,13 @@ def add_module(modules, name, inputs, outputs=(), *, parent=None, depends=()):
     modules.append(result)
 
 def main():
-    assets = PROJECT / "content" / "spreadsheet-assets"
-    masks = write_masks(assets, ("round-mask", "add-disc", "edit-frame", "receive-icon"))
+    masks = {}
+    for key in ("round-mask", "add-disc", "edit-frame", "receive-icon"):
+        relative = IMAGES["masks"][key]
+        source = SHARED / relative
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing shared image for {key}: {source}")
+        masks[key] = {"kind": "texture", "source": "../../shared/" + relative}
     document = {"schemaVersion": "1", "ownership": {"key": "hamadori-spreadsheet"}, "assets": masks,
                 **node("item", DEFAULT_TITLE, [
                            comp("object-root", "ObjectRoot"),
@@ -809,8 +811,8 @@ def main():
                         ]),
                         node("assets", "Assets", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
-                            icon_provider("logo", REAR_LOGO["url"]),
-                            node("logo-material-slot", "Logo material", [
+                            icon_provider("logo", TRIVR_LOGO["url"], "trivrLogo"),
+                            node("logo-material-slot", "trivrLogo material", [
                                 comp("logo-material", "UI_UnlitMaterial", {
                                     "Sidedness": "Back", "ZWrite": "Auto", "ZTest": "LessOrEqual",
                                     "AlphaClip": True, "AlphaCutoff": 0.01, "OffsetFactor": -1, "OffsetUnits": 0,

@@ -125,7 +125,7 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 - 入力とPasteによる合計更新は `TextEditorEvents.EditingChanged` から通知します。通知時点では `Text.Content` の変更が `Cell/Text` に反映されていない場合があるため、`DelayUpdates(2)` の後に所属する行と列を調べて合計を計算します。`bool` のセルでは `EditingFinished` とフォーカスなしのPasteでも値を確定し、有効な合計を更新します。
 - データ領域の `OverlappingLayout` が列と行を重ね、列の並びから幅、行の並びから高さを取得します。Canvasの `ContentSizeFitter` は縦横とも `PreferredSize` で、表示中のパネルに合わせます。パネルの最小幅は320です。
 - Canvas直下では背景をパネルの背面いっぱいに広げ、前面の編集枠とドラッグガイドを `Overlay` にまとめます。合計見出しと末尾の追加ボタンはデータ領域直下の `Overlay` にまとめます。各 `Overlay` は親全体に広がる `RectTransform` と `IgnoreLayout` だけを持ち、子をまとめて寸法の計算から外します。
-- `Backdrop/Rear cover/Logo` は `AnchorMin = (0.3, 0.3)`、`AnchorMax = (0.7, 0.7)` とし、背面の中央にパネルの幅と高さのそれぞれ40%を占める領域を取ります。`UIX.Image.PreserveAspect` を有効にし、画像の縦横比を保ったまま領域内に収まるように拡大・縮小します。背面専用のマテリアルを使い、裏から見て正しい向きになるように画像を左右反転します。ロゴは入力を受け取りません。
+- `Backdrop/Rear cover/trivrLogo` は `AnchorMin = (0.3, 0.3)`、`AnchorMax = (0.7, 0.7)` とし、背面の中央にパネルの幅と高さのそれぞれ40%を占める領域を取ります。`UIX.Image.PreserveAspect` を有効にし、画像の縦横比を保ったまま領域内に収まるように拡大・縮小します。背面専用のマテリアルを使い、裏から見て正しい向きになるように画像を左右反転します。ロゴは入力を受け取りません。
 - ProtoFluxは設定や合計欄の表示に合わせて余白を切り替えます。ポインターの判定とドラッグガイドは、Canvasとデータ領域の `RectSizeDriver` が読み取った配置後の寸法を使います。
 - 表のルートに `DynamicVariableSpace`（`FlexTable`）を置き、直下の `DV/Edit`、`DV/Settings`、`DV/Viewing` に同名の `DynamicValueVariable<bool>` を1つずつ置きます。`FlexTable/Edit` と `FlexTable/Settings` は各ボタンの `UIX.Checkbox` で独立して切り替えます。`FlexTable/Viewing` は編集状態を反転した値です。
 - ルートの `DV/ToolName` と `DV/Version` に `DynamicValueVariable<string>` として `FlexTable/ToolName` と `FlexTable/Version` を置きます。既定値はそれぞれ `FlexTable` と [VERSION](VERSION) の値です。開発・検証時もツール名は固定し、識別が必要な場合はバージョンに `2.5.0-dev.resoloop-test.1` などを指定します。

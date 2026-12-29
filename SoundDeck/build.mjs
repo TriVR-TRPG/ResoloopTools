@@ -11,13 +11,13 @@ if (!/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-dev)?$/.test(version)) {
 const displayName = toolName + ' V' + version
 // Standalone releases and deployment copies carry their own catalog.
 const catalog = existsSync('shared/images.json') ? 'shared/images.json' : '../shared/images.json'
-const { rearLogo, icons: images } = JSON.parse(readFileSync(catalog, 'utf8'))
+const { trivrLogo, icons: images } = JSON.parse(readFileSync(catalog, 'utf8'))
 const channels = ['Music', 'Effect']
 const icons = {
   Remove: images.delete, Edit: images.settings,
   Play: images.play, Pause: images.pause, Stop: images.stop
 }
-if (!rearLogo.rect || !rearLogo.image || ![rearLogo.url, ...Object.values(icons)].every(url => url?.startsWith('resdb:///'))) {
+if (!trivrLogo?.rect || !trivrLogo.image || ![trivrLogo.url, ...Object.values(icons)].every(url => url?.startsWith('resdb:///'))) {
   throw Error('Missing SoundDeck images or logo settings in ' + catalog)
 }
 const fe = '[FrooxEngine]FrooxEngine.'
@@ -406,8 +406,8 @@ const assets = slot('assets', 'Assets', [], [
   ])),
   slot('front', 'Front', [cover('Front')]),
   slot('back', 'Back', [cover('Back')]),
-  slot('logo', 'Logo', [
-    comp('logo-texture', 'StaticTexture2D', { URL: rearLogo.url }),
+  slot('logo', 'trivrLogo', [
+    comp('logo-texture', 'StaticTexture2D', { URL: trivrLogo.url }),
     comp('logo-sprite', 'SpriteProvider', { Texture: ref('logo-texture') }),
     comp('logo-material', 'UI_UnlitMaterial', {
       Sidedness: 'Back', ZWrite: 'Auto', ZTest: 'LessOrEqual', AlphaClip: true,
@@ -418,9 +418,9 @@ const assets = slot('assets', 'Assets', [], [
 const rear = ui('rear', 'Rear cover', fill, [
   comp('rear-image', 'UIX.Image', { Material: ref('Back-material'), Tint: base, InteractionTarget: false })
 ], [
-  ui('rear-logo', 'Logo', rearLogo.rect, [
+  ui('rear-logo', 'trivrLogo', trivrLogo.rect, [
     comp('logo-image', 'UIX.Image', {
-      Sprite: ref('logo-sprite'), Material: ref('logo-material'), ...rearLogo.image, Tint: white
+      Sprite: ref('logo-sprite'), Material: ref('logo-material'), ...trivrLogo.image, Tint: white
     })
   ])
 ])
