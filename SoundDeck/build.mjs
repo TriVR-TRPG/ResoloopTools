@@ -180,10 +180,15 @@ function volume(key, x, y, width, personal = false) {
   return personal ? [cell('master-slider',width,[slider],44), cell('master-value',64,[number],56)] : slider
 }
 
-// The only paste/edit receiver is on this inactive-in-view-mode hit surface.
-const title = label('title', { ...fill, OffsetMin:[28,0] }, '', 21, white, 'Left', true)
+const rowPadding = 8, rowSpacing = 8, kindWidth = 84, markerWidth = 28
+const title = label('title', { ...fill, OffsetMin:[markerWidth,0] }, '', 21, white, 'Left', true)
 Object.assign(title.components[1].fields, { Size: undefined, ParseRichText: true, NullContent: '名前を入力' })
-title.children.push(button('Toggle', fill, '', [0,0,0,0], white, true))
+// In view mode the kind is the first cell. Extend the title button to the row edges.
+const titleStart = rowPadding + kindWidth + rowSpacing + markerWidth
+title.children.push(button('Toggle', {
+  ...fill, OffsetMin: [-titleStart,-rowPadding], OffsetMax: [0,rowPadding]
+}, '', [0,0,0,0], white, true))
+// Only the title itself accepts paste and text input in edit mode.
 title.children.push(ui('rename', 'Rename', fill, [
   comp('rename-image', 'UIX.Image', { InteractionTarget: true }, { Tint: [0,0,0,0] }),
   comp('rename-button', 'UIX.Button', {
@@ -241,13 +246,15 @@ function band(key, height, spacing, children) {
     })
   ], children)
 }
-const line = ui('line', 'Controls', { ...fill, OffsetMin: [8,8], OffsetMax: [-8,-8] }, [
-  layout('row-layout', 'Horizontal', 8)
+const line = ui('line', 'Controls', {
+  ...fill, OffsetMin: [rowPadding,rowPadding], OffsetMax: [-rowPadding,-rowPadding]
+}, [
+  layout('row-layout', 'Horizontal', rowSpacing)
 ], [
   cell('remove', 44, [button('Remove', fill, '', [0.29,0.14,0.19,1], white, true)]),
   cell('up', 44, [button('Up', fill, '↑', blueBg, white, true)]),
   cell('down', 44, [button('Down', fill, '↓', blueBg, white, true)]),
-  cell('kind', 84, [button('Kind', fill, 'BGM', base, blue, true)]),
+  cell('kind', kindWidth, [button('Kind', fill, 'BGM', base, blue, true)]),
   cell('title', autoWidth, [
     ...channels.map((key,i) => marker(key, 'Play', i ? blue : mint)),
     ...channels.map(key => marker(key, 'Pause', amber)),
