@@ -1,6 +1,6 @@
 // Run from any directory. build.mjs switches to this project before writing files.
 import './build.mjs'
-import { installProtection } from './protection.mjs'
+import { installProtection, preflightProtection } from './protection.mjs'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 
@@ -87,7 +87,8 @@ function check() {
   console.log('Validated', validated.slots, 'slots and', validated.components, 'components')
   mkdirSync('build', { recursive: true })
   run('flux', 'build', 'flux/Deck.pg', '--project', 'flux', '--out', 'build/Deck.brson')
-  console.log('Built build/Deck.brson')
+  run('flux', 'build', 'CopyBridge.pg', '--project', '.', '--out', 'build/CopyBridge.brson')
+  console.log('Built build/Deck.brson and build/CopyBridge.brson')
   if (!connected) return
 
   const matches = run('find', '--name', name, '--exact')
@@ -115,11 +116,14 @@ function check() {
   if (!changes.valid || deletes || renameOps.length !== renames || !renameOps.every(allowedRename)) {
     throw Error('Review the plan before changing the world.')
   }
+  const newBridge = changes.operations.some(op => op.action === 'create' && op.key === 'bridge')
+  const bridgeId = !newBridge && existsSync(state) ? read(state).slots.bridge?.id : null
+  const sourceId = preflightProtection(run, bridgeId)
   if (mode !== 'apply') return
 
   run('apply', ui, '--state', state, '--brief')
   checkTitleEditor()
-  installProtection(run, state)
+  installProtection(run, state, sourceId)
   const deployment = run('flux', 'deploy-manifest', flux, '--state', state)
   if (!deployment.success) throw Error('Flux deployment failed')
   console.log('Deck', deployment.modules[0].action)

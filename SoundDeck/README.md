@@ -90,6 +90,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.11.0 --tool-path .tools/bin
 $env:PATH = (Resolve-Path .tools/bin).Path + ';' + $env:PATH
 $env:RESOLOOP_FLUX_EXECUTABLE = (Get-Command flux-sdk).Source
 $env:RESONITE_MANAGED_DATA_PATH = Split-Path (Get-Process Resonite).Path
+node --test
 node deploy.mjs build
 
 # 開発用ワールドで ResoniteLink を有効にして、ポート番号を合わせます。
@@ -103,6 +104,8 @@ node deploy.mjs apply
 ### 保存保護ボタンの組み込み
 
 新規配置時には、esnya さんの `Recursive Avatar Protector` v0.1.1 を開発ワールドに1つ置いてください。既に組み込み済みの SoundDeck がある場合は、その `System/Save protection/Binding` のスロット ID を環境変数 `SOUNDDECK_PROTECTION_SOURCE` に指定することもできます。通常の使用・インベントリからの取り出しには参照元も ResoniteLink も不要です。
+
+`node --test` は保護の参照元の選択を模擬データで検証します。`build` は再生用の `Deck.pg` と配置用の `CopyBridge.pg` の両方をコンパイルします。`diff` と `apply` は本体を配置する前に参照元の有無と接続を確認します。すでに接続済みの本体を更新するときは、本体内の接続を確認します。
 
 `protection.mjs` と配置時専用の `CopyBridge.pg` が、ResoniteLink から新規に設定できないメソッドの接続を複製します。参照元は変更しません。残すのは非表示の `SceneInspector` と `ComponentSelector`、呼び出し用の `SyncMethodProxy` と `GlobalDelegate` です。型を `SimpleAvatarProtection` に固定し、ボタンの処理中だけ対象を自分のルートに設定します。子スロットへの再帰処理は行いません。
 

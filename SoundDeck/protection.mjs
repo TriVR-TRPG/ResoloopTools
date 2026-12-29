@@ -29,7 +29,33 @@ function connections(root) {
   return {inspectorSlot, selectorSlot, inspector, selector, method}
 }
 
-export function installProtection(run, state) {
+function inspectSource(run, id) {
+  const source = run('inspect', id, '--depth', '3', '--members')
+  if (source.id !== id || (source.name !== sampleName && source.name !== 'Binding')) {
+    throw Error('Expected a protection source slot ID for Binding or the reference tool')
+  }
+  const wiring = connections(source)
+  const hidden = source.name === sampleName ? !child(source,'Inspector').isActive
+    : !wiring.inspectorSlot.isActive && !wiring.selectorSlot.isActive
+  if (!hidden || wiring.inspector.members.ComponentView.targetId) throw Error('Use an idle protection source')
+  return source
+}
+
+// Resolve dependencies before creating the panel. An installed item is self-contained.
+export function preflightProtection(run, bridgeId, sourceId = process.env.SOUNDDECK_PROTECTION_SOURCE) {
+  if (bridgeId) {
+    const bridge = run('inspect', bridgeId, '--depth', '2', '--members')
+    if (bridge.children.length) {
+      connections(bridge)
+      return null
+    }
+  }
+  const id = sourceId || one(run('find','--name',sampleName,'--exact'),
+    'Recursive Avatar Protector v0.1.1 in the development world or set SOUNDDECK_PROTECTION_SOURCE').id
+  return inspectSource(run, id).id
+}
+
+export function installProtection(run, state, sourceId) {
   const { slots, components: ids } = read(state)
   const inspect = (id, depth=0) => run('inspect', id, '--depth', String(depth), '--members')
   const set = (component, field, value) => run('component','set',component,field,String(value))
@@ -41,16 +67,8 @@ export function installProtection(run, state) {
   }
   const installing = dest.children.length === 0
   if (installing) {
-    const sourceId = process.env.SOUNDDECK_PROTECTION_SOURCE ||
-      one(run('find','--name',sampleName,'--exact'), 'Recursive Avatar Protector v0.1.1 in the development world').id
-    const source = inspect(sourceId,3)
-    if (source.name !== sampleName && source.name !== 'Binding') throw Error('Expected an inactive inspector pair or the reference tool')
-    const wiring = connections(source)
-    const hidden = source.name === sampleName ? !child(source,'Inspector').isActive
-      : !wiring.inspectorSlot.isActive && !wiring.selectorSlot.isActive
-    if (!hidden || wiring.inspector.members.ComponentView.targetId) {
-      throw Error('Use an idle protection source')
-    }
+    if (!sourceId) throw Error('Protection binding disappeared after preflight. Check the deployment target.')
+    const source = inspectSource(run, sourceId)
     if (inspect(stage,1).children.length) throw Error('Check existing staging contents before retrying')
     const dir = mkdtempSync('build/binding-')
     const save = (name, data) => writeFileSync(dir+'/'+name,JSON.stringify(data))

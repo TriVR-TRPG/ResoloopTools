@@ -9,7 +9,7 @@ where {
     local Proxy: Slot;
     local Selector: Slot;
     FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=Run,OnChanged=impulse {
-        If(Condition=Run and NotNull<Slot>(Source) and NotNull<Slot>(Storage) and NotNull<Slot>(Staging) and ChildrenCount(Storage)==0 and ChildrenCount(Staging)==0 and GetSlotActive(Staging)==false,OnTrue=impulse {
+        If(Condition=Run and NotNull<Slot>(Source) and NotNull<Slot>(Storage) and NotNull<Slot>(Staging) and IsChildOf(Staging,Source,true)==false and ChildrenCount(Storage)==0 and ChildrenCount(Staging)==0 and GetSlotActive(Staging)==false,OnTrue=impulse {
             Clone = DuplicateSlot(Source,Staging);
             Clone;
             Copy <- Clone.Duplicate;
