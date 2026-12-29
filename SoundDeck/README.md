@@ -111,7 +111,11 @@ node deploy.mjs apply
 
 ### 保存保護ボタンの組み込み
 
-新規配置時には、esnya さんの `Recursive Avatar Protector` v0.1.1 を開発ワールドに1つ置いてください。既に組み込み済みの SoundDeck がある場合は、その `System/Save protection/Binding` のスロット ID を環境変数 `SOUNDDECK_PROTECTION_SOURCE` に指定することもできます。通常の使用・インベントリからの取り出しには参照元も ResoniteLink も不要です。
+**再生成前に、保存保護ボタン付きの旧版 SoundDeck を同じワールドに1台置き、移植が終わるまで残してください。** 保存保護をオンにする必要はありません。ResoniteLink の接続記録だけでは復元できない内部メソッドを、旧版の `System/Save protection/Binding` から複製します。音源や保護した人の情報は移植しません。
+
+- `diff` と `apply` は配置先とは別の SoundDeck を探し、接続を検証して使用可能な移植元の ID を表示します。複数ある場合は自動選択を止めます。表示された `Binding` のスロット ID を環境変数 `SOUNDDECK_PROTECTION_SOURCE` に指定すると、その参照元を優先できます。
+- 移植できる旧版が見つからない場合は警告します。代替として esnya さんの `Recursive Avatar Protector` v0.1.1 が1台あれば使用します。参照元を特定できないときは、未完成の本体を作らずに停止します。
+- 接続済みの本体をそのまま更新する場合や、完成品をインベントリから取り出して使う場合には、別の旧版やサンプルは不要です。
 
 `node --test` は保護の参照元の選択を模擬データで検証します。`build` は再生用の `Deck.pg` と配置用の `CopyBridge.pg` の両方をコンパイルします。`diff` と `apply` は本体を配置する前に参照元の有無と接続を確認します。すでに接続済みの本体を更新するときは、本体内の接続を確認します。
 

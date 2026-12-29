@@ -3,6 +3,9 @@
 import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 
 const sampleName = 'Recursive Avatar Protector by <color=#5bf>esnya</color> v0.1.1'
+const bindingPath = /(?:^|\/)SoundDeck V[^/]+\/System\/Save protection\/Binding$/
+const missingDeck = '警告: 保存保護の接続を移植できる旧版の SoundDeck がワールドに見つかりません。'
+const sampleFallback = '代わりに Recursive Avatar Protector v0.1.1 の接続を確認します。'
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const one = (list, description) => {
   if (list.length !== 1) throw Error('Expected exactly one ' + description)
@@ -29,8 +32,7 @@ function connections(root) {
   return {inspectorSlot, selectorSlot, inspector, selector, method}
 }
 
-function inspectSource(run, id) {
-  const source = run('inspect', id, '--depth', '3', '--members')
+function validateSource(source, id) {
   if (source.id !== id || (source.name !== sampleName && source.name !== 'Binding')) {
     throw Error('Expected a protection source slot ID for Binding or the reference tool')
   }
@@ -41,8 +43,28 @@ function inspectSource(run, id) {
   return source
 }
 
+function inspectSource(run, id) {
+  return validateSource(run('inspect', id, '--depth', '3', '--members'), id)
+}
+
+// Match only SoundDeck's own Binding, never an unrelated slot with the same name.
+function previousBindings(run, bridgeId, warn) {
+  const candidates = run('find', '--name', 'Binding', '--exact')
+    .filter(slot => slot.id !== bridgeId && bindingPath.test(slot.path))
+  return candidates.filter(({ id }) => {
+    const source = run('inspect', id, '--depth', '3', '--members')
+    try {
+      validateSource(source, id)
+      return true
+    } catch (error) {
+      warn(`警告: 旧版の Binding (${id}) は使用できません。 ${error.message}`)
+      return false
+    }
+  })
+}
+
 // Resolve dependencies before creating the panel. An installed item is self-contained.
-export function preflightProtection(run, bridgeId, sourceId = process.env.SOUNDDECK_PROTECTION_SOURCE) {
+export function preflightProtection(run, bridgeId, sourceId = process.env.SOUNDDECK_PROTECTION_SOURCE, warn = console.warn) {
   if (bridgeId) {
     const bridge = run('inspect', bridgeId, '--depth', '2', '--members')
     if (bridge.children.length) {
@@ -50,9 +72,24 @@ export function preflightProtection(run, bridgeId, sourceId = process.env.SOUNDD
       return null
     }
   }
-  const id = sourceId || one(run('find','--name',sampleName,'--exact'),
-    'Recursive Avatar Protector v0.1.1 in the development world or set SOUNDDECK_PROTECTION_SOURCE').id
-  return inspectSource(run, id).id
+  if (sourceId) {
+    const source = inspectSource(run, sourceId)
+    if (source.name === sampleName && !previousBindings(run, bridgeId, warn).length) warn(missingDeck + sampleFallback)
+    return source.id
+  }
+  const decks = previousBindings(run, bridgeId, warn)
+  if (decks.length === 1) return decks[0].id
+  if (decks.length > 1) {
+    const choices = decks.map(slot => `${slot.id} (${slot.path})`).join(', ')
+    throw Error('移植元が複数あります。SOUNDDECK_PROTECTION_SOURCE に使用する Binding の ID を指定してください。 ' + choices)
+  }
+  const samples = run('find','--name',sampleName,'--exact')
+  if (samples.length !== 1) {
+    warn(missingDeck + '保存保護ボタン付きの旧版を1台取り出してから再実行してください。')
+    throw Error('Recursive Avatar Protector v0.1.1 も1台に特定できません。配置を中止します。')
+  }
+  warn(missingDeck + sampleFallback)
+  return inspectSource(run, samples[0].id).id
 }
 
 export function installProtection(run, state, sourceId) {

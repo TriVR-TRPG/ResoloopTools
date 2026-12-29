@@ -21,7 +21,9 @@ description: ResoloopTools の SoundDeck を生成・再生成し、ResoniteLink
 
 ## 配置と読み戻し
 
-1. 新規配置前に [保存保護ボタンの組み込み](../../../SoundDeck/README.md#保存保護ボタンの組み込み)の参照元を確認する。ワールドにあるサンプルか、同じワールドで照合済みの既存本体の `Binding` を使う。後者のときだけ `SOUNDDECK_PROTECTION_SOURCE` にそのSlot IDを指定する。以前のセッションのIDを引き継がない。
+1. 再生成時は [保存保護の接続](../../../SoundDeck/README.md#保存保護ボタンの組み込み) を同じワールドの旧版 SoundDeck から移植する。接続済みの本体を更新する場合は外部の参照元は不要。旧版は保護ボタン付きであれば未保護でもよい。接続記録だけでは移植できないため、旧版を残しておく。
+   - 使用できる旧版がなければ、サンプルがある場合もユーザーに警告する。`Recursive Avatar Protector` v0.1.1 があれば代用し、どちらもなければ旧版を1台取り出すよう案内して書き込み前に止める。
+   - 候補が複数ある場合や、自動検出に対応していない公開版を再生成する場合は、現物を照合した上で `System/Save protection/Binding` のSlot IDを `SOUNDDECK_PROTECTION_SOURCE` に指定する。以前のセッションのIDを引き継がない。
 2. 作業先で `node deploy.mjs diff` を実行し、対象の名前、生成・更新・改名・削除の内容を確認する。新規なら生成のみ。更新なら必要に応じて `resoloop diff content/sounddeck.json --state .resoloop/state/sounddeck.json --json` で対象を絞る。意図しない変更を解消してから `node deploy.mjs apply` を実行する。
 3. 本体は保存保護や再生処理の組み込みより先に現れる。プロセスの終了まで待ち、保護ボタンの接続、Deckの配置、両出力の参照、再適用の差分ゼロを確認する。中断時は同じ配置記録と現物を照合し、差分を取り直してから再開する。
 4. 作業先の配置記録を使い、`resoloop inspect '$slot:item' --state .resoloop/state/sounddeck.json --depth 0 --members --json` でルートを、同様に `'$slot:rows'` を深さ1で読み戻す。新規なら空・未保護、更新なら変更対象外の登録行と既存の保護が維持されていることを確認する。次回用に作業先とルートIDを対応付けておく。

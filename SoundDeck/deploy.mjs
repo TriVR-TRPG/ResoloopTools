@@ -119,6 +119,7 @@ function check() {
   const newBridge = changes.operations.some(op => op.action === 'create' && op.key === 'bridge')
   const bridgeId = !newBridge && existsSync(state) ? read(state).slots.bridge?.id : null
   const sourceId = preflightProtection(run, bridgeId)
+  if (sourceId) console.log('保存保護の移植元:', sourceId)
   if (mode !== 'apply') return
 
   run('apply', ui, '--state', state, '--brief')
