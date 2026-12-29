@@ -1,10 +1,13 @@
 // Generate a self-contained ResoLoop item and its ProtoGraph bindings.
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.0.1'
+const version = readFileSync('VERSION', 'utf8').trim()
+if (!/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-dev)?$/.test(version)) {
+  throw Error('Expected MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-dev in VERSION')
+}
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
