@@ -1,0 +1,31 @@
+{
+  "trivrLogo": {
+    "url": "resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png",
+    "rect": {
+      "AnchorMin": [0.3, 0.3],
+      "AnchorMax": [0.7, 0.7],
+      "OffsetMin": [0, 0],
+      "OffsetMax": [0, 0]
+    },
+    "image": {
+      "PreserveAspect": true,
+      "FlipHorizontally": true,
+      "InteractionTarget": false
+    }
+  },
+  "icons": {
+    "settings": "resdb:///88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp",
+    "edit": "resdb:///f7f679cc164a915222876ac6f192a1ac1373c20bd77e036699701d35c82df203.png",
+    "grab": "resdb:///8b1484c4b51318ce2e870ecf849be0eb8858386c9b6ba99d53ffa4a6250cbe8d.png",
+    "delete": "resdb:///0406ab2384880fcfb06beeec41a22996145c561cfa723de1c067bcb186222772.png",
+    "play": "resdb:///f74cb300840a1dba52ef93ef45767a608822a9036b009fe20624f068851d97b7.png",
+    "pause": "resdb:///dd2276baf7aa4afc633dc1f5a88989e92fe28a5743ad8cff1b70490ce120d427.png",
+    "stop": "resdb:///c6b1b75ca4f67844929ba8aa987da4f69ff3cfe8953b1c93ebff912c7717b5b8.png"
+  },
+  "masks": {
+    "round-mask": "images/ui-round-fill.png",
+    "add-disc": "images/insert-disc.png",
+    "edit-frame": "images/edit-frame.png",
+    "receive-icon": "images/receive-icon.png"
+  }
+}

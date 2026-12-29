@@ -1,14 +1,18 @@
 """Build the declarative UIX and the binding manifest for the spreadsheet item."""
 import json
-import struct
-import zlib
+import re
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
+SHARED = PROJECT.parent / "shared"
+IMAGES = json.loads((SHARED / "images.json").read_text(encoding="utf-8"))
+TRIVR_LOGO = IMAGES["trivrLogo"]
 MODULES = Path(__file__).parent
 STATE = "../../.resoloop/state/spreadsheet.json"
 TOOL_NAME = "FlexTable"
-VERSION = "2.5"
+VERSION = (PROJECT / "VERSION").read_text(encoding="utf-8").strip()
+if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}(?:-dev)?", VERSION):
+    raise ValueError("Expected MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-dev in VERSION")
 DEFAULT_TITLE = f"{TOOL_NAME} V{VERSION}"
 INK = [0.91, 0.96, 0.96, 1]
 MUTED = [0.66, 0.77, 0.78, 1]
@@ -483,79 +487,16 @@ def sprite(key, name, texture_key, fixed_size=None):
         fields.update({"FixedSize": fixed_size, "Borders": [0.25] * 4})
     return node(key + "-slot", name, [comp(key, "SpriteProvider", fields)])
 
-def write_insert_disc(path):
-    size = 64
-
-    def coverage(x, y):
-        # One tint for the solid rim and translucent center. The plus is UIX text.
-        radius = ((x - size / 2) ** 2 + (y - size / 2) ** 2) ** 0.5
-        rim = min(1, max(0, radius - 28.3))
-        return min(1, 31.5 - radius) * (0.10 + 0.90 * rim)
-
-    write_white_mask(path, size, coverage)
-
-def write_receive_icon(path):
-    # White strokes on transparency, with the same 128 px canvas as the world icons.
-    # The arrow and tray remain distinct at the toolbar's 24 px display size.
-    strokes = [
-        (64, 14, 64, 76), (37, 49, 64, 76), (91, 49, 64, 76),
-        (14, 79, 14, 110), (14, 110, 114, 110), (114, 110, 114, 79),
-    ]
-
-    def distance(x, y, x1, y1, x2, y2):
-        dx, dy = x2 - x1, y2 - y1
-        t = ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)
-        t = max(0, min(1, t))
-        return ((x - x1 - t * dx) ** 2 + (y - y1 - t * dy) ** 2) ** 0.5
-
-    def coverage(x, y):
-        return 8.5 - min(distance(x, y, *line) for line in strokes)
-
-    write_white_mask(path, 128, coverage)
-
-def write_rounded_mask(path, size, radius, inset=0, stroke=None):
-    corner = size / 2 - inset - radius
-
-    def coverage(x, y):
-        edge_x = abs(x - size / 2) - corner
-        edge_y = abs(y - size / 2) - corner
-        distance = (max(edge_x, 0) ** 2 + max(edge_y, 0) ** 2) ** 0.5
-        distance += min(max(edge_x, edge_y), 0) - radius
-        outer = 0.5 - distance
-        return outer if stroke is None else min(outer, 0.5 + distance + stroke)
-
-    write_white_mask(path, size, coverage)
-
-def write_white_mask(path, size, coverage):
-    rows = bytearray()
-    for y in range(size):
-        rows.append(0)
-        for x in range(size):
-            alpha = round(255 * min(1, max(0, coverage(x + 0.5, y + 0.5))))
-            rows.extend((255, 255, 255, alpha))
-
-    def chunk(kind, payload):
-        checksum = zlib.crc32(kind + payload)
-        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", checksum)
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" +
-                     chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) +
-                     chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
-
-# ResDB URLs from the Logo, Edit, Setting and Grab images in the world.
-# Keep the texture providers in the item so no reference to the source slots is needed.
-LOGO_URL = "resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png"
 TOOLBAR_ICONS = {
-    "edit": "resdb:///f7f679cc164a915222876ac6f192a1ac1373c20bd77e036699701d35c82df203.png",
-    "setup": "resdb:///88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp",
-    "grabbable": "resdb:///8b1484c4b51318ce2e870ecf849be0eb8858386c9b6ba99d53ffa4a6250cbe8d.png",
+    "edit": IMAGES["icons"]["edit"],
+    "setup": IMAGES["icons"]["settings"],
+    "grabbable": IMAGES["icons"]["grab"],
     "receivable": "$asset:receive-icon",
 }
 
-def icon_provider(key, url):
+def icon_provider(key, url, name=None):
     texture = key + "-icon-texture"
-    return node(key + "-icon-provider", key.capitalize() + " icon", [
+    return node(key + "-icon-provider", name or key.capitalize() + " icon", [
         comp(texture, "StaticTexture2D", {"URL": url}),
         comp(key + "-sprite", "SpriteProvider", {"Texture": "$component:" + texture}),
     ])
@@ -734,11 +675,10 @@ CANVAS = anchored("canvas", "Canvas", FILL, [
     anchored("backdrop", "Backdrop", FILL, [image("backdrop", PANEL, material="front-material", sprite="panel-round")], [
         anchored("rear", "Rear cover", FILL, [image("rear", PANEL, material="rear-material", sprite="panel-round")], [
             # Keep the logo centered and let PreserveAspect fit it to the available space.
-            anchored("rear-logo", "Logo", rect_fields(0, 0, 0, 0, (0.3, 0.3), (0.7, 0.7)), [
+            anchored("rear-logo", "trivrLogo", TRIVR_LOGO["rect"], [
                 comp("rear-logo-image", "UIX.Image", {
                     "Sprite": "$component:logo-sprite", "Material": "$component:logo-material",
-                    "Tint": [0.882353, 0.882353, 0.87843144, 1], "PreserveAspect": True,
-                    "FlipHorizontally": True, "InteractionTarget": False,
+                    "Tint": [0.882353, 0.882353, 0.87843144, 1], **TRIVR_LOGO["image"],
                 }),
             ]),
         ]),
@@ -812,6 +752,7 @@ TEMPLATES = node("templates", "Templates", children=[
     axis_template("column"), axis_template("row"), table_scope(CELL_TEMPLATE, "Cell"),
 ])
 def dump(path, document):
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 def binding(selector, drive=False):
@@ -830,17 +771,14 @@ def add_module(modules, name, inputs, outputs=(), *, parent=None, depends=()):
     modules.append(result)
 
 def main():
-    assets = PROJECT / "content" / "spreadsheet-assets"
-    write_rounded_mask(assets / "ui-round-fill.png", 256, radius=53, inset=11.25)
-    write_insert_disc(assets / "insert-disc.png")
-    write_rounded_mask(assets / "edit-frame.png", 128, radius=23, stroke=2.5)
-    write_receive_icon(assets / "receive-icon.png")
-    document = {"schemaVersion": "1", "ownership": {"key": "hamadori-spreadsheet"}, "assets": {
-        "round-mask": {"kind": "texture", "source": "spreadsheet-assets/ui-round-fill.png"},
-        "add-disc": {"kind": "texture", "source": "spreadsheet-assets/insert-disc.png"},
-        "edit-frame": {"kind": "texture", "source": "spreadsheet-assets/edit-frame.png"},
-        "receive-icon": {"kind": "texture", "source": "spreadsheet-assets/receive-icon.png"},
-    },
+    masks = {}
+    for key in ("round-mask", "add-disc", "edit-frame", "receive-icon"):
+        relative = IMAGES["masks"][key]
+        source = SHARED / relative
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing shared image for {key}: {source}")
+        masks[key] = {"kind": "texture", "source": "../../shared/" + relative}
+    document = {"schemaVersion": "1", "ownership": {"key": "hamadori-spreadsheet"}, "assets": masks,
                 **node("item", DEFAULT_TITLE, [
                            comp("object-root", "ObjectRoot"),
                            comp("mode-space", "DynamicVariableSpace", {"SpaceName": "FlexTable", "OnlyDirectBinding": True}),
@@ -873,8 +811,8 @@ def main():
                         ]),
                         node("assets", "Assets", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
-                            icon_provider("logo", LOGO_URL),
-                            node("logo-material-slot", "Logo material", [
+                            icon_provider("logo", TRIVR_LOGO["url"], "trivrLogo"),
+                            node("logo-material-slot", "trivrLogo material", [
                                 comp("logo-material", "UI_UnlitMaterial", {
                                     "Sidedness": "Back", "ZWrite": "Auto", "ZTest": "LessOrEqual",
                                     "AlphaClip": True, "AlphaCutoff": 0.01, "OffsetFactor": -1, "OffsetUnits": 0,

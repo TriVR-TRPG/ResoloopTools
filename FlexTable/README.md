@@ -21,7 +21,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 .\Deploy-FlexTable.ps1 -BuildOnly -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
 ```
 
-UI定義と画像を再生成し、7つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
+UI定義を再生成し、7つのProtoFluxモジュールを `build/` に出力します。現行のResoniteのDLLを読めるよう、スクリプト内でFlux-SDKを.NET 11上で実行します。ResoLoopがFlux-SDKを検証対象バージョン外と表示する場合は、このビルド結果でコンパイルを確認できます。
 
 ## Gitから取得したソースで生成する
 
@@ -31,7 +31,6 @@ UI定義と画像を再生成し、7つのProtoFluxモジュールを `build/` �
 $config = @{
     Port = 12345
     ResonitePath = 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
-    Version = '2.5-dev'
 }
 
 # 接続、定義、既存ワールドとの差分を確認
@@ -43,11 +42,11 @@ $config = @{
 
 スクリプトはUI定義を再生成し、入力と表の処理を設定します。初回は3列×3行で、タイトルの初期値は `null` です。`-Python` にPython実行ファイルのパスも指定できます。
 
-開発・検証用の表でも `DV/ToolName` は `FlexTable` に固定します。区別する場合は `-Version` で `DV/Version` を指定します。先頭の `V` は自動で付くため、上の例でタイトルが空欄のときは `FlexTable V2.5-dev` と表示されます。
+通常の開発では [VERSION](VERSION) の番号を使います。タイトルが空欄なら `FlexTable V2.5.0-dev` のように表示されます。検証用の表を区別する場合は `DV/ToolName` を維持し、`-Version 2.5.0-dev.resoloop-test.1` のように指定します。
 
-`-Version` を省略すると `build_content.py` の `VERSION` を使います。リリース時はこの値を変更して再生成します。
+新しい公開版は[共通のバージョン規則](../AGENTS.md#バージョン管理)に従い、`FlexTable/` と `shared/` を並べた独立した作業コピーで生成します。コピーの `FlexTable/VERSION` に公開番号を書き、`-BuildOnly` で生成します。成功後に開発側の `VERSION` を同じ番号の `-dev` に更新して再生成します。
 
-差分確認と配置の際には、リポジトリ直下の `.work/FlexTable/` に配置用の `.spreadsheet-deploy.json` と参照画像を自動生成します。Gitで管理する `content/spreadsheet.json` には配置時のバージョン指定は反映されません。
+差分確認と配置の際には、リポジトリ直下の `.work/FlexTable/` に配置用の `.spreadsheet-deploy.json` を生成します。Gitで管理する `content/spreadsheet.json` には配置時のバージョン指定は反映されません。両方の定義から同じ `../../shared/images/` を参照します。
 
 差分確認と配置は同じバージョン指定・ワールドで行います。再配置するときはタイトル欄を空にして、ルート名が既定の表示に戻ったことを確認してください。バージョンを変更すると、配置記録にある表をそのまま更新します。ワールドや開発用アイテムを切り替える場合は別のチェックアウトを使うと、配置先を記録する `.resoloop/` のチェックポイントを混同せずに済みます。
 
@@ -70,13 +69,13 @@ $config = @{
 | `TablePointer.pg` | 表全体で共有するドラッグ、リサイズ、ガイドの処理 |
 | `TableCsv.pg` | CSVの検証と作業用セルへの書き込み |
 | `TableTotals.pg` と `CellInput.pg` | 列の型、セルの表示とチェック操作、入力イベント、合計の再計算 |
-| `content/spreadsheet-assets/` | 表の描画に使う画像と、生成したReceivableアイコン |
+| [`../shared/images/`](../shared/images/) | 表の描画に使う画像とReceivableアイコン |
 
-背面の `Logo` と上部バーの `Grab`、`Setting`、`Edit` にはワールドに置かれた画像のResDB URLを使います。`build_content.py` の `LOGO_URL` にロゴの参照先を、`TOOLBAR_ICONS` に各アイコンの参照先をまとめています。
+背面の `trivrLogo` と上部バーの `Grab`、`Setting`、`Edit` は [共通画像定義](../shared/images.json) を参照します。`build_content.py` の `TOOLBAR_ICONS` で表の各操作に画像を割り当てます。
 
-Receivableアイコン、角丸背景、編集枠、行・列の追加ボタンの円は、ビルド時に `write_white_mask` で白単色の画像として生成します。形や濃淡はアルファ値で表し、表示色は `UIX.Image.Tint` で指定します。追加ボタンの円は `Button.BaseColor` に基準色を設定し、`ColorDrivers` で操作に応じて `Tint` を変えます。
+Receivableアイコン、角丸背景、編集枠、行・列の追加ボタンの円は、Gitで管理する白単色のPNGです。形や濃淡はアルファ値で表し、表示色は `UIX.Image.Tint` で指定します。追加ボタンの円は `Button.BaseColor` に基準色を設定し、`ColorDrivers` で操作に応じて `Tint` を変えます。
 
-UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json`、モジュールマニフェスト、画像を再生成します。[生成物のコミット方法](../AGENTS.md#作業ファイルとコミット)は各ツールで共通です。
+UIや接続を変更したときは、上記の `-BuildOnly` または `py -3 flux/spreadsheet/build_content.py` で `content/spreadsheet.json` とモジュールマニフェストを再生成します。[生成物のコミット方法](../AGENTS.md#作業ファイルとコミット)は各ツールで共通です。
 
 テスト用の表での検証には、[変更時の確認項目](SPEC.md#変更時の確認項目)を使います。
 

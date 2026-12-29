@@ -6,24 +6,24 @@
   "assets": {
     "round-mask": {
       "kind": "texture",
-      "source": "spreadsheet-assets/ui-round-fill.png"
+      "source": "../../shared/images/ui-round-fill.png"
     },
     "add-disc": {
       "kind": "texture",
-      "source": "spreadsheet-assets/insert-disc.png"
+      "source": "../../shared/images/insert-disc.png"
     },
     "edit-frame": {
       "kind": "texture",
-      "source": "spreadsheet-assets/edit-frame.png"
+      "source": "../../shared/images/edit-frame.png"
     },
     "receive-icon": {
       "kind": "texture",
-      "source": "spreadsheet-assets/receive-icon.png"
+      "source": "../../shared/images/receive-icon.png"
     }
   },
   "slot": {
     "key": "item",
-    "name": "FlexTable V2.5",
+    "name": "FlexTable V2.5.0-dev",
     "parent": "Root",
     "position": [
       0.0,
@@ -96,7 +96,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "FlexTable/Version",
-                "Value": "2.5"
+                "Value": "2.5.0-dev"
               }
             }
           ],
@@ -275,7 +275,7 @@
         {
           "slot": {
             "key": "logo-icon-provider",
-            "name": "Logo icon"
+            "name": "trivrLogo"
           },
           "components": [
             {
@@ -298,7 +298,7 @@
         {
           "slot": {
             "key": "logo-material-slot",
-            "name": "Logo material"
+            "name": "trivrLogo material"
           },
           "components": [
             {
@@ -984,7 +984,7 @@
                 {
                   "slot": {
                     "key": "rear-logo",
-                    "name": "Logo",
+                    "name": "trivrLogo",
                     "position": [
                       0,
                       0,
@@ -1327,7 +1327,7 @@
                       "key": "display-name",
                       "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
                       "initialFields": {
-                        "Value": "FlexTable V2.5"
+                        "Value": "FlexTable V2.5.0-dev"
                       }
                     },
                     {
