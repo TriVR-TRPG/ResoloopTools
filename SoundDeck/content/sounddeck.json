@@ -5,7 +5,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "SoundDeck V1.7.1",
+    "name": "SoundDeck V1.8.0",
     "parent": "Root",
     "position": [
       2,
@@ -30,7 +30,7 @@
         ]
       },
       "initialFields": {
-        "Value": "SoundDeck V1.7.1"
+        "Value": "SoundDeck V1.8.0"
       }
     },
     {
@@ -105,7 +105,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "SoundDeck/Version",
-                "Value": "1.7.1"
+                "Value": "1.8.0"
               }
             }
           ],
@@ -1156,7 +1156,7 @@
                                 "AutoSizeMin": 0
                               },
                               "initialFields": {
-                                "Content": "SoundDeck V1.7.1"
+                                "Content": "SoundDeck V1.8.0"
                               }
                             }
                           ],
@@ -1341,13 +1341,61 @@
                               "key": "Music-image",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
+                                "InteractionTarget": true
+                              },
+                              "initialFields": {
                                 "Tint": [
                                   0.11,
                                   0.16,
                                   0.21,
                                   1
-                                ],
-                                "InteractionTarget": false
+                                ]
+                              }
+                            },
+                            {
+                              "key": "Music-button",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                              "fields": {
+                                "SendSlotEvents": true,
+                                "ColorDrivers": [
+                                  {
+                                    "ColorDrive": "$member:Music-image.Tint",
+                                    "TintColorMode": "Explicit",
+                                    "NormalColor": [
+                                      0.11,
+                                      0.16,
+                                      0.21,
+                                      1
+                                    ],
+                                    "HighlightColor": [
+                                      0.09,
+                                      0.29,
+                                      0.26,
+                                      1
+                                    ],
+                                    "PressColor": [
+                                      0.06,
+                                      0.09,
+                                      0.13,
+                                      1
+                                    ],
+                                    "DisabledColor": [
+                                      0.06,
+                                      0.09,
+                                      0.13,
+                                      1
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "key": "Music-send",
+                              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                              "fields": {
+                                "Target": "$slot:logic",
+                                "ExcludeDisabled": true,
+                                "PressedTag": "Deck/PauseBGM"
                               }
                             },
                             {
@@ -3540,13 +3588,61 @@
                               "key": "Effect-image",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
+                                "InteractionTarget": true
+                              },
+                              "initialFields": {
                                 "Tint": [
                                   0.11,
                                   0.16,
                                   0.21,
                                   1
-                                ],
-                                "InteractionTarget": false
+                                ]
+                              }
+                            },
+                            {
+                              "key": "Effect-button",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                              "fields": {
+                                "SendSlotEvents": true,
+                                "ColorDrivers": [
+                                  {
+                                    "ColorDrive": "$member:Effect-image.Tint",
+                                    "TintColorMode": "Explicit",
+                                    "NormalColor": [
+                                      0.11,
+                                      0.16,
+                                      0.21,
+                                      1
+                                    ],
+                                    "HighlightColor": [
+                                      0.13,
+                                      0.24,
+                                      0.4,
+                                      1
+                                    ],
+                                    "PressColor": [
+                                      0.06,
+                                      0.09,
+                                      0.13,
+                                      1
+                                    ],
+                                    "DisabledColor": [
+                                      0.06,
+                                      0.09,
+                                      0.13,
+                                      1
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "key": "Effect-send",
+                              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                              "fields": {
+                                "Target": "$slot:logic",
+                                "ExcludeDisabled": true,
+                                "PressedTag": "Deck/PauseSE"
                               }
                             },
                             {

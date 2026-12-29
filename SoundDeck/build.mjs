@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.7.1'
+const version = '1.8.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
@@ -62,9 +62,18 @@ function resumeIcon(key) {
   ])
 }
 
+const deckEvent = { Target: '$slot:logic', ExcludeDisabled: true }
+const sendPress = (key, tag) =>
+  comp(key+'-send', 'ButtonDynamicImpulseTrigger', { ...deckEvent, PressedTag: tag })
+function pressArea(key, normal, highlight, pressed) {
+  return comp(key+'-button', 'UIX.Button', { SendSlotEvents: true, ColorDrivers: [{
+    ColorDrive: field(key+'-image.Tint'), TintColorMode: 'Explicit',
+    NormalColor: normal, HighlightColor: highlight, PressColor: pressed, DisabledColor: base
+  }] })
+}
+
 function button(action, rect, text, bg, fg, row = false) {
   const key = 'btn-' + action
-  const event = { Target: '$slot:logic', ExcludeDisabled: true }
   // Keep the existing header slot keys across upgrades.
   const tag = 'Deck/' + action.replace(/^Resume/, 'Play')
   const trigger = action === 'Distance'
@@ -77,10 +86,10 @@ function button(action, rect, text, bg, fg, row = false) {
       })
     : row
     ? comp(key+'-send', 'ButtonDynamicImpulseTriggerWithReference<'+fe+'Slot>', {
-        ...event, PressedData: { Tag: tag, Reference: '$slot:template' },
+        ...deckEvent, PressedData: { Tag: tag, Reference: '$slot:template' },
         HoverLeaveData: action === 'Remove' ? { Tag: 'Deck/CancelRemove', Reference: '$slot:template' } : undefined
       })
-    : comp(key+'-send', 'ButtonDynamicImpulseTrigger', { ...event, PressedTag: tag })
+    : sendPress(key, tag)
   const toggle = action === 'Edit'
   const hit = action === 'Toggle'
   const symbol = action.startsWith('Resume') ? 'Play' : Object.keys(icons).find(name => action.startsWith(name))
@@ -94,12 +103,11 @@ function button(action, rect, text, bg, fg, row = false) {
   if (pause) children.push(resumeIcon(key))
   return ui(key, action, rect, [
     comp(key+'-image', 'UIX.Image', { InteractionTarget: action === 'Kind' ? undefined : true }, { Tint: bg }),
-    comp(key+'-button', 'UIX.Button', { SendSlotEvents: true, ColorDrivers: [{
-      ColorDrive: field(key+'-image.Tint'), TintColorMode: 'Explicit',
-      NormalColor: toggle ? [0.84,0.84,0.84,1] : bg,
-      HighlightColor: toggle ? white : hit ? [0.34,0.7,0.96,0.16] : [0.22,0.38,0.46,1],
-      PressColor: toggle ? dim : hit ? [0.34,0.7,0.96,0.3] : [0.08,0.12,0.17,1], DisabledColor: base
-    }] }), trigger,
+    pressArea(key,
+      toggle ? [0.84,0.84,0.84,1] : bg,
+      toggle ? white : hit ? [0.34,0.7,0.96,0.16] : [0.22,0.38,0.46,1],
+      toggle ? dim : hit ? [0.34,0.7,0.96,0.3] : [0.08,0.12,0.17,1]),
+    trigger,
     ...(action === 'Kind' ? [
       comp('kind-is-bgm', 'ValueEqualityDriver<string>', {
         TargetValue: field('btn-Kind-text.Content'), Reference: 'BGM', Target: field('kind-color.State')
@@ -352,7 +360,10 @@ function channel(key, kind, repeat, bg, fg) {
     cell(key+'-clock', 84, [label(key+'-time', fill, '', 18, null, 'Right', true)], 44)
   ])
   return cell(key+'-channel', autoWidth, [ui(key+'-panel', kind, fill, [
-    image(key, surface),
+    // Native child buttons take priority over the card's background.
+    comp(key+'-image', 'UIX.Image', { InteractionTarget: true }, { Tint: surface }),
+    pressArea(key, surface, bg, base),
+    sendPress(key, 'Deck/Pause'+kind),
     comp(key+'-paused-tint', 'BooleanValueDriver<colorX>', {
       TargetField: field(key+'-time-text.Color'), FalseValue: dim, TrueValue: amber
     }),
