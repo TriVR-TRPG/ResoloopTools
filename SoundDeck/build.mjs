@@ -1,5 +1,5 @@
 // Generate a self-contained ResoLoop item and its ProtoGraph bindings.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
@@ -9,14 +9,16 @@ if (!/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-dev)?$/.test(version)) {
   throw Error('Expected MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-dev in VERSION')
 }
 const displayName = toolName + ' V' + version
-const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
+// Standalone releases and deployment copies carry their own catalog.
+const catalog = existsSync('shared/images.json') ? 'shared/images.json' : '../shared/images.json'
+const { rearLogo, icons: images } = JSON.parse(readFileSync(catalog, 'utf8'))
 const channels = ['Music', 'Effect']
 const icons = {
-  Remove: '0406ab2384880fcfb06beeec41a22996145c561cfa723de1c067bcb186222772.png',
-  Edit: '88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp',
-  Play: 'f74cb300840a1dba52ef93ef45767a608822a9036b009fe20624f068851d97b7.png',
-  Pause: 'dd2276baf7aa4afc633dc1f5a88989e92fe28a5743ad8cff1b70490ce120d427.png',
-  Stop: 'c6b1b75ca4f67844929ba8aa987da4f69ff3cfe8953b1c93ebff912c7717b5b8.png'
+  Remove: images.delete, Edit: images.settings,
+  Play: images.play, Pause: images.pause, Stop: images.stop
+}
+if (!rearLogo.rect || !rearLogo.image || ![rearLogo.url, ...Object.values(icons)].every(url => url?.startsWith('resdb:///'))) {
+  throw Error('Missing SoundDeck images or logo settings in ' + catalog)
 }
 const fe = '[FrooxEngine]FrooxEngine.'
 const provider = fe + 'IAssetProvider<' + fe + 'AudioClip>'
@@ -398,14 +400,14 @@ function cover(side) {
   })
 }
 const assets = slot('assets', 'Assets', [], [
-  ...Object.entries(icons).map(([key, file]) => slot(key+'-asset', key, [
-    comp(key+'-texture', 'StaticTexture2D', { URL: 'resdb:///'+file }),
+  ...Object.entries(icons).map(([key, url]) => slot(key+'-asset', key, [
+    comp(key+'-texture', 'StaticTexture2D', { URL: url }),
     comp(key+'-sprite', 'SpriteProvider', { Texture: ref(key+'-texture') })
   ])),
   slot('front', 'Front', [cover('Front')]),
   slot('back', 'Back', [cover('Back')]),
   slot('logo', 'Logo', [
-    comp('logo-texture', 'StaticTexture2D', { URL: logo }),
+    comp('logo-texture', 'StaticTexture2D', { URL: rearLogo.url }),
     comp('logo-sprite', 'SpriteProvider', { Texture: ref('logo-texture') }),
     comp('logo-material', 'UI_UnlitMaterial', {
       Sidedness: 'Back', ZWrite: 'Auto', ZTest: 'LessOrEqual', AlphaClip: true,
@@ -416,10 +418,9 @@ const assets = slot('assets', 'Assets', [], [
 const rear = ui('rear', 'Rear cover', fill, [
   comp('rear-image', 'UIX.Image', { Material: ref('Back-material'), Tint: base, InteractionTarget: false })
 ], [
-  ui('rear-logo', 'Logo', { ...fill, AnchorMin: [0.3,0.3], AnchorMax: [0.7,0.7] }, [
+  ui('rear-logo', 'Logo', rearLogo.rect, [
     comp('logo-image', 'UIX.Image', {
-      Sprite: ref('logo-sprite'), Material: ref('logo-material'), PreserveAspect: true,
-      FlipHorizontally: true, InteractionTarget: false, Tint: white
+      Sprite: ref('logo-sprite'), Material: ref('logo-material'), ...rearLogo.image, Tint: white
     })
   ])
 ])

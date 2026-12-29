@@ -5,7 +5,7 @@ description: ResoloopTools の SoundDeck を生成・再生成し、ResoniteLink
 
 # SoundDeck の生成と配置
 
-[バージョン規則](../../../SoundDeck/AGENTS.md)と [ビルド環境](../../../SoundDeck/README.md#ビルドと開発用ワールドへの配置)を確認する。ビルドだけの依頼なら `node deploy.mjs build` まで。開発ワールドに置いてきた本体の再生成では、配置と読み戻しまで行う。公開用の生成と外部への公開は別の操作として扱う。
+[共通のバージョン規則](../../../AGENTS.md#バージョン管理)、[公開用の生成](../../../SoundDeck/AGENTS.md#公開用の生成)と [ビルド環境](../../../SoundDeck/README.md#ビルドと開発用ワールドへの配置)を確認する。ビルドだけの依頼なら `node deploy.mjs build` まで。開発ワールドに置いてきた本体の再生成では、配置と読み戻しまで行う。公開用の生成と外部への公開は別の操作として扱う。
 
 ## 対象を決める
 
@@ -15,7 +15,7 @@ description: ResoloopTools の SoundDeck を生成・再生成し、ResoniteLink
 
 ## 作業先を選ぶ
 
-- **開発版を更新する場合**は照合できた作業先を使う。別の作業コピーなら、最新の生成元を反映してからビルドする。UIとFluxの配置記録を対で維持する。
+- **開発版を更新する場合**は照合できた作業先を使う。独立した作業コピーなら、最新の生成元に加えてリポジトリの `shared/images.json` を作業先の `shared/images.json` に反映してからビルドする。UIとFluxの配置記録を対で維持する。
 - **開発版が不在の場合**はリポジトリ直下で `node .agents/skills/sounddeck-deploy/scripts/prepare-dev.mjs` を実行する。[準備スクリプト](scripts/prepare-dev.mjs)は最新の開発ソースだけを一意の作業先へコピーし、定義を再生成して元のJSONと照合する。差異があれば生成元と管理対象の生成物を確認する。出力されたディレクトリを今回の作業先にする。新規生成では前回の登録内容は復元されない。
 - **公開用の場合**は指定した版の `SoundDeck/build/releases/<公開番号>/` を使う。既存の公開用フォルダーがあればその版を再ビルドする。開発用の作業コピーや配置記録を流用しない。
 

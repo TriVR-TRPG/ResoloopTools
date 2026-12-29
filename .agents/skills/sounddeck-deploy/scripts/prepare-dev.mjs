@@ -16,6 +16,8 @@ if (process.argv.length !== 2 || !/^\d+\.\d+\.\d+-dev$/.test(version)) {
 mkdirSync(work, { recursive: true })
 const dest = mkdtempSync(join(work, 'dev-' + version.slice(0, -4) + '-'))
 mkdirSync(join(dest, 'flux'))
+mkdirSync(join(dest, 'shared'))
+copyFileSync(join(repo, 'shared', 'images.json'), join(dest, 'shared', 'images.json'))
 for (const file of ['VERSION', 'build.mjs', 'deploy.mjs', 'protection.mjs', 'CopyBridge.pg', 'flux/Deck.pg']) {
   copyFileSync(join(source, file), join(dest, file))
 }

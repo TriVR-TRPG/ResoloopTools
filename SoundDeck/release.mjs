@@ -19,6 +19,8 @@ if (existsSync(target)) throw Error('Release already exists. Rebuild with node '
 mkdirSync('build/releases', { recursive: true })
 const stage = mkdtempSync('build/releases/.staging-')
 mkdirSync(stage + '/flux')
+mkdirSync(stage + '/shared')
+copyFileSync('../shared/images.json', stage + '/shared/images.json')
 for (const file of ['build.mjs', 'deploy.mjs', 'protection.mjs', 'CopyBridge.pg', 'flux/Deck.pg']) copyFileSync(file, stage + '/' + file)
 writeFileSync(stage + '/VERSION', version + '\n')
 execFileSync(process.execPath, ['deploy.mjs', 'build'], { cwd: stage, stdio: 'inherit' })
