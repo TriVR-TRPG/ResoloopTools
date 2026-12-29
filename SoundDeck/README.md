@@ -74,11 +74,19 @@ BGM はループ、SE は1回再生です。上部の **BGM／SE カード** の
 
 開発中は `SoundDeck V1.0.1-dev` のように表示します。通常のビルド・差分確認・配置では番号を維持します。
 
-新しい公開用アイテムを生成するときだけ、`SoundDeck` で `node release.mjs` を実行します。既定では PATCH を 1 つ上げます。公開番号を指定する場合は `node release.mjs 1.1.0` のように実行します。生成だけではワールドへの配置や外部への公開は行いません。
+新しい公開用アイテムを作るときは、まず `SoundDeck` で `node release.mjs` を実行して公開用フォルダーを準備します。既定では PATCH を 1 つ上げます。公開番号を指定する場合は `node release.mjs 1.1.0` のように実行します。
 
 たとえば `1.0.1-dev` から実行すると、公開版 `1.0.2` が `build/releases/1.0.2/` に生成されます。ビルドが成功すると、開発側の `VERSION` と生成物は `1.0.2-dev` に更新されます。公開版には開発ワールドの配置記録を引き継ぎません。
 
-同じ公開版を再生成する場合は `node build/releases/1.0.2/deploy.mjs build` を実行します。配置する場合は、下記の `diff` と `apply` も公開版フォルダーの `deploy.mjs` で実行します。
+次に [接続先](#ビルドと開発用ワールドへの配置) と [保存保護の参照元](#保存保護ボタンの組み込み) を確認し、公開用フォルダーからワールドに本体を配置します。同じ公開版の再生成もこの手順から始めます。
+
+```powershell
+node build/releases/1.0.2/deploy.mjs diff
+# 対象のワールド、版番号、変更内容を確認してから配置
+node build/releases/1.0.2/deploy.mjs apply
+```
+
+配置後はワールド内の本体の版番号、空の音源リスト、未保護の状態を確認します。外部への公開は行いません。
 
 ## ビルドと開発用ワールドへの配置
 
@@ -108,6 +116,23 @@ node deploy.mjs apply
 `node --test` は保護の参照元の選択を模擬データで検証します。`build` は再生用の `Deck.pg` と配置用の `CopyBridge.pg` の両方をコンパイルします。`diff` と `apply` は本体を配置する前に参照元の有無と接続を確認します。すでに接続済みの本体を更新するときは、本体内の接続を確認します。
 
 `protection.mjs` と配置時専用の `CopyBridge.pg` が、ResoniteLink から新規に設定できないメソッドの接続を複製します。参照元は変更しません。残すのは非表示の `SceneInspector` と `ComponentSelector`、呼び出し用の `SyncMethodProxy` と `GlobalDelegate` です。型を `SimpleAvatarProtection` に固定し、ボタンの処理中だけ対象を自分のルートに設定します。子スロットへの再帰処理は行いません。
+
+### V1.0.0 の保存保護の接続記録
+
+2026-12-29 に公開用の本体を配置し、ResoniteLink で読み戻した接続です。表中の `Binding` は本体の `System/Save protection/Binding` を指します。
+
+| 参照元 | 読み戻した参照先・値 |
+| --- | --- |
+| 保護ボタンの `PressedTag` と `Target` | `Deck/Protect`、本体の `System` |
+| `DynamicImpulseReceiver` のタグと `OnTriggered` | `SoundDeck/AttachProtection`、`Binding` 内の `SyncMethodProxy_0007` |
+| `SyncMethodProxy_0007.Method` | 同じスロットの `GlobalDelegate` |
+| `SyncMethodProxy_0007.Arg2` | `ValueObjectInput<string>` の値は `[FrooxEngine]FrooxEngine.CommonAvatar.SimpleAvatarProtection` |
+| `GlobalDelegate.Delegate` | `Binding` 内の `ComponentSelector` |
+| `ComponentSelector.ComponentSelected` | `Binding` 内の `SceneInspector` |
+| `SceneInspector.Root` | `Binding` |
+| `DV/Protection.Target` の `TargetReference` | `SceneInspector.ComponentView` |
+
+待機時は `ComponentView` と `SyncMethodProxy_0007.Next` が空で、接続準備済み、保存保護はオフでした。接続記録には参照先のIDと型が含まれますが、内部メソッドの再設定に必要な情報は含まれません。新規配置で再利用する場合は、同じワールド内にある接続済み本体の `Binding` を参照元に指定します。
 
 ## 確認手順
 
