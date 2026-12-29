@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "parent": "$slot:logic",
+  "worldState": "../.resoloop/state/sounddeck.json",
+  "deployState": "../.resoloop/flux-state/sounddeck.json",
+  "modules": [
+    {
+      "name": "Deck",
+      "module": "Deck",
+      "source": "Deck.pg",
+      "bindings": {
+        "Root": {
+          "mode": "source",
+          "target": "$slot:item"
+        },
+        "Rows": {
+          "mode": "source",
+          "target": "$slot:rows"
+        },
+        "Template": {
+          "mode": "source",
+          "target": "$slot:template"
+        },
+        "LeftHand": {
+          "mode": "source",
+          "target": "$member:Left-hand.Value"
+        },
+        "RightHand": {
+          "mode": "source",
+          "target": "$member:Right-hand.Value"
+        },
+        "Status": {
+          "mode": "source",
+          "target": "$member:status-text.Content"
+        },
+        "Music": {
+          "mode": "source",
+          "target": "$component:Music-video"
+        },
+        "MusicClip": {
+          "mode": "source",
+          "target": "$component:Music-clip"
+        },
+        "MusicUrl": {
+          "mode": "source",
+          "target": "$member:Music-video.URL"
+        },
+        "MusicUseClip": {
+          "mode": "source",
+          "target": "$member:Music-switch.State"
+        },
+        "MusicTitle": {
+          "mode": "drive",
+          "target": "$member:Music-now-text.Content"
+        },
+        "Effect": {
+          "mode": "source",
+          "target": "$component:Effect-video"
+        },
+        "EffectClip": {
+          "mode": "source",
+          "target": "$component:Effect-clip"
+        },
+        "EffectUrl": {
+          "mode": "source",
+          "target": "$member:Effect-video.URL"
+        },
+        "EffectUseClip": {
+          "mode": "source",
+          "target": "$member:Effect-switch.State"
+        },
+        "EffectTitle": {
+          "mode": "drive",
+          "target": "$member:Effect-now-text.Content"
+        }
+      }
+    }
+  ]
+}

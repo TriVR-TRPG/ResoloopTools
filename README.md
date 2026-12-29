@@ -9,3 +9,4 @@
 | ディレクトリ | 概要 |
 | --- | --- |
 | [`FlexTable/`](FlexTable/README.md) | Resonite 内で使う表計算アイテム |
+| [`SoundDeck/`](SoundDeck/README.md) | 動画・音源をリストに登録し、BGM と SE を各1曲まで再生するアイテム |

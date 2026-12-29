@@ -1,0 +1,154 @@
+module Deck
+in LeftHand: Renderite.Shared.BodyNode
+in RightHand: Renderite.Shared.BodyNode
+in Root: Slot element
+in MusicClip: FrooxEngine.AudioClipPlayer element
+in EffectClip: FrooxEngine.AudioClipPlayer element
+in MusicUseClip: bool mutable
+in EffectUseClip: bool mutable
+in Rows: Slot element
+in Template: Slot element
+in Music: FrooxEngine.VideoTextureProvider element
+in Effect: FrooxEngine.VideoTextureProvider element
+in MusicUrl: System.Uri mutable
+in EffectUrl: System.Uri mutable
+in Status: string mutable
+out MusicTitle: string
+out EffectTitle: string
+where {
+    store MusicRow: Slot;
+    store EffectRow: Slot;
+    local Row: Slot;
+    local Empty: Slot;
+    local EmptyUrl: System.Uri;
+    local EmptyClip: FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>;
+    MusicPlayer = Music->as<FrooxEngine.IPlayable>;
+    EffectPlayer = Effect->as<FrooxEngine.IPlayable>;
+    MusicAudio = MusicClip->as<FrooxEngine.IPlayable>;
+    EffectAudio = EffectClip->as<FrooxEngine.IPlayable>;
+    MusicTitle = if IsPlaying(MusicPlayer) or IsPlaying(MusicAudio) then GetSlotName(MusicRow) else "停止中";
+    EffectTitle = if IsPlaying(EffectPlayer) or IsPlaying(EffectAudio) then GetSlotName(EffectRow) else "停止中";
+
+    StopMusic = impulse {
+        Stop(MusicPlayer);
+        Stop(MusicAudio);
+        MusicUrl <- EmptyUrl;
+        WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Music.Clip",EmptyClip);
+        MusicRow <- Empty;
+    };
+    StopEffect = impulse {
+        Stop(EffectPlayer);
+        Stop(EffectAudio);
+        EffectUrl <- EmptyUrl;
+        WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Effect.Clip",EmptyClip);
+        EffectRow <- Empty;
+    };
+    DynamicImpulseReceiver(Tag="Deck/StopBGM",OnTriggered=StopMusic);
+    DynamicImpulseReceiver(Tag="Deck/StopSE",OnTriggered=StopEffect);
+
+    IsMusic = ReadDynamicObjectVariable<string>(Row,"Track/Kind").Value == "BGM";
+    Url = ReadDynamicObjectVariable<System.Uri>(Row,"Track/Url").Value;
+    Clip = ReadDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Row,"Track/Clip").Value;
+    UseClip = NotNull<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Clip);
+    Valid = NotNull<Slot>(Row) and GetParentSlot(Row) == Rows;
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Play")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Valid and (UseClip or NotNull<System.Uri>(Url)),OnTrue=impulse {
+            If(Condition=IsMusic,OnTrue=impulse {
+                StopMusic;
+                MusicRow <- Row;
+                MusicUseClip <- UseClip;
+                If(Condition=UseClip,OnTrue=impulse {
+                    WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Music.Clip",Clip);
+                    SetLoop(MusicAudio,true);
+                    Play(MusicAudio);
+                },OnFalse=impulse {
+                    MusicUrl <- Url;
+                    SetLoop(MusicPlayer,true);
+                    Play(MusicPlayer);
+                });
+            },OnFalse=impulse {
+                StopEffect;
+                EffectRow <- Row;
+                EffectUseClip <- UseClip;
+                If(Condition=UseClip,OnTrue=impulse {
+                    WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Effect.Clip",Clip);
+                    SetLoop(EffectAudio,false);
+                    Play(EffectAudio);
+                },OnFalse=impulse {
+                    EffectUrl <- Url;
+                    SetLoop(EffectPlayer,false);
+                    Play(EffectPlayer);
+                });
+            });
+        });
+    };
+    StopRow = impulse {
+        If(Condition=MusicRow == Row,OnTrue=StopMusic);
+        If(Condition=EffectRow == Row,OnTrue=StopEffect);
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Kind")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Valid,OnTrue=impulse {
+            StopRow;
+            WriteDynamicObjectVariable<string>(Row,"Track/Kind",if IsMusic then "SE" else "BGM");
+        });
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Remove")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Valid,OnTrue=impulse {
+            StopRow;
+            DestroySlot(Row,true,true);
+            Status <- "リストから削除しました";
+        });
+    };
+
+    local Source: Slot;
+    local Kind: string;
+    local NewClip: FrooxEngine.StaticAudioClip;
+    SourceUri = ReadDynamicObjectVariable<System.Uri>(Source,"UserVideoPlayer/asset_uri").Value;
+    SourceClip = ReadDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Source,"UserAudioPlayer/audio_clip").Value->as<FrooxEngine.StaticAudioClip>;
+    HasUri = NotNull<System.Uri>(SourceUri);
+    // A bad template binding must never ask Resonite to duplicate into itself.
+    SafeTarget = NotNull<Slot>(Rows) and NotNull<Slot>(Template) and IsChildOf(Rows,Template,true) == false;
+    Register = impulse {
+        If(Condition=SafeTarget and NotNull<Slot>(Source) and (HasUri or NotNull<FrooxEngine.StaticAudioClip>(SourceClip)),OnTrue=impulse {
+            Copy = DuplicateSlot(Template,Rows);
+            Copy;
+            Row <- Copy.Duplicate;
+            SetLocalTransform(Instance=Row);
+            SetSlotName(Row,GetSlotName(Source));
+            WriteDynamicObjectVariable<string>(Row,"Track/Title",GetSlotName(Source));
+            WriteDynamicObjectVariable<string>(Row,"Track/Kind",Kind);
+            If(Condition=HasUri,OnTrue=impulse {
+                WriteDynamicObjectVariable<System.Uri>(Row,"Track/Url",SourceUri);
+            },OnFalse=impulse {
+                AssetCopy = DuplicateComponent(SourceClip->as<FrooxEngine.Component>,Row);
+                AssetCopy;
+                NewClip <- AssetCopy.DuplicatedInstance->as<FrooxEngine.StaticAudioClip>;
+                WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Row,"Track/Clip",NewClip->as<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>);
+            });
+            Status <- ConcatenateString(Kind," に登録しました");
+        },OnFalse=impulse {
+            Status <- "標準の動画・音声プレイヤーを1つ手に持ってください";
+        });
+    };
+    Right = GrabbedGrabbables(GetUserGrabber(LocalUser(),RightHand));
+    Left = GrabbedGrabbables(GetUserGrabber(LocalUser(),LeftHand));
+    CountR = ReadOnlyCount<System.Collections.Generic.IReadOnlyList<FrooxEngine.IGrabbable>,FrooxEngine.IGrabbable>(Right);
+    CountL = ReadOnlyCount<System.Collections.Generic.IReadOnlyList<FrooxEngine.IGrabbable>,FrooxEngine.IGrabbable>(Left);
+    Held = ReadOnlyGetAtObject<System.Collections.Generic.IReadOnlyList<FrooxEngine.IGrabbable>,FrooxEngine.IGrabbable>(if CountR == 1 then Right else Left,0);
+    Add = impulse {
+        If(Condition=CountR+CountL == 1,OnTrue=impulse {
+            Source <- GetSlot(Held->as<FrooxEngine.IComponent>);
+            Register;
+        },OnFalse=impulse {
+            Status <- "登録するプレイヤーを1つだけ持ってください";
+        });
+    };
+    DynamicImpulseReceiver(Tag="Deck/AddBGM",OnTriggered=impulse { Kind <- "BGM"; Add; });
+    DynamicImpulseReceiver(Tag="Deck/AddSE",OnTriggered=impulse { Kind <- "SE"; Add; });
+}
