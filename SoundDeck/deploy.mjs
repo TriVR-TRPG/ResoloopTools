@@ -39,7 +39,9 @@ function check() {
   const matches = run('find', '--name', name, '--exact')
   if (existsSync(state)) {
     const item = run('inspect', '$slot:item', '--state', state, '--depth', '0')
-    if (item.name !== name || item.parentId !== 'Root' || !matches.some(m => m.id === item.id)) {
+    const previousName = read(state).slots.item.pathSegments.at(-1)
+    if (![name, previousName].includes(item.name) || item.parentId !== 'Root' ||
+        matches.some(m => m.id !== item.id)) {
       throw Error('The checkpoint does not identify the expected development item.')
     }
   } else if (matches.length) {
@@ -49,7 +51,9 @@ function check() {
   const changes = plan()
   const { creates, updates, renames, deletes } = changes
   console.log(process.env.RESONITE_LINK_URL, name, { creates, updates, renames, deletes })
-  if (!changes.valid || deletes || renames) throw Error('Review the plan before changing the world.')
+  const safeRename = renames === 1 && changes.operations.some(op =>
+    op.action === 'rename' && op.key === 'item' && op.path === 'Root/'+name)
+  if (!changes.valid || deletes || (renames && !safeRename)) throw Error('Review the plan before changing the world.')
   if (mode !== 'apply') return
 
   run('apply', ui, '--state', state, '--brief')
@@ -61,9 +65,14 @@ function check() {
     throw Error('Unexpected changes after deployment')
   }
   const players = run('inspect', '$slot:players', '--depth', '1', '--members', '--state', state)
-  const { components } = read(state)
+  const { components, slots } = read(state)
   for (const key of ['Music', 'Effect']) {
-    const output = players.children.flatMap(slot => slot.components).find(c => c.id === components[key+'-out'].id)
+    const channel = players.children.find(slot => slot.id === slots[key].id)
+    const part = suffix => channel.components.find(c => c.id === components[key+suffix].id)
+    const output = part('-out')
+    if (part('-loader')?.members.Asset.targetId !== part('-video').id) {
+      throw Error('Missing video asset reference for '+key)
+    }
     const sources = ['-clip', '-video'].map(suffix => components[key+suffix].id)
     if (!sources.includes(output?.members.Source.targetId)) throw Error('Unexpected output source for '+key)
   }

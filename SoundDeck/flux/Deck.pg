@@ -13,11 +13,17 @@ in Effect: FrooxEngine.VideoTextureProvider element
 in MusicUrl: System.Uri mutable
 in EffectUrl: System.Uri mutable
 in Status: string mutable
+out DisplayName: string
 out MusicTitle: string
 out EffectTitle: string
 where {
-    store MusicRow: Slot;
-    store EffectRow: Slot;
+    ToolName = DynamicVariableObjectInput<string>(VariableName="SoundDeck/ToolName").Value;
+    Version = DynamicVariableObjectInput<string>(VariableName="SoundDeck/Version").Value;
+    DisplayName = ConcatenateString(ConcatenateString(ToolName," V"),Version);
+    Editing = DynamicVariableValueInput<bool>(VariableName="SoundDeck/Edit").Value;
+    // Keep the selected row with the output across operators and module reloads.
+    MusicRow = DynamicVariableObjectInput<Slot>(VariableName="SoundDeck/Music.Row").Value;
+    EffectRow = DynamicVariableObjectInput<Slot>(VariableName="SoundDeck/Effect.Row").Value;
     local Row: Slot;
     local Empty: Slot;
     local EmptyUrl: System.Uri;
@@ -34,14 +40,14 @@ where {
         Stop(MusicAudio);
         MusicUrl <- EmptyUrl;
         WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Music.Clip",EmptyClip);
-        MusicRow <- Empty;
+        WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Music.Row",Empty);
     };
     StopEffect = impulse {
         Stop(EffectPlayer);
         Stop(EffectAudio);
         EffectUrl <- EmptyUrl;
         WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Effect.Clip",EmptyClip);
-        EffectRow <- Empty;
+        WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Effect.Row",Empty);
     };
     DynamicImpulseReceiver(Tag="Deck/StopBGM",OnTriggered=StopMusic);
     DynamicImpulseReceiver(Tag="Deck/StopSE",OnTriggered=StopEffect);
@@ -57,7 +63,7 @@ where {
         If(Condition=Valid and (UseClip or NotNull<System.Uri>(Url)),OnTrue=impulse {
             If(Condition=IsMusic,OnTrue=impulse {
                 StopMusic;
-                MusicRow <- Row;
+                WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Music.Row",Row);
                 MusicUseClip <- UseClip;
                 If(Condition=UseClip,OnTrue=impulse {
                     WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Music.Clip",Clip);
@@ -70,7 +76,7 @@ where {
                 });
             },OnFalse=impulse {
                 StopEffect;
-                EffectRow <- Row;
+                WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Effect.Row",Row);
                 EffectUseClip <- UseClip;
                 If(Condition=UseClip,OnTrue=impulse {
                     WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Effect.Clip",Clip);
@@ -88,6 +94,11 @@ where {
         If(Condition=MusicRow == Row,OnTrue=StopMusic);
         If(Condition=EffectRow == Row,OnTrue=StopEffect);
     };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Stop")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Valid,OnTrue=StopRow);
+    };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Kind")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
@@ -99,7 +110,7 @@ where {
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Remove")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        If(Condition=Valid,OnTrue=impulse {
+        If(Condition=Valid and Editing,OnTrue=impulse {
             StopRow;
             DestroySlot(Row,true,true);
             Status <- "リストから削除しました";
@@ -107,7 +118,6 @@ where {
     };
 
     local Source: Slot;
-    local Kind: string;
     local NewClip: FrooxEngine.StaticAudioClip;
     SourceUri = ReadDynamicObjectVariable<System.Uri>(Source,"UserVideoPlayer/asset_uri").Value;
     SourceClip = ReadDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Source,"UserAudioPlayer/audio_clip").Value->as<FrooxEngine.StaticAudioClip>;
@@ -122,7 +132,7 @@ where {
             SetLocalTransform(Instance=Row);
             SetSlotName(Row,GetSlotName(Source));
             WriteDynamicObjectVariable<string>(Row,"Track/Title",GetSlotName(Source));
-            WriteDynamicObjectVariable<string>(Row,"Track/Kind",Kind);
+            WriteDynamicObjectVariable<string>(Row,"Track/Kind","BGM");
             If(Condition=HasUri,OnTrue=impulse {
                 WriteDynamicObjectVariable<System.Uri>(Row,"Track/Url",SourceUri);
             },OnFalse=impulse {
@@ -131,7 +141,7 @@ where {
                 NewClip <- AssetCopy.DuplicatedInstance->as<FrooxEngine.StaticAudioClip>;
                 WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Row,"Track/Clip",NewClip->as<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>);
             });
-            Status <- ConcatenateString(Kind," に登録しました");
+            Status <- "BGM に追加しました";
         },OnFalse=impulse {
             Status <- "標準の動画・音声プレイヤーを1つ手に持ってください";
         });
@@ -149,6 +159,5 @@ where {
             Status <- "登録するプレイヤーを1つだけ持ってください";
         });
     };
-    DynamicImpulseReceiver(Tag="Deck/AddBGM",OnTriggered=impulse { Kind <- "BGM"; Add; });
-    DynamicImpulseReceiver(Tag="Deck/AddSE",OnTriggered=impulse { Kind <- "SE"; Add; });
+    DynamicImpulseReceiver(Tag="Deck/Add",OnTriggered=Add);
 }

@@ -5,7 +5,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "SoundDeck",
+    "name": "SoundDeck V1.1",
     "parent": "Root",
     "position": [
       2,
@@ -20,6 +20,19 @@
     "managedFields": []
   },
   "components": [
+    {
+      "key": "name-copy",
+      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<string>",
+      "fields": {
+        "Drives": [
+          "$slot-member:item.Name",
+          "$member:brand-text.Content"
+        ]
+      },
+      "initialFields": {
+        "Value": "SoundDeck V1.1"
+      }
+    },
     {
       "key": "root",
       "type": "[FrooxEngine]FrooxEngine.ObjectRoot"
@@ -66,6 +79,75 @@
       "children": [
         {
           "slot": {
+            "key": "SoundDeck-ToolName",
+            "name": "ToolName"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-ToolName-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "SoundDeck/ToolName",
+                "Value": "SoundDeck"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "SoundDeck-Version",
+            "name": "Version"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Version-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "SoundDeck/Version",
+                "Value": "1.1"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "SoundDeck-Edit",
+            "name": "Edit"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Edit-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "SoundDeck/Edit"
+              },
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "SoundDeck-Music-Row",
+            "name": "Music.Row"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Music-Row-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "SoundDeck/Music.Row"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "SoundDeck-Music-Clip",
             "name": "Music.Clip"
           },
@@ -77,6 +159,22 @@
                 "VariableName": "SoundDeck/Music.Clip",
                 "TargetReference": "$member:Music-clip.Clip",
                 "OverrideOnLink": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "SoundDeck-Effect-Row",
+            "name": "Effect.Row"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Effect-Row-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "SoundDeck/Effect.Row"
               }
             }
           ],
@@ -104,6 +202,95 @@
     },
     {
       "slot": {
+        "key": "assets",
+        "name": "Assets"
+      },
+      "components": [],
+      "children": [
+        {
+          "slot": {
+            "key": "front",
+            "name": "Front"
+          },
+          "components": [
+            {
+              "key": "Front-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Sidedness": "Front",
+                "ZWrite": "On",
+                "ZTest": "LessOrEqual",
+                "AlphaClip": true,
+                "AlphaCutoff": 0.01,
+                "OffsetFactor": 1,
+                "OffsetUnits": 100
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "back",
+            "name": "Back"
+          },
+          "components": [
+            {
+              "key": "Back-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Sidedness": "Back",
+                "ZWrite": "On",
+                "ZTest": "LessOrEqual",
+                "AlphaClip": true,
+                "AlphaCutoff": 0.01,
+                "OffsetFactor": 1,
+                "OffsetUnits": 100
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "logo",
+            "name": "Logo"
+          },
+          "components": [
+            {
+              "key": "logo-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png"
+              }
+            },
+            {
+              "key": "logo-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:logo-texture"
+              }
+            },
+            {
+              "key": "logo-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Sidedness": "Back",
+                "ZWrite": "Auto",
+                "ZTest": "LessOrEqual",
+                "AlphaClip": true,
+                "AlphaCutoff": 0.01,
+                "OffsetFactor": -1,
+                "OffsetUnits": 0
+              }
+            }
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "slot": {
         "key": "players",
         "name": "Players"
       },
@@ -122,6 +309,13 @@
                 "PreferAudioOnly": true,
                 "Stream": false,
                 "Volume": 1
+              }
+            },
+            {
+              "key": "Music-loader",
+              "type": "[FrooxEngine]FrooxEngine.AssetLoader<[FrooxEngine]FrooxEngine.VideoTexture>",
+              "fields": {
+                "Asset": "$component:Music-video"
               }
             },
             {
@@ -168,6 +362,13 @@
                 "PreferAudioOnly": true,
                 "Stream": false,
                 "Volume": 1
+              }
+            },
+            {
+              "key": "Effect-loader",
+              "type": "[FrooxEngine]FrooxEngine.AssetLoader<[FrooxEngine]FrooxEngine.VideoTexture>",
+              "fields": {
+                "Asset": "$component:Effect-video"
               }
             },
             {
@@ -302,6 +503,7 @@
               "key": "panel-image",
               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
               "fields": {
+                "Material": "$component:Front-material",
                 "Tint": [
                   0.06,
                   0.09,
@@ -313,6 +515,100 @@
             }
           ],
           "children": [
+            {
+              "slot": {
+                "key": "rear",
+                "name": "Rear cover"
+              },
+              "components": [
+                {
+                  "key": "rear-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "rear-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Material": "$component:Back-material",
+                    "Tint": [
+                      0.06,
+                      0.09,
+                      0.13,
+                      1
+                    ],
+                    "InteractionTarget": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "rear-logo",
+                    "name": "Logo"
+                  },
+                  "components": [
+                    {
+                      "key": "rear-logo-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          1
+                        ],
+                        "AnchorMax": [
+                          0,
+                          1
+                        ],
+                        "OffsetMin": [
+                          255,
+                          -481
+                        ],
+                        "OffsetMax": [
+                          565,
+                          -171
+                        ]
+                      }
+                    },
+                    {
+                      "key": "logo-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:logo-sprite",
+                        "Material": "$component:logo-material",
+                        "PreserveAspect": true,
+                        "FlipHorizontally": true,
+                        "InteractionTarget": false,
+                        "Tint": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
             {
               "slot": {
                 "key": "brand-label",
@@ -336,7 +632,7 @@
                       -62
                     ],
                     "OffsetMax": [
-                      256,
+                      262,
                       -10
                     ]
                   }
@@ -345,7 +641,7 @@
                   "key": "brand-text",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                   "fields": {
-                    "Size": 34,
+                    "Size": 28,
                     "Color": [
                       0.94,
                       0.97,
@@ -357,8 +653,10 @@
                     "HorizontalAlign": "Left",
                     "VerticalAlign": "Middle",
                     "VerticalAutoSize": true,
-                    "AutoSizeMin": 0,
-                    "Content": "SoundDeck"
+                    "AutoSizeMin": 0
+                  },
+                  "initialFields": {
+                    "Content": "SoundDeck V1.1"
                   }
                 }
               ],
@@ -383,7 +681,7 @@
                       1
                     ],
                     "OffsetMin": [
-                      242,
+                      270,
                       -60
                     ],
                     "OffsetMax": [
@@ -1107,12 +1405,12 @@
             },
             {
               "slot": {
-                "key": "btn-AddBGM",
-                "name": "AddBGM"
+                "key": "btn-Add",
+                "name": "Add"
               },
               "components": [
                 {
-                  "key": "btn-AddBGM-rect",
+                  "key": "btn-Add-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                   "fields": {
                     "AnchorMin": [
@@ -1128,13 +1426,13 @@
                       -250
                     ],
                     "OffsetMax": [
-                      402,
+                      598,
                       -194
                     ]
                   }
                 },
                 {
-                  "key": "btn-AddBGM-image",
+                  "key": "btn-Add-image",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "InteractionTarget": true
@@ -1149,13 +1447,13 @@
                   }
                 },
                 {
-                  "key": "btn-AddBGM-button",
+                  "key": "btn-Add-button",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "SendSlotEvents": true,
                     "ColorDrivers": [
                       {
-                        "ColorDrive": "$member:btn-AddBGM-image.Tint",
+                        "ColorDrive": "$member:btn-Add-image.Tint",
                         "TintColorMode": "Explicit",
                         "NormalColor": [
                           0.09,
@@ -1186,24 +1484,24 @@
                   }
                 },
                 {
-                  "key": "btn-AddBGM-send",
+                  "key": "btn-Add-send",
                   "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                   "fields": {
                     "Target": "$slot:logic",
                     "ExcludeDisabled": true,
-                    "PressedTag": "Deck/AddBGM"
+                    "PressedTag": "Deck/Add"
                   }
                 }
               ],
               "children": [
                 {
                   "slot": {
-                    "key": "btn-AddBGM-label",
-                    "name": "btn-AddBGM label"
+                    "key": "btn-Add-label",
+                    "name": "btn-Add label"
                   },
                   "components": [
                     {
-                      "key": "btn-AddBGM-label-rect",
+                      "key": "btn-Add-label-rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
                         "AnchorMin": [
@@ -1225,7 +1523,7 @@
                       }
                     },
                     {
-                      "key": "btn-AddBGM-text",
+                      "key": "btn-Add-text",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Size": 21,
@@ -1241,7 +1539,7 @@
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 0,
-                        "Content": "＋  BGM に追加"
+                        "Content": "＋  リストに追加"
                       }
                     }
                   ],
@@ -1251,12 +1549,12 @@
             },
             {
               "slot": {
-                "key": "btn-AddSE",
-                "name": "AddSE"
+                "key": "btn-Edit",
+                "name": "Edit"
               },
               "components": [
                 {
-                  "key": "btn-AddSE-rect",
+                  "key": "btn-Edit-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                   "fields": {
                     "AnchorMin": [
@@ -1268,7 +1566,7 @@
                       1
                     ],
                     "OffsetMin": [
-                      418,
+                      610,
                       -250
                     ],
                     "OffsetMax": [
@@ -1278,7 +1576,7 @@
                   }
                 },
                 {
-                  "key": "btn-AddSE-image",
+                  "key": "btn-Edit-image",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "InteractionTarget": true
@@ -1293,30 +1591,30 @@
                   }
                 },
                 {
-                  "key": "btn-AddSE-button",
+                  "key": "btn-Edit-button",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Button",
                   "fields": {
                     "SendSlotEvents": true,
                     "ColorDrivers": [
                       {
-                        "ColorDrive": "$member:btn-AddSE-image.Tint",
+                        "ColorDrive": "$member:btn-Edit-image.Tint",
                         "TintColorMode": "Explicit",
                         "NormalColor": [
-                          0.13,
-                          0.24,
-                          0.4,
+                          0.84,
+                          0.84,
+                          0.84,
                           1
                         ],
                         "HighlightColor": [
-                          0.22,
-                          0.38,
-                          0.46,
+                          0.94,
+                          0.97,
+                          1,
                           1
                         ],
                         "PressColor": [
-                          0.08,
-                          0.12,
-                          0.17,
+                          0.66,
+                          0.74,
+                          0.82,
                           1
                         ],
                         "DisabledColor": [
@@ -1330,24 +1628,42 @@
                   }
                 },
                 {
-                  "key": "btn-AddSE-send",
-                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                  "key": "edit-check",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                   "fields": {
-                    "Target": "$slot:logic",
-                    "ExcludeDisabled": true,
-                    "PressedTag": "Deck/AddSE"
+                    "TargetState": "$member:SoundDeck-Edit-var.Value",
+                    "CheckVisual": "$member:edit-color.State"
+                  }
+                },
+                {
+                  "key": "edit-color",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                  "fields": {
+                    "TargetField": "$member:btn-Edit-button.BaseColor",
+                    "FalseValue": [
+                      0.13,
+                      0.24,
+                      0.4,
+                      1
+                    ],
+                    "TrueValue": [
+                      0.08,
+                      0.51,
+                      0.36,
+                      1
+                    ]
                   }
                 }
               ],
               "children": [
                 {
                   "slot": {
-                    "key": "btn-AddSE-label",
-                    "name": "btn-AddSE label"
+                    "key": "btn-Edit-label",
+                    "name": "btn-Edit label"
                   },
                   "components": [
                     {
-                      "key": "btn-AddSE-label-rect",
+                      "key": "btn-Edit-label-rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
                         "AnchorMin": [
@@ -1369,13 +1685,13 @@
                       }
                     },
                     {
-                      "key": "btn-AddSE-text",
+                      "key": "btn-Edit-text",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Size": 21,
                         "Color": [
-                          0.56,
-                          0.8,
+                          0.94,
+                          0.97,
                           1,
                           1
                         ],
@@ -1385,7 +1701,7 @@
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 0,
-                        "Content": "＋  SE に追加"
+                        "Content": "編集モード"
                       }
                     }
                   ],
@@ -1489,7 +1805,7 @@
                     "VerticalAlign": "Middle",
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 0,
-                    "Content": "左の種別を押して変更   /   同じ種別は再生時に切替"
+                    "Content": "追加時は BGM   /   左の種別を押すと BGM・SE を切替"
                   }
                 }
               ],
@@ -1666,6 +1982,40 @@
                   1
                 ],
                 "InteractionTarget": true
+              }
+            },
+            {
+              "key": "edit-visible",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+              "fields": {
+                "VariableName": "SoundDeck/Edit",
+                "Target": "$member:edit-targets.Value",
+                "DefaultValue": false
+              }
+            },
+            {
+              "key": "edit-targets",
+              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+              "fields": {
+                "Drives": [
+                  "$slot-member:btn-Remove.IsActive",
+                  "$member:title-width.State"
+                ]
+              }
+            },
+            {
+              "key": "title-width",
+              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<float2>",
+              "fields": {
+                "TargetField": "$member:title-label-rect.OffsetMax",
+                "FalseValue": [
+                  552,
+                  -4
+                ],
+                "TrueValue": [
+                  454,
+                  -4
+                ]
               }
             },
             {
@@ -1929,10 +2279,6 @@
                     "OffsetMin": [
                       116,
                       -54
-                    ],
-                    "OffsetMax": [
-                      540,
-                      -4
                     ]
                   }
                 },
@@ -1980,11 +2326,11 @@
                       1
                     ],
                     "OffsetMin": [
-                      552,
+                      566,
                       -52
                     ],
                     "OffsetMax": [
-                      666,
+                      660,
                       -6
                     ]
                   }
@@ -2110,6 +2456,153 @@
             },
             {
               "slot": {
+                "key": "btn-Stop",
+                "name": "Stop"
+              },
+              "components": [
+                {
+                  "key": "btn-Stop-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      1
+                    ],
+                    "AnchorMax": [
+                      0,
+                      1
+                    ],
+                    "OffsetMin": [
+                      668,
+                      -52
+                    ],
+                    "OffsetMax": [
+                      760,
+                      -6
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Stop-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "InteractionTarget": true
+                  },
+                  "initialFields": {
+                    "Tint": [
+                      0.13,
+                      0.24,
+                      0.4,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Stop-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "SendSlotEvents": true,
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:btn-Stop-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0.13,
+                          0.24,
+                          0.4,
+                          1
+                        ],
+                        "HighlightColor": [
+                          0.22,
+                          0.38,
+                          0.46,
+                          1
+                        ],
+                        "PressColor": [
+                          0.08,
+                          0.12,
+                          0.17,
+                          1
+                        ],
+                        "DisabledColor": [
+                          0.06,
+                          0.09,
+                          0.13,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Stop-send",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Target": "$slot:logic",
+                    "ExcludeDisabled": true,
+                    "PressedData": {
+                      "Tag": "Deck/Stop",
+                      "Reference": "$slot:template"
+                    }
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "btn-Stop-label",
+                    "name": "btn-Stop label"
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Stop-label-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Stop-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 21,
+                        "Color": [
+                          0.56,
+                          0.8,
+                          1,
+                          1
+                        ],
+                        "ParseRichText": false,
+                        "InteractionTarget": false,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 0,
+                        "Content": "停止"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
                 "key": "btn-Remove",
                 "name": "Remove"
               },
@@ -2127,11 +2620,11 @@
                       1
                     ],
                     "OffsetMin": [
-                      676,
+                      466,
                       -52
                     ],
                     "OffsetMax": [
-                      760,
+                      554,
                       -6
                     ]
                   }

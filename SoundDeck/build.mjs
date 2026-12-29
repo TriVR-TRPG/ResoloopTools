@@ -3,6 +3,10 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+const toolName = 'SoundDeck'
+const version = '1.1'
+const displayName = toolName + ' V' + version
+const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const fe = '[FrooxEngine]FrooxEngine.'
 const provider = fe + 'IAssetProvider<' + fe + 'AudioClip>'
 const comp = (key, type, fields, initialFields) => ({ key, type: fe + type, fields, initialFields })
@@ -33,31 +37,50 @@ function button(action, rect, text, bg, fg, row = false) {
   const key = 'btn-' + action
   const event = { Target: '$slot:logic', ExcludeDisabled: true }
   const tag = 'Deck/' + action
-  const trigger = row
+  const trigger = action === 'Edit'
+    ? comp('edit-check', 'UIX.Checkbox', {
+        TargetState: field('SoundDeck-Edit-var.Value'), CheckVisual: field('edit-color.State')
+      })
+    : row
     ? comp(key+'-send', 'ButtonDynamicImpulseTriggerWithReference<'+fe+'Slot>', {
         ...event, PressedData: { Tag: tag, Reference: '$slot:template' }
       })
     : comp(key+'-send', 'ButtonDynamicImpulseTrigger', { ...event, PressedTag: tag })
+  const toggle = action === 'Edit'
   return ui(key, action, rect, [
     comp(key+'-image', 'UIX.Image', { InteractionTarget: true }, { Tint: bg }),
     comp(key+'-button', 'UIX.Button', { SendSlotEvents: true, ColorDrivers: [{
       ColorDrive: field(key+'-image.Tint'), TintColorMode: 'Explicit',
-      NormalColor: bg, HighlightColor: [0.22,0.38,0.46,1],
-      PressColor: [0.08,0.12,0.17,1], DisabledColor: base
-    }] }), trigger
+      NormalColor: toggle ? [0.84,0.84,0.84,1] : bg,
+      HighlightColor: toggle ? white : [0.22,0.38,0.46,1],
+      PressColor: toggle ? dim : [0.08,0.12,0.17,1], DisabledColor: base
+    }] }), trigger,
+    ...(toggle ? [comp('edit-color', 'BooleanValueDriver<colorX>', {
+      TargetField: field(key+'-button.BaseColor'), FalseValue: bg, TrueValue: [0.08,0.51,0.36,1]
+    })] : [])
   ], [label(key, fill, text, 21, fg, 'Center', action === 'Kind')])
 }
 
 const space = name => comp(name+'-space', 'DynamicVariableSpace', { SpaceName: name, OnlyDirectBinding: true })
-function variable(scope, name, type, fields = {}) {
+function variable(scope, name, type, fields = {}, initial) {
   const key = scope + '-' + name.replace('.', '-')
-  return slot(key, name, [comp(key+'-var', type, { VariableName: scope+'/'+name, ...fields })])
+  return slot(key, name, [comp(key+'-var', type, { VariableName: scope+'/'+name, ...fields }, initial)])
 }
 const trackText = (name, key) => variable('Track', name, 'DynamicField<string>', {
   TargetField: field(key+'-text.Content'), OverrideOnLink: false
 })
 const template = ui('template', 'Track', fill, [
   space('Track'), image('row', surface, true),
+  // Keep play and stop in place when editing. Delete takes the end of the title area.
+  comp('edit-visible', 'DynamicValueVariableDriver<bool>', {
+    VariableName: 'SoundDeck/Edit', Target: field('edit-targets.Value'), DefaultValue: false
+  }),
+  comp('edit-targets', 'ValueMultiDriver<bool>', {
+    Drives: ['$slot-member:btn-Remove.IsActive', field('title-width.State')]
+  }),
+  comp('title-width', 'BooleanValueDriver<float2>', {
+    TargetField: field('title-label-rect.OffsetMax'), FalseValue: [552,-4], TrueValue: [454,-4]
+  }),
   comp('row-size', 'UIX.LayoutElement', {
     MinWidth: -1, MinHeight: -1, FlexibleWidth: -1, FlexibleHeight: -1,
     PreferredWidth: -1, PreferredHeight: 58
@@ -69,9 +92,10 @@ const template = ui('template', 'Track', fill, [
     variable('Track', 'Clip', 'DynamicReferenceVariable<'+provider+'>')
   ]),
   button('Kind', box(8,6,92,46), 'BGM', base, blue, true),
-  label('title', box(116,4,424,50), '', 22, white, 'Left', true),
-  button('Play', box(552,6,114,46), '再生', greenBg, mint, true),
-  button('Remove', box(676,6,84,46), '削除', [0.29,0.14,0.19,1], [1,0.72,0.74,1], true)
+  label('title', { ...box(116,4,436,50), OffsetMax: undefined }, '', 22, white, 'Left', true),
+  button('Play', box(566,6,94,46), '再生', greenBg, mint, true),
+  button('Stop', box(668,6,92,46), '停止', blueBg, blue, true),
+  button('Remove', box(466,6,88,46), '削除', [0.29,0.14,0.19,1], [1,0.72,0.74,1], true)
 ])
 const rows = ui('rows', 'Tracks', { AnchorMin: [0,1], AnchorMax: [1,1], Pivot: [0.5,1] }, [
   comp('layout', 'UIX.VerticalLayout', {
@@ -91,6 +115,8 @@ function player(key) {
   // A single output for each channel. The inactive player has no source.
   return slot(key, key === 'Music' ? 'BGM' : 'SE', [
     comp(key+'-video', 'VideoTextureProvider', { PreferAudioOnly: true, Stream: false, Volume: 1 }),
+    // AudioOutput.Source does not keep a VideoTexture loaded. Hold it only on the two shared providers.
+    comp(key+'-loader', 'AssetLoader<'+fe+'VideoTexture>', { Asset: ref(key+'-video') }),
     comp(key+'-clip', 'AudioClipPlayer'),
     comp(key+'-out', 'AudioOutput', {
       SpatialBlend: 0, Spatialize: false, AudioTypeGroup: 'Multimedia'
@@ -108,15 +134,47 @@ function channel(key, x, kind, repeat, bg, fg) {
     button('Stop'+kind, box(266,8,100,38), '停止', bg, fg)
   ])
 }
-const panel = ui('panel', 'Panel', fill, [image('panel', base, true)], [
-  label('brand', box(26,10,230,52), 'SoundDeck', 34),
-  label('status', box(242,12,552,48), '動画・音声プレイヤーを手に持って追加', 19, mint, 'Right', true),
+// Write the panel depth on both faces so other transparent canvases are occluded.
+function cover(side) {
+  return comp(side+'-material', 'UI_UnlitMaterial', {
+    Sidedness: side, ZWrite: 'On', ZTest: 'LessOrEqual', AlphaClip: true, AlphaCutoff: 0.01,
+    OffsetFactor: 1, OffsetUnits: 100
+  })
+}
+const assets = slot('assets', 'Assets', [], [
+  slot('front', 'Front', [cover('Front')]),
+  slot('back', 'Back', [cover('Back')]),
+  slot('logo', 'Logo', [
+    comp('logo-texture', 'StaticTexture2D', { URL: logo }),
+    comp('logo-sprite', 'SpriteProvider', { Texture: ref('logo-texture') }),
+    comp('logo-material', 'UI_UnlitMaterial', {
+      Sidedness: 'Back', ZWrite: 'Auto', ZTest: 'LessOrEqual', AlphaClip: true,
+      AlphaCutoff: 0.01, OffsetFactor: -1, OffsetUnits: 0
+    })
+  ])
+])
+const rear = ui('rear', 'Rear cover', fill, [
+  comp('rear-image', 'UIX.Image', { Material: ref('Back-material'), Tint: base, InteractionTarget: false })
+], [
+  ui('rear-logo', 'Logo', box(255,171,310,310), [
+    comp('logo-image', 'UIX.Image', {
+      Sprite: ref('logo-sprite'), Material: ref('logo-material'), PreserveAspect: true,
+      FlipHorizontally: true, InteractionTarget: false, Tint: white
+    })
+  ])
+])
+const panel = ui('panel', 'Panel', fill, [
+  comp('panel-image', 'UIX.Image', { Material: ref('Front-material'), Tint: base, InteractionTarget: true })
+], [
+  rear,
+  label('brand', box(26,10,236,52), displayName, 28, white, 'Left', true),
+  label('status', box(270,12,524,48), '動画・音声プレイヤーを手に持って追加', 19, mint, 'Right', true),
   channel('Music', 26, 'BGM', 'ループ', greenBg, mint),
   channel('Effect', 418, 'SE', '1 回', blueBg, blue),
-  button('AddBGM', box(26,194,376,56), '＋  BGM に追加', greenBg, mint),
-  button('AddSE', box(418,194,376,56), '＋  SE に追加', blueBg, blue),
+  button('Add', box(26,194,572,56), '＋  リストに追加', greenBg, mint),
+  button('Edit', box(610,194,184,56), '編集モード', blueBg, white),
   label('list', box(28,260,160,44), '登録リスト', 21),
-  label('help', box(198,260,595,44), '左の種別を押して変更   /   同じ種別は再生時に切替', 17, dim, 'Right'),
+  label('help', box(198,260,595,44), '追加時は BGM   /   左の種別を押すと BGM・SE を切替', 17, dim, 'Right'),
   viewport
 ])
 const canvas = slot('canvas', 'Canvas', [
@@ -128,15 +186,27 @@ const logic = slot('logic', 'System', [], ['Left','Right'].map(side =>
   slot(side+'-node', side, [
     comp(side+'-hand', 'ValueField<[Renderite.Shared]Renderite.Shared.BodyNode>', { Value: side+'Hand' })
   ])))
-const item = slot('item', 'SoundDeck', [
+const item = slot('item', displayName, [
+  comp('name-copy', 'ValueMultiDriver<string>', {
+    Drives: ['$slot-member:item.Name', field('brand-text.Content')]
+  }, { Value: displayName }),
   comp('root', 'ObjectRoot'),
   comp('off', 'ValueField<bool>', { Value: false }),
   comp('hide', 'ValueCopy<bool>', { Source: field('off.Value'), Target: '$slot-member:templates.IsActive', WriteBack: false }),
   comp('grab','Grabbable',{Scalable: true}), space('SoundDeck')
 ], [
-  slot('dv', 'DV', [], channels.map(key => variable('SoundDeck', key+'.Clip', 'DynamicReference<'+provider+'>', {
-    TargetReference: field(key+'-clip.Clip'), OverrideOnLink: false
-  }))),
+  slot('dv', 'DV', [], [
+    variable('SoundDeck', 'ToolName', 'DynamicValueVariable<string>', { Value: toolName }),
+    variable('SoundDeck', 'Version', 'DynamicValueVariable<string>', { Value: version }),
+    variable('SoundDeck', 'Edit', 'DynamicValueVariable<bool>', {}, { Value: false }),
+    ...channels.flatMap(key => [
+      variable('SoundDeck', key+'.Row', 'DynamicReferenceVariable<'+fe+'Slot>'),
+      variable('SoundDeck', key+'.Clip', 'DynamicReference<'+provider+'>', {
+        TargetReference: field(key+'-clip.Clip'), OverrideOnLink: false
+      })
+    ])
+  ]),
+  assets,
   slot('players', 'Players', [], channels.map(player)),
   logic, canvas, slot('templates', 'Templates', [], [template])
 ], { parent: 'Root', position: [2.0,1.78,1.4], scale: [1,1,1], managedFields: [] })
@@ -145,7 +215,8 @@ const source = target => ({ mode:'source', target })
 const bindings = {
   Root: source('$slot:item'), Rows: source('$slot:rows'), Template: source('$slot:template'),
   LeftHand: source(field('Left-hand.Value')), RightHand: source(field('Right-hand.Value')),
-  Status: source(field('status-text.Content'))
+  Status: source(field('status-text.Content')),
+  DisplayName: { mode: 'drive', target: field('name-copy.Value') }
 }
 for (const key of channels) {
   bindings[key] = source(ref(key+'-video'))
