@@ -5,7 +5,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "SoundDeck V1.7.0",
+    "name": "SoundDeck V1.7.1",
     "parent": "Root",
     "position": [
       2,
@@ -30,7 +30,7 @@
         ]
       },
       "initialFields": {
-        "Value": "SoundDeck V1.7.0"
+        "Value": "SoundDeck V1.7.1"
       }
     },
     {
@@ -105,7 +105,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "SoundDeck/Version",
-                "Value": "1.7.0"
+                "Value": "1.7.1"
               }
             }
           ],
@@ -1025,12 +1025,12 @@
                       "key": "heading-height",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": 1,
                         "MinHeight": 48,
                         "PreferredHeight": 48,
-                        "FlexibleHeight": 0,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 1
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -1083,12 +1083,12 @@
                           "key": "brand-size",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
+                            "MinWidth": -1,
+                            "PreferredWidth": -1,
                             "FlexibleWidth": 1,
                             "MinHeight": 48,
                             "PreferredHeight": 48,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -1156,7 +1156,7 @@
                                 "AutoSizeMin": 0
                               },
                               "initialFields": {
-                                "Content": "SoundDeck V1.7.0"
+                                "Content": "SoundDeck V1.7.1"
                               }
                             }
                           ],
@@ -1225,12 +1225,12 @@
                       "key": "channels-height",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": 1,
                         "MinHeight": 112,
                         "PreferredHeight": 112,
-                        "FlexibleHeight": 0,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 1
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -1283,12 +1283,12 @@
                           "key": "Music-channel-size",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
+                            "MinWidth": -1,
+                            "PreferredWidth": -1,
                             "FlexibleWidth": 1,
                             "MinHeight": 112,
                             "PreferredHeight": 112,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -1510,12 +1510,12 @@
                                       "key": "Music-controls-height",
                                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                       "fields": {
+                                        "MinWidth": -1,
+                                        "PreferredWidth": -1,
+                                        "FlexibleWidth": 1,
                                         "MinHeight": 40,
                                         "PreferredHeight": 40,
-                                        "FlexibleHeight": 0,
-                                        "MinWidth": 0,
-                                        "PreferredWidth": 0,
-                                        "FlexibleWidth": 1
+                                        "FlexibleHeight": -1
                                       }
                                     }
                                   ],
@@ -1570,10 +1570,10 @@
                                           "fields": {
                                             "MinWidth": 62,
                                             "PreferredWidth": 62,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -1695,12 +1695,12 @@
                                           "key": "Music-repeat-size",
                                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                           "fields": {
-                                            "MinWidth": 0,
-                                            "PreferredWidth": 0,
+                                            "MinWidth": -1,
+                                            "PreferredWidth": -1,
                                             "FlexibleWidth": 1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -1824,10 +1824,10 @@
                                           "fields": {
                                             "MinWidth": 58,
                                             "PreferredWidth": 58,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -2122,10 +2122,10 @@
                                           "fields": {
                                             "MinWidth": 58,
                                             "PreferredWidth": 58,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -2609,10 +2609,10 @@
                                           "fields": {
                                             "MinWidth": 58,
                                             "PreferredWidth": 58,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -2918,12 +2918,12 @@
                                       "key": "Music-track-height",
                                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                       "fields": {
+                                        "MinWidth": -1,
+                                        "PreferredWidth": -1,
+                                        "FlexibleWidth": 1,
                                         "MinHeight": 44,
                                         "PreferredHeight": 44,
-                                        "FlexibleHeight": 0,
-                                        "MinWidth": 0,
-                                        "PreferredWidth": 0,
-                                        "FlexibleWidth": 1
+                                        "FlexibleHeight": -1
                                       }
                                     }
                                   ],
@@ -2978,10 +2978,10 @@
                                           "fields": {
                                             "MinWidth": 20,
                                             "PreferredWidth": 20,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 20,
                                             "PreferredHeight": 20,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -3222,12 +3222,12 @@
                                           "key": "Music-song-size",
                                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                           "fields": {
-                                            "MinWidth": 0,
-                                            "PreferredWidth": 0,
+                                            "MinWidth": -1,
+                                            "PreferredWidth": -1,
                                             "FlexibleWidth": 1,
                                             "MinHeight": 44,
                                             "PreferredHeight": 44,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -3353,10 +3353,10 @@
                                           "fields": {
                                             "MinWidth": 84,
                                             "PreferredWidth": 84,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 44,
                                             "PreferredHeight": 44,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -3482,12 +3482,12 @@
                           "key": "Effect-channel-size",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
+                            "MinWidth": -1,
+                            "PreferredWidth": -1,
                             "FlexibleWidth": 1,
                             "MinHeight": 112,
                             "PreferredHeight": 112,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -3709,12 +3709,12 @@
                                       "key": "Effect-controls-height",
                                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                       "fields": {
+                                        "MinWidth": -1,
+                                        "PreferredWidth": -1,
+                                        "FlexibleWidth": 1,
                                         "MinHeight": 40,
                                         "PreferredHeight": 40,
-                                        "FlexibleHeight": 0,
-                                        "MinWidth": 0,
-                                        "PreferredWidth": 0,
-                                        "FlexibleWidth": 1
+                                        "FlexibleHeight": -1
                                       }
                                     }
                                   ],
@@ -3769,10 +3769,10 @@
                                           "fields": {
                                             "MinWidth": 62,
                                             "PreferredWidth": 62,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -3894,12 +3894,12 @@
                                           "key": "Effect-repeat-size",
                                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                           "fields": {
-                                            "MinWidth": 0,
-                                            "PreferredWidth": 0,
+                                            "MinWidth": -1,
+                                            "PreferredWidth": -1,
                                             "FlexibleWidth": 1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -4023,10 +4023,10 @@
                                           "fields": {
                                             "MinWidth": 58,
                                             "PreferredWidth": 58,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -4321,10 +4321,10 @@
                                           "fields": {
                                             "MinWidth": 58,
                                             "PreferredWidth": 58,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -4808,10 +4808,10 @@
                                           "fields": {
                                             "MinWidth": 58,
                                             "PreferredWidth": 58,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 40,
                                             "PreferredHeight": 40,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -5117,12 +5117,12 @@
                                       "key": "Effect-track-height",
                                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                       "fields": {
+                                        "MinWidth": -1,
+                                        "PreferredWidth": -1,
+                                        "FlexibleWidth": 1,
                                         "MinHeight": 44,
                                         "PreferredHeight": 44,
-                                        "FlexibleHeight": 0,
-                                        "MinWidth": 0,
-                                        "PreferredWidth": 0,
-                                        "FlexibleWidth": 1
+                                        "FlexibleHeight": -1
                                       }
                                     }
                                   ],
@@ -5177,10 +5177,10 @@
                                           "fields": {
                                             "MinWidth": 20,
                                             "PreferredWidth": 20,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 20,
                                             "PreferredHeight": 20,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -5421,12 +5421,12 @@
                                           "key": "Effect-song-size",
                                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                                           "fields": {
-                                            "MinWidth": 0,
-                                            "PreferredWidth": 0,
+                                            "MinWidth": -1,
+                                            "PreferredWidth": -1,
                                             "FlexibleWidth": 1,
                                             "MinHeight": 44,
                                             "PreferredHeight": 44,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -5552,10 +5552,10 @@
                                           "fields": {
                                             "MinWidth": 84,
                                             "PreferredWidth": 84,
-                                            "FlexibleWidth": 0,
+                                            "FlexibleWidth": -1,
                                             "MinHeight": 44,
                                             "PreferredHeight": 44,
-                                            "FlexibleHeight": 0
+                                            "FlexibleHeight": -1
                                           }
                                         }
                                       ],
@@ -5694,12 +5694,12 @@
                       "key": "mixer-height",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": 1,
                         "MinHeight": 56,
                         "PreferredHeight": 56,
-                        "FlexibleHeight": 0,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 1
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -5752,12 +5752,12 @@
                           "key": "listener-label-size",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
+                            "MinWidth": -1,
+                            "PreferredWidth": -1,
                             "FlexibleWidth": 1,
                             "MinHeight": 56,
                             "PreferredHeight": 56,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -5881,10 +5881,10 @@
                           "fields": {
                             "MinWidth": 146,
                             "PreferredWidth": 146,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 44,
                             "PreferredHeight": 44,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -6236,10 +6236,10 @@
                           "fields": {
                             "MinWidth": 64,
                             "PreferredWidth": 64,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 56,
                             "PreferredHeight": 56,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -6365,10 +6365,10 @@
                           "fields": {
                             "MinWidth": 166,
                             "PreferredWidth": 166,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 56,
                             "PreferredHeight": 56,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -6657,10 +6657,10 @@
                           "fields": {
                             "MinWidth": 202,
                             "PreferredWidth": 202,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 56,
                             "PreferredHeight": 56,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -6955,10 +6955,10 @@
                           "fields": {
                             "MinWidth": 172,
                             "PreferredWidth": 172,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 56,
                             "PreferredHeight": 56,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -7264,12 +7264,12 @@
                       "key": "toolbar-height",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": 1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 1
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -7324,10 +7324,10 @@
                           "fields": {
                             "MinWidth": 54,
                             "PreferredWidth": 54,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 46,
                             "PreferredHeight": 46,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -7640,10 +7640,10 @@
                           "fields": {
                             "MinWidth": 190,
                             "PreferredWidth": 190,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 46,
                             "PreferredHeight": 46,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -7874,12 +7874,12 @@
                           "key": "gap-size",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "MinWidth": 0,
-                            "PreferredWidth": 0,
+                            "MinWidth": -1,
+                            "PreferredWidth": -1,
                             "FlexibleWidth": 1,
                             "MinHeight": 46,
                             "PreferredHeight": 46,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -7935,10 +7935,10 @@
                           "fields": {
                             "MinWidth": 244,
                             "PreferredWidth": 244,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 46,
                             "PreferredHeight": 46,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -8062,10 +8062,10 @@
                           "fields": {
                             "MinWidth": 218,
                             "PreferredWidth": 218,
-                            "FlexibleWidth": 0,
+                            "FlexibleWidth": -1,
                             "MinHeight": 46,
                             "PreferredHeight": 46,
-                            "FlexibleHeight": 0
+                            "FlexibleHeight": -1
                           }
                         }
                       ],
@@ -8189,12 +8189,12 @@
                       "key": "viewport-size",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": 1,
                         "MinHeight": 62,
                         "PreferredHeight": 334,
-                        "FlexibleHeight": 1,
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
-                        "FlexibleWidth": 1
+                        "FlexibleHeight": 1
                       }
                     },
                     {
@@ -8442,11 +8442,11 @@
               "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
               "fields": {
                 "MinWidth": -1,
-                "MinHeight": -1,
-                "FlexibleWidth": -1,
-                "FlexibleHeight": -1,
                 "PreferredWidth": -1,
-                "PreferredHeight": 62
+                "FlexibleWidth": -1,
+                "MinHeight": -1,
+                "PreferredHeight": 62,
+                "FlexibleHeight": -1
               }
             }
           ],
@@ -8653,10 +8653,10 @@
                       "fields": {
                         "MinWidth": 44,
                         "PreferredWidth": 44,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -8958,10 +8958,10 @@
                       "fields": {
                         "MinWidth": 44,
                         "PreferredWidth": 44,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -9197,10 +9197,10 @@
                       "fields": {
                         "MinWidth": 44,
                         "PreferredWidth": 44,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -9436,10 +9436,10 @@
                       "fields": {
                         "MinWidth": 84,
                         "PreferredWidth": 84,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -9695,12 +9695,12 @@
                       "key": "title-size",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
-                        "MinWidth": 0,
-                        "PreferredWidth": 0,
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
                         "FlexibleWidth": 1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -10331,10 +10331,10 @@
                       "fields": {
                         "MinWidth": 244,
                         "PreferredWidth": 244,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -10744,10 +10744,10 @@
                       "fields": {
                         "MinWidth": 62,
                         "PreferredWidth": 62,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -11045,10 +11045,10 @@
                       "fields": {
                         "MinWidth": 62,
                         "PreferredWidth": 62,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],
@@ -11535,10 +11535,10 @@
                       "fields": {
                         "MinWidth": 62,
                         "PreferredWidth": 62,
-                        "FlexibleWidth": 0,
+                        "FlexibleWidth": -1,
                         "MinHeight": 46,
                         "PreferredHeight": 46,
-                        "FlexibleHeight": 0
+                        "FlexibleHeight": -1
                       }
                     }
                   ],

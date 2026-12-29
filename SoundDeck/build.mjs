@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.7.0'
+const version = '1.7.1'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
@@ -198,12 +198,20 @@ function marker(key, symbol, tint) {
   return node
 }
 
-// Zero width means flexible. Keep graphic anchors local to the control.
+// Explicit UIX defaults also clear old overrides on existing slots.
+function layoutElement(key, metrics) {
+  return comp(key, 'UIX.LayoutElement', {
+    MinWidth: -1, PreferredWidth: -1, FlexibleWidth: -1,
+    MinHeight: -1, PreferredHeight: -1, FlexibleHeight: -1,
+    ...metrics
+  })
+}
+const autoWidth = -1
 function cell(key, width, children, height = 46) {
   return ui(key+'-cell', key+' cell', fill, [
-    comp(key+'-size','UIX.LayoutElement', {
-      MinWidth: width, PreferredWidth: width, FlexibleWidth: width ? 0 : 1,
-      MinHeight: height, PreferredHeight: height, FlexibleHeight: 0
+    layoutElement(key+'-size', {
+      ...(width === autoWidth ? { FlexibleWidth: 1 } : { MinWidth: width, PreferredWidth: width }),
+      MinHeight: height, PreferredHeight: height
     })
   ], children)
 }
@@ -216,9 +224,9 @@ function layout(key, direction, spacing) {
 function band(key, height, spacing, children) {
   return ui(key, key, fill, [
     layout(key+'-layout', 'Horizontal', spacing),
-    comp(key+'-height', 'UIX.LayoutElement', {
-      MinHeight: height, PreferredHeight: height, FlexibleHeight: 0,
-      MinWidth: 0, PreferredWidth: 0, FlexibleWidth: 1
+    layoutElement(key+'-height', {
+      MinHeight: height, PreferredHeight: height,
+      FlexibleWidth: 1
     })
   ], children)
 }
@@ -229,7 +237,7 @@ const line = ui('line', 'Controls', { ...fill, OffsetMin: [8,8], OffsetMax: [-8,
   cell('up', 44, [button('Up', fill, '↑', blueBg, white, true)]),
   cell('down', 44, [button('Down', fill, '↓', blueBg, white, true)]),
   cell('kind', 84, [button('Kind', fill, 'BGM', base, blue, true)]),
-  cell('title', 0, [
+  cell('title', autoWidth, [
     ...channels.map((key,i) => marker(key, 'Play', i ? blue : mint)),
     ...channels.map(key => marker(key, 'Pause', amber)),
     title
@@ -262,10 +270,7 @@ const template = ui('template', 'Track', fill, [
     Mode: 'None', Target: field('btn-Pause-paused.Value'),
     Conditions: channels.map(key => ({ Field: field(key+'-marker-image.Enabled'), Invert: false }))
   }),
-  comp('row-size', 'UIX.LayoutElement', {
-    MinWidth: -1, MinHeight: -1, FlexibleWidth: -1, FlexibleHeight: -1,
-    PreferredWidth: -1, PreferredHeight: 62
-  })
+  layoutElement('row-size', { PreferredHeight: 62 })
 ], [
   slot('row-dv', 'DV', [], [
     trackText('Title', 'title'), trackText('Kind', 'btn-Kind'),
@@ -287,9 +292,9 @@ const rows = ui('rows', 'Tracks', { AnchorMin: [0,1], AnchorMax: [1,1], Pivot: [
   }, { NormalizedPosition: [0,0] })
 ])
 const viewport = ui('viewport', 'Viewport', fill, [
-  comp('viewport-size','UIX.LayoutElement', {
+  layoutElement('viewport-size', {
     MinHeight: 62, PreferredHeight: 334, FlexibleHeight: 1,
-    MinWidth: 0, PreferredWidth: 0, FlexibleWidth: 1
+    FlexibleWidth: 1
   }),
   image('viewport', [0.045,0.07,0.1,1], true), comp('mask','UIX.Mask',{ ShowMaskGraphic: true })
 ], [rows])
@@ -331,7 +336,7 @@ function player(key) {
 function channel(key, kind, repeat, bg, fg) {
   const controls = band(key+'-controls', 40, 8, [
     cell(key+'-tag', 62, [label(key+'-kind', fill, kind, 25, fg)], 40),
-    cell(key+'-repeat', 0, [label(key+'-mode', fill, repeat, 17, dim)], 40),
+    cell(key+'-repeat', autoWidth, [label(key+'-mode', fill, repeat, 17, dim)], 40),
     cell(key+'-start', 58, [button('Resume'+kind, fill, '', bg, fg)], 40),
     cell(key+'-toggle', 58, [button('Pause'+kind, fill, '', bg, fg)], 40),
     cell(key+'-end', 58, [button('Stop'+kind, fill, '', bg, fg)], 40)
@@ -343,10 +348,10 @@ function channel(key, kind, repeat, bg, fg) {
       icon(key+'-state-Pause', 'Pause', fill, amber),
       icon(key+'-state-Stop', 'Stop', fill, dim)
     ], 20),
-    cell(key+'-song', 0, [label(key+'-now', fill, '未選択', 21, white, 'Left', true)], 44),
+    cell(key+'-song', autoWidth, [label(key+'-now', fill, '未選択', 21, white, 'Left', true)], 44),
     cell(key+'-clock', 84, [label(key+'-time', fill, '', 18, null, 'Right', true)], 44)
   ])
-  return cell(key+'-channel', 0, [ui(key+'-panel', kind, fill, [
+  return cell(key+'-channel', autoWidth, [ui(key+'-panel', kind, fill, [
     image(key, surface),
     comp(key+'-paused-tint', 'BooleanValueDriver<colorX>', {
       TargetField: field(key+'-time-text.Color'), FalseValue: dim, TrueValue: amber
@@ -429,14 +434,14 @@ const panel = ui('panel', 'Panel', fill, [
     layout('content-layout','Vertical',10)
   ], [
     band('heading', 48, 0, [
-      cell('brand', 0, [label('brand', fill, displayName, 28, white, 'Left', true)], 48)
+      cell('brand', autoWidth, [label('brand', fill, displayName, 28, white, 'Left', true)], 48)
     ]),
     band('channels', 112, 16, [
       channel('Music', 'BGM', 'ループ', greenBg, mint),
       channel('Effect', 'SE', '1 回', blueBg, blue)
     ]),
     band('mixer', 56, 14, [
-      cell('listener-label', 0, [label('master-heading', fill, '音量（ローカル）', 20, purple)], 56),
+      cell('listener-label', autoWidth, [label('master-heading', fill, '音量（ローカル）', 20, purple)], 56),
       ...volume('master', 0, 0, 146, true),
       cell('distance', 166, [distance], 56),
       cell('pause-all', 202, [button('PauseAll', fill, 'すべて一時停止', blueBg, blue)], 56),
@@ -445,7 +450,7 @@ const panel = ui('panel', 'Panel', fill, [
     band('toolbar', 46, 10, [
       cell('edit', 54, [button('Edit', fill, '', blueBg, white)]),
       cell('add', 190, [button('Add', fill, '＋ リストに追加', greenBg, mint)]),
-      cell('gap', 0, []),
+      cell('gap', autoWidth, []),
       cell('volume-heading', 244, [label('level-heading', fill, '音源の音量（グローバル）', 18, dim, 'Center')]),
       cell('actions-heading', 218, [label('transport-heading', fill, '再生   一時停止/再開   停止', 16, dim, 'Center')])
     ]),
