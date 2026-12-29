@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.8.0'
+const version = '1.0.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
