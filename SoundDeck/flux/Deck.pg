@@ -40,16 +40,20 @@ where {
     EffectRow = DynamicVariableObjectInput<Slot>(VariableName="SoundDeck/Effect.Row").Value;
     local Row: Slot;
     local Empty: Slot;
-    HasTracks = ChildrenCount(Rows) > 0;
     Locked = DynamicVariableValueInput<bool>(VariableName="SoundDeck/Protection.Applied").Value;
-    CanProtect = Editing and GuardReady and HasTracks and Locked == false;
-    ProtectLabel = if Locked then "保護済み" else if GuardReady == false then "保護未設定" else if HasTracks then "保存を保護" else "音源追加後に保護";
+    ProtectedBy = DynamicVariableObjectInput<string>(VariableName="SoundDeck/Protection.Username").Value;
+    CanProtect = Editing and GuardReady and Locked == false;
+    LockedLabel = if IsStringEmpty(ProtectedBy) then "保護済み" else ConcatenateString("保護済み\n",ProtectedBy);
+    ProtectLabel = if Locked then LockedLabel else if GuardReady then "保存を保護" else "保護未設定";
     DynamicImpulseReceiver(Tag="Deck/Protect",OnTriggered=If(Condition=CanProtect,OnTrue=impulse {
         WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Protection.Target",Root);
         If(Condition=ReadDynamicObjectVariable<Slot>(Root,"SoundDeck/Protection.Target").Value == Root,OnTrue=impulse {
             Attach = DynamicImpulseTrigger("SoundDeck/AttachProtection",Guard,true);
             Attach;
-            If(Condition=Attach.TriggeredCount == 1,OnTrue=WriteDynamicValueVariable<bool>(Root,"SoundDeck/Protection.Applied",true));
+            If(Condition=Attach.TriggeredCount == 1,OnTrue=impulse {
+                WriteDynamicObjectVariable<string>(Root,"SoundDeck/Protection.Username",UserUsername(LocalUser()));
+                WriteDynamicValueVariable<bool>(Root,"SoundDeck/Protection.Applied",true);
+            });
         });
         WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Protection.Target",Empty);
     }));

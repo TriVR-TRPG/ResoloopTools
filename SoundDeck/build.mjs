@@ -44,6 +44,7 @@ function label(key, rect, text, size = 21, color = white, align = 'Left', mutabl
   return ui(key+'-label', key+' label', rect, [comp(key+'-text', 'UIX.Text', {
     Size: size, Color: color ?? undefined, ParseRichText: false, InteractionTarget: false,
     HorizontalAlign: align, VerticalAlign: 'Middle', VerticalAutoSize: true, AutoSizeMin: 0,
+    HorizontalAutoSize: key === 'btn-Protect' ? true : undefined,
     Content: mutable ? undefined : text
   }, mutable ? { Content: text } : undefined)])
 }
@@ -105,7 +106,7 @@ function button(action, rect, text, bg, fg, row = false) {
   }))
   if (pause) children.push(resumeIcon(key))
   return ui(key, action, rect, [
-    comp(key+'-image', 'UIX.Image', { InteractionTarget: action === 'Kind' ? undefined : true }, { Tint: bg }),
+    comp(key+'-image', 'UIX.Image', { InteractionTarget: ['Kind','Protect'].includes(action) ? undefined : true }, { Tint: bg }),
     pressArea(key,
       toggle ? [0.84,0.84,0.84,1] : bg,
       toggle ? white : hit ? [0.34,0.7,0.96,0.16] : [0.22,0.38,0.46,1],
@@ -490,7 +491,12 @@ const protoNode = (key, type, fields) => ({ key, type, fields })
 const pf = '[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.'
 const guard = slot('guard','Save protection', [
   comp('show-protect', 'DynamicValueVariableDriver<bool>', {
-    VariableName: 'SoundDeck/Edit', Target: '$slot-member:protect-cell.IsActive', DefaultValue: false
+    VariableName: 'SoundDeck/Edit', Target: field('btn-Protect-image.InteractionTarget'), DefaultValue: false
+  }),
+  comp('protection-visible', 'MultiBoolConditionDriver', {
+    Mode: 'Any', Target: '$slot-member:protect-cell.IsActive',
+    Conditions: ['SoundDeck-Edit-var','SoundDeck-Protection-Applied-var'].map(key =>
+      ({ Field: field(key+'.Value'), Invert: false }))
   }),
   protoNode('protect-type',pf+'ValueObjectInput<string>', { Value:sap }),
   protoNode('protect-tag',fe+'ProtoFlux.GlobalValue<string>', { Value:'SoundDeck/AttachProtection' }),
@@ -518,6 +524,7 @@ const item = slot('item', displayName, [
     variable('SoundDeck', 'Version', 'DynamicValueVariable<string>', { Value: version }),
     variable('SoundDeck', 'Edit', 'DynamicValueVariable<bool>', {}, { Value: false }),
     variable('SoundDeck', 'Protection.Applied', 'DynamicValueVariable<bool>', {}, { Value:false }),
+    variable('SoundDeck', 'Protection.Username', 'DynamicValueVariable<string>'),
     variable('SoundDeck', 'Protection.Target', 'DynamicReference<'+fe+'Slot>', { OverrideOnLink:false }),
     ...channels.flatMap(key => [
       variable('SoundDeck', key+'.Row', 'DynamicReferenceVariable<'+fe+'Slot>'),

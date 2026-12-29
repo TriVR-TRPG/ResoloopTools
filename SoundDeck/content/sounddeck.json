@@ -151,6 +151,22 @@
         },
         {
           "slot": {
+            "key": "SoundDeck-Protection-Username",
+            "name": "Protection.Username"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Protection-Username-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "SoundDeck/Protection.Username"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "SoundDeck-Protection-Target",
             "name": "Protection.Target"
           },
@@ -701,8 +717,26 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
               "fields": {
                 "VariableName": "SoundDeck/Edit",
-                "Target": "$slot-member:protect-cell.IsActive",
+                "Target": "$member:btn-Protect-image.InteractionTarget",
                 "DefaultValue": false
+              }
+            },
+            {
+              "key": "protection-visible",
+              "type": "[FrooxEngine]FrooxEngine.MultiBoolConditionDriver",
+              "fields": {
+                "Mode": "Any",
+                "Target": "$slot-member:protect-cell.IsActive",
+                "Conditions": [
+                  {
+                    "Field": "$member:SoundDeck-Edit-var.Value",
+                    "Invert": false
+                  },
+                  {
+                    "Field": "$member:SoundDeck-Protection-Applied-var.Value",
+                    "Invert": false
+                  }
+                ]
               }
             },
             {
@@ -8126,9 +8160,7 @@
                             {
                               "key": "btn-Protect-image",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                              "fields": {
-                                "InteractionTarget": true
-                              },
+                              "fields": {},
                               "initialFields": {
                                 "Tint": [
                                   0.34,
@@ -8246,7 +8278,8 @@
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "VerticalAutoSize": true,
-                                    "AutoSizeMin": 0
+                                    "AutoSizeMin": 0,
+                                    "HorizontalAutoSize": true
                                   },
                                   "initialFields": {
                                     "Content": "保存を保護"
