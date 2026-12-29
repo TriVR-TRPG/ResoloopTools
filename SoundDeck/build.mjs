@@ -4,14 +4,15 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.4.0'
+const version = '1.5.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
 const icons = {
-  Play: 'f74cb300840a1dba52ef93ef45767a608822a9036b009fe20624f068851d97b7',
-  Pause: 'dd2276baf7aa4afc633dc1f5a88989e92fe28a5743ad8cff1b70490ce120d427',
-  Stop: 'c6b1b75ca4f67844929ba8aa987da4f69ff3cfe8953b1c93ebff912c7717b5b8'
+  Edit: '88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp',
+  Play: 'f74cb300840a1dba52ef93ef45767a608822a9036b009fe20624f068851d97b7.png',
+  Pause: 'dd2276baf7aa4afc633dc1f5a88989e92fe28a5743ad8cff1b70490ce120d427.png',
+  Stop: 'c6b1b75ca4f67844929ba8aa987da4f69ff3cfe8953b1c93ebff912c7717b5b8.png'
 }
 const fe = '[FrooxEngine]FrooxEngine.'
 const provider = fe + 'IAssetProvider<' + fe + 'AudioClip>'
@@ -27,6 +28,7 @@ const fill = { AnchorMin: [0, 0], AnchorMax: [1, 1], OffsetMin: [0, 0], OffsetMa
 const identity = { position:[0,0,0], rotation:[0,0,0,1], scale:[1,1,1] }
 const ui = (key, name, rect, components, children) =>
   slot(key, name, [comp(key+'-rect', 'UIX.RectTransform', rect), ...components], children, identity)
+const amber = [1,0.79,0.4,1]
 const purple = [0.82,0.69,1,1], purpleBg = [0.25,0.16,0.4,1]
 const white = [0.94, 0.97, 1, 1], dim = [0.66, 0.74, 0.82, 1]
 const base = [0.06, 0.09, 0.13, 1], surface = [0.11, 0.16, 0.21, 1]
@@ -36,7 +38,7 @@ const image = (key, color, hit = false) =>
   comp(key+'-image', 'UIX.Image', { Tint: color, InteractionTarget: hit })
 function label(key, rect, text, size = 21, color = white, align = 'Left', mutable = false) {
   return ui(key+'-label', key+' label', rect, [comp(key+'-text', 'UIX.Text', {
-    Size: size, Color: color, ParseRichText: false, InteractionTarget: false,
+    Size: size, Color: color ?? undefined, ParseRichText: false, InteractionTarget: false,
     HorizontalAlign: align, VerticalAlign: 'Middle', VerticalAutoSize: true, AutoSizeMin: 0,
     Content: mutable ? undefined : text
   }, mutable ? { Content: text } : undefined)])
@@ -48,6 +50,17 @@ function icon(key, name, rect, color = white) {
     })
   ])
 }
+// A bar followed by the native play sprite distinguishes resume from restart.
+function resumeIcon(key) {
+  const centered = {
+    AnchorMin:[0.5,0.5], AnchorMax:[0.5,0.5], OffsetMin:[-13,-11], OffsetMax:[13,11]
+  }
+  return ui(key+'-resume', 'Resume icon', centered, [], [
+    ui(key+'-bar', 'Bar', box(0,1,4,20), [image(key+'-bar', white)]),
+    icon(key+'-triangle', 'Play', box(6,0,21,22))
+  ])
+}
+
 function button(action, rect, text, bg, fg, row = false) {
   const key = 'btn-' + action
   const event = { Target: '$slot:logic', ExcludeDisabled: true }
@@ -63,7 +76,8 @@ function button(action, rect, text, bg, fg, row = false) {
       })
     : row
     ? comp(key+'-send', 'ButtonDynamicImpulseTriggerWithReference<'+fe+'Slot>', {
-        ...event, PressedData: { Tag: tag, Reference: '$slot:template' }
+        ...event, PressedData: { Tag: tag, Reference: '$slot:template' },
+        HoverLeaveData: action === 'Remove' ? { Tag: 'Deck/CancelRemove', Reference: '$slot:template' } : undefined
       })
     : comp(key+'-send', 'ButtonDynamicImpulseTrigger', { ...event, PressedTag: tag })
   const toggle = action === 'Edit'
@@ -72,10 +86,11 @@ function button(action, rect, text, bg, fg, row = false) {
   const all = action === 'StopAll' || action === 'PauseAll'
   const pause = symbol === 'Pause' && !all
   const children = hit ? [] : [label(key, all ? box(46,0,rect.OffsetMax[0]-rect.OffsetMin[0]-50,56) : fill,
-    symbol && !all ? '' : text, pause ? 18 : 21, fg, all ? 'Left' : 'Center', pause || ['Kind','Distance'].includes(action))]
+    symbol && !all ? '' : text, pause ? 18 : 21, fg, all ? 'Left' : 'Center', ['Kind','Distance'].includes(action))]
   if (symbol) children.push(icon(key+'-icon', symbol, all ? box(14,17,22,22) : {
     AnchorMin:[0.5,0.5], AnchorMax:[0.5,0.5], OffsetMin:[-12,-12], OffsetMax:[12,12]
   }))
+  if (pause) children.push(resumeIcon(key))
   return ui(key, action, rect, [
     comp(key+'-image', 'UIX.Image', { InteractionTarget: action === 'Kind' ? undefined : true }, { Tint: bg }),
     comp(key+'-button', 'UIX.Button', { SendSlotEvents: true, ColorDrivers: [{
@@ -86,13 +101,10 @@ function button(action, rect, text, bg, fg, row = false) {
     }] }), trigger,
     ...(pause ? [
       comp(key+'-paused', 'ValueMultiDriver<bool>', {
-        Drives: [field(key+'-hide.State'), field(key+'-caption.State')]
+        Drives: [field(key+'-hide.State'), '$slot-member:'+key+'-resume.IsActive']
       }),
       comp(key+'-hide', 'BooleanValueDriver<bool>', {
         TargetField: field(key+'-icon-image.Enabled'), FalseValue: true, TrueValue: false
-      }),
-      comp(key+'-caption', 'BooleanValueDriver<string>', {
-        TargetField: field(key+'-text.Content'), FalseValue: '', TrueValue: '再開'
       })
     ] : []),
     ...(toggle ? [comp('edit-color', 'BooleanValueDriver<colorX>', {
@@ -193,8 +205,8 @@ const template = ui('template', 'Track', fill, [
     TargetField: field('title-label-rect.OffsetMax'), FalseValue: [510,-4], TrueValue: [328,-4]
   }),
   comp('row-paused', 'MultiBoolConditionDriver', {
-    Mode: 'Any', Target: field('btn-Pause-paused.Value'),
-    Conditions: channels.map(key => ({ Field: field(key+'-paused-image.Enabled'), Invert: false }))
+    Mode: 'None', Target: field('btn-Pause-paused.Value'),
+    Conditions: channels.map(key => ({ Field: field(key+'-marker-image.Enabled'), Invert: false }))
   }),
   comp('row-size', 'UIX.LayoutElement', {
     MinWidth: -1, MinHeight: -1, FlexibleWidth: -1, FlexibleHeight: -1,
@@ -211,7 +223,7 @@ const template = ui('template', 'Track', fill, [
   ]),
   button('Kind', box(8,8,84,46), 'BGM', base, blue, true),
   ...channels.map((key,i) => marker(key, 'Play', i ? blue : mint)),
-  ...channels.map(key => marker(key, 'Pause', [1,0.79,0.4,1])),
+  ...channels.map(key => marker(key, 'Pause', amber)),
   title,
   button('Up', box(336,8,44,46), '↑', blueBg, white, true),
   button('Down', box(388,8,44,46), '↓', blueBg, white, true),
@@ -264,15 +276,24 @@ function player(key) {
       Source: field('SoundDeck-'+key+'-Row-var.Reference'), Target: field(key+'-paused-ref.TrueTarget'), WriteBack: false
     }),
     comp(key+'-paused-state', 'ValueMultiDriver<bool>', {
-      Drives: [field(key+'-paused-ref.State'),field('btn-Pause'+(key === 'Music' ? 'BGM' : 'SE')+'-paused.Value')]
+      Drives: [field(key+'-paused-ref.State'), field(key+'-paused-tint.State')]
     })
   ])])
 }
 function channel(key, x, kind, repeat, bg, fg) {
-  return ui(key+'-panel', kind, box(x,74,486,106), [image(key, surface)], [
+  return ui(key+'-panel', kind, box(x,74,486,106), [
+    image(key, surface),
+    comp(key+'-paused-tint', 'BooleanValueDriver<colorX>', {
+      TargetField: field(key+'-now-text.Color'), FalseValue: white, TrueValue: amber
+    }),
+    comp(key+'-idle', 'MultiBoolConditionDriver', {
+      Mode: 'None', Target: field('btn-Pause'+kind+'-paused.Value'),
+      Conditions: [{ Field: field(key+'-live.State'), Invert: false }]
+    })
+  ], [
     label(key+'-kind', box(16,8,66,36), kind, 25, fg),
     label(key+'-mode', box(87,10,132,32), repeat, 17, dim),
-    label(key+'-now', box(16,49,454,48), '停止中', 22, white, 'Left', true),
+    label(key+'-now', box(16,49,454,48), '停止中', 22, null, 'Left', true),
     button('Resume'+kind, box(286,8,58,40), '', bg, fg),
     button('Pause'+kind, box(352,8,58,40), '', bg, fg),
     button('Stop'+kind, box(418,8,58,40), '', bg, fg)
@@ -286,8 +307,8 @@ function cover(side) {
   })
 }
 const assets = slot('assets', 'Assets', [], [
-  ...Object.entries(icons).map(([key, hash]) => slot(key+'-asset', key, [
-    comp(key+'-texture', 'StaticTexture2D', { URL: 'resdb:///'+hash+'.png' }),
+  ...Object.entries(icons).map(([key, file]) => slot(key+'-asset', key, [
+    comp(key+'-texture', 'StaticTexture2D', { URL: 'resdb:///'+file }),
     comp(key+'-sprite', 'SpriteProvider', { Texture: ref(key+'-texture') })
   ])),
   slot('front', 'Front', [cover('Front')]),
@@ -312,7 +333,7 @@ const rear = ui('rear', 'Rear cover', fill, [
   ])
 ])
 // Both channels follow this listener's local override. Zero blend gives global audio.
-const distance = button('Distance', box(414,194,196,56), '', purpleBg, purple)
+const distance = button('Distance', box(444,194,166,56), '', purpleBg, purple)
 distance.components.push(
   comp('distance', 'ValueField<bool>'),
   comp('distance-local', 'ValueUserOverride<bool>', {
@@ -324,7 +345,7 @@ distance.components.push(
              ...channels.map(key => field(key+'-out.Spatialize'))]
   }),
   comp('distance-label', 'BooleanValueDriver<string>', {
-    TargetField: field('btn-Distance-text.Content'), FalseValue: '自分 / ワールド全体', TrueValue: '自分 / ツール起点'
+    TargetField: field('btn-Distance-text.Content'), FalseValue: '距離減衰なし', TrueValue: '距離減衰あり'
   }),
   comp('distance-blend', 'BooleanValueDriver<float>', {
     TargetField: field('blend.Value'), FalseValue: 0, TrueValue: 1
@@ -338,30 +359,23 @@ const panel = ui('panel', 'Panel', fill, [
     VariableName: 'SoundDeck/Edit', Target: field('editing.Value'), DefaultValue: false
   }),
   comp('editing', 'ValueMultiDriver<bool>', {
-    Drives: ['$slot-member:btn-Add.IsActive', '$slot-member:status-label.IsActive', field('hint.State')]
-  }),
-  comp('hint', 'BooleanValueDriver<string>', {
-    TargetField: field('help-text.Content'),
-    FalseValue: '曲名を押すと再生・一時停止',
-    TrueValue: '種別・名前の変更と並び替え'
+    Drives: ['$slot-member:btn-Add.IsActive', '$slot-member:status-label.IsActive']
   }),
   comp('panel-image', 'UIX.Image', { Material: ref('Front-material'), Tint: base, InteractionTarget: true })
 ], [
   rear,
   label('brand', box(26,10,260,52), displayName, 28, white, 'Left', true),
-  label('status', box(288,12,340,48), 'プレイヤーを手に持って追加', 17, mint, 'Right', true),
-  button('Add', box(646,12,180,48), '＋ リストに追加', greenBg, mint),
-  button('Edit', box(838,12,176,48), '編集モード', blueBg, white),
+  label('status', box(310,12,704,48), 'プレイヤーを手に持って追加', 17, mint, 'Right', true),
+  button('Add', box(90,260,190,44), '＋ リストに追加', greenBg, mint),
+  button('Edit', box(26,260,54,44), '', blueBg, white),
   channel('Music', 26, 'BGM', 'ループ', greenBg, mint),
   channel('Effect', 528, 'SE', '1 回', blueBg, blue),
-  label('master-heading', box(30,194,132,56), '自分の音量', 21, purple),
-  volume('master', 164,200,158,true),
+  label('master-heading', box(30,194,164,56), '音量（ローカル）', 20, purple),
+  volume('master', 206,200,146,true),
   distance,
   button('PauseAll', box(628,194,202,56), 'すべて一時停止', blueBg, blue),
   button('StopAll', box(842,194,172,56), 'すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1]),
-  label('list', box(28,260,132,44), '登録リスト', 21),
-  label('help', box(168,260,375,44), '', 17, dim, 'Left', true),
-  label('level-heading', box(555,260,237,44), '個別音量（全員）', 18, dim, 'Center'),
+  label('level-heading', box(547,260,251,44), '音源の音量（グローバル）', 18, dim, 'Center'),
   label('transport-heading', box(800,260,212,44), '再生   一時停止/再開   停止', 16, dim, 'Center'),
   viewport
 ])

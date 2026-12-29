@@ -5,7 +5,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "SoundDeck V1.4.0",
+    "name": "SoundDeck V1.5.0",
     "parent": "Root",
     "position": [
       2,
@@ -30,7 +30,7 @@
         ]
       },
       "initialFields": {
-        "Value": "SoundDeck V1.4.0"
+        "Value": "SoundDeck V1.5.0"
       }
     },
     {
@@ -105,7 +105,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "SoundDeck/Version",
-                "Value": "1.4.0"
+                "Value": "1.5.0"
               }
             }
           ],
@@ -207,6 +207,29 @@
       },
       "components": [],
       "children": [
+        {
+          "slot": {
+            "key": "Edit-asset",
+            "name": "Edit"
+          },
+          "components": [
+            {
+              "key": "Edit-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///88938bed9583843f2fb88fb866db67532bf9d93e4717d8fdbc18bc225e6fa4c3.webp"
+              }
+            },
+            {
+              "key": "Edit-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:Edit-texture"
+              }
+            }
+          ],
+          "children": []
+        },
         {
           "slot": {
             "key": "Play-asset",
@@ -472,7 +495,7 @@
                   "fields": {
                     "Drives": [
                       "$member:Music-paused-ref.State",
-                      "$member:btn-PauseBGM-paused.Value"
+                      "$member:Music-paused-tint.State"
                     ]
                   }
                 }
@@ -588,7 +611,7 @@
                   "fields": {
                     "Drives": [
                       "$member:Effect-paused-ref.State",
-                      "$member:btn-PauseSE-paused.Value"
+                      "$member:Effect-paused-tint.State"
                     ]
                   }
                 }
@@ -725,18 +748,8 @@
               "fields": {
                 "Drives": [
                   "$slot-member:btn-Add.IsActive",
-                  "$slot-member:status-label.IsActive",
-                  "$member:hint.State"
+                  "$slot-member:status-label.IsActive"
                 ]
-              }
-            },
-            {
-              "key": "hint",
-              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-              "fields": {
-                "TargetField": "$member:help-text.Content",
-                "FalseValue": "曲名を押すと再生・一時停止",
-                "TrueValue": "種別・名前の変更と並び替え"
               }
             },
             {
@@ -944,7 +957,7 @@
                     "AutoSizeMin": 0
                   },
                   "initialFields": {
-                    "Content": "SoundDeck V1.4.0"
+                    "Content": "SoundDeck V1.5.0"
                   }
                 }
               ],
@@ -985,11 +998,11 @@
                       1
                     ],
                     "OffsetMin": [
-                      288,
+                      310,
                       -60
                     ],
                     "OffsetMax": [
-                      628,
+                      1014,
                       -12
                     ]
                   }
@@ -1054,12 +1067,12 @@
                       1
                     ],
                     "OffsetMin": [
-                      646,
-                      -60
+                      90,
+                      -304
                     ],
                     "OffsetMax": [
-                      826,
-                      -12
+                      280,
+                      -260
                     ]
                   }
                 },
@@ -1230,12 +1243,12 @@
                       1
                     ],
                     "OffsetMin": [
-                      838,
-                      -60
+                      26,
+                      -304
                     ],
                     "OffsetMax": [
-                      1014,
-                      -12
+                      80,
+                      -260
                     ]
                   }
                 },
@@ -1381,7 +1394,69 @@
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 0,
-                        "Content": "編集モード"
+                        "Content": ""
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "btn-Edit-icon",
+                    "name": "Edit icon",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Edit-icon-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0.5,
+                          0.5
+                        ],
+                        "AnchorMax": [
+                          0.5,
+                          0.5
+                        ],
+                        "OffsetMin": [
+                          -12,
+                          -12
+                        ],
+                        "OffsetMax": [
+                          12,
+                          12
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Edit-icon-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:Edit-sprite",
+                        "Tint": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "PreserveAspect": true,
+                        "InteractionTarget": false
                       }
                     }
                   ],
@@ -1444,6 +1519,39 @@
                       1
                     ],
                     "InteractionTarget": false
+                  }
+                },
+                {
+                  "key": "Music-paused-tint",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                  "fields": {
+                    "TargetField": "$member:Music-now-text.Color",
+                    "FalseValue": [
+                      0.94,
+                      0.97,
+                      1,
+                      1
+                    ],
+                    "TrueValue": [
+                      1,
+                      0.79,
+                      0.4,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "Music-idle",
+                  "type": "[FrooxEngine]FrooxEngine.MultiBoolConditionDriver",
+                  "fields": {
+                    "Mode": "None",
+                    "Target": "$member:btn-PauseBGM-paused.Value",
+                    "Conditions": [
+                      {
+                        "Field": "$member:Music-live.State",
+                        "Invert": false
+                      }
+                    ]
                   }
                 }
               ],
@@ -1631,12 +1739,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Size": 22,
-                        "Color": [
-                          0.94,
-                          0.97,
-                          1,
-                          1
-                        ],
                         "ParseRichText": false,
                         "InteractionTarget": false,
                         "HorizontalAlign": "Left",
@@ -2000,7 +2102,7 @@
                       "fields": {
                         "Drives": [
                           "$member:btn-PauseBGM-hide.State",
-                          "$member:btn-PauseBGM-caption.State"
+                          "$slot-member:btn-PauseBGM-resume.IsActive"
                         ]
                       }
                     },
@@ -2011,15 +2113,6 @@
                         "TargetField": "$member:btn-PauseBGM-icon-image.Enabled",
                         "FalseValue": true,
                         "TrueValue": false
-                      }
-                    },
-                    {
-                      "key": "btn-PauseBGM-caption",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                      "fields": {
-                        "TargetField": "$member:btn-PauseBGM-text.Content",
-                        "FalseValue": "",
-                        "TrueValue": "再開"
                       }
                     }
                   ],
@@ -2084,9 +2177,7 @@
                             "HorizontalAlign": "Center",
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
-                            "AutoSizeMin": 0
-                          },
-                          "initialFields": {
+                            "AutoSizeMin": 0,
                             "Content": ""
                           }
                         }
@@ -2154,6 +2245,176 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-PauseBGM-resume",
+                        "name": "Resume icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-PauseBGM-resume-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -13,
+                              -11
+                            ],
+                            "OffsetMax": [
+                              13,
+                              11
+                            ]
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "btn-PauseBGM-bar",
+                            "name": "Bar",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "btn-PauseBGM-bar-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  1
+                                ],
+                                "AnchorMax": [
+                                  0,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  0,
+                                  -21
+                                ],
+                                "OffsetMax": [
+                                  4,
+                                  -1
+                                ]
+                              }
+                            },
+                            {
+                              "key": "btn-PauseBGM-bar-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Tint": [
+                                  0.94,
+                                  0.97,
+                                  1,
+                                  1
+                                ],
+                                "InteractionTarget": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "btn-PauseBGM-triangle",
+                            "name": "Play icon",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "btn-PauseBGM-triangle-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  1
+                                ],
+                                "AnchorMax": [
+                                  0,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  6,
+                                  -22
+                                ],
+                                "OffsetMax": [
+                                  27,
+                                  0
+                                ]
+                              }
+                            },
+                            {
+                              "key": "btn-PauseBGM-triangle-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Sprite": "$component:Play-sprite",
+                                "Tint": [
+                                  0.94,
+                                  0.97,
+                                  1,
+                                  1
+                                ],
+                                "PreserveAspect": true,
+                                "InteractionTarget": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     }
                   ]
                 },
@@ -2453,6 +2714,39 @@
                     ],
                     "InteractionTarget": false
                   }
+                },
+                {
+                  "key": "Effect-paused-tint",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                  "fields": {
+                    "TargetField": "$member:Effect-now-text.Color",
+                    "FalseValue": [
+                      0.94,
+                      0.97,
+                      1,
+                      1
+                    ],
+                    "TrueValue": [
+                      1,
+                      0.79,
+                      0.4,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "Effect-idle",
+                  "type": "[FrooxEngine]FrooxEngine.MultiBoolConditionDriver",
+                  "fields": {
+                    "Mode": "None",
+                    "Target": "$member:btn-PauseSE-paused.Value",
+                    "Conditions": [
+                      {
+                        "Field": "$member:Effect-live.State",
+                        "Invert": false
+                      }
+                    ]
+                  }
                 }
               ],
               "children": [
@@ -2639,12 +2933,6 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Size": 22,
-                        "Color": [
-                          0.94,
-                          0.97,
-                          1,
-                          1
-                        ],
                         "ParseRichText": false,
                         "InteractionTarget": false,
                         "HorizontalAlign": "Left",
@@ -3008,7 +3296,7 @@
                       "fields": {
                         "Drives": [
                           "$member:btn-PauseSE-hide.State",
-                          "$member:btn-PauseSE-caption.State"
+                          "$slot-member:btn-PauseSE-resume.IsActive"
                         ]
                       }
                     },
@@ -3019,15 +3307,6 @@
                         "TargetField": "$member:btn-PauseSE-icon-image.Enabled",
                         "FalseValue": true,
                         "TrueValue": false
-                      }
-                    },
-                    {
-                      "key": "btn-PauseSE-caption",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                      "fields": {
-                        "TargetField": "$member:btn-PauseSE-text.Content",
-                        "FalseValue": "",
-                        "TrueValue": "再開"
                       }
                     }
                   ],
@@ -3092,9 +3371,7 @@
                             "HorizontalAlign": "Center",
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
-                            "AutoSizeMin": 0
-                          },
-                          "initialFields": {
+                            "AutoSizeMin": 0,
                             "Content": ""
                           }
                         }
@@ -3162,6 +3439,176 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-PauseSE-resume",
+                        "name": "Resume icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-PauseSE-resume-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -13,
+                              -11
+                            ],
+                            "OffsetMax": [
+                              13,
+                              11
+                            ]
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "btn-PauseSE-bar",
+                            "name": "Bar",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "btn-PauseSE-bar-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  1
+                                ],
+                                "AnchorMax": [
+                                  0,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  0,
+                                  -21
+                                ],
+                                "OffsetMax": [
+                                  4,
+                                  -1
+                                ]
+                              }
+                            },
+                            {
+                              "key": "btn-PauseSE-bar-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Tint": [
+                                  0.94,
+                                  0.97,
+                                  1,
+                                  1
+                                ],
+                                "InteractionTarget": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "btn-PauseSE-triangle",
+                            "name": "Play icon",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "btn-PauseSE-triangle-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  1
+                                ],
+                                "AnchorMax": [
+                                  0,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  6,
+                                  -22
+                                ],
+                                "OffsetMax": [
+                                  27,
+                                  0
+                                ]
+                              }
+                            },
+                            {
+                              "key": "btn-PauseSE-triangle-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Sprite": "$component:Play-sprite",
+                                "Tint": [
+                                  0.94,
+                                  0.97,
+                                  1,
+                                  1
+                                ],
+                                "PreserveAspect": true,
+                                "InteractionTarget": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     }
                   ]
                 },
@@ -3444,7 +3891,7 @@
                       -250
                     ],
                     "OffsetMax": [
-                      162,
+                      194,
                       -194
                     ]
                   }
@@ -3453,7 +3900,7 @@
                   "key": "master-heading-text",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                   "fields": {
-                    "Size": 21,
+                    "Size": 20,
                     "Color": [
                       0.82,
                       0.69,
@@ -3466,7 +3913,7 @@
                     "VerticalAlign": "Middle",
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 0,
-                    "Content": "自分の音量"
+                    "Content": "音量（ローカル）"
                   }
                 }
               ],
@@ -3507,11 +3954,11 @@
                       1
                     ],
                     "OffsetMin": [
-                      164,
+                      206,
                       -244
                     ],
                     "OffsetMax": [
-                      322,
+                      352,
                       -200
                     ]
                   }
@@ -3800,11 +4247,11 @@
                           1
                         ],
                         "OffsetMin": [
-                          170,
+                          158,
                           -44
                         ],
                         "OffsetMax": [
-                          234,
+                          222,
                           0
                         ]
                       }
@@ -3871,7 +4318,7 @@
                       1
                     ],
                     "OffsetMin": [
-                      414,
+                      444,
                       -250
                     ],
                     "OffsetMax": [
@@ -3972,8 +4419,8 @@
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
                     "TargetField": "$member:btn-Distance-text.Content",
-                    "FalseValue": "自分 / ワールド全体",
-                    "TrueValue": "自分 / ツール起点"
+                    "FalseValue": "距離減衰なし",
+                    "TrueValue": "距離減衰あり"
                   }
                 },
                 {
@@ -4546,142 +4993,6 @@
             },
             {
               "slot": {
-                "key": "list-label",
-                "name": "list label",
-                "position": [
-                  0,
-                  0,
-                  0
-                ],
-                "rotation": [
-                  0,
-                  0,
-                  0,
-                  1
-                ],
-                "scale": [
-                  1,
-                  1,
-                  1
-                ]
-              },
-              "components": [
-                {
-                  "key": "list-label-rect",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                  "fields": {
-                    "AnchorMin": [
-                      0,
-                      1
-                    ],
-                    "AnchorMax": [
-                      0,
-                      1
-                    ],
-                    "OffsetMin": [
-                      28,
-                      -304
-                    ],
-                    "OffsetMax": [
-                      160,
-                      -260
-                    ]
-                  }
-                },
-                {
-                  "key": "list-text",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                  "fields": {
-                    "Size": 21,
-                    "Color": [
-                      0.94,
-                      0.97,
-                      1,
-                      1
-                    ],
-                    "ParseRichText": false,
-                    "InteractionTarget": false,
-                    "HorizontalAlign": "Left",
-                    "VerticalAlign": "Middle",
-                    "VerticalAutoSize": true,
-                    "AutoSizeMin": 0,
-                    "Content": "登録リスト"
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "help-label",
-                "name": "help label",
-                "position": [
-                  0,
-                  0,
-                  0
-                ],
-                "rotation": [
-                  0,
-                  0,
-                  0,
-                  1
-                ],
-                "scale": [
-                  1,
-                  1,
-                  1
-                ]
-              },
-              "components": [
-                {
-                  "key": "help-label-rect",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                  "fields": {
-                    "AnchorMin": [
-                      0,
-                      1
-                    ],
-                    "AnchorMax": [
-                      0,
-                      1
-                    ],
-                    "OffsetMin": [
-                      168,
-                      -304
-                    ],
-                    "OffsetMax": [
-                      543,
-                      -260
-                    ]
-                  }
-                },
-                {
-                  "key": "help-text",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                  "fields": {
-                    "Size": 17,
-                    "Color": [
-                      0.66,
-                      0.74,
-                      0.82,
-                      1
-                    ],
-                    "ParseRichText": false,
-                    "InteractionTarget": false,
-                    "HorizontalAlign": "Left",
-                    "VerticalAlign": "Middle",
-                    "VerticalAutoSize": true,
-                    "AutoSizeMin": 0
-                  },
-                  "initialFields": {
-                    "Content": ""
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "level-heading-label",
                 "name": "level-heading label",
                 "position": [
@@ -4715,11 +5026,11 @@
                       1
                     ],
                     "OffsetMin": [
-                      555,
+                      547,
                       -304
                     ],
                     "OffsetMax": [
-                      792,
+                      798,
                       -260
                     ]
                   }
@@ -4741,7 +5052,7 @@
                     "VerticalAlign": "Middle",
                     "VerticalAutoSize": true,
                     "AutoSizeMin": 0,
-                    "Content": "個別音量（全員）"
+                    "Content": "音源の音量（グローバル）"
                   }
                 }
               ],
@@ -5088,15 +5399,15 @@
               "key": "row-paused",
               "type": "[FrooxEngine]FrooxEngine.MultiBoolConditionDriver",
               "fields": {
-                "Mode": "Any",
+                "Mode": "None",
                 "Target": "$member:btn-Pause-paused.Value",
                 "Conditions": [
                   {
-                    "Field": "$member:Music-paused-image.Enabled",
+                    "Field": "$member:Music-marker-image.Enabled",
                     "Invert": false
                   },
                   {
-                    "Field": "$member:Effect-paused-image.Enabled",
+                    "Field": "$member:Effect-marker-image.Enabled",
                     "Invert": false
                   }
                 ]
@@ -7028,7 +7339,7 @@
                   "fields": {
                     "Drives": [
                       "$member:btn-Pause-hide.State",
-                      "$member:btn-Pause-caption.State"
+                      "$slot-member:btn-Pause-resume.IsActive"
                     ]
                   }
                 },
@@ -7039,15 +7350,6 @@
                     "TargetField": "$member:btn-Pause-icon-image.Enabled",
                     "FalseValue": true,
                     "TrueValue": false
-                  }
-                },
-                {
-                  "key": "btn-Pause-caption",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:btn-Pause-text.Content",
-                    "FalseValue": "",
-                    "TrueValue": "再開"
                   }
                 }
               ],
@@ -7112,9 +7414,7 @@
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
-                        "AutoSizeMin": 0
-                      },
-                      "initialFields": {
+                        "AutoSizeMin": 0,
                         "Content": ""
                       }
                     }
@@ -7182,6 +7482,176 @@
                     }
                   ],
                   "children": []
+                },
+                {
+                  "slot": {
+                    "key": "btn-Pause-resume",
+                    "name": "Resume icon",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Pause-resume-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0.5,
+                          0.5
+                        ],
+                        "AnchorMax": [
+                          0.5,
+                          0.5
+                        ],
+                        "OffsetMin": [
+                          -13,
+                          -11
+                        ],
+                        "OffsetMax": [
+                          13,
+                          11
+                        ]
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "btn-Pause-bar",
+                        "name": "Bar",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-Pause-bar-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              1
+                            ],
+                            "AnchorMax": [
+                              0,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              -21
+                            ],
+                            "OffsetMax": [
+                              4,
+                              -1
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-Pause-bar-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "InteractionTarget": false
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-Pause-triangle",
+                        "name": "Play icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-Pause-triangle-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              1
+                            ],
+                            "AnchorMax": [
+                              0,
+                              1
+                            ],
+                            "OffsetMin": [
+                              6,
+                              -22
+                            ],
+                            "OffsetMax": [
+                              27,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-Pause-triangle-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:Play-sprite",
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
                 }
               ]
             },
@@ -7530,6 +8000,10 @@
                     "ExcludeDisabled": true,
                     "PressedData": {
                       "Tag": "Deck/Remove",
+                      "Reference": "$slot:template"
+                    },
+                    "HoverLeaveData": {
+                      "Tag": "Deck/CancelRemove",
                       "Reference": "$slot:template"
                     }
                   }

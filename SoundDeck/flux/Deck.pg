@@ -63,8 +63,8 @@ where {
     PauseEffect = If(Condition=EffectPlaying,OnTrue=Pause(SE));
     PlayMusic = If(Condition=NotNull<Slot>(MusicRow),OnTrue=Play(BGM));
     PlayEffect = If(Condition=NotNull<Slot>(EffectRow),OnTrue=Play(SE));
-    ToggleMusic = If(Condition=MusicPaused,OnTrue=Resume(BGM),OnFalse=PauseMusic);
-    ToggleEffect = If(Condition=EffectPaused,OnTrue=Resume(SE),OnFalse=PauseEffect);
+    ToggleMusic = If(Condition=NotNull<Slot>(MusicRow),OnTrue=If(Condition=MusicPlaying,OnTrue=PauseMusic,OnFalse=Resume(BGM)));
+    ToggleEffect = If(Condition=NotNull<Slot>(EffectRow),OnTrue=If(Condition=EffectPlaying,OnTrue=PauseEffect,OnFalse=Resume(SE)));
     DynamicImpulseReceiver(Tag="Deck/PlayBGM",OnTriggered=PlayMusic);
     DynamicImpulseReceiver(Tag="Deck/PlaySE",OnTriggered=PlayEffect);
     DynamicImpulseReceiver(Tag="Deck/PauseBGM",OnTriggered=ToggleMusic);
@@ -142,22 +142,20 @@ where {
         Row <- Press.Value;
         PlayRow;
     };
-    ToggleRow = impulse {
-        If(Condition=Row == MusicRow,OnTrue=ToggleMusic);
-        If(Condition=Row == EffectRow,OnTrue=ToggleEffect);
-    };
+    // A stopped selection resumes at zero. On an unselected row, load its source first.
+    ToggleRow = If(Condition=Valid and HasSource,OnTrue=impulse {
+        If(Condition=Row == MusicRow,OnTrue=ToggleMusic,OnFalse=
+            If(Condition=Row == EffectRow,OnTrue=ToggleEffect,OnFalse=PlayRow));
+    });
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Toggle")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        If(Condition=Valid and Editing == false,OnTrue=impulse {
-            ToggleSelected = (Row == MusicRow and (MusicPlaying or MusicPaused)) or (Row == EffectRow and (EffectPlaying or EffectPaused));
-            If(Condition=ToggleSelected,OnTrue=ToggleRow,OnFalse=PlayRow);
-        });
+        If(Condition=Editing == false,OnTrue=ToggleRow);
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Pause")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        If(Condition=Valid,OnTrue=ToggleRow);
+        ToggleRow;
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Stop")
     | OnTriggered Press |> impulse {
@@ -187,13 +185,28 @@ where {
             WriteDynamicObjectVariable<string>(Row,"Track/Kind",if IsMusic then "SE" else "BGM");
         });
     };
+    store ArmedRow: Slot;
+    store ArmedBy: User;
+    store ArmedAt: double;
+    CancelRemove = impulse { ArmedRow <- Empty; };
+    FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=Editing,OnChanged=CancelRemove);
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/CancelRemove")
+    | OnTriggered Leave |> If(Condition=Leave.Value == ArmedRow,OnTrue=CancelRemove);
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Remove")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
         If(Condition=Valid and Editing,OnTrue=impulse {
-            ClearRow;
-            DestroySlot(Row,true,true);
-            Status <- "リストから削除しました";
+            Now = WorldTimeDouble();
+            If(Condition=Row == ArmedRow and ArmedBy == LocalUser() and Now >= ArmedAt and Now-ArmedAt <= Cast_float_To_double(0.5),OnTrue=impulse {
+                CancelRemove;
+                ClearRow;
+                DestroySlot(Row,true,true);
+                Status <- "リストから削除しました";
+            },OnFalse=impulse {
+                ArmedRow <- Row;
+                ArmedBy <- LocalUser();
+                ArmedAt <- Now;
+            });
         });
     };
 
