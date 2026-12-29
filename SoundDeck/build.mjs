@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.0.0'
+const version = '1.0.1'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
@@ -405,7 +405,7 @@ const assets = slot('assets', 'Assets', [], [
 const rear = ui('rear', 'Rear cover', fill, [
   comp('rear-image', 'UIX.Image', { Material: ref('Back-material'), Tint: base, InteractionTarget: false })
 ], [
-  ui('rear-logo', 'Logo', box(365,181,310,310), [
+  ui('rear-logo', 'Logo', { ...fill, AnchorMin: [0.3,0.3], AnchorMax: [0.7,0.7] }, [
     comp('logo-image', 'UIX.Image', {
       Sprite: ref('logo-sprite'), Material: ref('logo-material'), PreserveAspect: true,
       FlipHorizontally: true, InteractionTarget: false, Tint: white
