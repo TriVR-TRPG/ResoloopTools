@@ -132,6 +132,42 @@
         },
         {
           "slot": {
+            "key": "SoundDeck-Protection-Applied",
+            "name": "Protection.Applied"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Protection-Applied-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "SoundDeck/Protection.Applied"
+              },
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "SoundDeck-Protection-Target",
+            "name": "Protection.Target"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Protection-Target-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "VariableName": "SoundDeck/Protection.Target",
+                "OverrideOnLink": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "SoundDeck-Music-Row",
             "name": "Music.Row"
           },
@@ -654,6 +690,69 @@
       },
       "components": [],
       "children": [
+        {
+          "slot": {
+            "key": "guard",
+            "name": "Save protection"
+          },
+          "components": [
+            {
+              "key": "show-protect",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
+              "fields": {
+                "VariableName": "SoundDeck/Edit",
+                "Target": "$slot-member:protect-cell.IsActive",
+                "DefaultValue": false
+              }
+            },
+            {
+              "key": "protect-type",
+              "type": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueObjectInput<string>",
+              "fields": {
+                "Value": "[FrooxEngine]FrooxEngine.CommonAvatar.SimpleAvatarProtection"
+              }
+            },
+            {
+              "key": "protect-tag",
+              "type": "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalValue<string>",
+              "fields": {
+                "Value": "SoundDeck/AttachProtection"
+              }
+            },
+            {
+              "key": "protect-event",
+              "type": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.DynamicImpulseReceiver",
+              "fields": {
+                "Tag": "$component:protect-tag"
+              }
+            },
+            {
+              "key": "protect-listener",
+              "type": "[ProtoFlux.Nodes.FrooxEngine]ProtoFlux.Runtimes.Execution.Nodes.Actions.DynamicImpulseReceiver+Proxy",
+              "fields": {
+                "Node": "$component:protect-event"
+              }
+            },
+            {
+              "key": "guard-ready",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "fields": {},
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "bridge",
+                "name": "Binding"
+              },
+              "components": [],
+              "children": []
+            }
+          ]
+        },
         {
           "slot": {
             "key": "Left-node",
@@ -7924,6 +8023,244 @@
                     },
                     {
                       "slot": {
+                        "key": "protect-cell",
+                        "name": "protect cell",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "protect-cell-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "protect-size",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                          "fields": {
+                            "MinWidth": 190,
+                            "PreferredWidth": 190,
+                            "FlexibleWidth": -1,
+                            "MinHeight": 46,
+                            "PreferredHeight": 46,
+                            "FlexibleHeight": -1
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "btn-Protect",
+                            "name": "Protect",
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "rotation": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ]
+                          },
+                          "components": [
+                            {
+                              "key": "btn-Protect-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  0,
+                                  0
+                                ],
+                                "OffsetMax": [
+                                  0,
+                                  0
+                                ]
+                              }
+                            },
+                            {
+                              "key": "btn-Protect-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "InteractionTarget": true
+                              },
+                              "initialFields": {
+                                "Tint": [
+                                  0.34,
+                                  0.24,
+                                  0.12,
+                                  1
+                                ]
+                              }
+                            },
+                            {
+                              "key": "btn-Protect-button",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                              "fields": {
+                                "SendSlotEvents": true,
+                                "ColorDrivers": [
+                                  {
+                                    "ColorDrive": "$member:btn-Protect-image.Tint",
+                                    "TintColorMode": "Explicit",
+                                    "NormalColor": [
+                                      0.34,
+                                      0.24,
+                                      0.12,
+                                      1
+                                    ],
+                                    "HighlightColor": [
+                                      0.22,
+                                      0.38,
+                                      0.46,
+                                      1
+                                    ],
+                                    "PressColor": [
+                                      0.08,
+                                      0.12,
+                                      0.17,
+                                      1
+                                    ],
+                                    "DisabledColor": [
+                                      0.06,
+                                      0.09,
+                                      0.13,
+                                      1
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "key": "btn-Protect-send",
+                              "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                              "fields": {
+                                "Target": "$slot:logic",
+                                "ExcludeDisabled": true,
+                                "PressedTag": "Deck/Protect"
+                              }
+                            }
+                          ],
+                          "children": [
+                            {
+                              "slot": {
+                                "key": "btn-Protect-label",
+                                "name": "btn-Protect label",
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "rotation": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ]
+                              },
+                              "components": [
+                                {
+                                  "key": "btn-Protect-label-rect",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                                  "fields": {
+                                    "AnchorMin": [
+                                      0,
+                                      0
+                                    ],
+                                    "AnchorMax": [
+                                      1,
+                                      1
+                                    ],
+                                    "OffsetMin": [
+                                      0,
+                                      0
+                                    ],
+                                    "OffsetMax": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "btn-Protect-text",
+                                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                                  "fields": {
+                                    "Size": 21,
+                                    "Color": [
+                                      1,
+                                      0.79,
+                                      0.4,
+                                      1
+                                    ],
+                                    "ParseRichText": false,
+                                    "InteractionTarget": false,
+                                    "HorizontalAlign": "Center",
+                                    "VerticalAlign": "Middle",
+                                    "VerticalAutoSize": true,
+                                    "AutoSizeMin": 0
+                                  },
+                                  "initialFields": {
+                                    "Content": "保存を保護"
+                                  }
+                                }
+                              ],
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {
                         "key": "gap-cell",
                         "name": "gap cell",
                         "position": [
@@ -11885,6 +12222,23 @@
               ]
             }
           ]
+        },
+        {
+          "slot": {
+            "key": "staging",
+            "name": "Protection setup"
+          },
+          "components": [
+            {
+              "key": "copy-bridge",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "fields": {},
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
         }
       ]
     }

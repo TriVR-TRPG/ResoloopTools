@@ -1,5 +1,6 @@
 // Run from any directory. build.mjs switches to this project before writing files.
 import './build.mjs'
+import { installProtection } from './protection.mjs'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 
@@ -111,6 +112,7 @@ function check() {
 
   run('apply', ui, '--state', state, '--brief')
   checkTitleEditor()
+  installProtection(run, state)
   const deployment = run('flux', 'deploy-manifest', flux, '--state', state)
   if (!deployment.success) throw Error('Flux deployment failed')
   console.log('Deck', deployment.modules[0].action)

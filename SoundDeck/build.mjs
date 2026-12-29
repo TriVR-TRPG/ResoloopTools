@@ -99,7 +99,7 @@ function button(action, rect, text, bg, fg, row = false) {
   const all = action === 'StopAll' || action === 'PauseAll'
   const pause = symbol === 'Pause' && !all
   const children = hit ? [] : [label(key, all ? { ...fill, OffsetMin:[46,0], OffsetMax:[-4,0] } : fill,
-    symbol && !all ? '' : text, pause ? 18 : 21, action === 'Kind' ? null : fg, all ? 'Left' : 'Center', ['Kind','Distance'].includes(action))]
+    symbol && !all ? '' : text, pause ? 18 : 21, action === 'Kind' ? null : fg, all ? 'Left' : 'Center', ['Kind','Distance','Protect'].includes(action))]
   if (symbol) children.push(icon(key+'-icon', symbol, all ? box(14,17,22,22) : {
     AnchorMin:[0.5,0.5], AnchorMax:[0.5,0.5], OffsetMin:[-12,-12], OffsetMax:[12,12]
   }))
@@ -471,6 +471,7 @@ const panel = ui('panel', 'Panel', fill, [
     band('toolbar', 46, 10, [
       cell('edit', 54, [button('Edit', fill, '', blueBg, white)]),
       cell('add', 190, [button('Add', fill, '＋ リストに追加', greenBg, mint)]),
+      cell('protect', 190, [button('Protect', fill, '保存を保護', [0.34,0.24,0.12,1], amber)]),
       cell('gap', autoWidth, []),
       cell('volume-heading', 244, [label('level-heading', fill, '音源の音量（グローバル）', 18, dim, 'Center')]),
       cell('actions-heading', 218, [label('transport-heading', fill, '再生   一時停止/再開   停止', 16, dim, 'Center')])
@@ -483,10 +484,26 @@ const canvas = slot('canvas', 'Canvas', [
     Size: [1040,672], AcceptRemoteTouch: true, AcceptPhysicalTouch: true, IgnoreTouchesFromBehind: true
   })
 ], [panel], { scale: [0.001,0.001,0.001] })
-const logic = slot('logic', 'System', [], ['Left','Right'].map(side =>
+// The native method has one fixed type argument. Deck supplies the target only during the press.
+const sap = fe+'CommonAvatar.SimpleAvatarProtection'
+const protoNode = (key, type, fields) => ({ key, type, fields })
+const pf = '[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.'
+const guard = slot('guard','Save protection', [
+  comp('show-protect', 'DynamicValueVariableDriver<bool>', {
+    VariableName: 'SoundDeck/Edit', Target: '$slot-member:protect-cell.IsActive', DefaultValue: false
+  }),
+  protoNode('protect-type',pf+'ValueObjectInput<string>', { Value:sap }),
+  protoNode('protect-tag',fe+'ProtoFlux.GlobalValue<string>', { Value:'SoundDeck/AttachProtection' }),
+  protoNode('protect-event',pf+'Actions.DynamicImpulseReceiver', { Tag:ref('protect-tag') }),
+  protoNode('protect-listener','[ProtoFlux.Nodes.FrooxEngine]ProtoFlux.Runtimes.Execution.Nodes.Actions.DynamicImpulseReceiver+Proxy', {
+    Node:ref('protect-event')
+  }),
+  comp('guard-ready','ValueField<bool>',{}, { Value:false })
+], [slot('bridge','Binding')])
+const logic = slot('logic', 'System', [], [guard, ...['Left','Right'].map(side =>
   slot(side+'-node', side, [
     comp(side+'-hand', 'ValueField<[Renderite.Shared]Renderite.Shared.BodyNode>', { Value: side+'Hand' })
-  ])))
+  ]))])
 const item = slot('item', displayName, [
   comp('name-copy', 'ValueMultiDriver<string>', {
     Drives: ['$slot-member:item.Name', field('brand-text.Content')]
@@ -500,6 +517,8 @@ const item = slot('item', displayName, [
     variable('SoundDeck', 'ToolName', 'DynamicValueVariable<string>', { Value: toolName }),
     variable('SoundDeck', 'Version', 'DynamicValueVariable<string>', { Value: version }),
     variable('SoundDeck', 'Edit', 'DynamicValueVariable<bool>', {}, { Value: false }),
+    variable('SoundDeck', 'Protection.Applied', 'DynamicValueVariable<bool>', {}, { Value:false }),
+    variable('SoundDeck', 'Protection.Target', 'DynamicReference<'+fe+'Slot>', { OverrideOnLink:false }),
     ...channels.flatMap(key => [
       variable('SoundDeck', key+'.Row', 'DynamicReferenceVariable<'+fe+'Slot>'),
       variable('SoundDeck', key+'.Clip', 'DynamicReference<'+provider+'>', {
@@ -509,12 +528,18 @@ const item = slot('item', displayName, [
   ]),
   assets,
   slot('players', 'Players', [], channels.map(player)),
-  logic, canvas, slot('templates', 'Templates', [], [template])
+  logic, canvas, slot('templates', 'Templates', [], [template,
+    slot('staging', 'Protection setup', [comp('copy-bridge','ValueField<bool>',{}, { Value:false })])
+  ])
 ], { parent: 'Root', position: [2.0,1.78,1.4], scale: [1,1,1], managedFields: [] })
 
 const source = target => ({ mode:'source', target })
 const bindings = {
   Root: source('$slot:item'), Rows: source('$slot:rows'), Template: source('$slot:template'),
+  Guard: source('$slot:guard'),
+  GuardReady: source(field('guard-ready.Value')),
+  CanProtect: { mode:'drive', target:field('btn-Protect-button.Enabled') },
+  ProtectLabel: { mode:'drive', target:field('btn-Protect-text.Content') },
   LeftHand: source(field('Left-hand.Value')), RightHand: source(field('Right-hand.Value')),
   Master: source(field('master-slider.Value')),
   DisplayName: { mode: 'drive', target: field('name-copy.Value') }

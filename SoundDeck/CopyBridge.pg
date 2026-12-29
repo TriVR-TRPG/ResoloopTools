@@ -1,0 +1,35 @@
+module CopyBridge
+in Source: Slot element
+in Staging: Slot element
+in Storage: Slot element
+in Run: bool
+where {
+    local Copy: Slot;
+    local Inspector: Slot;
+    local Proxy: Slot;
+    local Selector: Slot;
+    FireOnValueChange<bool>(OnlyForUser=LocalUser(),Value=Run,OnChanged=impulse {
+        If(Condition=Run and NotNull<Slot>(Source) and NotNull<Slot>(Storage) and NotNull<Slot>(Staging) and ChildrenCount(Storage)==0 and ChildrenCount(Staging)==0 and GetSlotActive(Staging)==false,OnTrue=impulse {
+            Clone = DuplicateSlot(Source,Staging);
+            Clone;
+            Copy <- Clone.Duplicate;
+            If(Condition=NotNull<Slot>(Copy) and GetParentSlot(Copy)==Staging,OnTrue=impulse {
+                FullTool = NotNull<Slot>(FindChildByName(Copy,"Flux",false,false,1));
+                Parts = if FullTool then FindChildByName(Copy,"Inspector",false,false,1) else Copy;
+                Inspector <- FindChildByName(Parts,"Inspector",false,false,1);
+                Selector <- FindChildByName(Parts,"Component Selector",false,false,1);
+                Proxy <- FindChildByName(if FullTool then FindChildByName(Copy,"Flux",false,false,1) else Copy,"SyncMethodProxy_0007",true,false,1);
+                If(Condition=NotNull<Slot>(Inspector) and NotNull<Slot>(Selector) and NotNull<Slot>(Proxy),OnTrue=impulse {
+                    SetSlotActiveSelf(Inspector,false);
+                    SetSlotActiveSelf(Selector,false);
+                    SetParent(Inspector,Storage,false);
+                    SetParent(Selector,Storage,false);
+                    SetParent(Proxy,Storage,false);
+                    SetLocalTransform(Instance=Inspector);
+                    SetLocalTransform(Instance=Selector);
+                    SetLocalTransform(Instance=Proxy);
+                });
+            });
+        });
+    });
+}

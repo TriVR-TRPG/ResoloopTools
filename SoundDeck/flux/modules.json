@@ -22,6 +22,22 @@
           "mode": "source",
           "target": "$slot:template"
         },
+        "Guard": {
+          "mode": "source",
+          "target": "$slot:guard"
+        },
+        "GuardReady": {
+          "mode": "source",
+          "target": "$member:guard-ready.Value"
+        },
+        "CanProtect": {
+          "mode": "drive",
+          "target": "$member:btn-Protect-button.Enabled"
+        },
+        "ProtectLabel": {
+          "mode": "drive",
+          "target": "$member:btn-Protect-text.Content"
+        },
         "LeftHand": {
           "mode": "source",
           "target": "$member:Left-hand.Value"
