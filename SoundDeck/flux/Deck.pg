@@ -14,6 +14,8 @@ in MusicUrl: System.Uri mutable
 in EffectUrl: System.Uri mutable
 in Status: string mutable
 in Master: float
+out MusicPlaying: bool
+out EffectPlaying: bool
 out MusicGain: float
 out EffectGain: float
 out DisplayName: string
@@ -44,13 +46,17 @@ where {
     EffectName = ReadDynamicObjectVariable<string>(EffectRow,"Track/Title").Value;
     MusicLabel = if StringLength(TrimString(MusicName)) > 0 then MusicName else GetSlotName(MusicRow);
     EffectLabel = if StringLength(TrimString(EffectName)) > 0 then EffectName else GetSlotName(EffectRow);
-    MusicTitle = if IsNull<Slot>(MusicRow) then "停止中" else if IsPlaying(BGM) then MusicLabel
-        else ConcatenateString("一時停止  /  ",MusicLabel);
-    EffectTitle = if IsNull<Slot>(EffectRow) or NormalizedPosition(SE) >= 1.0 then "停止中"
-        else if IsPlaying(SE) then EffectLabel else ConcatenateString("一時停止  /  ",EffectLabel);
+    MusicPlaying = NotNull<Slot>(MusicRow) and IsPlaying(BGM);
+    EffectPlaying = NotNull<Slot>(EffectRow) and IsPlaying(SE);
+    MusicState = if NormalizedPosition(BGM) > 0.0 and NormalizedPosition(BGM) < 1.0 then "一時停止  /  " else "停止中  /  ";
+    EffectState = if NormalizedPosition(SE) > 0.0 and NormalizedPosition(SE) < 1.0 then "一時停止  /  " else "停止中  /  ";
+    MusicTitle = if IsNull<Slot>(MusicRow) then "停止中" else if MusicPlaying then MusicLabel
+        else ConcatenateString(MusicState,MusicLabel);
+    EffectTitle = if IsNull<Slot>(EffectRow) then "停止中" else if EffectPlaying then EffectLabel
+        else ConcatenateString(EffectState,EffectLabel);
 
-    PauseMusic = If(Condition=NotNull<Slot>(MusicRow) and IsPlaying(BGM),OnTrue=Pause(BGM));
-    PauseEffect = If(Condition=NotNull<Slot>(EffectRow) and IsPlaying(SE),OnTrue=Pause(SE));
+    PauseMusic = If(Condition=MusicPlaying,OnTrue=Pause(BGM));
+    PauseEffect = If(Condition=EffectPlaying,OnTrue=Pause(SE));
     ResumeMusic = If(Condition=NotNull<Slot>(MusicRow),OnTrue=Resume(BGM));
     ResumeEffect = If(Condition=NotNull<Slot>(EffectRow),OnTrue=Resume(SE));
     DynamicImpulseReceiver(Tag="Deck/ResumeBGM",OnTriggered=ResumeMusic);
@@ -58,16 +64,16 @@ where {
     DynamicImpulseReceiver(Tag="Deck/PauseBGM",OnTriggered=PauseMusic);
     DynamicImpulseReceiver(Tag="Deck/PauseSE",OnTriggered=PauseEffect);
 
-    StopMusic = impulse {
-        Stop(MusicPlayer);
-        Stop(MusicAudio);
+    StopMusic = Stop(BGM);
+    ClearMusic = impulse {
+        StopMusic;
         MusicUrl <- EmptyUrl;
         WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Music.Clip",EmptyClip);
         WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Music.Row",Empty);
     };
-    StopEffect = impulse {
-        Stop(EffectPlayer);
-        Stop(EffectAudio);
+    StopEffect = Stop(SE);
+    ClearEffect = impulse {
+        StopEffect;
         EffectUrl <- EmptyUrl;
         WriteDynamicObjectVariable<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Root,"SoundDeck/Effect.Clip",EmptyClip);
         WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Effect.Row",Empty);
@@ -86,7 +92,7 @@ where {
     UseClip = NotNull<FrooxEngine.IAssetProvider<FrooxEngine.AudioClip>>(Clip);
     Valid = NotNull<Slot>(Row) and GetParentSlot(Row) == Rows;
     StartMusic = impulse {
-        StopMusic;
+        ClearMusic;
         WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Music.Row",Row);
         MusicUseClip <- UseClip;
         If(Condition=UseClip,OnTrue=impulse {
@@ -100,7 +106,7 @@ where {
         });
     };
     StartEffect = impulse {
-        StopEffect;
+        ClearEffect;
         WriteDynamicObjectVariable<Slot>(Root,"SoundDeck/Effect.Row",Row);
         EffectUseClip <- UseClip;
         If(Condition=UseClip,OnTrue=impulse {
@@ -113,14 +119,23 @@ where {
             Play(EffectPlayer);
         });
     };
-    // A paused row keeps its URL/clip and position. Only switching tracks reloads the source.
+    // Stop rewinds the selected player. Only a change of source requires a reload.
+    ResumeRow = If(Condition=Valid and (UseClip or NotNull<System.Uri>(Url)),OnTrue=impulse {
+        If(Condition=Row == MusicRow,OnTrue=ResumeMusic,OnFalse=
+            If(Condition=Row == EffectRow,OnTrue=ResumeEffect,OnFalse=
+                If(Condition=IsMusic,OnTrue=StartMusic,OnFalse=StartEffect)));
+    });
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Resume")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        If(Condition=Valid and (UseClip or NotNull<System.Uri>(Url)),OnTrue=impulse {
-            If(Condition=Row == MusicRow,OnTrue=ResumeMusic,OnFalse=
-                If(Condition=Row == EffectRow,OnTrue=ResumeEffect,OnFalse=
-                    If(Condition=IsMusic,OnTrue=StartMusic,OnFalse=StartEffect)));
+        ResumeRow;
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Toggle")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Valid and Editing == false,OnTrue=impulse {
+            If(Condition=Row == MusicRow and MusicPlaying,OnTrue=PauseMusic,OnFalse=
+                If(Condition=Row == EffectRow and EffectPlaying,OnTrue=PauseEffect,OnFalse=ResumeRow));
         });
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Pause")
@@ -131,20 +146,31 @@ where {
             If(Condition=EffectRow == Row,OnTrue=PauseEffect);
         });
     };
-    StopRow = impulse {
-        If(Condition=MusicRow == Row,OnTrue=StopMusic);
-        If(Condition=EffectRow == Row,OnTrue=StopEffect);
-    };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Stop")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        If(Condition=Valid,OnTrue=StopRow);
+        If(Condition=Valid and MusicRow == Row,OnTrue=StopMusic);
+        If(Condition=Valid and EffectRow == Row,OnTrue=StopEffect);
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Up")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Editing and Valid and IndexOfChild(Row) > 0,OnTrue=SetChildIndex(Row,IndexOfChild(Row)-1));
+    };
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Down")
+    | OnTriggered Press |> impulse {
+        Row <- Press.Value;
+        If(Condition=Editing and Valid and IndexOfChild(Row)+1 < ChildrenCount(Rows),OnTrue=SetChildIndex(Row,IndexOfChild(Row)+1));
+    };
+    ClearRow = impulse {
+        If(Condition=MusicRow == Row,OnTrue=ClearMusic);
+        If(Condition=EffectRow == Row,OnTrue=ClearEffect);
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Kind")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
         If(Condition=Valid and Editing,OnTrue=impulse {
-            StopRow;
+            ClearRow;
             WriteDynamicObjectVariable<string>(Row,"Track/Kind",if IsMusic then "SE" else "BGM");
         });
     };
@@ -152,7 +178,7 @@ where {
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
         If(Condition=Valid and Editing,OnTrue=impulse {
-            StopRow;
+            ClearRow;
             DestroySlot(Row,true,true);
             Status <- "リストから削除しました";
         });

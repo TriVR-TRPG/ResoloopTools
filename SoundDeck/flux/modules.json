@@ -62,6 +62,10 @@
           "mode": "drive",
           "target": "$member:Music-out.Volume"
         },
+        "MusicPlaying": {
+          "mode": "drive",
+          "target": "$member:Music-live.State"
+        },
         "MusicTitle": {
           "mode": "drive",
           "target": "$member:Music-now-text.Content"
@@ -85,6 +89,10 @@
         "EffectGain": {
           "mode": "drive",
           "target": "$member:Effect-out.Volume"
+        },
+        "EffectPlaying": {
+          "mode": "drive",
+          "target": "$member:Effect-live.State"
         },
         "EffectTitle": {
           "mode": "drive",

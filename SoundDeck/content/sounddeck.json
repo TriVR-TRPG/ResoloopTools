@@ -5,7 +5,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "SoundDeck V1.2.0",
+    "name": "SoundDeck V1.3.0",
     "parent": "Root",
     "position": [
       2,
@@ -30,7 +30,7 @@
         ]
       },
       "initialFields": {
-        "Value": "SoundDeck V1.2.0"
+        "Value": "SoundDeck V1.3.0"
       }
     },
     {
@@ -105,7 +105,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "SoundDeck/Version",
-                "Value": "1.2.0"
+                "Value": "1.3.0"
               }
             }
           ],
@@ -207,6 +207,75 @@
       },
       "components": [],
       "children": [
+        {
+          "slot": {
+            "key": "Play-asset",
+            "name": "Play"
+          },
+          "components": [
+            {
+              "key": "Play-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///f74cb300840a1dba52ef93ef45767a608822a9036b009fe20624f068851d97b7.png"
+              }
+            },
+            {
+              "key": "Play-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:Play-texture"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "Pause-asset",
+            "name": "Pause"
+          },
+          "components": [
+            {
+              "key": "Pause-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///dd2276baf7aa4afc633dc1f5a88989e92fe28a5743ad8cff1b70490ce120d427.png"
+              }
+            },
+            {
+              "key": "Pause-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:Pause-texture"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "Stop-asset",
+            "name": "Stop"
+          },
+          "components": [
+            {
+              "key": "Stop-texture",
+              "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+              "fields": {
+                "URL": "resdb:///c6b1b75ca4f67844929ba8aa987da4f69ff3cfe8953b1c93ebff912c7717b5b8.png"
+              }
+            },
+            {
+              "key": "Stop-sprite",
+              "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+              "fields": {
+                "Texture": "$component:Stop-texture"
+              }
+            }
+          ],
+          "children": []
+        },
         {
           "slot": {
             "key": "front",
@@ -326,12 +395,35 @@
               "key": "Music-out",
               "type": "[FrooxEngine]FrooxEngine.AudioOutput",
               "fields": {
-                "SpatialBlend": 0,
-                "Spatialize": false,
-                "AudioTypeGroup": "Multimedia"
+                "AudioTypeGroup": "Multimedia",
+                "DistanceSpace": "Global",
+                "RolloffMode": "Linear",
+                "MinDistance": 2,
+                "MaxDistance": 20,
+                "DopplerLevel": 0
               },
               "initialFields": {
                 "Volume": 0.25
+              }
+            },
+            {
+              "key": "Music-active",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+            },
+            {
+              "key": "Music-live",
+              "type": "[FrooxEngine]FrooxEngine.BooleanReferenceDriver<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "TargetReference": "$member:Music-active.Reference"
+              }
+            },
+            {
+              "key": "Music-selection",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceCopy<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "Source": "$member:SoundDeck-Music-Row-var.Reference",
+                "Target": "$member:Music-live.TrueTarget",
+                "WriteBack": false
               }
             },
             {
@@ -379,12 +471,35 @@
               "key": "Effect-out",
               "type": "[FrooxEngine]FrooxEngine.AudioOutput",
               "fields": {
-                "SpatialBlend": 0,
-                "Spatialize": false,
-                "AudioTypeGroup": "Multimedia"
+                "AudioTypeGroup": "Multimedia",
+                "DistanceSpace": "Global",
+                "RolloffMode": "Linear",
+                "MinDistance": 2,
+                "MaxDistance": 20,
+                "DopplerLevel": 0
               },
               "initialFields": {
                 "Volume": 0.25
+              }
+            },
+            {
+              "key": "Effect-active",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+            },
+            {
+              "key": "Effect-live",
+              "type": "[FrooxEngine]FrooxEngine.BooleanReferenceDriver<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "TargetReference": "$member:Effect-active.Reference"
+              }
+            },
+            {
+              "key": "Effect-selection",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceCopy<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {
+                "Source": "$member:SoundDeck-Effect-Row-var.Reference",
+                "Target": "$member:Effect-live.TrueTarget",
+                "WriteBack": false
               }
             },
             {
@@ -474,7 +589,23 @@
         {
           "slot": {
             "key": "panel",
-            "name": "Panel"
+            "name": "Panel",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -524,8 +655,8 @@
               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
               "fields": {
                 "TargetField": "$member:help-text.Content",
-                "FalseValue": "編集モードで追加・名前変更・種別変更",
-                "TrueValue": "名前や種別を押して変更"
+                "FalseValue": "曲名を押すと再生・一時停止",
+                "TrueValue": "種別・名前の変更と並び替え"
               }
             },
             {
@@ -547,7 +678,23 @@
             {
               "slot": {
                 "key": "rear",
-                "name": "Rear cover"
+                "name": "Rear cover",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -591,7 +738,23 @@
                 {
                   "slot": {
                     "key": "rear-logo",
-                    "name": "Logo"
+                    "name": "Logo",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -641,7 +804,23 @@
             {
               "slot": {
                 "key": "brand-label",
-                "name": "brand label"
+                "name": "brand label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -685,7 +864,7 @@
                     "AutoSizeMin": 0
                   },
                   "initialFields": {
-                    "Content": "SoundDeck V1.2.0"
+                    "Content": "SoundDeck V1.3.0"
                   }
                 }
               ],
@@ -694,7 +873,23 @@
             {
               "slot": {
                 "key": "status-label",
-                "name": "status label"
+                "name": "status label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -747,7 +942,23 @@
             {
               "slot": {
                 "key": "btn-Add",
-                "name": "Add"
+                "name": "Add",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -838,7 +1049,23 @@
                 {
                   "slot": {
                     "key": "btn-Add-label",
-                    "name": "btn-Add label"
+                    "name": "btn-Add label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -891,7 +1118,23 @@
             {
               "slot": {
                 "key": "btn-Edit",
-                "name": "Edit"
+                "name": "Edit",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1000,7 +1243,23 @@
                 {
                   "slot": {
                     "key": "btn-Edit-label",
-                    "name": "btn-Edit label"
+                    "name": "btn-Edit label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1053,7 +1312,23 @@
             {
               "slot": {
                 "key": "Music-panel",
-                "name": "BGM"
+                "name": "BGM",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1096,7 +1371,23 @@
                 {
                   "slot": {
                     "key": "Music-kind-label",
-                    "name": "Music-kind label"
+                    "name": "Music-kind label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1147,7 +1438,23 @@
                 {
                   "slot": {
                     "key": "Music-mode-label",
-                    "name": "Music-mode label"
+                    "name": "Music-mode label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1198,7 +1505,23 @@
                 {
                   "slot": {
                     "key": "Music-now-label",
-                    "name": "Music-now label"
+                    "name": "Music-now label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1251,7 +1574,23 @@
                 {
                   "slot": {
                     "key": "btn-ResumeBGM",
-                    "name": "ResumeBGM"
+                    "name": "ResumeBGM",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1342,7 +1681,23 @@
                     {
                       "slot": {
                         "key": "btn-ResumeBGM-label",
-                        "name": "btn-ResumeBGM label"
+                        "name": "btn-ResumeBGM label",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -1384,7 +1739,69 @@
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 0,
-                            "Content": "▶"
+                            "Content": ""
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-ResumeBGM-icon",
+                        "name": "Play icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-ResumeBGM-icon-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -12,
+                              -12
+                            ],
+                            "OffsetMax": [
+                              12,
+                              12
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-ResumeBGM-icon-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:Play-sprite",
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
                           }
                         }
                       ],
@@ -1395,7 +1812,23 @@
                 {
                   "slot": {
                     "key": "btn-PauseBGM",
-                    "name": "PauseBGM"
+                    "name": "PauseBGM",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1486,7 +1919,23 @@
                     {
                       "slot": {
                         "key": "btn-PauseBGM-label",
-                        "name": "btn-PauseBGM label"
+                        "name": "btn-PauseBGM label",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -1528,7 +1977,69 @@
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 0,
-                            "Content": "Ⅱ"
+                            "Content": ""
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-PauseBGM-icon",
+                        "name": "Pause icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-PauseBGM-icon-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -12,
+                              -12
+                            ],
+                            "OffsetMax": [
+                              12,
+                              12
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-PauseBGM-icon-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:Pause-sprite",
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
                           }
                         }
                       ],
@@ -1539,7 +2050,23 @@
                 {
                   "slot": {
                     "key": "btn-StopBGM",
-                    "name": "StopBGM"
+                    "name": "StopBGM",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1630,7 +2157,23 @@
                     {
                       "slot": {
                         "key": "btn-StopBGM-label",
-                        "name": "btn-StopBGM label"
+                        "name": "btn-StopBGM label",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -1672,7 +2215,69 @@
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 0,
-                            "Content": "■"
+                            "Content": ""
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-StopBGM-icon",
+                        "name": "Stop icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-StopBGM-icon-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -12,
+                              -12
+                            ],
+                            "OffsetMax": [
+                              12,
+                              12
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-StopBGM-icon-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:Stop-sprite",
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
                           }
                         }
                       ],
@@ -1685,7 +2290,23 @@
             {
               "slot": {
                 "key": "Effect-panel",
-                "name": "SE"
+                "name": "SE",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -1728,7 +2349,23 @@
                 {
                   "slot": {
                     "key": "Effect-kind-label",
-                    "name": "Effect-kind label"
+                    "name": "Effect-kind label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1779,7 +2416,23 @@
                 {
                   "slot": {
                     "key": "Effect-mode-label",
-                    "name": "Effect-mode label"
+                    "name": "Effect-mode label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1830,7 +2483,23 @@
                 {
                   "slot": {
                     "key": "Effect-now-label",
-                    "name": "Effect-now label"
+                    "name": "Effect-now label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1883,7 +2552,23 @@
                 {
                   "slot": {
                     "key": "btn-ResumeSE",
-                    "name": "ResumeSE"
+                    "name": "ResumeSE",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -1974,7 +2659,23 @@
                     {
                       "slot": {
                         "key": "btn-ResumeSE-label",
-                        "name": "btn-ResumeSE label"
+                        "name": "btn-ResumeSE label",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -2016,7 +2717,69 @@
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 0,
-                            "Content": "▶"
+                            "Content": ""
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-ResumeSE-icon",
+                        "name": "Play icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-ResumeSE-icon-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -12,
+                              -12
+                            ],
+                            "OffsetMax": [
+                              12,
+                              12
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-ResumeSE-icon-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:Play-sprite",
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
                           }
                         }
                       ],
@@ -2027,7 +2790,23 @@
                 {
                   "slot": {
                     "key": "btn-PauseSE",
-                    "name": "PauseSE"
+                    "name": "PauseSE",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2118,7 +2897,23 @@
                     {
                       "slot": {
                         "key": "btn-PauseSE-label",
-                        "name": "btn-PauseSE label"
+                        "name": "btn-PauseSE label",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -2160,7 +2955,69 @@
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 0,
-                            "Content": "Ⅱ"
+                            "Content": ""
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-PauseSE-icon",
+                        "name": "Pause icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-PauseSE-icon-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -12,
+                              -12
+                            ],
+                            "OffsetMax": [
+                              12,
+                              12
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-PauseSE-icon-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:Pause-sprite",
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
                           }
                         }
                       ],
@@ -2171,7 +3028,23 @@
                 {
                   "slot": {
                     "key": "btn-StopSE",
-                    "name": "StopSE"
+                    "name": "StopSE",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2262,7 +3135,23 @@
                     {
                       "slot": {
                         "key": "btn-StopSE-label",
-                        "name": "btn-StopSE label"
+                        "name": "btn-StopSE label",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
                       },
                       "components": [
                         {
@@ -2304,7 +3193,69 @@
                             "VerticalAlign": "Middle",
                             "VerticalAutoSize": true,
                             "AutoSizeMin": 0,
-                            "Content": "■"
+                            "Content": ""
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "btn-StopSE-icon",
+                        "name": "Stop icon",
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "rotation": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ]
+                      },
+                      "components": [
+                        {
+                          "key": "btn-StopSE-icon-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.5,
+                              0.5
+                            ],
+                            "AnchorMax": [
+                              0.5,
+                              0.5
+                            ],
+                            "OffsetMin": [
+                              -12,
+                              -12
+                            ],
+                            "OffsetMax": [
+                              12,
+                              12
+                            ]
+                          }
+                        },
+                        {
+                          "key": "btn-StopSE-icon-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:Stop-sprite",
+                            "Tint": [
+                              0.94,
+                              0.97,
+                              1,
+                              1
+                            ],
+                            "PreserveAspect": true,
+                            "InteractionTarget": false
                           }
                         }
                       ],
@@ -2317,7 +3268,23 @@
             {
               "slot": {
                 "key": "master-heading-label",
-                "name": "master-heading label"
+                "name": "master-heading label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2368,7 +3335,23 @@
             {
               "slot": {
                 "key": "master",
-                "name": "master"
+                "name": "master",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2384,11 +3367,11 @@
                       1
                     ],
                     "OffsetMin": [
-                      242,
+                      218,
                       -244
                     ],
                     "OffsetMax": [
-                      652,
+                      420,
                       -200
                     ]
                   }
@@ -2475,7 +3458,23 @@
                 {
                   "slot": {
                     "key": "master-rail",
-                    "name": "Rail"
+                    "name": "Rail",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2519,7 +3518,23 @@
                 {
                   "slot": {
                     "key": "master-fill",
-                    "name": "Fill"
+                    "name": "Fill",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2559,7 +3574,23 @@
                 {
                   "slot": {
                     "key": "master-handle",
-                    "name": "Handle"
+                    "name": "Handle",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2597,7 +3628,23 @@
                 {
                   "slot": {
                     "key": "master-number-label",
-                    "name": "master-number label"
+                    "name": "master-number label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2613,11 +3660,11 @@
                           1
                         ],
                         "OffsetMin": [
-                          422,
+                          214,
                           -44
                         ],
                         "OffsetMax": [
-                          486,
+                          278,
                           0
                         ]
                       }
@@ -2651,8 +3698,256 @@
             },
             {
               "slot": {
+                "key": "btn-Distance",
+                "name": "Distance",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "btn-Distance-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      1
+                    ],
+                    "AnchorMax": [
+                      0,
+                      1
+                    ],
+                    "OffsetMin": [
+                      526,
+                      -250
+                    ],
+                    "OffsetMax": [
+                      758,
+                      -194
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Distance-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "InteractionTarget": true
+                  },
+                  "initialFields": {
+                    "Tint": [
+                      0.13,
+                      0.24,
+                      0.4,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Distance-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "SendSlotEvents": true,
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:btn-Distance-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0.13,
+                          0.24,
+                          0.4,
+                          1
+                        ],
+                        "HighlightColor": [
+                          0.22,
+                          0.38,
+                          0.46,
+                          1
+                        ],
+                        "PressColor": [
+                          0.08,
+                          0.12,
+                          0.17,
+                          1
+                        ],
+                        "DisabledColor": [
+                          0.06,
+                          0.09,
+                          0.13,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "distance-check",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+                  "fields": {
+                    "TargetState": "$member:distance.Value",
+                    "CheckVisual": "$member:distance-targets.Value"
+                  }
+                },
+                {
+                  "key": "distance",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>"
+                },
+                {
+                  "key": "distance-local",
+                  "type": "[FrooxEngine]FrooxEngine.ValueUserOverride<bool>",
+                  "fields": {
+                    "Default": false,
+                    "CreateOverrideOnWrite": true,
+                    "PersistentOverrides": false,
+                    "ClearOnUserLeave": true,
+                    "Target": "$member:distance.Value"
+                  }
+                },
+                {
+                  "key": "distance-targets",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$member:distance-label.State",
+                      "$member:distance-blend.State",
+                      "$member:Music-out.Spatialize",
+                      "$member:Effect-out.Spatialize"
+                    ]
+                  }
+                },
+                {
+                  "key": "distance-label",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "TargetField": "$member:btn-Distance-text.Content",
+                    "FalseValue": "自分  /  ワールド全体",
+                    "TrueValue": "自分  /  ツール起点"
+                  }
+                },
+                {
+                  "key": "distance-blend",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<float>",
+                  "fields": {
+                    "TargetField": "$member:blend.Value",
+                    "FalseValue": 0,
+                    "TrueValue": 1
+                  }
+                },
+                {
+                  "key": "blend",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float>",
+                  "fields": {
+                    "Drives": [
+                      "$member:Music-out.SpatialBlend",
+                      "$member:Effect-out.SpatialBlend"
+                    ]
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "btn-Distance-label",
+                    "name": "btn-Distance label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Distance-label-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Distance-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 21,
+                        "Color": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "ParseRichText": false,
+                        "InteractionTarget": false,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 0
+                      },
+                      "initialFields": {
+                        "Content": ""
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
                 "key": "btn-StopAll",
-                "name": "StopAll"
+                "name": "StopAll",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2743,7 +4038,23 @@
                 {
                   "slot": {
                     "key": "btn-StopAll-label",
-                    "name": "btn-StopAll label"
+                    "name": "btn-StopAll label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -2752,18 +4063,18 @@
                       "fields": {
                         "AnchorMin": [
                           0,
-                          0
+                          1
                         ],
                         "AnchorMax": [
-                          1,
+                          0,
                           1
                         ],
                         "OffsetMin": [
-                          0,
-                          0
+                          70,
+                          -56
                         ],
                         "OffsetMax": [
-                          0,
+                          224,
                           0
                         ]
                       }
@@ -2781,11 +4092,73 @@
                         ],
                         "ParseRichText": false,
                         "InteractionTarget": false,
-                        "HorizontalAlign": "Center",
+                        "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 0,
-                        "Content": "■   すべて停止"
+                        "Content": "すべて停止"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "btn-StopAll-icon",
+                    "name": "Stop icon",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-StopAll-icon-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          1
+                        ],
+                        "AnchorMax": [
+                          0,
+                          1
+                        ],
+                        "OffsetMin": [
+                          37,
+                          -40
+                        ],
+                        "OffsetMax": [
+                          61,
+                          -16
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-StopAll-icon-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:Stop-sprite",
+                        "Tint": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "PreserveAspect": true,
+                        "InteractionTarget": false
                       }
                     }
                   ],
@@ -2796,7 +4169,23 @@
             {
               "slot": {
                 "key": "list-label",
-                "name": "list label"
+                "name": "list label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2847,7 +4236,23 @@
             {
               "slot": {
                 "key": "help-label",
-                "name": "help label"
+                "name": "help label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2900,7 +4305,23 @@
             {
               "slot": {
                 "key": "level-heading-label",
-                "name": "level-heading label"
+                "name": "level-heading label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -2951,7 +4372,23 @@
             {
               "slot": {
                 "key": "transport-heading-label",
-                "name": "transport-heading label"
+                "name": "transport-heading label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3002,7 +4439,23 @@
             {
               "slot": {
                 "key": "viewport",
-                "name": "Viewport"
+                "name": "Viewport",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3052,7 +4505,23 @@
                 {
                   "slot": {
                     "key": "rows",
-                    "name": "Tracks"
+                    "name": "Tracks",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3126,7 +4595,23 @@
         {
           "slot": {
             "key": "template",
-            "name": "Track"
+            "name": "Track",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
           },
           "components": [
             {
@@ -3190,8 +4675,20 @@
                   "$member:title-width.State",
                   "$slot-member:rename.IsActive",
                   "$member:btn-Kind-button.Enabled",
-                  "$member:btn-Kind-image.InteractionTarget"
+                  "$member:btn-Kind-image.InteractionTarget",
+                  "$member:toggle-visible.State",
+                  "$slot-member:btn-Up.IsActive",
+                  "$slot-member:btn-Down.IsActive"
                 ]
+              }
+            },
+            {
+              "key": "toggle-visible",
+              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<bool>",
+              "fields": {
+                "TargetField": "$slot-member:btn-Toggle.IsActive",
+                "FalseValue": true,
+                "TrueValue": false
               }
             },
             {
@@ -3204,7 +4701,7 @@
                   -4
                 ],
                 "TrueValue": [
-                  430,
+                  328,
                   -4
                 ]
               }
@@ -3321,7 +4818,23 @@
             {
               "slot": {
                 "key": "btn-Kind",
-                "name": "Kind"
+                "name": "Kind",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3413,7 +4926,23 @@
                 {
                   "slot": {
                     "key": "btn-Kind-label",
-                    "name": "btn-Kind label"
+                    "name": "btn-Kind label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3467,8 +4996,166 @@
             },
             {
               "slot": {
+                "key": "Music-marker",
+                "name": "Music playing",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "Music-marker-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      1
+                    ],
+                    "AnchorMax": [
+                      0,
+                      1
+                    ],
+                    "OffsetMin": [
+                      100,
+                      -41
+                    ],
+                    "OffsetMax": [
+                      120,
+                      -21
+                    ]
+                  }
+                },
+                {
+                  "key": "Music-marker-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:Play-sprite",
+                    "Tint": [
+                      0.45,
+                      0.95,
+                      0.78,
+                      1
+                    ],
+                    "PreserveAspect": true,
+                    "InteractionTarget": false
+                  }
+                },
+                {
+                  "key": "Music-match",
+                  "type": "[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "TargetReference": "$member:Music-active.Reference",
+                    "Reference": "$slot:template",
+                    "Target": "$member:Music-marker-image.Enabled"
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "Effect-marker",
+                "name": "Effect playing",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "Effect-marker-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      1
+                    ],
+                    "AnchorMax": [
+                      0,
+                      1
+                    ],
+                    "OffsetMin": [
+                      100,
+                      -41
+                    ],
+                    "OffsetMax": [
+                      120,
+                      -21
+                    ]
+                  }
+                },
+                {
+                  "key": "Effect-marker-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:Play-sprite",
+                    "Tint": [
+                      0.56,
+                      0.8,
+                      1,
+                      1
+                    ],
+                    "PreserveAspect": true,
+                    "InteractionTarget": false
+                  }
+                },
+                {
+                  "key": "Effect-match",
+                  "type": "[FrooxEngine]FrooxEngine.ReferenceEqualityDriver<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "TargetReference": "$member:Effect-active.Reference",
+                    "Reference": "$slot:template",
+                    "Target": "$member:Effect-marker-image.Enabled"
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
                 "key": "title-label",
-                "name": "title label"
+                "name": "title label",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3484,7 +5171,7 @@
                       1
                     ],
                     "OffsetMin": [
-                      106,
+                      128,
                       -58
                     ]
                   }
@@ -3516,8 +5203,135 @@
               "children": [
                 {
                   "slot": {
+                    "key": "btn-Toggle",
+                    "name": "Toggle",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Toggle-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Toggle-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "InteractionTarget": true
+                      },
+                      "initialFields": {
+                        "Tint": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Toggle-button",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                      "fields": {
+                        "SendSlotEvents": true,
+                        "ColorDrivers": [
+                          {
+                            "ColorDrive": "$member:btn-Toggle-image.Tint",
+                            "TintColorMode": "Explicit",
+                            "NormalColor": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ],
+                            "HighlightColor": [
+                              0.34,
+                              0.7,
+                              0.96,
+                              0.16
+                            ],
+                            "PressColor": [
+                              0.34,
+                              0.7,
+                              0.96,
+                              0.3
+                            ],
+                            "DisabledColor": [
+                              0.06,
+                              0.09,
+                              0.13,
+                              1
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Toggle-send",
+                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "Target": "$slot:logic",
+                        "ExcludeDisabled": true,
+                        "PressedData": {
+                          "Tag": "Deck/Toggle",
+                          "Reference": "$slot:template"
+                        }
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
                     "key": "rename",
-                    "name": "Rename"
+                    "name": "Rename",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3612,8 +5426,382 @@
             },
             {
               "slot": {
+                "key": "btn-Up",
+                "name": "Up",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "btn-Up-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      1
+                    ],
+                    "AnchorMax": [
+                      0,
+                      1
+                    ],
+                    "OffsetMin": [
+                      336,
+                      -54
+                    ],
+                    "OffsetMax": [
+                      380,
+                      -8
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Up-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "InteractionTarget": true
+                  },
+                  "initialFields": {
+                    "Tint": [
+                      0.13,
+                      0.24,
+                      0.4,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Up-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "SendSlotEvents": true,
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:btn-Up-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0.13,
+                          0.24,
+                          0.4,
+                          1
+                        ],
+                        "HighlightColor": [
+                          0.22,
+                          0.38,
+                          0.46,
+                          1
+                        ],
+                        "PressColor": [
+                          0.08,
+                          0.12,
+                          0.17,
+                          1
+                        ],
+                        "DisabledColor": [
+                          0.06,
+                          0.09,
+                          0.13,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Up-send",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Target": "$slot:logic",
+                    "ExcludeDisabled": true,
+                    "PressedData": {
+                      "Tag": "Deck/Up",
+                      "Reference": "$slot:template"
+                    }
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "btn-Up-label",
+                    "name": "btn-Up label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Up-label-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Up-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 21,
+                        "Color": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "ParseRichText": false,
+                        "InteractionTarget": false,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 0,
+                        "Content": "↑"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "btn-Down",
+                "name": "Down",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "components": [
+                {
+                  "key": "btn-Down-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      1
+                    ],
+                    "AnchorMax": [
+                      0,
+                      1
+                    ],
+                    "OffsetMin": [
+                      388,
+                      -54
+                    ],
+                    "OffsetMax": [
+                      432,
+                      -8
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Down-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "InteractionTarget": true
+                  },
+                  "initialFields": {
+                    "Tint": [
+                      0.13,
+                      0.24,
+                      0.4,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Down-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "SendSlotEvents": true,
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:btn-Down-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0.13,
+                          0.24,
+                          0.4,
+                          1
+                        ],
+                        "HighlightColor": [
+                          0.22,
+                          0.38,
+                          0.46,
+                          1
+                        ],
+                        "PressColor": [
+                          0.08,
+                          0.12,
+                          0.17,
+                          1
+                        ],
+                        "DisabledColor": [
+                          0.06,
+                          0.09,
+                          0.13,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "btn-Down-send",
+                  "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTriggerWithReference<[FrooxEngine]FrooxEngine.Slot>",
+                  "fields": {
+                    "Target": "$slot:logic",
+                    "ExcludeDisabled": true,
+                    "PressedData": {
+                      "Tag": "Deck/Down",
+                      "Reference": "$slot:template"
+                    }
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "btn-Down-label",
+                    "name": "btn-Down label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Down-label-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Down-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 21,
+                        "Color": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "ParseRichText": false,
+                        "InteractionTarget": false,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "VerticalAutoSize": true,
+                        "AutoSizeMin": 0,
+                        "Content": "↓"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
                 "key": "level",
-                "name": "level"
+                "name": "level",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3709,7 +5897,23 @@
                 {
                   "slot": {
                     "key": "level-rail",
-                    "name": "Rail"
+                    "name": "Rail",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3753,7 +5957,23 @@
                 {
                   "slot": {
                     "key": "level-fill",
-                    "name": "Fill"
+                    "name": "Fill",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3793,7 +6013,23 @@
                 {
                   "slot": {
                     "key": "level-handle",
-                    "name": "Handle"
+                    "name": "Handle",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3831,7 +6067,23 @@
                 {
                   "slot": {
                     "key": "level-number-label",
-                    "name": "level-number label"
+                    "name": "level-number label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -3886,7 +6138,23 @@
             {
               "slot": {
                 "key": "btn-Play",
-                "name": "Play"
+                "name": "Play",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -3980,7 +6248,23 @@
                 {
                   "slot": {
                     "key": "btn-Play-label",
-                    "name": "btn-Play label"
+                    "name": "btn-Play label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4022,7 +6306,69 @@
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 0,
-                        "Content": "▶"
+                        "Content": ""
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "btn-Play-icon",
+                    "name": "Play icon",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Play-icon-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0.5,
+                          0.5
+                        ],
+                        "AnchorMax": [
+                          0.5,
+                          0.5
+                        ],
+                        "OffsetMin": [
+                          -12,
+                          -12
+                        ],
+                        "OffsetMax": [
+                          12,
+                          12
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Play-icon-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:Play-sprite",
+                        "Tint": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "PreserveAspect": true,
+                        "InteractionTarget": false
                       }
                     }
                   ],
@@ -4033,7 +6379,23 @@
             {
               "slot": {
                 "key": "btn-Pause",
-                "name": "Pause"
+                "name": "Pause",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4127,7 +6489,23 @@
                 {
                   "slot": {
                     "key": "btn-Pause-label",
-                    "name": "btn-Pause label"
+                    "name": "btn-Pause label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4169,7 +6547,69 @@
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 0,
-                        "Content": "Ⅱ"
+                        "Content": ""
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "btn-Pause-icon",
+                    "name": "Pause icon",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Pause-icon-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0.5,
+                          0.5
+                        ],
+                        "AnchorMax": [
+                          0.5,
+                          0.5
+                        ],
+                        "OffsetMin": [
+                          -12,
+                          -12
+                        ],
+                        "OffsetMax": [
+                          12,
+                          12
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Pause-icon-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:Pause-sprite",
+                        "Tint": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "PreserveAspect": true,
+                        "InteractionTarget": false
                       }
                     }
                   ],
@@ -4180,7 +6620,23 @@
             {
               "slot": {
                 "key": "btn-Stop",
-                "name": "Stop"
+                "name": "Stop",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4274,7 +6730,23 @@
                 {
                   "slot": {
                     "key": "btn-Stop-label",
-                    "name": "btn-Stop label"
+                    "name": "btn-Stop label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {
@@ -4316,7 +6788,69 @@
                         "VerticalAlign": "Middle",
                         "VerticalAutoSize": true,
                         "AutoSizeMin": 0,
-                        "Content": "■"
+                        "Content": ""
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "btn-Stop-icon",
+                    "name": "Stop icon",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "btn-Stop-icon-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0.5,
+                          0.5
+                        ],
+                        "AnchorMax": [
+                          0.5,
+                          0.5
+                        ],
+                        "OffsetMin": [
+                          -12,
+                          -12
+                        ],
+                        "OffsetMax": [
+                          12,
+                          12
+                        ]
+                      }
+                    },
+                    {
+                      "key": "btn-Stop-icon-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:Stop-sprite",
+                        "Tint": [
+                          0.94,
+                          0.97,
+                          1,
+                          1
+                        ],
+                        "PreserveAspect": true,
+                        "InteractionTarget": false
                       }
                     }
                   ],
@@ -4327,7 +6861,23 @@
             {
               "slot": {
                 "key": "btn-Remove",
-                "name": "Remove"
+                "name": "Remove",
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ]
               },
               "components": [
                 {
@@ -4421,7 +6971,23 @@
                 {
                   "slot": {
                     "key": "btn-Remove-label",
-                    "name": "btn-Remove label"
+                    "name": "btn-Remove label",
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ]
                   },
                   "components": [
                     {

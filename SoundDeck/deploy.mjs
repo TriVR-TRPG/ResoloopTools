@@ -45,6 +45,31 @@ function checkTitleEditor() {
   run('component', 'remove', unused[0].id, '--yes')
 }
 
+// A world-space reparent can leave sub-epsilon differences that diff ignores.
+// Only reset UI slots below the canvas and the row template, never the canvas scale.
+function normalizeLayout() {
+  const { slots } = read(state)
+  function* changed(node) {
+    const { position: p, rotation: q, scale: s } = node
+    const uiSlot = node.components.some(c => c.type.endsWith('.UIX.RectTransform'))
+    const trackData = node.name === 'DV' || node.components.some(c => c.type.includes('.DynamicField<'))
+    if (node.id !== slots.canvas.id && (uiSlot || trackData) &&
+        (p.x !== 0 || p.y !== 0 || p.z !== 0 || q.x !== 0 || q.y !== 0 || q.z !== 0 ||
+         q.w !== 1 || s.x !== 1 || s.y !== 1 || s.z !== 1)) yield node.id
+    for (const child of node.children) yield* changed(child)
+  }
+  for (const key of ['canvas','template']) {
+    const inspect = () => run('inspect', slots[key].id, '--depth', '10')
+    const pending = [...changed(inspect())]
+    if (!pending.length) continue
+    console.log('Resetting', pending.length, 'UI transforms under', key)
+    for (const id of pending) {
+      run('slot', 'set', id, '--position', '0,0,0', '--rotation', '0,0,0,1', '--scale', '1,1,1')
+    }
+    if ([...changed(inspect())].length) throw Error('Unexpected UI transform under '+key)
+  }
+}
+
 function check() {
   const connected = mode !== 'build'
   if (connected && !process.env.RESONITE_LINK_URL) throw Error('Set RESONITE_LINK_URL to the development world.')
@@ -78,6 +103,7 @@ function check() {
 
   run('apply', ui, '--state', state, '--brief')
   checkTitleEditor()
+  normalizeLayout()
   const deployment = run('flux', 'deploy-manifest', flux, '--state', state)
   if (!deployment.success) throw Error('Flux deployment failed')
   console.log('Deck', deployment.modules[0].action)

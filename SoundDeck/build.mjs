@@ -4,9 +4,15 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.2.0'
+const version = '1.3.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
+const channels = ['Music', 'Effect']
+const icons = {
+  Play: 'f74cb300840a1dba52ef93ef45767a608822a9036b009fe20624f068851d97b7',
+  Pause: 'dd2276baf7aa4afc633dc1f5a88989e92fe28a5743ad8cff1b70490ce120d427',
+  Stop: 'c6b1b75ca4f67844929ba8aa987da4f69ff3cfe8953b1c93ebff912c7717b5b8'
+}
 const fe = '[FrooxEngine]FrooxEngine.'
 const provider = fe + 'IAssetProvider<' + fe + 'AudioClip>'
 const comp = (key, type, fields, initialFields) => ({ key, type: fe + type, fields, initialFields })
@@ -18,8 +24,9 @@ const box = (x, y, w, h) => ({
   AnchorMin: [0, 1], AnchorMax: [0, 1], OffsetMin: [x, -y-h], OffsetMax: [x+w, -y]
 })
 const fill = { AnchorMin: [0, 0], AnchorMax: [1, 1], OffsetMin: [0, 0], OffsetMax: [0, 0] }
+const identity = { position:[0,0,0], rotation:[0,0,0,1], scale:[1,1,1] }
 const ui = (key, name, rect, components, children) =>
-  slot(key, name, [comp(key+'-rect', 'UIX.RectTransform', rect), ...components], children)
+  slot(key, name, [comp(key+'-rect', 'UIX.RectTransform', rect), ...components], children, identity)
 const white = [0.94, 0.97, 1, 1], dim = [0.66, 0.74, 0.82, 1]
 const base = [0.06, 0.09, 0.13, 1], surface = [0.11, 0.16, 0.21, 1]
 const mint = [0.45, 0.95, 0.78, 1], blue = [0.56, 0.8, 1, 1]
@@ -33,11 +40,22 @@ function label(key, rect, text, size = 21, color = white, align = 'Left', mutabl
     Content: mutable ? undefined : text
   }, mutable ? { Content: text } : undefined)])
 }
+function icon(key, name, rect, color = white) {
+  return ui(key, name+' icon', rect, [
+    comp(key+'-image', 'UIX.Image', {
+      Sprite: ref(name+'-sprite'), Tint: color, PreserveAspect: true, InteractionTarget: false
+    })
+  ])
+}
 function button(action, rect, text, bg, fg, row = false) {
   const key = 'btn-' + action
   const event = { Target: '$slot:logic', ExcludeDisabled: true }
   const tag = 'Deck/' + (action === 'Play' ? 'Resume' : action)
-  const trigger = action === 'Edit'
+  const trigger = action === 'Distance'
+    ? comp('distance-check', 'UIX.Checkbox', {
+        TargetState: field('distance.Value'), CheckVisual: field('distance-targets.Value')
+      })
+    : action === 'Edit'
     ? comp('edit-check', 'UIX.Checkbox', {
         TargetState: field('SoundDeck-Edit-var.Value'), CheckVisual: field('edit-color.State')
       })
@@ -47,18 +65,26 @@ function button(action, rect, text, bg, fg, row = false) {
       })
     : comp(key+'-send', 'ButtonDynamicImpulseTrigger', { ...event, PressedTag: tag })
   const toggle = action === 'Edit'
+  const hit = action === 'Toggle'
+  const symbol = action.startsWith('Resume') ? 'Play' : Object.keys(icons).find(name => action.startsWith(name))
+  const all = action === 'StopAll'
+  const children = hit ? [] : [label(key, all ? box(70,0,154,56) : fill,
+    symbol && !all ? '' : text, 21, fg, all ? 'Left' : 'Center', ['Kind','Distance'].includes(action))]
+  if (symbol) children.push(icon(key+'-icon', symbol, all ? box(37,16,24,24) : {
+    AnchorMin:[0.5,0.5], AnchorMax:[0.5,0.5], OffsetMin:[-12,-12], OffsetMax:[12,12]
+  }))
   return ui(key, action, rect, [
     comp(key+'-image', 'UIX.Image', { InteractionTarget: action === 'Kind' ? undefined : true }, { Tint: bg }),
     comp(key+'-button', 'UIX.Button', { SendSlotEvents: true, ColorDrivers: [{
       ColorDrive: field(key+'-image.Tint'), TintColorMode: 'Explicit',
       NormalColor: toggle ? [0.84,0.84,0.84,1] : bg,
-      HighlightColor: toggle ? white : [0.22,0.38,0.46,1],
-      PressColor: toggle ? dim : [0.08,0.12,0.17,1], DisabledColor: base
+      HighlightColor: toggle ? white : hit ? [0.34,0.7,0.96,0.16] : [0.22,0.38,0.46,1],
+      PressColor: toggle ? dim : hit ? [0.34,0.7,0.96,0.3] : [0.08,0.12,0.17,1], DisabledColor: base
     }] }), trigger,
     ...(toggle ? [comp('edit-color', 'BooleanValueDriver<colorX>', {
       TargetField: field(key+'-button.BaseColor'), FalseValue: bg, TrueValue: [0.08,0.51,0.36,1]
     })] : [])
-  ], [label(key, fill, text, 21, fg, 'Center', action === 'Kind')])
+  ], children)
 }
 
 const space = name => comp(name+'-space', 'DynamicVariableSpace', { SpaceName: name, OnlyDirectBinding: true })
@@ -106,8 +132,9 @@ function volume(key, x, y, width, personal = false) {
 }
 
 // The only paste/edit receiver is on this inactive-in-view-mode hit surface.
-const title = label('title', { ...box(106,4,404,54), OffsetMax: undefined }, '', 21, white, 'Left', true)
+const title = label('title', { ...box(128,4,382,54), OffsetMax: undefined }, '', 21, white, 'Left', true)
 Object.assign(title.components[1].fields, { ParseRichText: true, NullContent: '名前を入力' })
+title.children.push(button('Toggle', fill, '', [0,0,0,0], white, true))
 title.children.push(ui('rename', 'Rename', fill, [
   comp('rename-image', 'UIX.Image', { InteractionTarget: true }, { Tint: [0,0,0,0] }),
   comp('rename-button', 'UIX.Button', {
@@ -123,17 +150,21 @@ title.children.push(ui('rename', 'Rename', fill, [
 
 const template = ui('template', 'Track', fill, [
   space('Track'), image('row', surface, true),
-  // Keep play and stop in place when editing. Delete takes the end of the title area.
+  // The two title hit surfaces are mutually exclusive.
   comp('edit-visible', 'DynamicValueVariableDriver<bool>', {
     VariableName: 'SoundDeck/Edit', Target: field('edit-targets.Value'), DefaultValue: false
   }),
   comp('edit-targets', 'ValueMultiDriver<bool>', {
     Drives: ['$slot-member:btn-Remove.IsActive', field('title-width.State'),
              '$slot-member:rename.IsActive', field('btn-Kind-button.Enabled'),
-             field('btn-Kind-image.InteractionTarget')]
+             field('btn-Kind-image.InteractionTarget'), field('toggle-visible.State'),
+             '$slot-member:btn-Up.IsActive', '$slot-member:btn-Down.IsActive']
+  }),
+  comp('toggle-visible', 'BooleanValueDriver<bool>', {
+    TargetField: '$slot-member:btn-Toggle.IsActive', FalseValue: true, TrueValue: false
   }),
   comp('title-width', 'BooleanValueDriver<float2>', {
-    TargetField: field('title-label-rect.OffsetMax'), FalseValue: [510,-4], TrueValue: [430,-4]
+    TargetField: field('title-label-rect.OffsetMax'), FalseValue: [510,-4], TrueValue: [328,-4]
   }),
   comp('row-size', 'UIX.LayoutElement', {
     MinWidth: -1, MinHeight: -1, FlexibleWidth: -1, FlexibleHeight: -1,
@@ -149,11 +180,22 @@ const template = ui('template', 'Track', fill, [
     variable('Track', 'Clip', 'DynamicReferenceVariable<'+provider+'>')
   ]),
   button('Kind', box(8,8,84,46), 'BGM', base, blue, true),
+  ...channels.map((key, i) => {
+    const marker = icon(key+'-marker', 'Play', box(100,21,20,20), i ? blue : mint)
+    marker.slot.name = key+' playing'
+    marker.components.push(comp(key+'-match','ReferenceEqualityDriver<'+fe+'Slot>', {
+      TargetReference: field(key+'-active.Reference'), Reference: '$slot:template',
+      Target: field(key+'-marker-image.Enabled')
+    }))
+    return marker
+  }),
   title,
+  button('Up', box(336,8,44,46), '↑', blueBg, white, true),
+  button('Down', box(388,8,44,46), '↓', blueBg, white, true),
   volume('level', 536,9,146),
-  button('Play', box(778,8,62,46), '▶', greenBg, mint, true),
-  button('Pause', box(848,8,62,46), 'Ⅱ', blueBg, blue, true),
-  button('Stop', box(918,8,62,46), '■', base, white, true),
+  button('Play', box(778,8,62,46), '', greenBg, mint, true),
+  button('Pause', box(848,8,62,46), '', blueBg, blue, true),
+  button('Stop', box(918,8,62,46), '', base, white, true),
   button('Remove', box(440,8,74,46), '削除', [0.29,0.14,0.19,1], [1,0.72,0.74,1], true)
 ])
 const rows = ui('rows', 'Tracks', { AnchorMin: [0,1], AnchorMax: [1,1], Pivot: [0.5,1] }, [
@@ -169,7 +211,6 @@ const viewport = ui('viewport', 'Viewport', box(26,312,988,334), [
   image('viewport', [0.045,0.07,0.1,1], true), comp('mask','UIX.Mask',{ ShowMaskGraphic: true })
 ], [rows])
 
-const channels = ['Music', 'Effect']
 function player(key) {
   // A single output for each channel. The inactive player has no source.
   return slot(key, key === 'Music' ? 'BGM' : 'SE', [
@@ -178,8 +219,16 @@ function player(key) {
     comp(key+'-loader', 'AssetLoader<'+fe+'VideoTexture>', { Asset: ref(key+'-video') }),
     comp(key+'-clip', 'AudioClipPlayer'),
     comp(key+'-out', 'AudioOutput', {
-      SpatialBlend: 0, Spatialize: false, AudioTypeGroup: 'Multimedia'
+      AudioTypeGroup: 'Multimedia', DistanceSpace: 'Global', RolloffMode: 'Linear',
+      MinDistance: 2, MaxDistance: 20, DopplerLevel: 0
     }, { Volume: 0.25 }),
+    comp(key+'-active', 'ReferenceField<'+fe+'Slot>'),
+    comp(key+'-live', 'BooleanReferenceDriver<'+fe+'Slot>', {
+      TargetReference: field(key+'-active.Reference')
+    }),
+    comp(key+'-selection', 'ReferenceCopy<'+fe+'Slot>', {
+      Source: field('SoundDeck-'+key+'-Row-var.Reference'), Target: field(key+'-live.TrueTarget'), WriteBack: false
+    }),
     comp(key+'-switch', 'BooleanReferenceDriver<'+fe+'IWorldAudioDataSource>', {
       TargetReference: field(key+'-out.Source'), FalseTarget: ref(key+'-video'), TrueTarget: ref(key+'-clip')
     }, { State: false })
@@ -190,9 +239,9 @@ function channel(key, x, kind, repeat, bg, fg) {
     label(key+'-kind', box(16,8,66,36), kind, 25, fg),
     label(key+'-mode', box(87,10,132,32), repeat, 17, dim),
     label(key+'-now', box(16,49,454,48), '停止中', 22, white, 'Left', true),
-    button('Resume'+kind, box(286,8,58,40), '▶', bg, fg),
-    button('Pause'+kind, box(352,8,58,40), 'Ⅱ', bg, fg),
-    button('Stop'+kind, box(418,8,58,40), '■', bg, fg)
+    button('Resume'+kind, box(286,8,58,40), '', bg, fg),
+    button('Pause'+kind, box(352,8,58,40), '', bg, fg),
+    button('Stop'+kind, box(418,8,58,40), '', bg, fg)
   ])
 }
 // Write the panel depth on both faces so other transparent canvases are occluded.
@@ -203,6 +252,10 @@ function cover(side) {
   })
 }
 const assets = slot('assets', 'Assets', [], [
+  ...Object.entries(icons).map(([key, hash]) => slot(key+'-asset', key, [
+    comp(key+'-texture', 'StaticTexture2D', { URL: 'resdb:///'+hash+'.png' }),
+    comp(key+'-sprite', 'SpriteProvider', { Texture: ref(key+'-texture') })
+  ])),
   slot('front', 'Front', [cover('Front')]),
   slot('back', 'Back', [cover('Back')]),
   slot('logo', 'Logo', [
@@ -224,6 +277,28 @@ const rear = ui('rear', 'Rear cover', fill, [
     })
   ])
 ])
+// Both channels follow this listener's local override. Zero blend gives global audio.
+const distance = button('Distance', box(526,194,232,56), '', blueBg, white)
+distance.components.push(
+  comp('distance', 'ValueField<bool>'),
+  comp('distance-local', 'ValueUserOverride<bool>', {
+    Default: false, CreateOverrideOnWrite: true, PersistentOverrides: false, ClearOnUserLeave: true,
+    Target: field('distance.Value')
+  }),
+  comp('distance-targets', 'ValueMultiDriver<bool>', {
+    Drives: [field('distance-label.State'), field('distance-blend.State'),
+             ...channels.map(key => field(key+'-out.Spatialize'))]
+  }),
+  comp('distance-label', 'BooleanValueDriver<string>', {
+    TargetField: field('btn-Distance-text.Content'), FalseValue: '自分  /  ワールド全体', TrueValue: '自分  /  ツール起点'
+  }),
+  comp('distance-blend', 'BooleanValueDriver<float>', {
+    TargetField: field('blend.Value'), FalseValue: 0, TrueValue: 1
+  }),
+  comp('blend', 'ValueMultiDriver<float>', {
+    Drives: channels.map(key => field(key+'-out.SpatialBlend'))
+  })
+)
 const panel = ui('panel', 'Panel', fill, [
   comp('show-add', 'DynamicValueVariableDriver<bool>', {
     VariableName: 'SoundDeck/Edit', Target: field('editing.Value'), DefaultValue: false
@@ -233,8 +308,8 @@ const panel = ui('panel', 'Panel', fill, [
   }),
   comp('hint', 'BooleanValueDriver<string>', {
     TargetField: field('help-text.Content'),
-    FalseValue: '編集モードで追加・名前変更・種別変更',
-    TrueValue: '名前や種別を押して変更'
+    FalseValue: '曲名を押すと再生・一時停止',
+    TrueValue: '種別・名前の変更と並び替え'
   }),
   comp('panel-image', 'UIX.Image', { Material: ref('Front-material'), Tint: base, InteractionTarget: true })
 ], [
@@ -246,8 +321,9 @@ const panel = ui('panel', 'Panel', fill, [
   channel('Music', 26, 'BGM', 'ループ', greenBg, mint),
   channel('Effect', 528, 'SE', '1 回', blueBg, blue),
   label('master-heading', box(30,194,212,56), '全体音量（自分）', 21),
-  volume('master', 242,200,410,true),
-  button('StopAll', box(778,194,236,56), '■   すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1]),
+  volume('master', 218,200,202,true),
+  distance,
+  button('StopAll', box(778,194,236,56), 'すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1]),
   label('list', box(28,260,132,44), '登録リスト', 21),
   label('help', box(168,260,375,44), '', 17, dim, 'Left', true),
   label('level-heading', box(555,260,237,44), '個別音量（全員）', 18, dim, 'Center'),
@@ -302,6 +378,7 @@ for (const key of channels) {
   bindings[key+'Url'] = source(field(key+'-video.URL'))
   bindings[key+'UseClip'] = source(field(key+'-switch.State'))
   bindings[key+'Gain'] = { mode:'drive', target: field(key+'-out.Volume') }
+  bindings[key+'Playing'] = { mode:'drive', target: field(key+'-live.State') }
   bindings[key+'Title'] = { mode:'drive', target: field(key+'-now-text.Content') }
 }
 mkdirSync('content', { recursive:true })
