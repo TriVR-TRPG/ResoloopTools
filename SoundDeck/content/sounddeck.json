@@ -5,7 +5,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "SoundDeck V1.0.1-dev",
+    "name": "SoundDeck V1.0.0-dev",
     "parent": "Root",
     "position": [
       2,
@@ -30,7 +30,7 @@
         ]
       },
       "initialFields": {
-        "Value": "SoundDeck V1.0.1-dev"
+        "Value": "SoundDeck V1.0.0-dev"
       }
     },
     {
@@ -105,7 +105,7 @@
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
                 "VariableName": "SoundDeck/Version",
-                "Value": "1.0.1-dev"
+                "Value": "1.0.0-dev"
               }
             }
           ],
@@ -1156,7 +1156,7 @@
                                 "AutoSizeMin": 0
                               },
                               "initialFields": {
-                                "Content": "SoundDeck V1.0.1-dev"
+                                "Content": "SoundDeck V1.0.0-dev"
                               }
                             }
                           ],
