@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const toolName = 'SoundDeck'
-const version = '1.3.0'
+const version = '1.4.0'
 const displayName = toolName + ' V' + version
 const logo = 'resdb:///57bd1e174e8560b3a6660eeca8ee30b801048687851057bf081266ef9b65c8e2.png'
 const channels = ['Music', 'Effect']
@@ -27,6 +27,7 @@ const fill = { AnchorMin: [0, 0], AnchorMax: [1, 1], OffsetMin: [0, 0], OffsetMa
 const identity = { position:[0,0,0], rotation:[0,0,0,1], scale:[1,1,1] }
 const ui = (key, name, rect, components, children) =>
   slot(key, name, [comp(key+'-rect', 'UIX.RectTransform', rect), ...components], children, identity)
+const purple = [0.82,0.69,1,1], purpleBg = [0.25,0.16,0.4,1]
 const white = [0.94, 0.97, 1, 1], dim = [0.66, 0.74, 0.82, 1]
 const base = [0.06, 0.09, 0.13, 1], surface = [0.11, 0.16, 0.21, 1]
 const mint = [0.45, 0.95, 0.78, 1], blue = [0.56, 0.8, 1, 1]
@@ -50,7 +51,8 @@ function icon(key, name, rect, color = white) {
 function button(action, rect, text, bg, fg, row = false) {
   const key = 'btn-' + action
   const event = { Target: '$slot:logic', ExcludeDisabled: true }
-  const tag = 'Deck/' + (action === 'Play' ? 'Resume' : action)
+  // Keep the existing header slot keys across upgrades.
+  const tag = 'Deck/' + action.replace(/^Resume/, 'Play')
   const trigger = action === 'Distance'
     ? comp('distance-check', 'UIX.Checkbox', {
         TargetState: field('distance.Value'), CheckVisual: field('distance-targets.Value')
@@ -67,10 +69,11 @@ function button(action, rect, text, bg, fg, row = false) {
   const toggle = action === 'Edit'
   const hit = action === 'Toggle'
   const symbol = action.startsWith('Resume') ? 'Play' : Object.keys(icons).find(name => action.startsWith(name))
-  const all = action === 'StopAll'
-  const children = hit ? [] : [label(key, all ? box(70,0,154,56) : fill,
-    symbol && !all ? '' : text, 21, fg, all ? 'Left' : 'Center', ['Kind','Distance'].includes(action))]
-  if (symbol) children.push(icon(key+'-icon', symbol, all ? box(37,16,24,24) : {
+  const all = action === 'StopAll' || action === 'PauseAll'
+  const pause = symbol === 'Pause' && !all
+  const children = hit ? [] : [label(key, all ? box(46,0,rect.OffsetMax[0]-rect.OffsetMin[0]-50,56) : fill,
+    symbol && !all ? '' : text, pause ? 18 : 21, fg, all ? 'Left' : 'Center', pause || ['Kind','Distance'].includes(action))]
+  if (symbol) children.push(icon(key+'-icon', symbol, all ? box(14,17,22,22) : {
     AnchorMin:[0.5,0.5], AnchorMax:[0.5,0.5], OffsetMin:[-12,-12], OffsetMax:[12,12]
   }))
   return ui(key, action, rect, [
@@ -81,6 +84,17 @@ function button(action, rect, text, bg, fg, row = false) {
       HighlightColor: toggle ? white : hit ? [0.34,0.7,0.96,0.16] : [0.22,0.38,0.46,1],
       PressColor: toggle ? dim : hit ? [0.34,0.7,0.96,0.3] : [0.08,0.12,0.17,1], DisabledColor: base
     }] }), trigger,
+    ...(pause ? [
+      comp(key+'-paused', 'ValueMultiDriver<bool>', {
+        Drives: [field(key+'-hide.State'), field(key+'-caption.State')]
+      }),
+      comp(key+'-hide', 'BooleanValueDriver<bool>', {
+        TargetField: field(key+'-icon-image.Enabled'), FalseValue: true, TrueValue: false
+      }),
+      comp(key+'-caption', 'BooleanValueDriver<string>', {
+        TargetField: field(key+'-text.Content'), FalseValue: '', TrueValue: '再開'
+      })
+    ] : []),
     ...(toggle ? [comp('edit-color', 'BooleanValueDriver<colorX>', {
       TargetField: field(key+'-button.BaseColor'), FalseValue: bg, TrueValue: [0.08,0.51,0.36,1]
     })] : [])
@@ -98,7 +112,7 @@ const trackText = (name, key) => variable('Track', name, 'DynamicField<string>',
 // Slider.Value is a normal shared field for tracks. The master intercepts writes
 // on the local client, so it never changes another listener's multiplier.
 function volume(key, x, y, width, personal = false) {
-  const accent = personal ? mint : blue
+  const accent = personal ? purple : blue
   const control = key+'-slider'
   const rail = { AnchorMin: [0,0.5], AnchorMax: [1,0.5], OffsetMin: [0,-3], OffsetMax: [0,3] }
   const parts = [
@@ -127,7 +141,7 @@ function volume(key, x, y, width, personal = false) {
     ui(key+'-handle', 'Handle', { OffsetMin: [-7,-14], OffsetMax: [7,14] }, [
       comp(key+'-handle-image', 'UIX.Image', { InteractionTarget: true }, { Tint: accent })
     ]),
-    label(key+'-number', box(width+12,0,64,44), '', 19, white, 'Right', true)
+    label(key+'-number', box(width+12,0,64,44), '', 19, personal ? purple : white, 'Right', true)
   ])
 }
 
@@ -148,6 +162,18 @@ title.children.push(ui('rename', 'Rename', fill, [
   comp('rename-field', 'UIX.TextField', { Editor: ref('rename-editor'), __text: ref('title-text') })
 ]))
 
+function marker(key, symbol, tint) {
+  const paused = symbol === 'Pause'
+  const id = key+(paused ? '-paused' : '-marker')
+  const node = icon(id, symbol, box(100,21,20,20), tint)
+  node.slot.name = key+(paused ? ' paused' : ' playing')
+  node.components.push(comp(key+(paused ? '-paused-match' : '-match'),'ReferenceEqualityDriver<'+fe+'Slot>', {
+    TargetReference: field(key+(paused ? '-paused-row' : '-active')+'.Reference'),
+    Reference: '$slot:template', Target: field(id+'-image.Enabled')
+  }))
+  return node
+}
+
 const template = ui('template', 'Track', fill, [
   space('Track'), image('row', surface, true),
   // The two title hit surfaces are mutually exclusive.
@@ -166,6 +192,10 @@ const template = ui('template', 'Track', fill, [
   comp('title-width', 'BooleanValueDriver<float2>', {
     TargetField: field('title-label-rect.OffsetMax'), FalseValue: [510,-4], TrueValue: [328,-4]
   }),
+  comp('row-paused', 'MultiBoolConditionDriver', {
+    Mode: 'Any', Target: field('btn-Pause-paused.Value'),
+    Conditions: channels.map(key => ({ Field: field(key+'-paused-image.Enabled'), Invert: false }))
+  }),
   comp('row-size', 'UIX.LayoutElement', {
     MinWidth: -1, MinHeight: -1, FlexibleWidth: -1, FlexibleHeight: -1,
     PreferredWidth: -1, PreferredHeight: 62
@@ -180,15 +210,8 @@ const template = ui('template', 'Track', fill, [
     variable('Track', 'Clip', 'DynamicReferenceVariable<'+provider+'>')
   ]),
   button('Kind', box(8,8,84,46), 'BGM', base, blue, true),
-  ...channels.map((key, i) => {
-    const marker = icon(key+'-marker', 'Play', box(100,21,20,20), i ? blue : mint)
-    marker.slot.name = key+' playing'
-    marker.components.push(comp(key+'-match','ReferenceEqualityDriver<'+fe+'Slot>', {
-      TargetReference: field(key+'-active.Reference'), Reference: '$slot:template',
-      Target: field(key+'-marker-image.Enabled')
-    }))
-    return marker
-  }),
+  ...channels.map((key,i) => marker(key, 'Play', i ? blue : mint)),
+  ...channels.map(key => marker(key, 'Pause', [1,0.79,0.4,1])),
   title,
   button('Up', box(336,8,44,46), '↑', blueBg, white, true),
   button('Down', box(388,8,44,46), '↓', blueBg, white, true),
@@ -232,7 +255,18 @@ function player(key) {
     comp(key+'-switch', 'BooleanReferenceDriver<'+fe+'IWorldAudioDataSource>', {
       TargetReference: field(key+'-out.Source'), FalseTarget: ref(key+'-video'), TrueTarget: ref(key+'-clip')
     }, { State: false })
-  ])
+  ], [slot(key+'-paused-data','Paused',[
+    comp(key+'-paused-row', 'ReferenceField<'+fe+'Slot>'),
+    comp(key+'-paused-ref', 'BooleanReferenceDriver<'+fe+'Slot>', {
+      TargetReference: field(key+'-paused-row.Reference')
+    }),
+    comp(key+'-paused-selection', 'ReferenceCopy<'+fe+'Slot>', {
+      Source: field('SoundDeck-'+key+'-Row-var.Reference'), Target: field(key+'-paused-ref.TrueTarget'), WriteBack: false
+    }),
+    comp(key+'-paused-state', 'ValueMultiDriver<bool>', {
+      Drives: [field(key+'-paused-ref.State'),field('btn-Pause'+(key === 'Music' ? 'BGM' : 'SE')+'-paused.Value')]
+    })
+  ])])
 }
 function channel(key, x, kind, repeat, bg, fg) {
   return ui(key+'-panel', kind, box(x,74,486,106), [image(key, surface)], [
@@ -278,7 +312,7 @@ const rear = ui('rear', 'Rear cover', fill, [
   ])
 ])
 // Both channels follow this listener's local override. Zero blend gives global audio.
-const distance = button('Distance', box(526,194,232,56), '', blueBg, white)
+const distance = button('Distance', box(414,194,196,56), '', purpleBg, purple)
 distance.components.push(
   comp('distance', 'ValueField<bool>'),
   comp('distance-local', 'ValueUserOverride<bool>', {
@@ -290,7 +324,7 @@ distance.components.push(
              ...channels.map(key => field(key+'-out.Spatialize'))]
   }),
   comp('distance-label', 'BooleanValueDriver<string>', {
-    TargetField: field('btn-Distance-text.Content'), FalseValue: '自分  /  ワールド全体', TrueValue: '自分  /  ツール起点'
+    TargetField: field('btn-Distance-text.Content'), FalseValue: '自分 / ワールド全体', TrueValue: '自分 / ツール起点'
   }),
   comp('distance-blend', 'BooleanValueDriver<float>', {
     TargetField: field('blend.Value'), FalseValue: 0, TrueValue: 1
@@ -320,14 +354,15 @@ const panel = ui('panel', 'Panel', fill, [
   button('Edit', box(838,12,176,48), '編集モード', blueBg, white),
   channel('Music', 26, 'BGM', 'ループ', greenBg, mint),
   channel('Effect', 528, 'SE', '1 回', blueBg, blue),
-  label('master-heading', box(30,194,212,56), '全体音量（自分）', 21),
-  volume('master', 218,200,202,true),
+  label('master-heading', box(30,194,132,56), '自分の音量', 21, purple),
+  volume('master', 164,200,158,true),
   distance,
-  button('StopAll', box(778,194,236,56), 'すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1]),
+  button('PauseAll', box(628,194,202,56), 'すべて一時停止', blueBg, blue),
+  button('StopAll', box(842,194,172,56), 'すべて停止', [0.29,0.14,0.19,1], [1,0.72,0.74,1]),
   label('list', box(28,260,132,44), '登録リスト', 21),
   label('help', box(168,260,375,44), '', 17, dim, 'Left', true),
   label('level-heading', box(555,260,237,44), '個別音量（全員）', 18, dim, 'Center'),
-  label('transport-heading', box(800,260,212,44), '再開    一時停止    停止', 17, dim, 'Center'),
+  label('transport-heading', box(800,260,212,44), '再生   一時停止/再開   停止', 16, dim, 'Center'),
   viewport
 ])
 const canvas = slot('canvas', 'Canvas', [
@@ -378,6 +413,7 @@ for (const key of channels) {
   bindings[key+'Url'] = source(field(key+'-video.URL'))
   bindings[key+'UseClip'] = source(field(key+'-switch.State'))
   bindings[key+'Gain'] = { mode:'drive', target: field(key+'-out.Volume') }
+  bindings[key+'Paused'] = { mode:'drive', target: field(key+'-paused-state.Value') }
   bindings[key+'Playing'] = { mode:'drive', target: field(key+'-live.State') }
   bindings[key+'Title'] = { mode:'drive', target: field(key+'-now-text.Content') }
 }

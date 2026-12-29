@@ -14,6 +14,8 @@ in MusicUrl: System.Uri mutable
 in EffectUrl: System.Uri mutable
 in Status: string mutable
 in Master: float
+out MusicPaused: bool
+out EffectPaused: bool
 out MusicPlaying: bool
 out EffectPlaying: bool
 out MusicGain: float
@@ -48,8 +50,10 @@ where {
     EffectLabel = if StringLength(TrimString(EffectName)) > 0 then EffectName else GetSlotName(EffectRow);
     MusicPlaying = NotNull<Slot>(MusicRow) and IsPlaying(BGM);
     EffectPlaying = NotNull<Slot>(EffectRow) and IsPlaying(SE);
-    MusicState = if NormalizedPosition(BGM) > 0.0 and NormalizedPosition(BGM) < 1.0 then "一時停止  /  " else "停止中  /  ";
-    EffectState = if NormalizedPosition(SE) > 0.0 and NormalizedPosition(SE) < 1.0 then "一時停止  /  " else "停止中  /  ";
+    MusicPaused = NotNull<Slot>(MusicRow) and IsPlaying(BGM) == false and NormalizedPosition(BGM) > 0.0 and NormalizedPosition(BGM) < 1.0;
+    MusicState = if MusicPaused then "一時停止  /  " else "停止中  /  ";
+    EffectPaused = NotNull<Slot>(EffectRow) and IsPlaying(SE) == false and NormalizedPosition(SE) > 0.0 and NormalizedPosition(SE) < 1.0;
+    EffectState = if EffectPaused then "一時停止  /  " else "停止中  /  ";
     MusicTitle = if IsNull<Slot>(MusicRow) then "停止中" else if MusicPlaying then MusicLabel
         else ConcatenateString(MusicState,MusicLabel);
     EffectTitle = if IsNull<Slot>(EffectRow) then "停止中" else if EffectPlaying then EffectLabel
@@ -57,12 +61,19 @@ where {
 
     PauseMusic = If(Condition=MusicPlaying,OnTrue=Pause(BGM));
     PauseEffect = If(Condition=EffectPlaying,OnTrue=Pause(SE));
-    ResumeMusic = If(Condition=NotNull<Slot>(MusicRow),OnTrue=Resume(BGM));
-    ResumeEffect = If(Condition=NotNull<Slot>(EffectRow),OnTrue=Resume(SE));
-    DynamicImpulseReceiver(Tag="Deck/ResumeBGM",OnTriggered=ResumeMusic);
-    DynamicImpulseReceiver(Tag="Deck/ResumeSE",OnTriggered=ResumeEffect);
-    DynamicImpulseReceiver(Tag="Deck/PauseBGM",OnTriggered=PauseMusic);
-    DynamicImpulseReceiver(Tag="Deck/PauseSE",OnTriggered=PauseEffect);
+    PlayMusic = If(Condition=NotNull<Slot>(MusicRow),OnTrue=Play(BGM));
+    PlayEffect = If(Condition=NotNull<Slot>(EffectRow),OnTrue=Play(SE));
+    ToggleMusic = If(Condition=MusicPaused,OnTrue=Resume(BGM),OnFalse=PauseMusic);
+    ToggleEffect = If(Condition=EffectPaused,OnTrue=Resume(SE),OnFalse=PauseEffect);
+    DynamicImpulseReceiver(Tag="Deck/PlayBGM",OnTriggered=PlayMusic);
+    DynamicImpulseReceiver(Tag="Deck/PlaySE",OnTriggered=PlayEffect);
+    DynamicImpulseReceiver(Tag="Deck/PauseBGM",OnTriggered=ToggleMusic);
+    DynamicImpulseReceiver(Tag="Deck/PauseSE",OnTriggered=ToggleEffect);
+    // Pausing both must never resume a channel that was already paused.
+    DynamicImpulseReceiver(Tag="Deck/PauseAll",OnTriggered=impulse {
+        PauseMusic;
+        PauseEffect;
+    });
 
     StopMusic = Stop(BGM);
     ClearMusic = impulse {
@@ -120,31 +131,33 @@ where {
         });
     };
     // Stop rewinds the selected player. Only a change of source requires a reload.
-    ResumeRow = If(Condition=Valid and (UseClip or NotNull<System.Uri>(Url)),OnTrue=impulse {
-        If(Condition=Row == MusicRow,OnTrue=ResumeMusic,OnFalse=
-            If(Condition=Row == EffectRow,OnTrue=ResumeEffect,OnFalse=
+    HasSource = UseClip or NotNull<System.Uri>(Url);
+    PlayRow = If(Condition=Valid and HasSource,OnTrue=impulse {
+        If(Condition=Row == MusicRow,OnTrue=PlayMusic,OnFalse=
+            If(Condition=Row == EffectRow,OnTrue=PlayEffect,OnFalse=
                 If(Condition=IsMusic,OnTrue=StartMusic,OnFalse=StartEffect)));
     });
-    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Resume")
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Play")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        ResumeRow;
+        PlayRow;
+    };
+    ToggleRow = impulse {
+        If(Condition=Row == MusicRow,OnTrue=ToggleMusic);
+        If(Condition=Row == EffectRow,OnTrue=ToggleEffect);
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Toggle")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
         If(Condition=Valid and Editing == false,OnTrue=impulse {
-            If(Condition=Row == MusicRow and MusicPlaying,OnTrue=PauseMusic,OnFalse=
-                If(Condition=Row == EffectRow and EffectPlaying,OnTrue=PauseEffect,OnFalse=ResumeRow));
+            ToggleSelected = (Row == MusicRow and (MusicPlaying or MusicPaused)) or (Row == EffectRow and (EffectPlaying or EffectPaused));
+            If(Condition=ToggleSelected,OnTrue=ToggleRow,OnFalse=PlayRow);
         });
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Pause")
     | OnTriggered Press |> impulse {
         Row <- Press.Value;
-        If(Condition=Valid,OnTrue=impulse {
-            If(Condition=MusicRow == Row,OnTrue=PauseMusic);
-            If(Condition=EffectRow == Row,OnTrue=PauseEffect);
-        });
+        If(Condition=Valid,OnTrue=ToggleRow);
     };
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Deck/Stop")
     | OnTriggered Press |> impulse {

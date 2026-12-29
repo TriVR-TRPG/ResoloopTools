@@ -46,28 +46,36 @@ function checkTitleEditor() {
 }
 
 // A world-space reparent can leave sub-epsilon differences that diff ignores.
-// Only reset UI slots below the canvas and the row template, never the canvas scale.
+// Reset generated data slots and row copies. Preserve placement, canvas scale,
+// audio emitter positions and the compiler's spatial layout of ProtoFlux nodes.
 function normalizeLayout() {
   const { slots } = read(state)
-  function* changed(node) {
+  const managed = new Set(Object.values(slots).map(slot => slot.id))
+  const spatial = new Set(['item','canvas','players','Music','Effect'].map(key => slots[key].id))
+  const deckId = read('.resoloop/flux-state/sounddeck.json').modules.Deck.slotId
+
+  function* changed(node, rows = false, fluxAssets = false) {
+    if (node.isReferenceOnly) return
     const { position: p, rotation: q, scale: s } = node
-    const uiSlot = node.components.some(c => c.type.endsWith('.UIX.RectTransform'))
-    const trackData = node.name === 'DV' || node.components.some(c => c.type.includes('.DynamicField<'))
-    if (node.id !== slots.canvas.id && (uiSlot || trackData) &&
+    const track = rows && (node.name === 'DV' || node.components.some(c =>
+      c.type.endsWith('.UIX.RectTransform') || c.type.includes('.Dynamic')))
+    const data = managed.has(node.id) || track || node.id === deckId || fluxAssets
+    if (data && !spatial.has(node.id) &&
         (p.x !== 0 || p.y !== 0 || p.z !== 0 || q.x !== 0 || q.y !== 0 || q.z !== 0 ||
          q.w !== 1 || s.x !== 1 || s.y !== 1 || s.z !== 1)) yield node.id
-    for (const child of node.children) yield* changed(child)
-  }
-  for (const key of ['canvas','template']) {
-    const inspect = () => run('inspect', slots[key].id, '--depth', '10')
-    const pending = [...changed(inspect())]
-    if (!pending.length) continue
-    console.log('Resetting', pending.length, 'UI transforms under', key)
-    for (const id of pending) {
-      run('slot', 'set', id, '--position', '0,0,0', '--rotation', '0,0,0,1', '--scale', '1,1,1')
+    for (const child of node.children) {
+      const assets = node.id === deckId && ['Assets: Heap','Assets: Templates'].includes(child.name)
+      yield* changed(child, rows || node.id === slots.rows.id, fluxAssets || assets)
     }
-    if ([...changed(inspect())].length) throw Error('Unexpected UI transform under '+key)
   }
+  const inspect = () => run('inspect', slots.item.id, '--depth', '10')
+  const pending = [...changed(inspect())]
+  if (!pending.length) return
+  console.log('Resetting', pending.length, 'local transforms')
+  for (const id of pending) {
+    run('slot', 'set', id, '--position', '0,0,0', '--rotation', '0,0,0,1', '--scale', '1,1,1')
+  }
+  if ([...changed(inspect())].length) throw Error('Unexpected local transform')
 }
 
 function check() {
@@ -103,10 +111,10 @@ function check() {
 
   run('apply', ui, '--state', state, '--brief')
   checkTitleEditor()
-  normalizeLayout()
   const deployment = run('flux', 'deploy-manifest', flux, '--state', state)
   if (!deployment.success) throw Error('Flux deployment failed')
   console.log('Deck', deployment.modules[0].action)
+  normalizeLayout()
   const after = plan()
   if (!after.valid || after.creates || after.updates || after.deletes || after.renames) {
     throw Error('Unexpected changes after deployment')
