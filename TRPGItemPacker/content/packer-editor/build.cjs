@@ -104,7 +104,9 @@ const follow=node('pe-follow-template','Follow template',[
  node('pe-follow-owner','Owner',[comp('pe-follow-owner-ref','DynamicReferenceVariable<'+F+'Slot>',{
   VariableName:'PackerFollow/Owner',Reference:'$slot:pe-root'})])
 ])]);
-astra.children.find(n=>n.slot.key==='pe-logic').children.push(follow);
+const system=astra.children.find(n=>n.slot.key==='pe-logic');
+system.children.push(follow);
+system.components.push(comp('pe-body-grab','ReferenceField<'+F+'Grabbable>'));
 astra.components.push(comp('pe-follow-cleanup','DestroyProxy'));
 function preserveDriven(n){
  for(const c of n.components||[]){const property=['pe-edit-open-label-text','pe-count-label-text','pe-status-label-text','pe-placement-label-text'].includes(c.key)?'Content':null;if(property){c.initialFields={...(c.initialFields||{}),[property]:c.fields[property]};delete c.fields[property];}}
@@ -134,6 +136,8 @@ fixture.children[1].children.find(n=>n.slot.key==='pe-logic').components.find(c=
 function fixtureAdapters(n){for(const c of n.components||[]){if(c.key?.endsWith('-adapter')){c.fields.Enabled=false;c.fields.Target=null;}if(c.key==='pe-ui-visible-copy')c.fields.Source='$member:pe-out-Visible.Value';}for(const child of n.children||[])fixtureAdapters(child);}
 fixtureAdapters(fixture.children[1]);
 const fixtureSystem=fixture.children[1].children.find(n=>n.slot.key==='pe-logic');
+fixture.components.push(comp('pe-test-grab','Grabbable',{ReparentOnRelease:true,Scalable:true}));
+fixtureSystem.components.find(c=>c.key==='pe-body-grab').fields.Reference=ref('pe-test-grab');
 fixtureSystem.children=fixtureSystem.children.filter(n=>n.slot.key!=='pe-input');
 fixture.children[0].children[1].children.push(node('pe-test-surface','Surface',[],[
  node('pe-test-quad','Quad',[

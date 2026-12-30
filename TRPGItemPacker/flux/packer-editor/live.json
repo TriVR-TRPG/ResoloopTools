@@ -238,6 +238,10 @@
           "mode": "drive",
           "target": "$member:pe-follow-cleanup.DestroyTarget"
         },
+        "BodyGrab": {
+          "mode": "source",
+          "target": "$member:pe-body-grab.Reference"
+        },
         "PL1": {
           "mode": "source",
           "target": "$member:pe-pl1-state.Value"

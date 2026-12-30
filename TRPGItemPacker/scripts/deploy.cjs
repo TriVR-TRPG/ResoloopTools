@@ -45,6 +45,7 @@ async function check(link,id,urls,checkpoint,operations) {
   assert.equal(root.parent.targetId,parent);
   if (operations) {
     assert.equal(root.name.value,plan.itemName);
+    for (const slot of worldSlots(root)) assert.equal(slot.tag.value,null,'Unexpected slot tag: '+slot.name.value);
     const canvases = verifyCanvases(root);
     assert.equal(canvases,operations.filter(op=>op.data.componentType?.endsWith('.UIX.Canvas')).length);
     console.log('Verified',verifyReferences(operations,root),'internal references,',canvases,'canvases');
@@ -74,6 +75,12 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(astra,'System'),2);
+  const grab=part(root,'Grabbable');
+  assert(grab.members.ReparentOnRelease.value);
+  const bodyGrab=part(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').members.Reference;
+  assert.equal(bodyGrab.targetId,grab.id);
+  const grabPort=find(find(system,'PackerUI'),'Input:BodyGrab');
+  assert.equal(grabPort.components[1].members.Reference.targetId,bodyGrab.id);
   const template = await section(find(system,'Follow template'),2);
   const vp = part(template,'VirtualParent').members;
   part(template,'DestroyWithoutChildren');

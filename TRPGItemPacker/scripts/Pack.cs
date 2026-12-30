@@ -56,6 +56,9 @@ public sealed class PackerRecord {
         return data;
     }
     void AddFollowTemplate() {
+        var grab=Component(item,".Grabbable");
+        Set(Field(grab,"ReparentOnRelease"),"Data",true);
+        AddPart(system,"ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>",("Reference",Text(grab["ID"])));
         var prototype=Child(Child(Child(astra,"Assets"),"Sidebar icons"),"pipette");
         var proxy=Leaf(system,prototype,"Follow template",false);
         AddPart(astra,"DestroyProxy",("DestroyTarget",null));
@@ -90,8 +93,15 @@ public sealed class PackerRecord {
         ((L)ui["Children"]).Children.Remove(old);
     }
     public void Save(string path) {
+        // The original record and the SDK both add editor metadata to Slot.Tag.
+        // Keep component fields such as DynamicImpulseReceiver.Tag intact.
+        ClearSlotTags(Field(tree,"Object"));
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
         Load(path);
+    }
+    static void ClearSlotTags(D slot) {
+        Set(Field(slot,"Tag"),"Data",null);
+        foreach(var child in Slots(slot)) ClearSlotTags(child);
     }
     // Keep the engine's serialized component defaults. Each new leaf owns fresh IDs.
     D Leaf(D parent,D prototype,string name,bool keepComponents) {
@@ -232,7 +242,7 @@ public sealed class PackerRecord {
             ports.Remove("Output:HitSize");
         }
         var expectedPorts=ports.Keys.ToHashSet();
-        if(name=="PackerUI") expectedPorts.Add("Output:FollowCleanup");
+        if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
         if(!modified) {
@@ -277,6 +287,11 @@ public sealed class PackerRecord {
                 }
             }
             if(IsPort(slot)){
+                if(name=="PackerUI" && Name(slot)=="Input:BodyGrab"){
+                    var source=Field(Component(system,".ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>"),"Reference");
+                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Reference"),"Data",Text(source["ID"]));
+                    continue;
+                }
                 if(name=="PackerUI" && Name(slot)=="Output:FollowCleanup"){
                     var target=Field(Component(astra,".DestroyProxy"),"DestroyTarget");
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Text(target["ID"]));

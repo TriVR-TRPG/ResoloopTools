@@ -64,10 +64,16 @@ assert.equal(touch.Enabled.Data,false);
 for(const [k,v] of Object.entries(plan.logo.image)) assert.equal(image[k].Data,v);
 for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(logo,'UIX.RectTransform')[k].Data,v);
 const system=child(astra,'System');
+const grab=component(item,'Grabbable');
+assert.equal(grab.ReparentOnRelease.Data,true);
+const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
+assert.equal(bodyGrab.Data,grab.ID);
 assert.equal(component(child(child(system,'Driver.UI'),'Active'),'ValueCopy<bool>').Target.Data,touch.Enabled.ID);
 const pointer=child(system,'PackerPointer').Children.flatMap(s=>s.Components.Data);
 assert.equal(pointer.filter(c=>c.Data.Reference?.Data===touch.ID).length,2,'Pointer port and event source');
 const uiGraph=child(system,'PackerUI');
+assert.equal(child(uiGraph,'Input:BodyGrab').Components.Data[1].Data.Reference.Data,bodyGrab.ID);
+const held=component(child(uiGraph,'Held'),'IsGrabbableGrabbed');
 assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>/\.Actions\.(Local)?Update$/.test(tree.Types[c.Type]))));
 const template=child(system,'Follow template'),vp=component(template,'VirtualParent');
 assert(component(template,'DestroyWithoutChildren'));
@@ -98,6 +104,11 @@ for (const receiver of nodes.values()) {
 }
 assert.equal(actions.size,0,'Missing shared controls: '+[...actions]);
 const uiNodes=new Map(uiGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+const connected=component(child(uiGraph,'Connected'),'AND_Bool');
+const keep=uiNodes.get(connected.B.Data);
+assert.equal(keep.A.Data,component(child(uiGraph,'Attached'),'AND_Bool').ID);
+assert.equal(keep.B.Data,held.ID,'Grab must keep the follow proxy alive');
+assert.equal(component(child(uiGraph,'FireOnValueChange'),'FireOnValueChange<bool>').Value.Data,connected.ID);
 const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND_Bool').B.Data);
 const menuChoice=uiNodes.get(editMenu.B.Data);
 assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,0,'Default submenu must expose shared editing');
@@ -134,6 +145,7 @@ const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
 const backgrounds=new Set(),visuals=new Set(),values=new Set(),fluxTargets=new Set();
 let buttons=0,checks=0,logos=0,definitions=0;
 function inspect(s,space) {
+  assert.equal(s.Tag.Data,null,'Unexpected slot tag: '+s.Name.Data);
   const parts=s.Components.Data;
   const get=name=>parts.find(c=>type(c)===name)?.Data;
   if (get('DynamicVariableSpace')) space=child(s,'DV');

@@ -7453,6 +7453,11 @@
           "initialFields": {
             "Value": true
           }
+        },
+        {
+          "key": "pe-body-grab",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>",
+          "fields": {}
         }
       ],
       "children": [

@@ -2,6 +2,7 @@
 // Follow uses a world-side VirtualParent proxy. Flux only handles transitions.
 module PackerUI
 in Root: Slot element
+in BodyGrab: FrooxEngine.Grabbable
 in Sidebar: Slot element
 in EditingActive: bool
 in ResetPlacement: bool
@@ -108,9 +109,17 @@ where {
  switch DynamicImpulseReceiver(Tag="Packer/Follow") | OnTriggered |> If(Condition=Following,
   OnTrue=StopFollow,OnFalse=If(Condition=AND_Bool(OutsideUsers,AND_Bool(NotNull<Slot>(Template),NotNull<Slot>(Anchor))),OnTrue=StartFollow));
  switch DynamicImpulseReceiver(Tag="Packer/Reset") | OnTriggered |> If(Condition=IsLocalUser(HostUser()),OnTrue=StopFollow);
- // If a grab moves the item elsewhere, release the abandoned proxy only.
- FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Attached,
-  OnChanged=If(Condition=AND_Bool(OwnProxy,Attached == false),OnTrue=ReleaseProxy));
+ // Grabbable temporarily parents the item to the hand. ReparentOnRelease
+ // restores the proxy at the new world pose. Allow both changes to settle
+ // before treating a different parent as an intentional detach.
+ Held = IsGrabbableGrabbed(BodyGrab->as<FrooxEngine.IGrabbable>);
+ Connected = AND_Bool(OwnProxy,OR_Bool(Attached,Held));
+ FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Connected,
+  OnChanged=If(Condition=AND_Bool(OwnProxy,Connected == false),OnTrue=impulse {
+   bind _p = (Pending <- FollowProxy).OnWritten;
+   StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=If(
+    Condition=AND_Bool(Pending == FollowProxy,AND_Bool(OwnProxy,Connected == false)),OnTrue=ReleaseProxy)));
+  }));
  switch UserLeft(OnlyHost=true) | OnLeft Left |> If(
   Condition=AND_Bool(Following,OR_Bool(Left.LeftUser == FollowUser,IsNull<User>(FollowUser))),OnTrue=StopFollow);
 }
