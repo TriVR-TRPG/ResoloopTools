@@ -20,7 +20,7 @@
 - リリースでは、配布対象のソースから新規生成したResoniteアイテムを配布する。旧版の配置物や利用者データの移行は、明示的に依頼された場合だけ実装・レビューの対象にする。
 - ワールドで手動調整した箇所は生成元に反映し、新規生成で再現できるか確認する。現行版で作ったアイテムの保存・再読込・複製も確認対象に含める。
 - 生成元や配置手順を変更するPRのレビューでは、対象コミットから一時領域にソースを展開し、再生成したファイルとGit管理下の生成物を比較する。新規配置の検証には開発中のアイテムとは別の配置記録を使う。
-- Slot構成、複製、UIXの入力や操作判定、ProtoFluxの計算量を扱うときは、[Resoniteアイテムの構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
+- Slot構成、複製、UIXのレイアウト・入力・操作判定、ProtoFluxの計算量を扱うときは、[Resoniteアイテムの構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
 
 ## アイテムの構成
 
@@ -35,6 +35,8 @@
 
 ## UIXのレイアウト・入力欄・ボタン
 
+- 操作パネルや設定画面ではLayout系コンポーネントを優先する。縦に並ぶセクションには `VerticalLayout`、横一列の操作には `HorizontalLayout`、同じ形式の項目を格子状に並べる場合には `GridLayout` を使う。背景、装飾、ボタン内のアイコンなど、個別に重ねる要素は `RectTransform` で配置する。
+- UIXの配置を変更したらワールド内で実際の描画を確認する。サイズが変わる場合は最小サイズと通常サイズ、開閉する場合は展開時と折りたたみ時を確認する。[レイアウト設計と表示確認](.agents/skills/resonite-item-architecture/references/ui-layout.md)に実装例と撮影手順がある。
 - 表示中のUIXを退避するときは、Canvas配下のSlotをCanvas外の非アクティブな親へ移さない。元の階層を保ち、必要な範囲を複製する。[Canvasが消えた場合の確認と復旧](.agents/skills/resonite-item-architecture/references/ui-reuse.md#slotの移動後にcanvasが消える)も参照する。
 - `LayoutElement` の未指定の寸法は `-1` にする。通常の寸法には `PreferredWidth` / `PreferredHeight`、下限には `MinWidth` / `MinHeight` を使う。明示的に0で上書きする項目がある場合だけ `UseZeroMetrics = true` にする。
 - 個別の指定がない限り、`TextEditor.Text` が参照する `UIX.Text` は `ParseRichText = true` で生成する。

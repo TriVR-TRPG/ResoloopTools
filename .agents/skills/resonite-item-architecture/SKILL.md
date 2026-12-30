@@ -1,6 +1,6 @@
 ---
 name: resonite-item-architecture
-description: ResoniteアイテムのSlot階層、動的変数、複製用テンプレートを設計し、ComponentとProtoFluxの役割や計算量を見直す。共有編集やユーザー追従、UIX部品の移植、複製時の異常やTransformのずれ、Canvasの表示消失や背後の透け、TextEditorの重複、Grab・Pasteやボタンの操作判定、トグルの表示と動作の不一致を調べるときにも使う。
+description: ResoniteアイテムのSlot階層、動的変数、複製用テンプレート、UIXのパネルやGridLayoutを設計し、ComponentとProtoFluxの役割や計算量を見直す。共有編集やユーザー追従、UIX部品の移植、複製時の異常やTransformのずれ、Canvasの表示崩れや背後の透け、TextEditorの重複、Grab・Pasteやボタンの操作判定、トグルの表示と動作の不一致を調べるときにも使う。
 ---
 
 # Resoniteアイテムの構造設計と部品の再利用
@@ -28,7 +28,7 @@ description: ResoniteアイテムのSlot階層、動的変数、複製用テン�
 
 ## UIXと複製用テンプレート
 
-- 幅や内容が変わるパネルは、セクションの `VerticalLayout`、行の `HorizontalLayout`、伸縮や最小サイズの `LayoutElement` などで構成する。各軸を親Layout、子のContentFit、固定値、Driverのどれが制御するか決める。開閉するパネルは、固定する辺と伸縮する辺を明示する。
+- パネルの行やグリッドを組むとき、開閉や幅の変更で表示が崩れるときは、[UIXのレイアウト設計と表示確認](references/ui-layout.md)を参照する。各軸の寸法を決める箇所と、開閉時に固定する辺を明示し、ワールド内の描画を確認する。
 - 透けて見える別のパネルや、行・カード内の二重反応は[パネルの遮蔽](references/ui-reuse.md#背後のパネルが透ける)と[操作範囲の切り分け](references/ui-reuse.md#行やカードと内側の操作が同時に反応する)を参照する。
 - 原型の保管、複製範囲、複製先のローカル変換は[複製用テンプレート](references/ui-reuse.md#複製用テンプレート)を参照する。
 - Canvasをまたぐ移動や表示消失は[Canvasの復旧](references/ui-reuse.md#slotの移動後にcanvasが消える)、Mask配下のフォーカスやスクロールは[スクロール入力欄](references/ui-reuse.md#スクロール入力欄にフォーカスできない)を参照する。
