@@ -1,0 +1,155 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {spawnSync} = require('node:child_process');
+const {createHash} = require('node:crypto');
+const {connect} = require('./link.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases} = require('./world.cjs');
+
+process.chdir(path.resolve(__dirname,'..'));
+const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
+const hash = data=>createHash('sha256').update(data).digest('hex');
+const plan = read('build/plan.json');
+const tree = read('build/tree.json');
+const manifest = read('flux/packer-editor/live.json');
+const url = process.env.RESONITE_LINK_URL;
+const [parent,xyz,mode] = process.argv.slice(2);
+assert(/^ws:\/\/localhost:\d+\/$/.test(url) && parent && ['apply','diff'].includes(mode));
+const position = xyz.split(',').map(Number);
+assert(position.length===3 && position.every(Number.isFinite),'Expected x,y,z');
+const key = hash(url+'|'+parent).slice(0,16);
+const scene = 'build/packer-world-'+key+'.json';
+const state = '.resoloop/packer-'+key+'.json';
+const receipt = '.resoloop/packer-'+key+'-record.json';
+const fingerprint = hash(fs.readFileSync('build/tree.json'));
+
+function run(...args) {
+  const r = spawnSync('resoloop',[...args,'--json'],{encoding:'utf8',maxBuffer:64*1024*1024});
+  if (r.error) throw r.error;
+  const result = JSON.parse(r.stdout || '{}');
+  if (r.status || !result.ok || result.data?.valid===false) {
+    throw Error(JSON.stringify(result.error || result.data || r.stderr,null,2));
+  }
+  return result.data;
+}
+const find = (s,name)=>one(s.children.filter(c=>c.name.value===name),name);
+const part = (s,type)=>one(s.components.filter(c=>c.componentType.endsWith('.'+type)),type);
+async function check(link,id,urls,checkpoint,operations) {
+  const root = await link.get(id,operations?24:2,true);
+  assert.equal(root.id,checkpoint.slots.packer.id);
+  for (const [key,slot] of Object.entries(checkpoint.slots)) {
+    if (key!=='packer') assert(root.children.some(s=>s.id===slot.id),'Section changed: '+key);
+  }
+  assert.equal(root.parent.targetId,parent);
+  if (operations) {
+    assert.equal(root.name.value,plan.itemName);
+    const canvases = verifyCanvases(root);
+    assert.equal(canvases,operations.filter(op=>op.data.componentType?.endsWith('.UIX.Canvas')).length);
+    console.log('Verified',verifyReferences(operations,root),'internal references,',canvases,'canvases');
+    assert.deepEqual(root.scale.value,{x:1,y:1,z:1});
+  }
+  assert(part(root,'Grabbable').members.Scalable.value);
+  const dv = find(root,'DV');
+  for (const [name,value] of [['Version',plan.version],['ToolName','TRPGItemPacker']]) {
+    assert.equal(part(find(dv,name),'DynamicValueVariable<string>').members.Value.value,value);
+  }
+  const astra = find(root,'Astra');
+  const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
+  const assets = await section(find(astra,'Assets'),2);
+  for (const {group,name,file} of plan.images) {
+    const icon = find(find(assets,group),name);
+    const texture = part(icon,'StaticTexture2D');
+    assert.equal(texture.members.URL.value,urls[hash(fs.readFileSync(file))]);
+    assert.equal(part(icon,'SpriteProvider').members.Texture.targetId,texture.id);
+  }
+  assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
+  const system = await section(find(astra,'System'),2);
+  let ports = 0;
+  for (const m of manifest.modules) {
+    const mod = find(system,m.module);
+    const bound = [];
+    for (const slot of mod.children) {
+      const match = /^(Input|Output):(?:\[.*?\])?(.+)$/.exec(slot.name.value);
+      if (!match) continue;
+      const ref = slot.components[1].members[match[1]==='Input'?'Reference':'Drive'];
+      assert(ref?.targetId,'Unbound '+m.module+' '+match[2]);
+      bound.push(match[2]);
+    }
+    assert.deepEqual(bound.sort(),Object.keys(m.bindings).sort(),m.module);
+    ports += bound.length;
+  }
+  const receiver = find(find(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
+  assert(receiver.components[0].members.OnTriggered.targetId,'Missing panel resize connection');
+  const colors = await section(find(root,'SettingUI'),12);
+  const all = [...worldSlots(colors)].flatMap(s=>s.components || []);
+  const target = one(all.filter(c=>c.componentType.endsWith('.ColorXMemberEditor')),'color editor').members._target.targetId;
+  const buttons = all.filter(c=>c.componentType.endsWith('.ButtonEditColorX'));
+  assert(target && buttons.length===2 && buttons.every(c=>c.members.Target.targetId===target));
+  console.log('Verified',id,manifest.modules.length,'modules,',ports,'ports,',plan.images.length,'icons, 2 color buttons');
+}
+
+async function main() {
+  const status = run('status');
+  console.log(status.url,'Resonite',status.resoniteVersion);
+  const link = await connect(url);
+  try {
+    const assets = {};
+    for (const {file} of plan.images) {
+      assets[hash(fs.readFileSync(file))] = {kind:'texture',source:path.relative('build',file).replaceAll('\\','/')};
+    }
+    const model = layout(tree,plan,assets,parent,position);
+    const container = await link.get(parent,1);
+    const children = container.children || [];
+    const matches = children.filter(s=>s.name.value===plan.itemName);
+    const saved = fs.existsSync(receipt) && read(receipt);
+    const previous = fs.existsSync(state) && read(state);
+    const current = children.find(s=>s.id===saved?.id);
+    const urls = s=>Object.fromEntries(Object.entries(s.assets).map(([k,v])=>[k,v.url]));
+    if (current || matches.length) {
+      if (!current || current.id!==previous?.slots?.packer?.id || saved.fingerprint!==fingerprint) {
+        throw Error('同名または別のビルドの本体があります。別の親スロットを指定してください。');
+      }
+      await check(link,current.id,urls(previous),previous);
+      delete model.scene.slot.position; // Position is only for new instances.
+      // A duplicate name or custom title prevents path-based reconciliation.
+      // Inspect the checkpoint by ID only. Never adopt or rename another item.
+      if (matches.length!==1 || matches[0].id!==current.id) {
+        console.log('Name changed or shared. Verified by ID only. No changes.');
+        return;
+      }
+    }
+    fs.writeFileSync(scene,JSON.stringify(model.scene,null,2));
+    run('validate',scene,'--strict','--brief');
+    const defs = await link.definitions(model.types);
+    const diff = run('diff',scene,'--state',state,'--brief');
+    console.log(container.name.value,parent,plan.itemName,'ResoLoop',diff.creates,'creates,',diff.updates,'updates,',diff.deletes,'deletes');
+    if (current) {
+      assert(!diff.creates && !diff.updates && !diff.deletes && !diff.renames,'Unexpected ResoLoop diff');
+      console.log('Already deployed. No changes.');
+      return;
+    }
+    const creates = diff.operations.filter(op=>op.kind==='slot' && op.action==='create');
+    if (diff.updates || diff.deletes || diff.renames || creates.length!==model.sections.size) {
+      throw Error('New deployment must contain only creates. Check the parent and state file.');
+    }
+    const preview = compile(tree,model,defs,null,Object.fromEntries(Object.keys(assets).map(k=>[k,'$asset:'+k])));
+    console.log('Full item:',preview.length,'ResoniteLink operations,',plan.images.length,'icons');
+    if (mode!=='apply') return;
+    const result = run('apply',scene,'--state',state,'--brief');
+    const root = await link.get(result.slotId,1,true);
+    assert(result.created && root.parent.targetId===parent && root.children.length===model.sections.size-1);
+    assert(root.children.every(c=>!c.children?.length && !c.components?.length));
+    const checkpoint = read(state);
+    const images = urls(checkpoint);
+    const operations = compile(tree,model,defs,root,images);
+    assert.equal(operations.length,preview.length);
+    console.log('ResoniteLink:',operations.length,'operations under',root.id);
+    await link.batch(operations);
+    await check(link,root.id,images,checkpoint,operations);
+    fs.writeFileSync(receipt,JSON.stringify({id:root.id,fingerprint},null,2));
+    const after = run('diff',scene,'--state',state,'--brief');
+    assert(!after.creates && !after.updates && !after.deletes && !after.renames,'Unexpected changes after deployment');
+    console.log('OK',plan.itemName,root.id,'No pending changes.');
+  } finally { link.close(); }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});
