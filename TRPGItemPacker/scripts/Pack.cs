@@ -32,6 +32,27 @@ public sealed class PackerRecord {
         item=Child(Field(tree,"Object"),expected);
         astra=Child(item,"Astra");
         system=Child(astra,"System");
+        var obsolete=Child(item,"TRPGItemPacker by hamadori V0.1 - Child");
+        if(Slots(obsolete).Any() || Components(obsolete).Any())
+            throw new InvalidDataException("Unexpected content in legacy child");
+        ((L)item["Children"]).Children.Remove(obsolete);
+        UseReceiverInput();
+    }
+    void UseReceiverInput() {
+        var ui=Child(astra,"UI");
+        var old=Child(ui,"Selection input");
+        var quad=Child(Child(Child(Child(item,"Panel"),"OpenPanel"),"Surface"),"Quad");
+        Component(quad,".GrabbableReceiverSurface");
+        Component(quad,".MeshCollider");
+        // Preserve both the pointer input and the global button event reference.
+        var touch=Components(old).Single(c=>TypeOf(c,types).EndsWith(".TouchButton"));
+        var enabled=Field(Field(touch,"Data"),"Enabled");
+        Set(enabled,"Data",false);
+        ((L)Field(quad,"Components")["Data"]).Children.Add(touch);
+        var drivers=Child(system,"Driver.UI");
+        Set(Field(Component(Child(drivers,"Active"),".ValueCopy<bool>"),"Target"),"Data",Text(enabled["ID"]));
+        ((L)drivers["Children"]).Children.Remove(Child(drivers,"HitPosition"));
+        ((L)ui["Children"]).Children.Remove(old);
     }
     public void Save(string path) {
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
@@ -92,7 +113,14 @@ public sealed class PackerRecord {
         var slot=Leaf(rear,Child(Child(panel,"uix-button--pe-camera"),"Icon"),"trivrLogo",true);
         var image=Component(slot,".UIX.Image");
         Set(Field(image,"Sprite"),"Data",Text(Component(provider,".SpriteProvider")["ID"]));
-        Set(Field(image,"Material"),"Data",Text(Field(Component(rear,".UIX.Image"),"Material")["Data"]));
+        // Render after the back cover with a separate depth bias, retaining
+        // depth testing so objects in front still occlude the logo.
+        var material=Component(Leaf(assets,Child(assets,"Toolbar back"),"trivrLogo material",true),".UI_UnlitMaterial");
+        Set(Field(material,"ZWrite"),"Data","Off");
+        Set(Field(material,"OffsetFactor"),"Data",-1f);
+        Set(Field(material,"OffsetUnits"),"Data",-16f);
+        Set(Field(material,"RenderQueue"),"Data",3010);
+        Set(Field(image,"Material"),"Data",Text(material["ID"]));
         Set(Field(image,"PreserveAspect"),"Data",preserve);
         Set(Field(image,"FlipHorizontally"),"Data",flip);
         Set(Field(image,"InteractionTarget"),"Data",interactive);
@@ -163,6 +191,11 @@ public sealed class PackerRecord {
         var compiled=Slots(Child(Field(sdk,"Object"),"Flux")).Single();
         var nodes=Slots(compiled).Where(Body).ToList();
         var ports=old.Where(IsPort).ToDictionary(Name);
+        if(name=="PackerEditor" && modified) {
+            // No separate hit plane is needed on the receiver mesh.
+            ports.Remove("Output:HitPosition");
+            ports.Remove("Output:HitSize");
+        }
         if(!ports.Keys.ToHashSet().SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
         if(!modified) {

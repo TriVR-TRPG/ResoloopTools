@@ -17,8 +17,7 @@ function* descendants(slot) {
 // remaining components and Slots form a single graph with cyclic references.
 function layout(tree,plan,assets,parent,position) {
   const item = child(tree.Object,plan.itemName);
-  // The original GripSnap child is transient and can disappear at runtime.
-  const managed = item.Children.filter(s=>!s.Name.Data.endsWith(' - Child'));
+  const managed = item.Children;
   const sections = new Map([[item,'packer'], ...managed.map((s,i)=>[s,'section-'+i])]);
   const controlled = new Map();
   const components = ['ObjectRoot','DestroyRoot','DynamicVariableSpace'].map(key=>{

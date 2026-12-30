@@ -26,10 +26,6 @@
           "mode": "source",
           "target": "$member:pe-undo-positions-source.Reference"
         },
-        "Active": {
-          "mode": "drive",
-          "target": "$member:pe-out-Active.Value"
-        },
         "Status": {
           "mode": "drive",
           "target": "$member:pe-status-label-text.Content"
@@ -53,14 +49,6 @@
         "WorkScale": {
           "mode": "drive",
           "target": "$member:pe-out-WorkScale.Value"
-        },
-        "HitPosition": {
-          "mode": "drive",
-          "target": "$member:pe-out-HitPosition.Value"
-        },
-        "HitSize": {
-          "mode": "drive",
-          "target": "$member:pe-hit-box.Size"
         },
         "FrameVisible": {
           "mode": "drive",
@@ -101,6 +89,10 @@
         "Visible": {
           "mode": "drive",
           "target": "$member:pe-out-Visible.Value"
+        },
+        "Active": {
+          "mode": "drive",
+          "target": "$member:pe-out-Active.Value"
         },
         "MenuVisible": {
           "mode": "drive",

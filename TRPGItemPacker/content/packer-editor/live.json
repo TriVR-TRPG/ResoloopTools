@@ -242,7 +242,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-logo-sprite",
-                            "Material": "$component:pe-rear",
+                            "Material": "$component:pe-logo-material",
                             "PreserveAspect": true,
                             "FlipHorizontally": true,
                             "InteractionTarget": false
@@ -2790,40 +2790,6 @@
         },
         {
           "slot": {
-            "key": "pe-hit",
-            "name": "Selection input"
-          },
-          "components": [
-            {
-              "key": "pe-hit-box",
-              "type": "[FrooxEngine]FrooxEngine.BoxCollider",
-              "fields": {
-                "Type": "Static",
-                "IgnoreRaycasts": false
-              },
-              "initialFields": {
-                "Size": [
-                  0.87,
-                  0.6,
-                  0.002
-                ]
-              }
-            },
-            {
-              "key": "pe-touch",
-              "type": "[FrooxEngine]FrooxEngine.TouchButton",
-              "fields": {
-                "AcceptPhysicalTouch": true,
-                "AcceptRemoteTouch": true,
-                "AcceptOutOfSightTouch": false,
-                "EditModeOnly": false
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
             "key": "pe-frame",
             "name": "Selection rectangle"
           },
@@ -3770,7 +3736,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-logo-sprite",
-                            "Material": "$component:pe-rear",
+                            "Material": "$component:pe-logo-material",
                             "PreserveAspect": true,
                             "FlipHorizontally": true,
                             "InteractionTarget": false
@@ -6158,7 +6124,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-logo-sprite",
-                            "Material": "$component:pe-rear",
+                            "Material": "$component:pe-logo-material",
                             "PreserveAspect": true,
                             "FlipHorizontally": true,
                             "InteractionTarget": false
@@ -6813,7 +6779,7 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pe-logo-sprite",
-                    "Material": "$component:pe-rear",
+                    "Material": "$component:pe-logo-material",
                     "PreserveAspect": true,
                     "FlipHorizontally": true,
                     "InteractionTarget": false
@@ -7535,7 +7501,7 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
                   "fields": {
                     "Source": "$member:pe-out-Active.Value",
-                    "Target": "$slot-member:pe-hit.IsActive",
+                    "Target": "$member:pe-touch.Enabled",
                     "WriteBack": false
                   }
                 }
@@ -7624,35 +7590,6 @@
                   "fields": {
                     "Source": "$member:pe-out-WorkScale.Value",
                     "Target": "$slot-member:pe-work.Scale",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-HitPosition-slot",
-                "name": "HitPosition"
-              },
-              "components": [
-                {
-                  "key": "pe-out-HitPosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<float3>",
-                  "initialFields": {
-                    "Value": [
-                      0.435,
-                      0.3,
-                      -0.01
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-copy-HitPosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<float3>",
-                  "fields": {
-                    "Source": "$member:pe-out-HitPosition.Value",
-                    "Target": "$slot-member:pe-hit.Position",
                     "WriteBack": false
                   }
                 }
@@ -7786,6 +7723,28 @@
               "key": "pe-placement-source",
               "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.GrabbableReceiverSurface>",
               "fields": {}
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-input",
+            "name": "Receiver input"
+          },
+          "components": [
+            {
+              "key": "pe-touch",
+              "type": "[FrooxEngine]FrooxEngine.TouchButton",
+              "fields": {
+                "AcceptPhysicalTouch": true,
+                "AcceptRemoteTouch": true,
+                "AcceptOutOfSightTouch": false,
+                "EditModeOnly": false
+              },
+              "initialFields": {
+                "Enabled": false
+              }
             }
           ],
           "children": []
@@ -11025,6 +10984,29 @@
                 "RenderQueue": 2990,
                 "AlphaClip": true,
                 "AlphaCutoff": 0.01
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-logo-material-slot",
+            "name": "trivrLogo material"
+          },
+          "components": [
+            {
+              "key": "pe-logo-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Sidedness": "Back",
+                "ZWrite": "Off",
+                "ZTest": "LessOrEqual",
+                "AlphaClip": true,
+                "AlphaCutoff": 0.01,
+                "OffsetFactor": -1,
+                "OffsetUnits": -16,
+                "RenderQueue": 3010
               }
             }
           ],

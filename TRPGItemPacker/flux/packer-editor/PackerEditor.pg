@@ -18,8 +18,6 @@ out EditText: string
 out WorkPosition: float3
 out WorkRotation: floatQ
 out WorkScale: float3
-out HitPosition: float3
-out HitSize: float3
 out FrameVisible: bool
 out FramePosition: float3
 out FrameScale: float3
@@ -35,8 +33,7 @@ where {
     sync End: float3;
     sync Lower: float3;
     sync Upper: float3;
-    // Keep the interaction surface and rectangle at the panel plane, regardless
-    // of the depth of any item on it. The small offsets below avoid z-fighting.
+    // Only the non-interactive frame and radial handle sit in front of the panel.
     Front = 0.0;
     sync MenuOffset: float3;
     sync UndoReady: bool;
@@ -58,20 +55,16 @@ where {
     CanEdit = AND_Bool(Editing,AND_Bool(IsLocalUser(Operator),ValidPanel));
     N = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected);
     U = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems);
-    PanelDims = DynamicVariableValueInput<float3>(VariableName="TRPGItemPacker/PanelSize");
-    W,H,D = ValueConditional<float3>(PanelDims.Value,pack(0.87,0.60,0.001),PanelDims.HasValue)->unpack;
     WorkPosition = TransformPoint(Items,Root,pack(0.0,0.0,0.0));
     WorkRotation = TransformRotation(Items,Root,LookRotation_floatQ(pack(0.0,0.0,1.0),pack(0.0,1.0,0.0)));
     WorkScale = TransformScale(Items,Root,pack(1.0,1.0,1.0));
     Active = AND_Bool(Editing,ValidPanel);
     Visible = ValidPanel;
-    HitPosition = pack(W*0.5,H*0.5,Front-0.01);
-    HitSize = pack(ValueMax<float>(0.01,W),ValueMax<float>(0.01,H),0.002);
     CountText = ConcatenateString(ToString_Int(V=SelectionCount)," 個選択");
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
     Status = if Editing then (if IsLocalUser(Operator) then
         (if Moving then "移動中：離して確定" else (if Dragging then "2点目をクリックで確定\nレーザーが外れると範囲を保持" else (if SelectionCount > 0 then "パネルをクリックで選択解除" else "1点目をクリックして範囲選択")))
-        else "他のユーザーが配置編集中") else "配置編集で範囲を選択";
+        else "他のユーザーが配置編集中\n配置編集を押すと終了") else "配置編集で範囲を選択";
     SX,SY,SZ = (Start+pack(0.0,0.0,0.0))->unpack;
     EX,EY,EZ = (End+pack(0.0,0.0,0.0))->unpack;
     MOX,MOY,MOZ = (MenuOffset+pack(0.0,0.0,0.0))->unpack;
@@ -222,7 +215,7 @@ where {
         ClearSelection;
     };
     DynamicImpulseReceiver(Tag="Packer/Edit",OnTriggered=If(Condition=Editing,
-        OnTrue=If(Condition=IsLocalUser(Operator),OnTrue=Stop),OnFalse=If(Condition=ValidPanel,OnTrue=impulse {
+        OnTrue=Stop,OnFalse=If(Condition=ValidPanel,OnTrue=impulse {
             bind _e0 = (Operator <- LocalUser()).OnWritten;
             bind _e1 = (Moving <- false).OnWritten;
             bind _e2 = (Dragging <- false).OnWritten;

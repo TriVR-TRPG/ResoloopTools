@@ -68,13 +68,14 @@ const radial=node('pe-radial','Selection radial menu',[
 const frame=node('pe-frame','Selection rectangle',[],[
  ['top',[0,0.5,0],[1,0.004]],['bottom',[0,-0.5,0],[1,0.004]],['left',[-0.5,0,0],[0.004,1]],['right',[0.5,0,0],[0.004,1]]
 ].map(([k,p,size])=>node('pe-frame-'+k,k,[comp('pe-frame-'+k+'-mesh','QuadMesh',{Size:size,DualSided:true}),comp('pe-frame-'+k+'-render','MeshRenderer',{Mesh:ref('pe-frame-'+k+'-mesh'),Materials:[ref('pe-line')]})],[],{position:p})));
-const workspace=node('pe-work','Panel coordinates',[],[toolbar,node('pe-hit','Selection input',[
- comp('pe-hit-box','BoxCollider',{Size:[0.87,0.6,0.002],Type:'Static',IgnoreRaycasts:false}),
- comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemoteTouch:true,AcceptOutOfSightTouch:false,EditModeOnly:false})
-],[],{position:[0.435,0.3,-0.01]}),frame,radial]);
-const slotOutputs={Visible:['bool','pe-work.IsActive',true],Active:['bool','pe-hit.IsActive',false],WorkPosition:['float3','pe-work.Position',[0,0,0]],WorkRotation:['floatQ','pe-work.Rotation',[0,0,0,1]],WorkScale:['float3','pe-work.Scale',[1,1,1]],HitPosition:['float3','pe-hit.Position',[0.435,0.3,-0.01]],FrameVisible:['bool','pe-frame.IsActive',false],FramePosition:['float3','pe-frame.Position',[0,0,0]],FrameScale:['float3','pe-frame.Scale',[1,1,1]]};
+// The full record binds this input to the existing receiver mesh. The
+// standalone test fixture provides its own receiver in the same position.
+const touch=comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemoteTouch:true,AcceptOutOfSightTouch:false,EditModeOnly:false});
+touch.initialFields={Enabled:false};
+const workspace=node('pe-work','Panel coordinates',[],[toolbar,frame,radial]);
+const slotOutputs={Visible:['bool','pe-work.IsActive',true],Active:['bool','pe-touch.Enabled',false],WorkPosition:['float3','pe-work.Position',[0,0,0]],WorkRotation:['floatQ','pe-work.Rotation',[0,0,0,1]],WorkScale:['float3','pe-work.Scale',[1,1,1]],FrameVisible:['bool','pe-frame.IsActive',false],FramePosition:['float3','pe-frame.Position',[0,0,0]],FrameScale:['float3','pe-frame.Scale',[1,1,1]]};
 slotOutputs.MenuVisible=['bool','pe-radial.IsActive',false];
-const drivers=Object.entries(slotOutputs).map(([k,[type,target,initial]])=>node('pe-out-'+k+'-slot',k,[{key:'pe-out-'+k,type:F+'ValueField<'+type+'>',initialFields:{Value:initial}},comp('pe-copy-'+k,'ValueCopy<'+type+'>',{Source:'$member:pe-out-'+k+'.Value',Target:'$slot-member:'+target,WriteBack:false})]));
+const drivers=Object.entries(slotOutputs).map(([k,[type,target,initial]])=>node('pe-out-'+k+'-slot',k,[{key:'pe-out-'+k,type:F+'ValueField<'+type+'>',initialFields:{Value:initial}},comp('pe-copy-'+k,'ValueCopy<'+type+'>',{Source:'$member:pe-out-'+k+'.Value',Target:(k==='Active'?'$member:':'$slot-member:')+target,WriteBack:false})]));
 // Keep the existing state-bearing components and provider identities intact.
 // Same-type value providers retain distinct Slots for stable reconnection identity.
 const selected=list('pe-selected','ref');selected.slot.name='Selection';
@@ -89,10 +90,9 @@ const placement=node('pe-placement-settings','Placement',[
  {key:'pe-placement-enabled',type:F+'ValueField<bool>',initialFields:{Value:false}},
  comp('pe-placement-source','ReferenceField<'+F+'GrabbableReceiverSurface>')
 ]);
-const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[{key:'pe-native-undo',type:F+'ValueField<bool>',initialFields:{Value:true}}],[node('pe-drivers','Driver.UI',[],drivers),placement]),assets]);
+const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[{key:'pe-native-undo',type:F+'ValueField<bool>',initialFields:{Value:true}}],[node('pe-drivers','Driver.UI',[],drivers),placement,node('pe-input','Receiver input',[touch])]),assets]);
 function preserveDriven(n){
- for(const c of n.components||[]){const property=['pe-edit-open-label-text','pe-count-label-text','pe-status-label-text','pe-placement-label-text'].includes(c.key)?'Content':c.key==='pe-hit-box'?'Size':null;if(property){c.initialFields={...(c.initialFields||{}),[property]:c.fields[property]};delete c.fields[property];}}
- if(n.slot?.key==='pe-hit')delete n.slot.position;
+ for(const c of n.components||[]){const property=['pe-edit-open-label-text','pe-count-label-text','pe-status-label-text','pe-placement-label-text'].includes(c.key)?'Content':null;if(property){c.initialFields={...(c.initialFields||{}),[property]:c.fields[property]};delete c.fields[property];}}
  for(const child of n.children||[])preserveDriven(child);
 }
 require('./ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets});
@@ -118,14 +118,22 @@ for(const n of [fixture.children[2],...fixture.children[2].children])for(const c
 fixture.children[1].children.find(n=>n.slot.key==='pe-logic').components.find(c=>c.key==='pe-native-undo').initialFields.Value=false;
 function fixtureAdapters(n){for(const c of n.components||[]){if(c.key?.endsWith('-adapter')){c.fields.Enabled=false;c.fields.Target=null;}if(c.key==='pe-ui-visible-copy')c.fields.Source='$member:pe-out-Visible.Value';}for(const child of n.children||[])fixtureAdapters(child);}
 fixtureAdapters(fixture.children[1]);
-fixture.children[0].children[1].children.push(node('pe-test-surface','Surface',[],[node('pe-test-quad','Quad',[comp('pe-test-receiver','GrabbableReceiverSurface',{ParentPlaced:true,OverrideParent:'$slot:pe-test-items'})])]));
+const fixtureSystem=fixture.children[1].children.find(n=>n.slot.key==='pe-logic');
+fixtureSystem.children=fixtureSystem.children.filter(n=>n.slot.key!=='pe-input');
+fixture.children[0].children[1].children.push(node('pe-test-surface','Surface',[],[
+ node('pe-test-quad','Quad',[
+  comp('pe-test-receiver','GrabbableReceiverSurface',{ParentPlaced:true,OverrideParent:'$slot:pe-test-items'}),
+  comp('pe-test-mesh','QuadMesh',{Size:[0.87,0.60]}),
+  comp('pe-test-collider','MeshCollider',{Mesh:ref('pe-test-mesh')}),touch
+ ],[],{position:[0.435,0.30,0]})
+]));
 fixture.children[2].children.push(node('pe-test-resize-probe','Panel resize probe',[
  {key:'pe-test-resize-count',type:F+'ValueField<int>',initialFields:{Value:0}},
  {key:'pe-test-resize-size',type:F+'ValueField<float3>',initialFields:{Value:[0.87,1,0.0001]}}
 ]));
 fs.writeFileSync(path.join(__dirname,'fixture.json'),JSON.stringify(fixture,null,2));
 const src=target=>({mode:'source',target});const drive=target=>({mode:'drive',target});
-const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),Active:drive('$slot-member:pe-hit.IsActive'),Status:drive('$member:pe-status-label-text.Content'),CountText:drive('$member:pe-count-label-text.Content'),EditText:drive('$member:pe-edit-open-label-text.Content'),WorkPosition:drive('$slot-member:pe-work.Position'),WorkRotation:drive('$slot-member:pe-work.Rotation'),WorkScale:drive('$slot-member:pe-work.Scale'),HitPosition:drive('$slot-member:pe-hit.Position'),HitSize:drive('$member:pe-hit-box.Size'),FrameVisible:drive('$slot-member:pe-frame.IsActive'),FramePosition:drive('$slot-member:pe-frame.Position'),FrameScale:drive('$slot-member:pe-frame.Scale')};
+const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),Status:drive('$member:pe-status-label-text.Content'),CountText:drive('$member:pe-count-label-text.Content'),EditText:drive('$member:pe-edit-open-label-text.Content'),WorkPosition:drive('$slot-member:pe-work.Position'),WorkRotation:drive('$slot-member:pe-work.Rotation'),WorkScale:drive('$slot-member:pe-work.Scale'),FrameVisible:drive('$slot-member:pe-frame.IsActive'),FramePosition:drive('$slot-member:pe-frame.Position'),FrameScale:drive('$slot-member:pe-frame.Scale')};
 Object.assign(bindings,{MenuRoot:src('$slot:pe-radial'),RecordNativeUndo:src('$member:pe-native-undo.Value'),HandleEnabled:drive('$member:pe-slider.Enabled'),SliderOrigin:drive('$member:pe-slider.Origin')});
 Object.assign(bindings,{SelectedMinOffsets:src('$member:pe-selected-min-offsets-source.Reference'),SelectedMaxOffsets:src('$member:pe-selected-max-offsets-source.Reference')});
 for(const k of Object.keys(slotOutputs))bindings[k]=drive('$member:pe-out-'+k+'.Value');

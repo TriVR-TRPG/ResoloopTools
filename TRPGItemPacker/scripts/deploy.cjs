@@ -59,6 +59,12 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   const astra = find(root,'Astra');
   const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
+  assert(!root.children.some(s=>s.name.value==='TRPGItemPacker by hamadori V0.1 - Child'));
+  const panel = await section(find(root,'Panel'),3);
+  const quad = find(find(find(panel,'OpenPanel'),'Surface'),'Quad');
+  const touch = part(quad,'TouchButton');
+  part(quad,'MeshCollider');
+  part(quad,'GrabbableReceiverSurface');
   const assets = await section(find(astra,'Assets'),2);
   for (const {group,name,file} of plan.images) {
     const icon = find(find(assets,group),name);
@@ -68,6 +74,10 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(astra,'System'),2);
+  const active = find(find(system,'Driver.UI'),'Active');
+  assert.equal(part(active,'ValueCopy<bool>').members.Target.targetId,touch.members.Enabled.id);
+  const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);
+  assert.equal(pointer.filter(c=>c.members.Reference?.targetId===touch.id).length,2);
   let ports = 0;
   for (const m of manifest.modules) {
     const mod = find(system,m.module);

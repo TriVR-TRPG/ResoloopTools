@@ -10,6 +10,10 @@ function checkbox(comp,key,TargetState) {
 }
 
 function configure({astra,assets,node,comp,ref,logo}) {
+  assets.children.push(node('pe-logo-material-slot','trivrLogo material',[
+    comp('pe-logo-material','UI_UnlitMaterial',{Sidedness:'Back',ZWrite:'Off',ZTest:'LessOrEqual',
+      AlphaClip:true,AlphaCutoff:0.01,OffsetFactor:-1,OffsetUnits:-16,RenderQueue:3010})
+  ]));
   assets.children.push(node('pe-logo','trivrLogo',[
     comp('pe-logo-texture','StaticTexture2D',{URL:logo.url}),
     comp('pe-logo-sprite','SpriteProvider',{Texture:ref('pe-logo-texture')})
@@ -34,7 +38,7 @@ function configure({astra,assets,node,comp,ref,logo}) {
       const key=n.slot.key+'-logo';
       n.children.push(node(key,'trivrLogo',[
         comp(key+'-rect','UIX.RectTransform',logo.rect),
-        comp(key+'-image','UIX.Image',{Sprite:ref('pe-logo-sprite'),Material:ref('pe-rear'),...logo.image})
+        comp(key+'-image','UIX.Image',{Sprite:ref('pe-logo-sprite'),Material:ref('pe-logo-material'),...logo.image})
       ]));
     }
     for (const child of n.children||[]) visit(child);
