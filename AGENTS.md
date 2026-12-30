@@ -28,7 +28,8 @@
 - 新規生成する `Slot.Tag` は用途がなければ `null` にする。[FlexTableの列とセルの照合](FlexTable/flux/spreadsheet/Table.pg)など、検索や外部連携に必要なタグは維持する。コンポーネントのイベント用 `Tag` や利用者が追加したSlotのタグは一括で消さない。
 - Canvas内外を問わず、空間配置に使わない生成Slotはローカル位置をゼロ、回転を単位回転、スケールを等倍にする。矩形の配置はUIXのLayoutやRectTransformで行う。本体の配置、Canvasの倍率、音源の位置、ProtoFluxノードの配置など意味のある変換は維持する。
 - 動的変数を生成するときは、`DynamicVariableSpace` を持つSlotの直下に `DV` を1つ作り、その下に変数ごとのSlotを作る。変数を定義する `DynamicValueVariable`、`DynamicField` などは対応する `DV/<変数名>` に置く。
-- 可変の識別子を含む変数名は `Width.A` のように `.` でつなぐ。Space名との区切りには `/` を使い、変数のパスは `FlexTable/Width.A`、配置先は `DV/Width.A` とする。
+- 生成する `DynamicVariableSpace` は `OnlyDirectBinding = true` とし、変数の定義、Driverの参照、ProtoFluxの読み書きには必ず `スペース名/変数名` を指定する。外部の変数には参照先のスペース名を使う。
+- 可変の識別子を含む変数名は `Width.A` のように `.` でつなぐ。変数のパスは `FlexTable/Width.A`、配置先は `DV/Width.A` とする。
 - アイテム全体で共有できる動的変数はルートの `DynamicVariableSpace` にまとめる。複製ごとに同名の変数を独立させる場合など、参照範囲を分ける必要があるときだけ別のSpaceを作る。
 - ProtoFluxで動的変数を参照するときは `DynamicVariableValueInput` / `DynamicVariableObjectInput`、変更するときは `WriteDynamicValueVariable` / `WriteDynamicObjectVariable` を使う。参照元のSlotを実行時に指定する必要がある場合だけ `ReadDynamicValueVariable` / `ReadDynamicObjectVariable` を使う。変数の `Value` をFluxの入出力に直接接続しない。
 

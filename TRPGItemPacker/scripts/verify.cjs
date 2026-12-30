@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const {prepare,variable} = require('./prepare.cjs');
-const {layout,verifyCheckboxBindings} = require('./world.cjs');
+const {layout,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
 const plan = require('../build/plan.json');
 const tree = require('../build/tree.json');
 const manifest = require('../flux/packer-editor/live.json');
@@ -33,11 +33,12 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName), astra=child(item,'Astra');
+verifyDynamicBindings(item,tree.Types);
 const component=(slot,type)=>slot.Components.Data.find(c=>tree.Types[c.Type].endsWith('.'+type)).Data;
 const dv=child(item,'DV');
 for(const [key,value] of Object.entries({ToolName:'TRPGItemPacker',Version:plan.version})){
   const field=component(child(dv,key),'DynamicValueVariable<string>');
-  assert.equal(field.VariableName.Data,key);
+  assert.equal(field.VariableName.Data,'TRPGItemPacker/'+key);
   assert.equal(field.Value.Data,value);
 }
 for(const mode of ['OpenPanel','ClosePanel']){
@@ -205,7 +206,7 @@ const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND
 const menuChoice=uiNodes.get(editMenu.B.Data);
 assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,0,'Default submenu must expose shared editing');
 const state=child(child(item,'DV'),'State');
-const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data==='canViewOnlyGM').Data.Value.ID;
+const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/canViewOnlyGM').Data.Value.ID;
 const gate=child(child(state,'canView'),'OnlyPLn').Components.Data.find(c=>tree.Types[c.Type].endsWith('ValueCopy<bool>'));
 assert.equal(gate.Data.Source.Data,gm,'Visibility must follow the GM restriction flag');
 const inputs=new Set();
@@ -229,6 +230,7 @@ console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.si
 // The package record is only the input to the ResoLoop build. Check the
 // actual graph again after replacing the native controls and variable nodes.
 prepare(tree,require('../content/packer-editor/live.json'));
+verifyDynamicBindings(item,tree.Types);
 const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');
 assert.deepEqual(format.Sources.Data.map(v=>v.Data),
   ['ToolName','Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
@@ -251,11 +253,15 @@ for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref)
 const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
 const backgrounds=new Set(),visuals=new Set(),values=new Set(),fluxTargets=new Set();
 let buttons=0,checks=0,logos=0,definitions=0;
-function inspect(s,space) {
+function inspect(s,space,spaceName) {
   assert.equal(s.Tag.Data,null,'Unexpected slot tag: '+s.Name.Data);
   const parts=s.Components.Data;
   const get=name=>parts.find(c=>type(c)===name)?.Data;
-  if (get('DynamicVariableSpace')) space=child(s,'DV');
+  const binding=get('DynamicVariableSpace');
+  if (binding) {
+    space=child(s,'DV');
+    spaceName=binding.SpaceName.Data;
+  }
   if (get('ObjectRoot')) assert.deepEqual(s.Scale.Data,[1,1,1]);
   if (get('Grabbable')) assert.equal(get('Grabbable').Scalable.Data,true);
   if (get('UIX.Image')) backgrounds.add(get('UIX.Image').Tint.ID);
@@ -269,7 +275,10 @@ function inspect(s,space) {
     }
     assert.notEqual(name,'ButtonToggle');
     if (variable.test(name)) {
-      const key=c.Data.VariableName.Data.split('/').at(-1);
+      const [prefix,key]=c.Data.VariableName.Data.split('/');
+      // The playerConfig integration keeps its existing Handout keys.
+      const handout=space===dv && /^Show\.PL\.[1-8]$/.test(key);
+      assert.equal(prefix,handout?'Handout':spaceName,'DV space for '+key);
       assert.equal(child(space,key).ID,s.ID,key);
       if (c.Data.Value) values.add(c.Data.Value.ID);
       definitions++;
@@ -288,7 +297,7 @@ function inspect(s,space) {
     for (const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(brand,'UIX.RectTransform')[k].Data,v);
     logos++;
   }
-  for (const n of s.Children) inspect(n,space);
+  for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);

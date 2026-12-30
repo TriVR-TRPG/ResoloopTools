@@ -189,11 +189,44 @@ public sealed class PackerRecord {
         ((L)ui["Children"]).Children.Remove(old);
     }
     public void Save(string path) {
+        BindDynamicVariables();
         // The original record and the SDK both add editor metadata to Slot.Tag.
         // Keep component fields such as DynamicImpulseReceiver.Tag intact.
         ClearSlotTags(Field(tree,"Object"));
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
         Load(path);
+    }
+    void BindDynamicVariables() {
+        // The base record's unqualified names belong to the packer, even in
+        // nested Redprint and SDK graphs. Preserve named spaces such as World.
+        var space=Text(Field(Component(item,".DynamicVariableSpace"),"SpaceName")["Data"]);
+        void Qualify(D field) {
+            var name=Text(field["Data"]);
+            if(!name.Contains('/')) Set(field,"Data",space+"/"+name);
+        }
+        IEnumerable<D> Parts(D slot) => Components(slot).Concat(Slots(slot).SelectMany(Parts));
+        var parts=Parts(item).ToDictionary(c=>Text(Field(c,"Data")["ID"]));
+        foreach(var c in parts.Values) {
+            var type=TypeOf(c,types);
+            var data=Field(c,"Data");
+            if(type.EndsWith(".DynamicVariableSpace")) {
+                Set(Field(data,"OnlyDirectBinding"),"Data",true);
+            } else if(type.StartsWith("[FrooxEngine]FrooxEngine.Dynamic") &&
+                      data.TryGetDictionary("VariableName") is D name) {
+                Qualify(name);
+            } else if(type.StartsWith("[ProtoFluxBindings]") &&
+                      (type.Contains(".Variables.DynamicVariable") || type.Contains(".Variables.ReadDynamic") ||
+                       type.Contains(".Variables.WriteDynamic"))) {
+                // Inputs reference a GlobalValue. Reads and writes use a Path
+                // input. Only the connected string is a DV name.
+                var input=data.TryGetDictionary("VariableName") ?? Field(data,"Path");
+                var source=parts[Text(input["Data"])];
+                var sourceType=TypeOf(source,types);
+                if(!sourceType.EndsWith(".GlobalValue<string>") && !sourceType.EndsWith(".ValueObjectInput<string>"))
+                    throw new InvalidDataException("Expected a constant DV path for "+type);
+                Qualify(Field(Field(source,"Data"),"Value"));
+            }
+        }
     }
     static void ClearSlotTags(D slot) {
         Set(Field(slot,"Tag"),"Data",null);

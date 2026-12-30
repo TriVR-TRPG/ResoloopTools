@@ -79,7 +79,7 @@ function prepare(tree,definition) {
   // These three native readers have constant paths. The SDK graphs use the
   // same input nodes. Their Value output (not the node ID) feeds consumers.
   function input(c,kind,name) {
-    const global=add(owner.get(c),'ProtoFlux.GlobalValue<string>',{Value:'TRPGItemPacker/'+name});
+    const global=add(owner.get(c),'ProtoFlux.GlobalValue<string>',{Value:name});
     const d=c.Data;
     c.Type=index(PF+'DynamicVariable'+kind);
     owner.get(c).Name.Data='DynamicVariable'+kind.split('<')[0]+'\u00601';
@@ -96,16 +96,16 @@ function prepare(tree,definition) {
     const name=path.Data.Value.Data;
     // The proxy and its cleanup target are created at runtime.
     if (name==='PackerFollow/Owner' || name==='PackerFollow/Cleanup') continue;
-    assert(['NameFullText','PanelColor.Main'].includes(name),name);
-    input(c,name==='NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
+    assert(['TRPGItemPacker/NameFullText','TRPGItemPacker/PanelColor.Main'].includes(name),name);
+    input(c,name==='TRPGItemPacker/NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
     drop(owner.get(path));
     drop(owner.get(source));
   }
-  const main=components.find(c=>c.Data.VariableName?.Data==='PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
+  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
   references(main.Data.Value.ID,(v,c)=>{
     if (type(c)!=='ProtoFlux.GlobalReference<IValue<colorX>>') return;
     const source=owner.get(c).Components.Data.find(n=>n.Data.Source?.Data===c.Data.ID);
-    const output=input(source,'ValueInput<colorX>','PanelColor.Main');
+    const output=input(source,'ValueInput<colorX>',main.Data.VariableName.Data);
     references(source.Data.ID,ref=>ref.Data=output);
     remove(c);
   });

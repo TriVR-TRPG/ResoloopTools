@@ -107,7 +107,7 @@
       "key": "DynamicVariableSpace",
       "fields": {
         "SpaceName": "TRPGItemPacker",
-        "OnlyDirectBinding": false
+        "OnlyDirectBinding": true
       }
     }
   ],

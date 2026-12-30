@@ -232,6 +232,38 @@ function* worldSlots(s) {
   yield s;
   for (const child of s.children || []) yield* worldSlots(child);
 }
+// DV names are inline on native components and connected strings on Flux nodes.
+// Resolve these references after record conversion and again on the new item.
+function verifyDynamicBindings(root,types) {
+  const parts=types?[...descendants(root)].flatMap(s=>s.Components.Data):[...worldSlots(root)].flatMap(s=>s.components||[]);
+  const members=c=>types?c.Data:c.members;
+  const value=f=>types?f.Data:f.value;
+  const byId=new Map(parts.map(c=>[types?c.Data.ID:c.id,c]));
+  const declared=new Set(),used=new Set();
+  for (const c of parts) {
+    const type=types?types[c.Type]:c.componentType;
+    const data=members(c);
+    if (type===F+'DynamicVariableSpace') {
+      assert.equal(value(data.OnlyDirectBinding),true,'OnlyDirectBinding on '+value(data.SpaceName));
+      continue;
+    }
+    let name;
+    if (type.startsWith(F+'Dynamic') && data.VariableName) {
+      name=value(data.VariableName);
+      if (!type.includes('Driver<')) declared.add(name);
+    } else if (type.startsWith('[ProtoFluxBindings]') && /\.Variables\.(?:DynamicVariable|ReadDynamic|WriteDynamic)/.test(type)) {
+      const input=data.VariableName??data.Path;
+      const source=byId.get(types?input.Data:input.targetId);
+      assert(source,'Missing DV name input on '+type);
+      name=value(members(source).Value);
+    } else continue;
+    assert.match(name,/^[^/]+\/[^/]+$/,'Expected Space/Name on '+type+': '+name);
+    used.add(name);
+  }
+  for (const name of used) {
+    assert(name.startsWith('World/') || declared.has(name),'Unknown DV path '+name);
+  }
+}
 function verifyCanvases(root) {
   let count = 0;
   for (const slot of worldSlots(root)) {
@@ -337,4 +369,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings};
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings,verifyDynamicBindings};

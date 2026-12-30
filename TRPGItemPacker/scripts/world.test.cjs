@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {field,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings} = require('./world.cjs');
+const {field,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
 const {prepare} = require('./prepare.cjs');
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
@@ -40,6 +40,34 @@ test('each canvas has just one root rect and one bound collider',()=>{
   assert.throws(()=>verifyCanvases({components:[...components,component('extra','BoxCollider')]}),/BoxCollider/);
 });
 
+test('direct binding requires qualified DV names on drivers and connected Flux strings',()=>{
+  const native='[FrooxEngine]FrooxEngine.';
+  const flux='[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.';
+  const direct={value:true},name={value:'TRPGItemPacker/isPanelOpen'};
+  const input={value:name.value},path={value:name.value},driver={value:name.value};
+  const root={components:[
+    {componentType:native+'DynamicVariableSpace',members:{OnlyDirectBinding:direct,SpaceName:{value:'TRPGItemPacker'}}},
+    {componentType:native+'DynamicValueVariable<bool>',members:{VariableName:name}},
+    {componentType:native+'DynamicValueVariableDriver<bool>',members:{VariableName:driver}},
+    {componentType:native+'DynamicValueVariableDriver<bool>',members:{VariableName:{value:'World/TRPG.IsGM'}}},
+    {componentType:flux+'DynamicVariableValueInput<bool>',members:{VariableName:{targetId:'input'}}},
+    {componentType:flux+'WriteDynamicValueVariable<bool>',members:{Path:{targetId:'path'}}},
+    {id:'input',componentType:native+'ProtoFlux.GlobalValue<string>',members:{Value:input}},
+    {id:'path',componentType:'ValueObjectInput<string>',members:{Value:path}}
+  ]};
+  verifyDynamicBindings(root);
+  for (const field of [name,driver,input,path]) {
+    field.value='isPanelOpen';
+    assert.throws(()=>verifyDynamicBindings(root),/Space\/Name/);
+    field.value='TRPGItemPacker/isPanelOpen';
+  }
+  path.value='Other/isPanelOpen';
+  assert.throws(()=>verifyDynamicBindings(root),/Unknown DV path/);
+  path.value=name.value;
+  direct.value=false;
+  assert.throws(()=>verifyDynamicBindings(root),/OnlyDirectBinding/);
+});
+
 test('Snap conversion rewrites the receiver condition inside its SyncObject list',()=>{
   const Types=[];
   const part=(type,Data)=>({Type:Types.push('[FrooxEngine]FrooxEngine.'+type)-1,Data});
@@ -61,8 +89,8 @@ test('Snap conversion rewrites the receiver condition inside its SyncObject list
   const snap=slot('snap',[],[part('ValueField<bool>',{Value:{ID:'sidebar'}}),part('ValueCopy<bool>',copy)]);
   const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
     slot('Astra',[slot('System',[slot('UI settings',[snap])])])],[
-    part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'}}),
-    part('DynamicValueVariable<colorX>',{VariableName:{Data:'PanelColor.Main'},Value:{ID:'main'}})
+    part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'},OnlyDirectBinding:{Data:true}}),
+    part('DynamicValueVariable<colorX>',{VariableName:{Data:'TRPGItemPacker/PanelColor.Main'},Value:{ID:'main'}})
   ]);
   prepare({Types,Object:{Children:[item]}},{});
   assert.notEqual(check.TargetState.Data,'internal');

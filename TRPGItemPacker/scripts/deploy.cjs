@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -43,7 +43,11 @@ async function check(link,id,urls,checkpoint,operations) {
     if (key!=='packer') assert(root.children.some(s=>s.id===slot.id),'Section changed: '+key);
   }
   assert.equal(root.parent.targetId,parent);
+  const space=part(root,'DynamicVariableSpace').members;
+  assert.equal(space.SpaceName.value,'TRPGItemPacker');
+  assert.equal(space.OnlyDirectBinding.value,true);
   if (operations) {
+    verifyDynamicBindings(root);
     assert.equal(root.name.value,plan.itemName);
     for (const slot of worldSlots(root)) assert.equal(slot.tag.value,null,'Unexpected slot tag: '+slot.name.value);
     const canvases = verifyCanvases(root);
@@ -56,7 +60,9 @@ async function check(link,id,urls,checkpoint,operations) {
   assert(part(root,'Grabbable').members.Scalable.value);
   const dv = find(root,'DV');
   for (const [name,value] of [['Version',plan.version],['ToolName','TRPGItemPacker']]) {
-    assert.equal(part(find(dv,name),'DynamicValueVariable<string>').members.Value.value,value);
+    const variable=part(find(dv,name),'DynamicValueVariable<string>').members;
+    assert.equal(variable.VariableName.value,'TRPGItemPacker/'+name);
+    assert.equal(variable.Value.value,value);
   }
   const astra = find(root,'Astra');
   const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
