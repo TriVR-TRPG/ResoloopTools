@@ -26,14 +26,6 @@
           "mode": "source",
           "target": "$member:pe-undo-positions-source.Reference"
         },
-        "Status": {
-          "mode": "drive",
-          "target": "$member:pe-status-label-text.Content"
-        },
-        "CountText": {
-          "mode": "drive",
-          "target": "$member:pe-count-label-text.Content"
-        },
         "EditText": {
           "mode": "drive",
           "target": "$member:pe-edit-open-label-text.Content"
@@ -285,10 +277,6 @@
       "source": "PackerUIStyle.pg",
       "module": "PackerUIStyle",
       "bindings": {
-        "Root": {
-          "mode": "source",
-          "target": "$slot:pe-root"
-        },
         "DarkInk": {
           "mode": "source",
           "target": "$member:pe-style-dark-ink.Value"
@@ -320,78 +308,6 @@
         "PublicAll": {
           "mode": "drive",
           "target": "$member:pe-style-public-all.Value"
-        },
-        "PublicGM": {
-          "mode": "drive",
-          "target": "$member:pe-style-public-gm.Value"
-        },
-        "PublicPL": {
-          "mode": "drive",
-          "target": "$member:pe-style-public-pl.Value"
-        },
-        "PL1": {
-          "mode": "source",
-          "target": "$member:pe-pl1-state.Value"
-        },
-        "PL2": {
-          "mode": "source",
-          "target": "$member:pe-pl2-state.Value"
-        },
-        "PL3": {
-          "mode": "source",
-          "target": "$member:pe-pl3-state.Value"
-        },
-        "PL4": {
-          "mode": "source",
-          "target": "$member:pe-pl4-state.Value"
-        },
-        "PL5": {
-          "mode": "source",
-          "target": "$member:pe-pl5-state.Value"
-        },
-        "PL6": {
-          "mode": "source",
-          "target": "$member:pe-pl6-state.Value"
-        },
-        "PL7": {
-          "mode": "source",
-          "target": "$member:pe-pl7-state.Value"
-        },
-        "PL8": {
-          "mode": "source",
-          "target": "$member:pe-pl8-state.Value"
-        },
-        "DisplayPL1": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl1.Value"
-        },
-        "DisplayPL2": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl2.Value"
-        },
-        "DisplayPL3": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl3.Value"
-        },
-        "DisplayPL4": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl4.Value"
-        },
-        "DisplayPL5": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl5.Value"
-        },
-        "DisplayPL6": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl6.Value"
-        },
-        "DisplayPL7": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl7.Value"
-        },
-        "DisplayPL8": {
-          "mode": "drive",
-          "target": "$member:pe-display-pl8.Value"
         },
         "PublicSize": {
           "mode": "drive",

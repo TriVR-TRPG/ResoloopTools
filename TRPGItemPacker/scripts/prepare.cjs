@@ -190,8 +190,7 @@ function prepare(tree,definition) {
           if (type(c)==='ValueMultiDriver<colorX>') v.Data=visual.TrueValue.ID;
         });
       }
-      // Remove the old state writer. The ink/label still follows the
-      // composite audience display, without overwriting the stored PL bit.
+      // Only the checkbox writes the face state. Ink and label follow the stored bit.
       for (const c of components) {
         if (type(c)==='ValueMultiDriver<bool>') {
           const list=c.Data.Drives;

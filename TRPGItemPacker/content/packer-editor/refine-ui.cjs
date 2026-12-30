@@ -1,18 +1,17 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
-module.exports=function({astra,toolbar,node,comp,text,button,ref,F,assets,iconAssets}){
+module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}){
  const names=['pipette','camera-off','hand','reset','footsteps','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
  for(const id of names)iconAssets['pe-ui-icon-'+id]=require('./target.cjs').mask('ui-'+id);
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
  assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:'$asset:pe-ui-icon-'+id}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
  const system=astra.children.find(n=>n.slot.key==='pe-logic');
  const visuals=node('pe-ui-visuals','Driver.Sidebar',[],[]);system.children.push(visuals);
- const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1],on=[0.15,0.15,0.15,1];
+ const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1];
  const offTargets=[],onTargets=[];
  const rect=(x,y,w,h)=>({AnchorMin:[0,0],AnchorMax:[0,0],OffsetMin:[x,y],OffsetMax:[x+w,y+h]});
  const key=n=>n.slot?.key??n.$with?.key;
  const get=(p,k)=>p.children.find(n=>key(n)===k);
  const setRect=(n,x,y,w,h)=>{if(n.$with)n.$with.rect=rect(x,y,w,h);else n.components.find(c=>c.type===F+'UIX.RectTransform').fields=rect(x,y,w,h);return n;};
- const label=(k,s,x,y,w,h,size=22)=>{const n=text(k,s,size);setRect(n,x,y,w,h);return n;};
  const addButton=(id,s,tag,x,y,w,h)=>button([id,s,tag,x,y,w,h]);
  const spriteFields={Sprite:ref('pe-ui-icon-round-fill-sprite'),PreserveAspect:false,NineSliceSizing:'FixedSize'};
  const bodyTargets=[],lineTargets=[];
@@ -49,10 +48,9 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F,assets,iconAs
   if(!source){offTargets.push('$member:uix-button--'+k+'-button.BaseColor');delete face.fields.Tint;}
   n.children.unshift(node(k+'-border','Border',[comp(k+'-border-rect','UIX.RectTransform'),comp(k+'-border-image','UIX.Image',{Sprite:ref('pe-ui-icon-round-border-sprite'),NineSliceSizing:'FixedSize',PreserveAspect:false,Material:null,InteractionTarget:false,Tint:[0.05,0.05,0.05,0.26]})]));
  }
- const all=get(toolbar,'pe-all'),clear=get(toolbar,'pe-clear'),count=get(toolbar,'pe-count-label'),status=get(toolbar,'pe-status-label');
- for(const n of [all,clear,count,status])n.slot={...n.slot,position:[0,0,0],rotation:[0,0,0,1],scale:[1,1,1]};
- toolbar.children=toolbar.children.filter(n=>![all,clear,count,status].includes(n));
- toolbar.components[0].fields.Size=[320,856];toolbar.slot.position=[-0.125,0.3052,-0.03];
+ const all=get(toolbar,'pe-all'),clear=get(toolbar,'pe-clear');
+ for(const n of [all,clear])n.slot={...n.slot,position:[0,0,0],rotation:[0,0,0,1],scale:[1,1,1]};
+ toolbar.children=toolbar.children.filter(n=>![all,clear].includes(n));
  const placements={
   'pe-appearance-heading':[18,821,284,24],'pe-color':[16,694,140,112],'pe-camera':[164,694,140,112],
   'pe-visibility-heading':[18,649,284,24],'pe-public':[16,568,288,70],'pe-panel-heading':[18,522,284,24],'pe-grab':[16,395,140,112],'pe-reset-scale':[164,395,140,112],
@@ -67,8 +65,9 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F,assets,iconAs
  const editor=node('pe-edit-panel','配置編集',[comp('pe-edit-canvas','UIX.Canvas',{Size:[320,88]})],[
   setRect(all,16,16,140,56),setRect(clear,164,16,140,56)
  ],{position:[-0.35,0.06535,-0.03],scale:[0.00065,0.00065,0.00065]});
- // Preserve count/status outputs as diagnostics outside any visible Canvas.
- astra.children.find(n=>key(n)==='pe-state').children.push(node('pe-editor-diagnostics','Editor diagnostics',[],[count,status]));
+ const shield=icon('pe-public-fixed-glyph','shield',12,12,24,24);
+ get(publicPanel,'pe-public-fixed').children.push(shield);
+ bodyTargets.push('$member:pe-public-fixed-glyph-image.Tint');
  surface(editor,'pe-edit-backdrop');
  // Existing controls keep their creation order after reparenting. Draw the backdrop first.
  editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));astra.children[0].children.push(editor);
@@ -91,10 +90,9 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F,assets,iconAs
   [all,'all',{iconId:'check-all',labelSize:20}],[clear,'clear',{iconId:'close',labelSize:20}],
   [get(publicPanel,'pe-public-close'),'public-close',{}],
   [get(publicPanel,'pe-public-all'),'public-all',{iconId:'globe',source:'$member:pe-style-public-all.Value'}],
-  [get(publicPanel,'pe-public-gm'),'public-gm',{iconId:'shield',source:'$member:pe-style-public-gm.Value'}],
-  [get(publicPanel,'pe-public-pl'),'public-pl',{iconId:'shield',source:'$member:pe-style-public-pl.Value'}]
+  [get(publicPanel,'pe-public-gm'),'public-gm',{iconId:'shield',source:'$member:pe-gm-state.Value'}]
  ];
- for(let i=1;i<=8;i++)controls.push([get(publicPanel,'pe-pl'+i),'pl'+i,{source:'$member:pe-display-pl'+i+'.Value',labelSize:21}]);
+ for(let i=1;i<=8;i++)controls.push([get(publicPanel,'pe-pl'+i),'pl'+i,{source:'$member:pe-pl'+i+'-state.Value',labelSize:21}]);
  for(const [n,id,config]of controls){styleButton(n,id,config);if(!config.iconId){const t=n.children.find(c=>key(c)===key(n)+'-label');if(t){setRect(t,6,4,n.$with.rect.OffsetMax[0]-n.$with.rect.OffsetMin[0]-12,n.$with.rect.OffsetMax[1]-n.$with.rect.OffsetMin[1]-8);t.components[1].fields.HorizontalAlign='Center';}}}
  // Short links meet the source button and the centered submenu across the gap.
  for(const [id,y,source] of [['color',750,'pe-color-visible'],['public',603,'pe-public-visible'],['edit',59,'pe-edit-visible']]){
@@ -133,10 +131,10 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F,assets,iconAs
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
  visuals.children.push(node('pe-style-dark','Dark text',[comp('pe-style-dark-ink','ValueField<colorX>',{Value:dark})]));
  visuals.children.push(node('pe-style-light','Light text',[comp('pe-style-light-ink','ValueField<colorX>',{Value:light})]));
- for(const id of ['follow','public-all','public-gm','public-pl'])visuals.children.push(node('pe-style-'+id+'-slot',id,[{key:'pe-style-'+id,type:F+'ValueField<bool>',initialFields:{Value:false}}]));
- // Derived audience display preserves the stored PL subset when everyone is public.
+ for(const id of ['follow','public-all'])visuals.children.push(node('pe-style-'+id+'-slot',id,[{key:'pe-style-'+id,type:F+'ValueField<bool>',initialFields:{Value:false}}]));
+ // Only restricted mode shows the stored PC selection.
  const audienceTargets=[];for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
- for(const id of ['pe-public-help','uix-button--pe-public-pl',...Array.from({length:8},(_,i)=>'uix-button--pe-pl'+(i+1))])audienceTargets.push('$slot-member:'+id+'.IsActive');
+ for(const id of ['pe-public-help','pe-public-fixed',...Array.from({length:8},(_,i)=>'uix-button--pe-pl'+(i+1))])audienceTargets.push('$slot-member:'+id+'.IsActive');
  // Mode controls stay fixed at the top; audience controls appear only when restricted.
  for(const n of publicPanel.children){if(key(n)==='pe-public-backdrop')continue;const r=n.$with?.rect??n.components?.find(c=>c.type===F+'UIX.RectTransform')?.fields;if(!r)continue;r.AnchorMin=[0,1];r.AnchorMax=[0,1];r.OffsetMin[1]-=640;r.OffsetMax[1]-=640;}
  delete publicPanel.components.find(c=>c.key==='pe-public-canvas').fields.Size;
@@ -146,16 +144,14 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F,assets,iconAs
   comp('pe-public-editable','ValueMultiDriver<bool>',{Drives:audienceTargets}),
   comp('pe-public-editable-source','ValueCopy<bool>',{Source:'$member:pe-gm-state.Value',Target:'$member:pe-public-editable.Value',WriteBack:false}),
   comp('pe-color-button-theme','ValueCopy<colorX>',{Source:'$member:pe-theme-off-color.Value',WriteBack:false})
- ],Array.from({length:8},(_,i)=>node('pe-display-pl'+(i+1)+'-slot','PL '+(i+1),[{key:'pe-display-pl'+(i+1),type:F+'ValueField<bool>',initialFields:{Value:false}}]))));
+ ]));
  // Drive owns these colors; apply must not rewrite them when the user changes theme.
- function stripBody(n){for(const c of n.components||[]){if(bodyTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;if(lineTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;}for(const child of n.children||[])stripBody(child);}
+ function stripBody(n){for(const c of n.components||[]){if(bodyTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;if(lineTargets.includes('$member:'+c.key+'.Tint')||bodyTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;}for(const child of n.children||[])stripBody(child);}
  for(const panel of [toolbar,publicPanel,editor])stripBody(panel);
 };
 module.exports.bindings=function(manifest,src,drive){
  manifest.modules.find(m=>m.name==='ui').bindings.EditVisible=drive('$member:pe-edit-visible.Value');
- const bindings={Root:src('$slot:pe-root'),DarkInk:src('$member:pe-style-dark-ink.Value'),LightInk:src('$member:pe-style-light-ink.Value'),GM:src('$member:pe-gm-state.Value'),OffFace:drive('$member:pe-theme-off-color.Value'),OnFace:drive('$member:pe-theme-on-color.Value'),BodyInk:drive('$member:pe-style-body-ink.Value'),LineInk:drive('$member:pe-style-line-ink.Value'),PublicAll:drive('$member:pe-style-public-all.Value'),PublicGM:drive('$member:pe-style-public-gm.Value'),PublicPL:drive('$member:pe-style-public-pl.Value')};
- for(let i=1;i<=8;i++)bindings['PL'+i]=src('$member:pe-pl'+i+'-state.Value');
- for(let i=1;i<=8;i++)bindings['DisplayPL'+i]=drive('$member:pe-display-pl'+i+'.Value');
+ const bindings={DarkInk:src('$member:pe-style-dark-ink.Value'),LightInk:src('$member:pe-style-light-ink.Value'),GM:src('$member:pe-gm-state.Value'),OffFace:drive('$member:pe-theme-off-color.Value'),OnFace:drive('$member:pe-theme-on-color.Value'),BodyInk:drive('$member:pe-style-body-ink.Value'),LineInk:drive('$member:pe-style-line-ink.Value'),PublicAll:drive('$member:pe-style-public-all.Value')};
  bindings.PublicSize=drive('$member:pe-public-canvas.Size');
  bindings.PublicPosition=drive('$member:pe-public-position.Value');
  manifest.modules.push({name:'ui-style',source:'PackerUIStyle.pg',module:'PackerUIStyle',bindings});

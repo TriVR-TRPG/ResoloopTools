@@ -31,7 +31,7 @@
 
 | ファイル | 担当 |
 | --- | --- |
-| PackerEditor.pg | 2点選択、選択解除、選択枠、整列、Undo |
+| PackerEditor.pg | 2点選択、選択解除、選択枠、移動、整列、Undo |
 | PackerPointer.pg | レーザーの押下とプレビュー |
 | PackerHandle.pg | 円形メニュー中央の移動ハンドル |
 | PackerInitialize.pg | 初期化 |
@@ -42,6 +42,22 @@
 | PackerColorLayout.pg | 色設定と配置編集のサイズ・位置 |
 
 テスト専用の `PackerProbe.pg` と `PackerPanelRefreshFixture.pg` は `-Fixture` のときだけコンパイルされます。テスト入力の LocalUpdate は本体に含まれません。
+
+## ルートの DV
+
+ResoLoop 版のルートには次の26定義があります。利用箇所を調べるときは変数名による読み書きと、コンポーネントのフィールドへの直接参照を両方確認します。
+
+| 変数 | 利用箇所 |
+| --- | --- |
+| `ToolName`、`Version`、`NameFullText`、`Title` | `NameDriver` が最初の2つから既定名を組み立て、`TitleDrive` が入力済みタイトルと既定名を切り替える |
+| `NodesSlot`、`RootSlot` | GripSnap の境界計算、配置時の処理、サムネイル用カメラ |
+| `PanelSize`、`PanelCenterPosition` | スライダーの位置を寸法として公開し、盤面、枠、カメラの位置や大きさを決める |
+| `isPanelOpen`、`isHiddenFromCamera`、`canViewOnlyGM` | 開閉、撮影除外、公開範囲の判定と設定 UI |
+| `PanelColor.Main`、`PanelColor.BG`、`PanelColor.OnlyChroma`、`PanelColor.EmissiveColor`、`PanelColor.TextMain`、`PanelColor.TextOutline` | 色設定、パネル・枠・十字のマテリアル、文字色と輪郭 |
+| `Handout/Show.PL.1` ～ `Handout/Show.PL.8` | `WorldDVControl` が PC ごとの公開設定と閲覧者の所属を組み合わせる |
+| `State.IsShow` | GRS の配置ガイドの表示 |
+
+`PanelSize` の書き込み先は `Panel/OpenPanel/ScaleSlider.Position` に統一します。盤面と枠の SwizzleDriver もこのフィールドを直接参照します。`Autor` は既定名の書式に含まれないため、変数と書式用の第3引数を省いています。
 
 ## 編集時の注意点
 
@@ -75,4 +91,5 @@
 - チェックボックスの操作先と表示先を生成時とワールド読み戻し時の両方で照合する。`node --test scripts/world.test.cjs` では PC 1 の接続を PC 2 に差し替えた場合の検出も確認する。
 - GM 限定中に `World/TRPG.IsGM.Any` が false の場合、非公開のカードと選択判定は無効のまま、操作パネルと公開範囲メニューが使えることを確認する。GM 復帰後は通常の GM・PC 表示判定に戻る。
 - 公開設定の実地確認にはテスト用の playerConfig と対象者を用意する。全員公開、GM のみ、GM と指定 PC を切り替え、対象・対象外それぞれの表示を確認する。設定欄を閉じても結果が変わらないことを確認する。
+- 公開範囲を制限したときだけ、GM の固定表示に盾アイコンとラベルが出る。両方とも入力を受けず、見出しと同じ色になることを確認する。全員公開を経て制限に戻しても PC の指定と表示が一致することを確認する。
 - 保存して再度取り出し、配線が維持されていることを確認する。

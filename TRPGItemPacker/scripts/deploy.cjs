@@ -62,6 +62,18 @@ async function check(link,id,urls,checkpoint,operations) {
   const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
   assert(!root.children.some(s=>s.name.value==='TRPGItemPacker by hamadori V0.1 - Child'));
   const panel = await section(find(root,'Panel'),3);
+  const size = find(dv,'PanelSize');
+  assert(!dv.children.some(s=>s.name.value==='Autor'));
+  assert.equal(size.components.length,1);
+  assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
+    find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
+  const ui=await section(find(astra,'UI'),8);
+  const fixed=find(find(ui,'公開範囲'),'pe-public-fixed');
+  assert.equal(fixed.children.length,2);
+  assert.equal(fixed.components.length,1);
+  part(fixed,'UIX.RectTransform');
+  assert.equal(part(find(fixed,'Icon'),'UIX.Image').members.InteractionTarget.value,false);
+  assert.equal(part(find(fixed,'pe-public-fixed-label'),'UIX.Text').members.InteractionTarget.value,false);
   const quad = find(find(find(panel,'OpenPanel'),'Surface'),'Quad');
   const touch = part(quad,'TouchButton');
   part(quad,'MeshCollider');
@@ -120,7 +132,6 @@ async function check(link,id,urls,checkpoint,operations) {
   const colors = await section(find(root,'SettingUI'),12);
   if (!operations) {
     // Ignore user items under Panel/Nodes when rechecking the authored UI.
-    const ui=await section(find(astra,'UI'),8);
     const settings=await section(find(system,'UI settings'),2);
     const sidebar=await section(find(system,'Driver.Sidebar'),3);
     const placement=find(system,'Placement');

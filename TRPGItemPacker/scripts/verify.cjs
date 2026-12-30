@@ -64,6 +64,26 @@ assert.equal(touch.Enabled.Data,false);
 for(const [k,v] of Object.entries(plan.logo.image)) assert.equal(image[k].Data,v);
 for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(logo,'UIX.RectTransform')[k].Data,v);
 const system=child(astra,'System');
+const gmRow=child(child(child(astra,'UI'),'公開範囲'),'pe-public-fixed');
+const shield=component(child(gmRow,'Icon'),'UIX.Image');
+const gmLabel=component(child(gmRow,'pe-public-fixed-label'),'UIX.Text');
+assert.equal(gmRow.Components.Data.length,1);
+assert.equal(gmRow.Children.length,2);
+assert.equal(shield.InteractionTarget.Data,false);
+assert.equal(gmLabel.InteractionTarget.Data,false);
+assert.equal(shield.Sprite.Data,component(child(child(child(astra,'Assets'),'Sidebar icons'),'shield'),'SpriteProvider').ID);
+assert.equal(gmLabel.Content.Data,'GM    ON（固定）');
+const sidebar=child(system,'Driver.Sidebar');
+const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
+for(const target of [shield.Tint.ID,gmLabel.Color.ID]) assert(ink.some(v=>v.Data===target));
+const settings=child(system,'UI settings');
+for(let i=1;i<=8;i++) {
+  const pc=child(settings,'pl'+i);
+  const value=component(pc,'ValueField<bool>').Value.ID;
+  for(const s of [pc,child(sidebar,'pl'+i+' visual')]) {
+    assert(s.Components.Data.some(c=>c.Data.Source?.Data===value),'PC '+i+' must reflect its stored setting');
+  }
+}
 const grab=component(item,'Grabbable');
 assert.equal(grab.ReparentOnRelease.Data,true);
 const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
@@ -176,6 +196,21 @@ console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.si
 // The package record is only the input to the ResoLoop build. Check the
 // actual graph again after replacing the native controls and variable nodes.
 prepare(tree,require('../content/packer-editor/live.json'));
+const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');
+assert.deepEqual(format.Sources.Data.map(v=>v.Data),
+  ['ToolName','Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
+assert(!dv.Children.some(s=>s.Name.Data==='Autor'));
+const open=child(child(item,'Panel'),'OpenPanel');
+const position=child(open,'ScaleSlider').Position.ID;
+const size=child(dv,'PanelSize');
+assert.equal(size.Components.Data.length,1);
+assert.equal(component(size,'DynamicField<float3>').TargetField.Data,position);
+for(const s of [quad,child(open,'Border')]) {
+  for(const c of s.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.Float3ToFloat2SwizzleDriver'))) {
+    assert.equal(c.Data.Source.Data,position);
+    assert(c.Data.Target.Data);
+  }
+}
 ids.clear();
 references.length=0;
 check(tree);

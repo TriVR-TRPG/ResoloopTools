@@ -12,8 +12,6 @@ in UndoItems: FrooxEngine.SyncRefList<FrooxEngine.Slot>
 in UndoPositions: FrooxEngine.SyncFieldList<float3>
 out Active: bool
 out Visible: bool
-out Status: string
-out CountText: string
 out EditText: string
 out WorkPosition: float3
 out WorkRotation: floatQ
@@ -64,11 +62,7 @@ where {
     Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
     GMAvailable = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any").Value;
     Visible = OR_Bool(ValidPanel,AND_Bool(Restricted,GMAvailable == false));
-    CountText = ConcatenateString(ToString_Int(V=SelectionCount)," 個選択");
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
-    Status = if Editing then
-        (if Moving then "移動中：離して確定" else (if Dragging then "2点目をクリックで確定\nレーザーが外れると範囲を保持" else (if SelectionCount > 0 then "パネルをクリックで選択解除" else "1点目をクリックして範囲選択")))
-        else "配置編集で範囲を選択";
     SX,SY,SZ = (Start+pack(0.0,0.0,0.0))->unpack;
     EX,EY,EZ = (End+pack(0.0,0.0,0.0))->unpack;
     MOX,MOY,MOZ = (MenuOffset+pack(0.0,0.0,0.0))->unpack;
@@ -89,11 +83,8 @@ where {
     GoodBounds = AND_Bool(B.Valid,B.Empty == false);
     Center = if GoodBounds then B.Center else LocalTransform(Item).LocalPosition;
     CX,CY,CZ = Center->unpack;
-    BX,BY,BZ = B.Size->unpack;
     ItemMin = if GoodBounds then B.Min else Center-pack(0.025,0.025,0.0);
     ItemMax = if GoodBounds then B.Max else Center+pack(0.025,0.025,0.0);
-    IX0,IY0,IZ0 = ItemMin->unpack;
-    IX1,IY1,IZ1 = ItemMax->unpack;
     MLX,MLY,MLZ = (MeasuredLower+pack(0.0,0.0,0.0))->unpack;
     MUX,MUY,MUZ = (MeasuredUpper+pack(0.0,0.0,0.0))->unpack;
     // The host's timer may discard detached items, never another viewer's

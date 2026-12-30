@@ -8,24 +8,18 @@ const F = '[FrooxEngine]FrooxEngine.';
 const comp = (key,type,fields={})=>({key,type:F+type,fields});
 const node = (key,name,components=[],children=[],extra={})=>({slot:{key,name,...extra},components,children});
 const ref = key=>`$component:${key}`;
-const rect = fields=>comp(fields.key,'UIX.RectTransform',fields.rect||{});
 const text = (key,content,size=23)=>node(key,key,[comp(key+'-rect','UIX.RectTransform'),comp(key+'-text','UIX.Text',{Content:content,Size:size,HorizontalAlign:'Center',VerticalAlign:'Middle',Color:[0.94,0.97,1,1],InteractionTarget:false})]);
-const image = (key,tint,material,interaction=false)=>comp(key,'UIX.Image',{Tint:tint,Material:ref(material),InteractionTarget:interaction});
 const iconNames=['horizontal','vertical','grid','move'];
 const iconAssets=Object.fromEntries(iconNames.map(id=>['pe-icon-'+id,targetConfig.mask(id)]));
 function icon(key,id,rectFields={}){return node(key,'Icon',[comp(key+'-rect','UIX.RectTransform',rectFields),comp(key+'-image','UIX.Image',{Sprite:ref('pe-icon-'+id+'-sprite'),Material:null,Tint:[0.94,0.97,1,1],PreserveAspect:true,InteractionTarget:false})]);}
-const buttons=[['edit','配置編集','Edit',8,42,200,42],['all','全選択','All',220,42,160,42]];
 function button([id,label,tag,x,y,w,h]) {
  const k='pe-'+id;
- const face=comp(k+'-face','UIX.Image',{Tint:id==='edit'?[0.12,0.35,0.43,1]:[0.16,0.2,0.25,1],Material:ref('pe-face-material'),InteractionTarget:true});
+ const face=comp(k+'-face','UIX.Image',{Tint:[0.16,0.2,0.25,1],Material:ref('pe-face-material'),InteractionTarget:true});
  return {$recipe:'button',$with:{key:k,rect:{AnchorMin:[0,0],AnchorMax:[0,0],OffsetMin:[x,y],OffsetMax:[x+w,y+h]}},components:[face,comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-root',PressedTag:'Packer/'+tag,ExcludeDisabled:true})],children:[text(k+'-label',label,23)]};
 }
 function list(k,kind){let obj=kind==='ref',type=obj?'ReferenceList<'+F+'Slot>':'ValueList<float3>',member=obj?'References':'Values',collection=obj?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
  return node(k+'-slot',k,[comp(k,type),comp(k+'-source','ReferenceField<'+collection+'>',{Reference:`$member:${k}.${member}`})]);
 }
-const placementButton=button(['placement','配置時等倍 OFF','',394,42,216,42]);
-placementButton.components[1]=controls.checkbox(comp,'pe-placement','$member:pe-placement-enabled.Value');
-placementButton.children[0].components[1].fields.Size=21;
 const assets=node('pe-assets','Assets',[],[
  node('pe-radial-text-provider','Radial label text',[comp('pe-radial-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0.025,0.035,0.03,1],OutlineThickness:0.18})]),
  node('pe-icons','Icons',[],iconNames.map(id=>node('pe-icon-'+id,id,[comp('pe-icon-'+id+'-texture','StaticTexture2D',{URL:'$asset:pe-icon-'+id}),comp('pe-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-icon-'+id+'-texture'),FixedSize:8})]))),
@@ -34,13 +28,8 @@ const assets=node('pe-assets','Assets',[],[
  node('pe-front-material','Toolbar front',[comp('pe-front','UI_UnlitMaterial',{ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,Sidedness:'Front'})]),
  node('pe-rear-material','Toolbar back',[comp('pe-rear','UI_UnlitMaterial',{ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,Sidedness:'Back'})]),
  node('pe-line-material','Selection outline',[comp('pe-line','UnlitMaterial',{TintColor:[0.25,0.85,1,1],Sidedness:'Double'})])]);
-const toolbar=node('pe-toolbar','Layout controls',[comp('pe-canvas','UIX.Canvas',{Size:[870,90]})],[
- node('pe-backdrop','Backdrop',[comp('pe-backdrop-rect','UIX.RectTransform'),image('pe-backdrop-image',[0.04,0.055,0.075,1],'pe-front')],[node('pe-back','Rear cover',[comp('pe-back-rect','UIX.RectTransform'),image('pe-back-image',[0.04,0.055,0.075,1],'pe-rear')])]),
- ...buttons.map(button),
- placementButton,
- node('pe-count','Selection count',[comp('pe-count-rect','UIX.RectTransform',{AnchorMin:[0,0],AnchorMax:[0,0],OffsetMin:[620,42],OffsetMax:[860,84]})],[text('pe-count-label','0 個選択')]),
- node('pe-status','Instructions',[comp('pe-status-rect','UIX.RectTransform',{AnchorMin:[0,0],AnchorMax:[0,0],OffsetMin:[8,3],OffsetMax:[862,38]})],[text('pe-status-label','配置編集で範囲を選択',21)])
-],{position:[0.435,-0.115,-0.025],scale:[0.001,0.001,0.001]});
+const toolbar=node('pe-toolbar','操作パネル',[comp('pe-canvas','UIX.Canvas',{Size:[320,856]})],[],
+ {position:[-0.125,0.3052,-0.03],scale:[0.00065,0.00065,0.00065]});
 // Match the inspected fixed ContextMenu visuals: ArcLayout + OutlinedArc.
 // No live summoner/owner ContextMenu controller, and no reference-source actions.
 const radialOptions=[['horizontal','横整列','Horizontal',[0.25,0.8,1,1]],['grid','Grid','Grid',[0.75,0.45,1,1]],['vertical','縦整列','Vertical',[0.25,0.95,0.65,1]]];
@@ -111,11 +100,11 @@ system.children.push(follow);
 system.components.push(comp('pe-body-grab','ReferenceField<'+F+'Grabbable>'));
 astra.components.push(comp('pe-follow-cleanup','DestroyProxy'));
 function preserveDriven(n){
- for(const c of n.components||[]){const property=['pe-edit-open-label-text','pe-count-label-text','pe-status-label-text','pe-placement-label-text'].includes(c.key)?'Content':null;if(property){c.initialFields={...(c.initialFields||{}),[property]:c.fields[property]};delete c.fields[property];}}
+ for(const c of n.components||[]){const property=['pe-edit-open-label-text','pe-placement-label-text'].includes(c.key)?'Content':null;if(property){c.initialFields={...(c.initialFields||{}),[property]:c.fields[property]};delete c.fields[property];}}
  for(const child of n.children||[])preserveDriven(child);
 }
 require('./ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets});
-require('./refine-ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets,iconAssets});
+require('./refine-ui.cjs')({astra,toolbar,node,comp,button,ref,F,assets,iconAssets});
 require('./subpanel-responsive.cjs').configure(astra);
 controls.configure({astra,assets,node,comp,ref,logo:targetConfig.logo});
 // Own the exact current font chain inside the saved item's asset boundary.
@@ -154,7 +143,7 @@ fixture.children[2].children.push(node('pe-test-resize-probe','Panel resize prob
 ]));
 fs.writeFileSync(path.join(__dirname,'fixture.json'),JSON.stringify(fixture,null,2));
 const src=target=>({mode:'source',target});const drive=target=>({mode:'drive',target});
-const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),Status:drive('$member:pe-status-label-text.Content'),CountText:drive('$member:pe-count-label-text.Content'),EditText:drive('$member:pe-edit-open-label-text.Content'),WorkPosition:drive('$slot-member:pe-work.Position'),WorkRotation:drive('$slot-member:pe-work.Rotation'),WorkScale:drive('$slot-member:pe-work.Scale'),FrameVisible:drive('$slot-member:pe-frame.IsActive'),FramePosition:drive('$slot-member:pe-frame.Position'),FrameScale:drive('$slot-member:pe-frame.Scale')};
+const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),EditText:drive('$member:pe-edit-open-label-text.Content'),WorkPosition:drive('$slot-member:pe-work.Position'),WorkRotation:drive('$slot-member:pe-work.Rotation'),WorkScale:drive('$slot-member:pe-work.Scale'),FrameVisible:drive('$slot-member:pe-frame.IsActive'),FramePosition:drive('$slot-member:pe-frame.Position'),FrameScale:drive('$slot-member:pe-frame.Scale')};
 Object.assign(bindings,{MenuRoot:src('$slot:pe-radial'),RecordNativeUndo:src('$member:pe-native-undo.Value'),HandleEnabled:drive('$member:pe-slider.Enabled'),SliderOrigin:drive('$member:pe-slider.Origin')});
 Object.assign(bindings,{SelectedMinOffsets:src('$member:pe-selected-min-offsets-source.Reference'),SelectedMaxOffsets:src('$member:pe-selected-max-offsets-source.Reference')});
 for(const k of Object.keys(slotOutputs))bindings[k]=drive('$member:pe-out-'+k+'.Value');

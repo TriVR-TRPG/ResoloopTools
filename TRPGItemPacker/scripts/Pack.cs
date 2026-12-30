@@ -37,7 +37,92 @@ public sealed class PackerRecord {
             throw new InvalidDataException("Unexpected content in legacy child");
         ((L)item["Children"]).Children.Remove(obsolete);
         UseReceiverInput();
+        SimplifyAudience();
+        SimplifyPanel();
         AddFollowTemplate();
+    }
+    static List<N> Entries(D data,string key) => ((L)Field(data,key)["Data"]).Children;
+    static void DropChild(D parent,string name) => ((L)parent["Children"]).Children.Remove(Child(parent,name));
+    static string Id(D data,string key) => Text(Field(data,key)["ID"]);
+    void SimplifyAudience() {
+        var state=Child(astra,"State");
+        DropChild(state,"Editor diagnostics");
+        var sidebar=Child(system,"Driver.Sidebar");
+        var settings=Child(system,"UI settings");
+        var audience=Child(state,"Public audience display");
+        // Retain the row's Active field and its existing shield and text references.
+        var row=Child(Child(Child(astra,"UI"),"公開範囲"),"uix-button--pe-public-pl");
+        Set(Field(row,"Name"),"Data","pe-public-fixed");
+        Set(Field(Child(row,"pe-public-pl-label"),"Name"),"Data","pe-public-fixed-label");
+        DropChild(row,"Border");
+        DropChild(row,"Hover");
+        Entries(row,"Components").RemoveAll(c=>!TypeOf((D)c,types).EndsWith(".UIX.RectTransform"));
+        var visual=Child(sidebar,"public-pl visual");
+        List<N> Colors(D slot) => Entries(Component(slot,".ValueMultiDriver<colorX>"),"Drives");
+        Colors(Child(sidebar,"Text contrast")).AddRange(Colors(Child(visual,"Ink")));
+        var face=Component(Child(visual,"Face"),".BooleanValueDriver<colorX>");
+        Colors(Child(sidebar,"Normal button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"FalseValue"));
+        Colors(Child(sidebar,"Active button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"TrueValue"));
+        DropChild(sidebar,"public-pl visual");
+        DropChild(sidebar,"public-pl");
+
+        // These rows are only visible while restricted, so their labels and ink
+        // can follow the selected PC bits directly, including after reopening.
+        void UseSetting(D parent,string oldName,string setting,int expected) {
+            var oldId=Id(Component(Child(parent,oldName),".ValueField<bool>"),"Value");
+            var newId=Id(Component(Child(settings,setting),".ValueField<bool>"),"Value");
+            var copies=Slots(settings).Concat(Slots(sidebar)).SelectMany(Components)
+                .Where(c=>TypeOf(c,types).EndsWith(".ValueCopy<bool>"))
+                .Select(c=>Field(Field(c,"Data"),"Source")).Where(f=>Text(f["Data"])==oldId).ToList();
+            if(copies.Count!=expected) throw new InvalidDataException("Unexpected display wiring: "+oldName);
+            foreach(var f in copies) Set(f,"Data",newId);
+            DropChild(parent,oldName);
+        }
+        UseSetting(sidebar,"public-gm","GM restriction",1);
+        for(int i=1;i<=8;i++) UseSetting(audience,"PL "+i,"pl"+i,2);
+    }
+    void SimplifyPanel() {
+        var panel=Child(item,"Panel");
+        var open=Child(panel,"OpenPanel");
+        var slider=Child(open,"ScaleSlider");
+        var state=Child(Child(item,"DV"),"State");
+        // The slider is the writable PanelSize field. Read its position for the
+        // mesh and border too, without a second provider bound to the same key.
+        var size=Components(state).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariable<float3>")
+            && Text(Field(Field(c,"Data"),"VariableName")["Data"])=="PanelSize");
+        var oldId=Id(Field(size,"Data"),"Value");
+        var quad=Child(Child(open,"Surface"),"Quad");
+        foreach(var c in Components(quad).Concat(Components(Child(open,"Border")))
+            .Where(c=>TypeOf(c,types).EndsWith(".Float3ToFloat2SwizzleDriver"))) {
+            var source=Field(Field(c,"Data"),"Source");
+            if(Text(source["Data"])==oldId) Set(source,"Data",Id(slider,"Position"));
+        }
+        Entries(state,"Components").Remove(size);
+        // The legacy scale switch is disabled and its second driver pins the
+        // panel to the unit scale already stored on the slot.
+        var toggle=Component(panel,".DynamicValueVariableDriver<bool>");
+        var scale=Component(panel,".BooleanValueDriver<float3>");
+        if((bool)((V)Field(toggle,"Enabled")["Data"]).Value ||
+            Text(Field(toggle,"Target")["Data"])!=Id(scale,"State") ||
+            Text(Field(scale,"TargetField")["Data"])!=Id(panel,"Scale"))
+            throw new InvalidDataException("Unexpected panel scale wiring");
+        Entries(panel,"Components").RemoveAll(n=>Field((D)n,"Data")==toggle || Field((D)n,"Data")==scale);
+        // Only the base panel and old settings have orphaned drivers. Keep
+        // components with a target even when the control starts out disabled.
+        void PruneDrivers(D slot) {
+            Entries(slot,"Components").RemoveAll(n=>{
+                var c=(D)n;
+                var type=TypeOf(c,types);
+                var data=Field(c,"Data");
+                if(type.EndsWith(".ValueMultiDriver<colorX>"))
+                    Entries(data,"Drives").RemoveAll(x=>Text(((D)x)["Data"])==null);
+                return (type.Contains(".DynamicValueVariableDriver<") || type.EndsWith(".ValueCopy<float3>")
+                    || type.EndsWith(".Float3ToFloat2SwizzleDriver")) && Text(Field(data,"Target")["Data"])==null;
+            });
+            foreach(var child in Slots(slot)) PruneDrivers(child);
+        }
+        PruneDrivers(panel);
+        PruneDrivers(Child(item,"SettingUI"));
     }
     D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
         var component=new D();
@@ -134,7 +219,12 @@ public sealed class PackerRecord {
             Field(c,"Data").TryGetDictionary("VariableName") is D field && Text(field["Data"])==key);
         Set(Field(Field(Variable("Version"),"Data"),"Value"),"Data",version);
         Set(Field(Field(Variable("NameFullText"),"Data"),"Value"),"Data",displayName);
-        Set(Field(Component(driver,".MultiValueTextFormatDriver"),"Format"),"Data","{0} V{1}");
+        var formatter=Component(driver,".MultiValueTextFormatDriver");
+        Set(Field(formatter,"Format"),"Data","{0} V{1}");
+        var author=Variable("Autor");
+        var authorId=Id(Field(author,"Data"),"Value");
+        Entries(formatter,"Sources").RemoveAll(n=>Text(((D)n)["Data"])==authorId);
+        source.Remove(author);
         // Move the two providers, keeping the field IDs used by the original formatter.
         foreach(var key in new[]{"ToolName","Version"}) {
             var variable=Variable(key);
@@ -242,6 +332,17 @@ public sealed class PackerRecord {
             // No separate hit plane is needed on the receiver mesh.
             ports.Remove("Output:HitPosition");
             ports.Remove("Output:HitSize");
+            ports.Remove("Output:CountText");
+            ports.Remove("Output:Status");
+        }
+        if(name=="PackerUIStyle" && modified) {
+            ports.Remove("Input:[Elem]Root");
+            ports.Remove("Output:PublicGM");
+            ports.Remove("Output:PublicPL");
+            for(int i=1;i<=8;i++) {
+                ports.Remove("Input:PL"+i);
+                ports.Remove("Output:DisplayPL"+i);
+            }
         }
         var expectedPorts=ports.Keys.ToHashSet();
         if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
