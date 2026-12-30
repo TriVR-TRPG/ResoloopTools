@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1",
+  "ownership": {
+    "key": "trpg-item-packer"
+  },
+  "assets": {
+    "53c505af3ac4fbd7276cc70ca59b832cf3975d553c9896233812284ebf6496a1": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/horizontal.png"
+    },
+    "6cc80cc15f1525500acad108ceebf59bc2c5abc3442a8500606976b518ea6e16": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/vertical.png"
+    },
+    "ebaf75db1d182a6d5c2bfa9894b103422b1ad15ee049c15ca3c881c8b1bbbaf7": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/grid.png"
+    },
+    "da990a3fe740c066414782624f787de4d63098399b50b468954a3abc7e378564": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/move.png"
+    },
+    "a67ee202463d81decc790af8a71e56b0c78d31b437b35b7871c275f4ba9c2b12": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-pipette.png"
+    },
+    "21c00e4002c69bebdc10560c71f5189643b1ec7f3815bed8d7a2c09ddafd675e": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-camera-off.png"
+    },
+    "2f825f229b8e8cd03843b482e2f40cb491c891dd291fd936be7cb4952cfc63ec": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-hand.png"
+    },
+    "3aed5c65bbb81b297225d6b67039a59cdf0482239832de8be99bdde5841f8ebe": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-reset.png"
+    },
+    "51fb4bdcdbb9db3d12110f9208cc57b3aa1ccfb910cb5b5bea8433f070fd9806": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-footsteps.png"
+    },
+    "5059b8dfa55d1c259c695ae047ea03576ced07adb76dc98f64fb389712dcdec2": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-magnet.png"
+    },
+    "ccdd33acdeb92286b02fb9047f47856ea50092c97cdaea6658a4d93459c1a811": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-scale.png"
+    },
+    "9a50228a8754c51a41d1782e290e43d04d22c6ca395e1a0dfb06d3f1fad685d9": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-select.png"
+    },
+    "0d513061e28500eabd4a18d08da6e23f63e3851c3d8bf3ca9fe8ed3273a2eaf1": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-users.png"
+    },
+    "f8efdeab96afda268cbb05686b94e40b722cd557f8e512d30056abf18ab269ca": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-globe.png"
+    },
+    "e4ce64daf7ba3c93fdbb7d32b4d146a9965f249a0235253648c3bfeffe8876e0": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-shield.png"
+    },
+    "c2a4b72cbb0fc22856acb409382eb648645458caf93e160600d72ed067446a83": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-check-all.png"
+    },
+    "7f16d6a96484a70bd5b33fb3137f206332039f799a0168652d9beb816be252ed": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-close.png"
+    },
+    "f08ec0c46407af952884f7dae00454476a38f093be35f154676db2326780c5aa": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-chevron-left.png"
+    },
+    "ec27f968ea523236bc0d988576dd9dc054c5bed522dca0a6712c0179d6ea231f": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-round-fill.png"
+    },
+    "4f1f435363ddec337090a58ed47503b35c2c428c0c65cb5bd327002ea91d331b": {
+      "kind": "texture",
+      "source": "../../shared/images/packer/ui-round-border.png"
+    }
+  },
+  "slot": {
+    "key": "packer",
+    "name": "TRPGItemPacker V2.1.0-dev",
+    "parent": "Root",
+    "position": [
+      -0.55,
+      0.9,
+      1.5
+    ]
+  },
+  "components": [
+    {
+      "type": "[FrooxEngine]FrooxEngine.ObjectRoot",
+      "key": "ObjectRoot",
+      "fields": {}
+    },
+    {
+      "type": "[FrooxEngine]FrooxEngine.DestroyRoot",
+      "key": "DestroyRoot",
+      "fields": {}
+    },
+    {
+      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+      "key": "DynamicVariableSpace",
+      "fields": {
+        "SpaceName": "TRPGItemPacker",
+        "OnlyDirectBinding": false
+      }
+    }
+  ],
+  "children": [
+    {
+      "slot": {
+        "key": "section-0",
+        "name": "Flux",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-1",
+        "name": "Panel",
+        "position": [
+          -0.0014349031262099743,
+          0.000011082339369750116,
+          -0.00082772271707654
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-2",
+        "name": "DV",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-3",
+        "name": "CV",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-4",
+        "name": "GRSSystem",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-5",
+        "name": "Assets",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-6",
+        "name": "SettingUI",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-7",
+        "name": "NoGMAlert - Parent",
+        "position": [
+          -2.8637663262998103e-7,
+          -0.0765131488442421,
+          -1.6518973211532284e-7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-8",
+        "name": "Astra",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-9",
+        "name": "NameDriver",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

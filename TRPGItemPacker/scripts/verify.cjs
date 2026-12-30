@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
+const path = require('node:path');
+const {prepare,variable} = require('./prepare.cjs');
+const {layout} = require('./world.cjs');
 const plan = require('../build/plan.json');
 const tree = require('../build/tree.json');
 const manifest = require('../flux/packer-editor/live.json');
@@ -71,3 +74,75 @@ for(const m of manifest.modules){
 const bridge=child(child(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
 assert(ids.has(bridge.Components.Data[0].Data.OnTriggered.Data),'Missing panel resize action');
 console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.size,'ports,',icons.size,'icons');
+
+// The package record is only the input to the ResoLoop build. Check the
+// actual graph again after replacing the native controls and variable nodes.
+prepare(tree,require('../content/packer-editor/live.json'));
+ids.clear();
+references.length=0;
+check(tree);
+for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
+const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
+const backgrounds=new Set(),visuals=new Set(),values=new Set(),fluxTargets=new Set();
+let buttons=0,checks=0,logos=0,definitions=0;
+function inspect(s,space) {
+  const parts=s.Components.Data;
+  const get=name=>parts.find(c=>type(c)===name)?.Data;
+  if (get('DynamicVariableSpace')) space=child(s,'DV');
+  if (get('ObjectRoot')) assert.deepEqual(s.Scale.Data,[1,1,1]);
+  if (get('Grabbable')) assert.equal(get('Grabbable').Scalable.Data,true);
+  if (get('UIX.Image')) backgrounds.add(get('UIX.Image').Tint.ID);
+  if (get('UIX.OutlinedArc')) backgrounds.add(get('UIX.OutlinedArc').FillColor.ID);
+  if (get('BooleanValueDriver<colorX>')) visuals.add(get('BooleanValueDriver<colorX>').State.ID);
+  for (const c of parts) {
+    const name=type(c);
+    assert(!name.includes('.ReadDynamic') && name!=='ButtonToggle',name);
+    if (variable.test(name)) {
+      const key=c.Data.VariableName.Data.split('/').at(-1);
+      assert.equal(child(space,key).ID,s.ID,key);
+      if (c.Data.Value) values.add(c.Data.Value.ID);
+      definitions++;
+    }
+    if (name.includes('ProtoFlux')) {
+      for (const v of Object.values(c.Data)) if (typeof v?.Data==='string') fluxTargets.add(v.Data);
+    }
+  }
+  if (['Rear cover','Color panel rear cover'].includes(s.Name.Data)) {
+    const brand=child(s,'trivrLogo');
+    const mark=component(brand,'UIX.Image');
+    assert.equal(mark.Material.Data,get('UIX.Image').Material.Data);
+    assert.equal(mark.Sprite.Data,image.Sprite.Data);
+    for (const [k,v] of Object.entries(plan.logo.image)) assert.equal(mark[k].Data,v);
+    for (const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(brand,'UIX.RectTransform')[k].Data,v);
+    logos++;
+  }
+  for (const n of s.Children) inspect(n,space);
+}
+inspect(item);
+for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
+function inspectControls(s) {
+  const get=name=>s.Components.Data.find(c=>type(c)===name)?.Data;
+  const b=get('UIX.Button'),check=get('UIX.Checkbox');
+  if (b) {
+    const [style]=b.ColorDrivers.Data;
+    assert(backgrounds.has(style.ColorDrive.Data),s.Name.Data);
+    assert.equal(new Set(['NormalColor','HighlightColor','PressColor'].map(k=>String(style[k].Data))).size,3,s.Name.Data);
+    buttons++;
+  }
+  if (check) {
+    assert(b.SendSlotEvents.Data && check.TargetState.Data && visuals.has(check.CheckVisual.Data),s.Name.Data);
+    checks++;
+  }
+  for (const n of s.Children) inspectControls(n);
+}
+inspectControls(item);
+assert.equal(logos,4);
+const assets={};
+for (const {file} of plan.images) {
+  const hash=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  assets[hash]={kind:'texture',source:path.relative('content',file).split(path.sep).join('/')};
+}
+const {scene}=layout(tree,plan,assets,'Root',[-0.55,0.9,1.5]);
+fs.writeFileSync('content/packer.json',JSON.stringify(scene,null,2)+'\n');
+fs.writeFileSync('build/world-tree.json',JSON.stringify(tree));
+console.log('ResoLoop:',definitions,'variables,',buttons,'buttons,',checks,'checkboxes,',logos,'logos');

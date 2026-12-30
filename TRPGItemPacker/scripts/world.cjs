@@ -109,14 +109,20 @@ function compile(tree,layout,defs,root,urls) {
       if (key==='ID' || key.endsWith('-ID')) continue;
       // The BRSON decoder represents the engine's automatic margin (NaN) as null.
       if (key==='ActualSpeculativeMargin' && v.Data===null) continue;
-      const def = defs.get(type)[key];
+      // An unspecified SDK value store uses the engine's typed default.
+      if (key==='Value' && v.Data===null && type.includes('.DataModelValueFieldStore<') && type.endsWith('+Store')) continue;
+      // Flux-SDK serializes object store defaults as Value. The live store
+      // exposes the corresponding SyncRef as Target.
+      const name = key==='Value' && type.includes('.DataModelObjectRefStore<') && type.endsWith('+Store')
+        ? 'Target' : key;
+      const def = defs.get(type)[name];
       if (!def) {
         // Empty callbacks and the elapsed-time clock are initialized by the engine.
         if (v.Data?.Target===null || (key==='StartTime' && v.Data?.CurrentTime!=null)) continue;
         if (type===F+'UIX.Button' && key==='Pressed' && v.Data?.Method==='OpenColorPicker') continue;
         throw Error('Unsupported member '+type+'.'+key);
       }
-      output[key] = member(def,v);
+      output[name] = member(def,v);
     }
     return output;
   }
@@ -242,4 +248,38 @@ function verifyCanvases(root) {
   }
   return count;
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases};
+// Check ownership as well as presence. A valid reference can still point to
+// the original instance after duplication, or to an adjacent button.
+function verifyControls(root) {
+  const slots=[...worldSlots(root)];
+  const fields=new Set(),states=new Set(),driven=new Set();
+  for (const s of slots) {
+    fields.add(s.isActive?.id);
+    for (const c of s.components||[]) {
+      for (const v of Object.values(c.members)) fields.add(v.id);
+      if (c.componentType===F+'BooleanValueDriver<colorX>') states.add(c.members.State.id);
+    }
+  }
+  let checkboxes=0;
+  for (const s of slots) {
+    const parts=s.components||[];
+    const button=parts.find(c=>c.componentType===F+'UIX.Button')?.members;
+    const checkbox=parts.find(c=>c.componentType===F+'UIX.Checkbox')?.members;
+    if (checkbox) {
+      const target=checkbox.TargetState.targetId,visual=checkbox.CheckVisual.targetId;
+      assert(button?.SendSlotEvents.value && target && fields.has(target) && visual && states.has(visual),
+        'Invalid Checkbox '+s.name.value);
+      checkboxes++;
+    }
+    if (!button) continue;
+    const style=one(button.ColorDrivers.elements,'ColorDriver on '+s.name.value).members;
+    const id=style.ColorDrive.targetId;
+    const local=[s,...(s.children||[])].some(n=>(n.components||[]).some(c=>
+      c.componentType===F+'UIX.Image' && c.members.Tint.id===id ||
+      c.componentType===F+'UIX.OutlinedArc' && c.members.FillColor.id===id));
+    assert(local && !driven.has(id),'Wrong background on '+s.name.value);
+    driven.add(id);
+  }
+  return {buttons:driven.size,checkboxes};
+}
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls};

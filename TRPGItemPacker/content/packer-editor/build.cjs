@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const targetConfig = require('./target.cjs');
+const controls = require('./controls.cjs');
 const project = path.resolve(__dirname, '../..');
 const F = '[FrooxEngine]FrooxEngine.';
 const comp = (key,type,fields={})=>({key,type:F+type,fields});
@@ -23,7 +24,7 @@ function list(k,kind){let obj=kind==='ref',type=obj?'ReferenceList<'+F+'Slot>':'
  return node(k+'-slot',k,[comp(k,type),comp(k+'-source','ReferenceField<'+collection+'>',{Reference:`$member:${k}.${member}`})]);
 }
 const placementButton=button(['placement','配置時等倍 OFF','',394,42,216,42]);
-placementButton.components[1]=comp('pe-placement-action','ButtonToggle',{TargetValue:'$member:pe-placement-enabled.Value'});
+placementButton.components[1]=controls.checkbox(comp,'pe-placement','$member:pe-placement-enabled.Value');
 placementButton.children[0].components[1].fields.Size=21;
 const assets=node('pe-assets','Assets',[],[
  node('pe-radial-text-provider','Radial label text',[comp('pe-radial-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0.025,0.035,0.03,1],OutlineThickness:0.18})]),
@@ -97,6 +98,7 @@ function preserveDriven(n){
 require('./ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets,iconAssets});
 require('./subpanel-responsive.cjs').configure(astra);
+controls.configure({astra,assets,node,comp,ref,logo:targetConfig.logo});
 // Own the exact current font chain inside the saved item's asset boundary.
 const fonts=require('./fonts.json').fonts;
 assets.children.push(node('pe-fonts','Fonts',[],[

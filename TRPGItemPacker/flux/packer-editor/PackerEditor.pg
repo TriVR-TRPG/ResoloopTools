@@ -58,8 +58,8 @@ where {
     CanEdit = AND_Bool(Editing,AND_Bool(IsLocalUser(Operator),ValidPanel));
     N = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected);
     U = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems);
-    PanelDims = ReadDynamicValueVariable<float3>(Root,"TRPGItemPacker/PanelSize");
-    W,H,D = ValueConditional<float3>(PanelDims.Value,pack(0.87,0.60,0.001),PanelDims.FoundValue)->unpack;
+    PanelDims = DynamicVariableValueInput<float3>(VariableName="TRPGItemPacker/PanelSize");
+    W,H,D = ValueConditional<float3>(PanelDims.Value,pack(0.87,0.60,0.001),PanelDims.HasValue)->unpack;
     WorkPosition = TransformPoint(Items,Root,pack(0.0,0.0,0.0));
     WorkRotation = TransformRotation(Items,Root,LookRotation_floatQ(pack(0.0,0.0,1.0),pack(0.0,1.0,0.0)));
     WorkScale = TransformScale(Items,Root,pack(1.0,1.0,1.0));

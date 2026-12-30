@@ -1,4 +1,5 @@
 // Shared sidebar. Runtime inputs and native setting adapters live in System/UI.
+const {checkbox}=require('./controls.cjs');
 module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  const system=astra.children.find(n=>n.slot.key==='pe-logic');
  const state=node('pe-ui-state','UI settings',[],[]);system.children.push(state);
@@ -16,10 +17,16 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
     comp('pe-'+id+'-adapter','ValueCopy<bool>',{Target:'$member:pe-'+id+'-state.Value',WriteBack:true})
   ])]:[]));
  }
- function toggle(id,labelText,x,y,w=288){input(id,labelText,!/^pl[5-8]$/.test(id));const n=action(id,labelText+' OFF','',x,y,w);n.components[1]=comp('pe-'+id+'-action','ButtonToggle',{TargetValue:'$member:pe-'+id+'-state.Value'});return n;}
+ function toggle(id,labelText,x,y,w=288){
+  input(id,labelText,!/^pl[5-8]$/.test(id));
+  const n=action(id,labelText+' OFF','',x,y,w);
+  n.components[1]=checkbox(comp,'pe-'+id,'$member:pe-'+id+'-state.Value');
+  return n;
+ }
  function backdrop(prefix){return node(prefix,'Backdrop',[comp(prefix+'-rect','UIX.RectTransform'),comp(prefix+'-image','UIX.Image',{Material:ref('pe-front'),InteractionTarget:false}),comp(prefix+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})],[node(prefix+'-rear','Rear cover',[comp(prefix+'-rear-rect','UIX.RectTransform'),comp(prefix+'-rear-image','UIX.Image',{Material:ref('pe-rear'),InteractionTarget:false}),comp(prefix+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-rear-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})])]);}
  toolbar.slot.name='操作パネル';toolbar.slot.position=[-0.125,0.30,-0.03];toolbar.slot.scale=[0.00065,0.00065,0.00065];toolbar.components[0].fields.Size=[320,1000];
- const placement=action('placement','配置時等倍 OFF','',16,330);placement.components[1]=comp('pe-placement-action','ButtonToggle',{TargetValue:'$member:pe-placement-enabled.Value'});
+ const placement=action('placement','配置時等倍 OFF','',16,330);
+ placement.components[1]=checkbox(comp,'pe-placement','$member:pe-placement-enabled.Value');
  toolbar.children=[backdrop('pe-backdrop'),
   label('appearance-heading','見た目',16,901,288,34,22),action('color','色設定','Color',16,837,140),toggle('camera','撮影除外',164,837,140),
   label('visibility-heading','公開',16,784,288,34,22),action('public','公開範囲：全員','Public',16,720),

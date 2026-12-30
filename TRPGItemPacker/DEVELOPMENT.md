@@ -11,17 +11,19 @@
 1. `scripts/build.cjs` が UI とポートの定義を生成し、ResoLoop で検証します。Flux-SDK を使って全9モジュールを毎回コンパイルします。
 2. `base/modules.json` は基準の .pg ファイルの SHA-256 一覧です。改行を LF に揃えて比較します。未変更のモジュールはノード名と型を照合して本体の配置とプロキシを保持します。変更したものは `scripts/Pack.cs` が SDK 出力の ID と型番号を割り当て直し、同名ポートに元の参照をつなぎます。パネル拡張用の直接接続も保持します。
 3. `scripts/Record.ps1` が UI の調整値を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
-4. `Build.ps1` は通常、`scripts/Package.ps1` で20枚の PNG と本体をパッケージ化し、ハッシュを検査してから配布用ファイルを更新します。`-RecordOnly` の場合は手順3までで終了します。失敗時や直接配置時には前回のパッケージが残ります。
+4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。変数を各スコープの `DV/<変数名>` に集め、固定パスの読み取りを動的変数入力に統一します。連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
+5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。`-RecordOnly` の場合はここで終了します。
+6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と20枚の PNG をまとめてハッシュを検査します。手順4の ResoLoop 専用の変換はパッケージに含みません。
 
 ## ResoLoop での新規生成
 
 [配置手順](README.md#resoloop-からワールドに生成する) の `Deploy.ps1` は `Build.ps1 -RecordOnly` を実行し、`scripts/deploy.cjs` に接続先と親を渡します。配置に既存の本体やパッケージは使いません。
 
-- `scripts/world.cjs` が本体と直下の主要スロット、共通 PNG の宣言を `build/packer-world-*.json` 用に作ります。ResoLoop で型検証と差分確認を行い、`-Apply` 指定時に `resoloop apply` で生成します。基準データの外側の `Holder` は省きます。
+- `scripts/deploy.cjs` が `content/packer.json` のコピーに親と初期位置を設定し、画像の相対パスを調整して `../.work/TRPGItemPacker/packer-world-*.json` に書き出します。ResoLoop で型検証と差分確認を行い、`-Apply` 指定時に `resoloop apply` で生成します。基準データの外側の `Holder` は省きます。
 - `scripts/link.cjs` で ResoniteLink の型定義を取得します。残りのスロット・コンポーネントと ProtoFlux は、相互参照を解決できるよう新しい ID を割り当て、1回のバッチで追加します。`packdb:///` の各参照には ResoLoop が取り込んだ PNG の URL を使い、元の共有素材は本体内の `Assets/Record assets` に置きます。
 - Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。色選択の2ボタンは ResoniteLink で直接設定できない `OpenColorPicker` のメソッド接続を、同じ色フィールドを参照する `ButtonEditColorX` に置換します。
 - 初回はバッチの参照先を読み戻して照合し、バージョン・アイコン・ポート・色選択・パネル拡張と ResoLoop の再差分を検査します。`.resoloop/packer-*.json` に接続先と親ごとの配置記録を保存します。再実行では同じ本体の構成を確認し、バッチを再送しません。改名や同名の複製でパスを一意に特定できないときは ID による読み取り検査だけを行います。
-- 配置は途中で失敗しても自動で巻き戻りません。再実行で同名の未完了個体を検出したら、階層と ID を照合し、別の親を指定して新規生成できます。`content/packer-editor/live.json` や `build/packer-world-*.json` 単体の適用では本体の生成は完了しません。
+- 配置は途中で失敗しても自動で巻き戻りません。再実行で同名の未完了個体を検出したら、階層と ID を照合し、別の親を指定して新規生成できます。各 JSON は本体の一部を定義しているため、配置には必ず `Deploy.ps1` を使います。
 
 ## 変更箇所の目安
 
@@ -46,7 +48,7 @@
 - 通常の変更では `base/` を更新しません。ハッシュだけを更新すると編集したモジュールが未変更扱いになります。基準版を変更するときは本体、SHA-256、ソース一覧、配線の対応をセットで見直してください。
 - 現在のビルドは既存のモジュール境界を使います。ポート名や型の変更、モジュール新設には本体との接続も更新してください。公開範囲の表示は PC です。playerConfig と連携する既存の内部キー `World/TRPG.IsPL.n`、`Handout/Show.PL.n` は維持します。
 - UI 定義からパッケージに転記する範囲は、公開範囲・配置編集・色設定のサブパネルの Rect、設定値、説明文、アイコンです。他の構造や主パネルの変更には `scripts/Pack.cs` と `scripts/build.cjs` の反映処理も追加してください。`build/tree.json` で最終的な内容を確認できます。
-- 生成された `live.json` は Astra 部分の検証用です。配置済みの本体に直接 apply すると既存の設定を変える恐れがあります。テスト用にはパッケージを新しく取り出してください。
+- `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。色のテーマは `Button.BaseColor` に接続し、背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
 - 個人色は元のグループのクラウド変数 `G-1Nc5BgekFJQ.userUIColor` を参照します。設定の保存は既存の個人色にも影響します。接続先や権限が異なるグループへ移すときはこの設定を確認してください。
 
 ## 変更後にワールドで確認する項目

@@ -52,7 +52,7 @@ if (!process.argv.includes('--validate-only')) {
     const name=n.slot?.name??('uix-button--'+n.$with.key);
     const location=[...parents,name];
     const rect=n.$with?.rect??n.components?.find(c=>c.type.endsWith('.UIX.RectTransform'))?.fields;
-    if(rect?.OffsetMin && !['Border','Hover'].includes(name)) rects.push({location,rect});
+    if(rect?.OffsetMin && !['Border','trivrLogo'].includes(name)) rects.push({location,rect});
     for(const child of n.children||[]) capture(child,location);
   }
   const ui=read(content+'/live.json').children.find(n=>n.slot.name==='UI');

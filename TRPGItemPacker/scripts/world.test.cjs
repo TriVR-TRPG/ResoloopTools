@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {field,verifyReferences,verifyCanvases} = require('./world.cjs');
+const {field,verifyReferences,verifyCanvases,verifyControls} = require('./world.cjs');
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
   const uri = data=>field({type:'Uri'},data,[],{abc:'local:///texture'}).value;
@@ -37,4 +37,22 @@ test('each canvas has just one root rect and one bound collider',()=>{
   const components = [canvas,component('box','BoxCollider'),component('rect','UIX.RectTransform')];
   assert.equal(verifyCanvases({children:[{components}]}),1);
   assert.throws(()=>verifyCanvases({components:[...components,component('extra','BoxCollider')]}),/BoxCollider/);
+});
+
+test('button and checkbox references must stay local after duplication',()=>{
+  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
+  const drive={targetId:'tint'},visual={targetId:'state'};
+  const s={name:{value:'toggle'},components:[
+    part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:drive}}]}}),
+    part('UIX.Image',{Tint:{id:'tint'}}),
+    part('UIX.Checkbox',{TargetState:{targetId:'value'},CheckVisual:visual})
+  ]};
+  const root={components:[part('ValueField<bool>',{Value:{id:'value'}}),
+    part('BooleanValueDriver<colorX>',{State:{id:'state'}})],children:[s]};
+  assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
+  drive.targetId='other-tint';
+  assert.throws(()=>verifyControls(root),/Wrong background/);
+  drive.targetId='tint';
+  visual.targetId='other-state';
+  assert.throws(()=>verifyControls(root),/Invalid Checkbox/);
 });

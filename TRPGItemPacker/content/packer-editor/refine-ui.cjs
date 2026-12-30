@@ -35,18 +35,18 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F,assets,iconAs
   if(source){
    offTargets.push('$member:'+k+'-visual-face.FalseValue');onTargets.push('$member:'+k+'-visual-face.TrueValue');
    visuals.children.push(node(k+'-visual',id+' visual',[
-    comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:['$member:'+k+'-visual-face.State','$member:'+k+'-visual-ink-driver.State']}),
+    comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:[
+     ...(n.components.some(c=>c.type===F+'UIX.Checkbox')?[]:['$member:'+k+'-visual-face.State']),
+     '$member:'+k+'-visual-ink-driver.State']}),
     comp(k+'-visual-source','ValueCopy<bool>',{Source:source,Target:'$member:'+k+'-visual-state.Value',WriteBack:false})
    ],[
-    node(k+'-visual-face-slot','Face',[comp(k+'-visual-face','BooleanValueDriver<colorX>',{TargetField:'$member:'+k+'-face.Tint'})]),
+    node(k+'-visual-face-slot','Face',[comp(k+'-visual-face','BooleanValueDriver<colorX>',{TargetField:'$member:uix-button--'+k+'-button.BaseColor'})]),
     node(k+'-visual-ink-slot','Ink',[comp(k+'-visual-ink','ValueMultiDriver<colorX>',{Drives:inkTargets}),comp(k+'-visual-ink-driver','BooleanValueDriver<colorX>',{TargetField:'$member:'+k+'-visual-ink.Value',FalseValue:dark,TrueValue:light})])
    ]));
    delete face.fields.Tint;
    for(const child of n.children||[])for(const c of child.components||[])if(inkTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;else if(inkTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;
   }
-  if(!source){offTargets.push('$member:'+k+'-face.Tint');delete face.fields.Tint;}
-  // Hover is an independent translucent layer, so it does not compete with state tint.
-  n.children.unshift(node(k+'-hover','Hover',[comp(k+'-hover-rect','UIX.RectTransform'),comp(k+'-hover-image','UIX.Image',{...spriteFields,Material:null,InteractionTarget:false}),comp(k+'-hover-driver','BooleanValueDriver<colorX>',{TargetField:'$member:'+k+'-hover-image.Tint',FalseValue:[1,1,1,0],TrueValue:[1,1,1,0.16]}),comp(k+'-hover-copy','ValueCopy<bool>',{Source:'$member:uix-button--'+k+'-button.IsHovering',Target:'$member:'+k+'-hover-driver.State',WriteBack:false})]));
+  if(!source){offTargets.push('$member:uix-button--'+k+'-button.BaseColor');delete face.fields.Tint;}
   n.children.unshift(node(k+'-border','Border',[comp(k+'-border-rect','UIX.RectTransform'),comp(k+'-border-image','UIX.Image',{Sprite:ref('pe-ui-icon-round-border-sprite'),NineSliceSizing:'FixedSize',PreserveAspect:false,Material:null,InteractionTarget:false,Tint:[0.05,0.05,0.05,0.26]})]));
  }
  const all=get(toolbar,'pe-all'),clear=get(toolbar,'pe-clear'),count=get(toolbar,'pe-count-label'),status=get(toolbar,'pe-status-label');

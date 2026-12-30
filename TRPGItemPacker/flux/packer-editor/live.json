@@ -1,0 +1,452 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "worldState": "../../.resoloop/state/packer-editor-live-team.json",
+  "deployState": "../../.resoloop/flux-state/packer-editor-live-team.json",
+  "parent": "$slot:pe-logic",
+  "modules": [
+    {
+      "name": "core",
+      "source": "PackerEditor.pg",
+      "module": "PackerEditor",
+      "bindings": {
+        "Root": {
+          "mode": "source",
+          "target": "$slot:pe-root"
+        },
+        "Selected": {
+          "mode": "source",
+          "target": "$member:pe-selected-source.Reference"
+        },
+        "UndoItems": {
+          "mode": "source",
+          "target": "$member:pe-undo-items-source.Reference"
+        },
+        "UndoPositions": {
+          "mode": "source",
+          "target": "$member:pe-undo-positions-source.Reference"
+        },
+        "Active": {
+          "mode": "drive",
+          "target": "$member:pe-out-Active.Value"
+        },
+        "Status": {
+          "mode": "drive",
+          "target": "$member:pe-status-label-text.Content"
+        },
+        "CountText": {
+          "mode": "drive",
+          "target": "$member:pe-count-label-text.Content"
+        },
+        "EditText": {
+          "mode": "drive",
+          "target": "$member:pe-edit-open-label-text.Content"
+        },
+        "WorkPosition": {
+          "mode": "drive",
+          "target": "$member:pe-out-WorkPosition.Value"
+        },
+        "WorkRotation": {
+          "mode": "drive",
+          "target": "$member:pe-out-WorkRotation.Value"
+        },
+        "WorkScale": {
+          "mode": "drive",
+          "target": "$member:pe-out-WorkScale.Value"
+        },
+        "HitPosition": {
+          "mode": "drive",
+          "target": "$member:pe-out-HitPosition.Value"
+        },
+        "HitSize": {
+          "mode": "drive",
+          "target": "$member:pe-hit-box.Size"
+        },
+        "FrameVisible": {
+          "mode": "drive",
+          "target": "$member:pe-out-FrameVisible.Value"
+        },
+        "FramePosition": {
+          "mode": "drive",
+          "target": "$member:pe-out-FramePosition.Value"
+        },
+        "FrameScale": {
+          "mode": "drive",
+          "target": "$member:pe-out-FrameScale.Value"
+        },
+        "MenuRoot": {
+          "mode": "source",
+          "target": "$slot:pe-radial"
+        },
+        "RecordNativeUndo": {
+          "mode": "source",
+          "target": "$member:pe-native-undo.Value"
+        },
+        "HandleEnabled": {
+          "mode": "drive",
+          "target": "$member:pe-slider.Enabled"
+        },
+        "SliderOrigin": {
+          "mode": "drive",
+          "target": "$member:pe-slider.Origin"
+        },
+        "SelectedMinOffsets": {
+          "mode": "source",
+          "target": "$member:pe-selected-min-offsets-source.Reference"
+        },
+        "SelectedMaxOffsets": {
+          "mode": "source",
+          "target": "$member:pe-selected-max-offsets-source.Reference"
+        },
+        "Visible": {
+          "mode": "drive",
+          "target": "$member:pe-out-Visible.Value"
+        },
+        "MenuVisible": {
+          "mode": "drive",
+          "target": "$member:pe-out-MenuVisible.Value"
+        }
+      }
+    },
+    {
+      "name": "pointer",
+      "source": "PackerPointer.pg",
+      "module": "PackerPointer",
+      "dependsOn": [
+        "core"
+      ],
+      "bindings": {
+        "Root": {
+          "mode": "source",
+          "target": "$slot:pe-root"
+        },
+        "Surface": {
+          "mode": "source",
+          "target": "$component:pe-touch"
+        }
+      }
+    },
+    {
+      "name": "handle",
+      "source": "PackerHandle.pg",
+      "module": "PackerHandle",
+      "dependsOn": [
+        "core"
+      ],
+      "bindings": {
+        "Root": {
+          "mode": "source",
+          "target": "$slot:pe-root"
+        },
+        "Handle": {
+          "mode": "source",
+          "target": "$slot:pe-radial"
+        },
+        "Slider": {
+          "mode": "source",
+          "target": "$component:pe-slider"
+        },
+        "Allowed": {
+          "mode": "source",
+          "target": "$member:pe-slider.Enabled"
+        }
+      }
+    },
+    {
+      "name": "initialize",
+      "source": "PackerInitialize.pg",
+      "module": "PackerInitialize",
+      "dependsOn": [
+        "core"
+      ],
+      "bindings": {
+        "Root": {
+          "mode": "source",
+          "target": "$slot:pe-root"
+        }
+      }
+    },
+    {
+      "name": "placement",
+      "source": "PackerPlacementScale.pg",
+      "module": "PackerPlacementScale",
+      "bindings": {
+        "Root": {
+          "mode": "source",
+          "target": "$slot:pe-root"
+        },
+        "Surface": {
+          "mode": "source",
+          "target": "$member:pe-placement-source.Reference"
+        },
+        "ResetScale": {
+          "mode": "source",
+          "target": "$member:pe-placement-enabled.Value"
+        },
+        "Label": {
+          "mode": "drive",
+          "target": "$member:pe-placement-label-text.Content"
+        }
+      }
+    },
+    {
+      "name": "ui",
+      "dependsOn": [
+        "ui-style",
+        "core"
+      ],
+      "source": "PackerUI.pg",
+      "module": "PackerUI",
+      "bindings": {
+        "EditingActive": {
+          "mode": "source",
+          "target": "$member:pe-out-Active.Value"
+        },
+        "Root": {
+          "mode": "source",
+          "target": "$slot:pe-root"
+        },
+        "Sidebar": {
+          "mode": "source",
+          "target": "$slot:pe-toolbar"
+        },
+        "ColorVisible": {
+          "mode": "drive",
+          "target": "$member:pe-color-visible.Value"
+        },
+        "PublicVisible": {
+          "mode": "drive",
+          "target": "$member:pe-public-visible.Value"
+        },
+        "FollowLabel": {
+          "mode": "drive",
+          "target": "$member:pe-follow-label-text.Content"
+        },
+        "FollowActive": {
+          "mode": "drive",
+          "target": "$member:pe-style-follow.Value"
+        },
+        "PublicLabel": {
+          "mode": "drive",
+          "target": "$member:pe-public-label-text.Content"
+        },
+        "PlacementHelp": {
+          "mode": "drive",
+          "target": "$member:pe-placement-help-text.Content"
+        },
+        "ResetPlacement": {
+          "mode": "source",
+          "target": "$member:pe-placement-enabled.Value"
+        },
+        "GM": {
+          "mode": "source",
+          "target": "$member:pe-gm-state.Value"
+        },
+        "PL1": {
+          "mode": "source",
+          "target": "$member:pe-pl1-state.Value"
+        },
+        "PL2": {
+          "mode": "source",
+          "target": "$member:pe-pl2-state.Value"
+        },
+        "PL3": {
+          "mode": "source",
+          "target": "$member:pe-pl3-state.Value"
+        },
+        "PL4": {
+          "mode": "source",
+          "target": "$member:pe-pl4-state.Value"
+        },
+        "PL5": {
+          "mode": "source",
+          "target": "$member:pe-pl5-state.Value"
+        },
+        "PL6": {
+          "mode": "source",
+          "target": "$member:pe-pl6-state.Value"
+        },
+        "PL7": {
+          "mode": "source",
+          "target": "$member:pe-pl7-state.Value"
+        },
+        "PL8": {
+          "mode": "source",
+          "target": "$member:pe-pl8-state.Value"
+        },
+        "EditVisible": {
+          "mode": "drive",
+          "target": "$member:pe-edit-visible.Value"
+        }
+      }
+    },
+    {
+      "name": "ui-style",
+      "source": "PackerUIStyle.pg",
+      "module": "PackerUIStyle",
+      "bindings": {
+        "Root": {
+          "mode": "source",
+          "target": "$slot:pe-root"
+        },
+        "DarkInk": {
+          "mode": "source",
+          "target": "$member:pe-style-dark-ink.Value"
+        },
+        "LightInk": {
+          "mode": "source",
+          "target": "$member:pe-style-light-ink.Value"
+        },
+        "GM": {
+          "mode": "source",
+          "target": "$member:pe-gm-state.Value"
+        },
+        "OffFace": {
+          "mode": "drive",
+          "target": "$member:pe-theme-off-color.Value"
+        },
+        "OnFace": {
+          "mode": "drive",
+          "target": "$member:pe-theme-on-color.Value"
+        },
+        "BodyInk": {
+          "mode": "drive",
+          "target": "$member:pe-style-body-ink.Value"
+        },
+        "LineInk": {
+          "mode": "drive",
+          "target": "$member:pe-style-line-ink.Value"
+        },
+        "PublicAll": {
+          "mode": "drive",
+          "target": "$member:pe-style-public-all.Value"
+        },
+        "PublicGM": {
+          "mode": "drive",
+          "target": "$member:pe-style-public-gm.Value"
+        },
+        "PublicPL": {
+          "mode": "drive",
+          "target": "$member:pe-style-public-pl.Value"
+        },
+        "PL1": {
+          "mode": "source",
+          "target": "$member:pe-pl1-state.Value"
+        },
+        "PL2": {
+          "mode": "source",
+          "target": "$member:pe-pl2-state.Value"
+        },
+        "PL3": {
+          "mode": "source",
+          "target": "$member:pe-pl3-state.Value"
+        },
+        "PL4": {
+          "mode": "source",
+          "target": "$member:pe-pl4-state.Value"
+        },
+        "PL5": {
+          "mode": "source",
+          "target": "$member:pe-pl5-state.Value"
+        },
+        "PL6": {
+          "mode": "source",
+          "target": "$member:pe-pl6-state.Value"
+        },
+        "PL7": {
+          "mode": "source",
+          "target": "$member:pe-pl7-state.Value"
+        },
+        "PL8": {
+          "mode": "source",
+          "target": "$member:pe-pl8-state.Value"
+        },
+        "DisplayPL1": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl1.Value"
+        },
+        "DisplayPL2": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl2.Value"
+        },
+        "DisplayPL3": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl3.Value"
+        },
+        "DisplayPL4": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl4.Value"
+        },
+        "DisplayPL5": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl5.Value"
+        },
+        "DisplayPL6": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl6.Value"
+        },
+        "DisplayPL7": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl7.Value"
+        },
+        "DisplayPL8": {
+          "mode": "drive",
+          "target": "$member:pe-display-pl8.Value"
+        },
+        "PublicSize": {
+          "mode": "drive",
+          "target": "$member:pe-public-canvas.Size"
+        },
+        "PublicPosition": {
+          "mode": "drive",
+          "target": "$member:pe-public-position.Value"
+        },
+        "PublicWidth": {
+          "mode": "source",
+          "target": "$member:pe-public-width.Value"
+        }
+      }
+    },
+    {
+      "name": "color-layout",
+      "source": "PackerColorLayout.pg",
+      "module": "PackerColorLayout",
+      "bindings": {
+        "Size": {
+          "mode": "source",
+          "target": "$member:pe-color-request-size.Value"
+        },
+        "NativePosition": {
+          "mode": "drive",
+          "target": "$member:pe-color-layout-native-position.Value"
+        },
+        "BackgroundPosition": {
+          "mode": "drive",
+          "target": "$member:pe-color-layout-background-position.Value"
+        },
+        "MinimumHeightRules": {
+          "mode": "source",
+          "target": "$member:pe-color-minimum-heights.Value"
+        },
+        "EffectiveSize": {
+          "mode": "drive",
+          "target": "$member:pe-color-layout-size.Value"
+        },
+        "EditSize": {
+          "mode": "source",
+          "target": "$member:pe-edit-size.Value"
+        },
+        "EditPosition": {
+          "mode": "drive",
+          "target": "$member:pe-edit-position.Value"
+        }
+      }
+    },
+    {
+      "name": "panel-refresh",
+      "source": "PackerPanelRefresh.pg",
+      "module": "PackerPanelRefresh",
+      "bindings": {}
+    }
+  ]
+}

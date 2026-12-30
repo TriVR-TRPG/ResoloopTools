@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const hash = data=>createHash('sha256').update(data).digest('hex');
 const plan = read('build/plan.json');
-const tree = read('build/tree.json');
+const tree = read('build/world-tree.json');
+const portable = read('content/packer.json');
 const manifest = read('flux/packer-editor/live.json');
 const url = process.env.RESONITE_LINK_URL;
 const [parent,xyz,mode] = process.argv.slice(2);
@@ -18,10 +19,11 @@ assert(/^ws:\/\/localhost:\d+\/$/.test(url) && parent && ['apply','diff'].includ
 const position = xyz.split(',').map(Number);
 assert(position.length===3 && position.every(Number.isFinite),'Expected x,y,z');
 const key = hash(url+'|'+parent).slice(0,16);
-const scene = 'build/packer-world-'+key+'.json';
+const work = '../.work/TRPGItemPacker';
+const scene = work+'/packer-world-'+key+'.json';
 const state = '.resoloop/packer-'+key+'.json';
 const receipt = '.resoloop/packer-'+key+'-record.json';
-const fingerprint = hash(fs.readFileSync('build/tree.json'));
+const fingerprint = hash(JSON.stringify([tree,portable]));
 
 function run(...args) {
   const r = spawnSync('resoloop',[...args,'--json'],{encoding:'utf8',maxBuffer:64*1024*1024});
@@ -46,6 +48,8 @@ async function check(link,id,urls,checkpoint,operations) {
     const canvases = verifyCanvases(root);
     assert.equal(canvases,operations.filter(op=>op.data.componentType?.endsWith('.UIX.Canvas')).length);
     console.log('Verified',verifyReferences(operations,root),'internal references,',canvases,'canvases');
+    const controls=verifyControls(root);
+    console.log('Verified',controls.buttons,'button backgrounds,',controls.checkboxes,'checkboxes');
     assert.deepEqual(root.scale.value,{x:1,y:1,z:1});
   }
   assert(part(root,'Grabbable').members.Scalable.value);
@@ -93,11 +97,15 @@ async function main() {
   console.log(status.url,'Resonite',status.resoniteVersion);
   const link = await connect(url);
   try {
-    const assets = {};
-    for (const {file} of plan.images) {
-      assets[hash(fs.readFileSync(file))] = {kind:'texture',source:path.relative('build',file).replaceAll('\\','/')};
+    const {assets,slot}=portable;
+    const model = layout(tree,plan,assets,slot.parent,slot.position);
+    assert.deepEqual(model.scene,portable,'Rebuild content/packer.json before deployment');
+    model.scene=structuredClone(portable);
+    Object.assign(model.scene.slot,{parent,position});
+    for (const asset of Object.values(model.scene.assets)) {
+      asset.source=path.relative(work,path.resolve('content',asset.source)).split(path.sep).join('/');
     }
-    const model = layout(tree,plan,assets,parent,position);
+    fs.mkdirSync(work,{recursive:true});
     const container = await link.get(parent,1);
     const children = container.children || [];
     const matches = children.filter(s=>s.name.value===plan.itemName);

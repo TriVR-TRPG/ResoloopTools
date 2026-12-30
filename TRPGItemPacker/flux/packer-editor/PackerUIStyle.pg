@@ -32,7 +32,7 @@ out DisplayPL6: bool
 out DisplayPL7: bool
 out DisplayPL8: bool
 where {
- Background = ReadDynamicValueVariable<colorX>(Root,"TRPGItemPacker/PanelColor.BG");
+ Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/PanelColor.BG");
  OffFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,LightInk,0.88),1.0);
  OnFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,DarkInk,0.80),1.0);
  LinearRGB = Unpack_Color(ColorXToProfile(Background.Value,ColorProfile.Linear));

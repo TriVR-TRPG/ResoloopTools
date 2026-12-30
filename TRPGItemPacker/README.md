@@ -73,6 +73,16 @@ node --test scripts/world.test.cjs
 
 ## Git で共有するもの
 
-作業コピーには `TRPGItemPacker/` と同じ階層に `shared/` が必要です。基準ファイル **`base/TRPGItemPacker-V2.1.brson`** は Git で管理しています。生成物、導入したツール、セッションの状態は除外します。
+作業コピーには `TRPGItemPacker/` と同じ階層に `shared/` が必要です。ResoLoop 版の生成元、基準ファイル `base/TRPGItemPacker-V2.1.brson`、次の共通定義を Git で管理します。
+
+| 定義 | 内容 |
+| --- | --- |
+| [content/packer.json](content/packer.json) | 本体のルート、主要スロット、画像 |
+| [content/packer-editor/live.json](content/packer-editor/live.json) | Astra の UI、状態、ドライバー |
+| [flux/packer-editor/live.json](flux/packer-editor/live.json) | 9 モジュールとポートの接続 |
+
+生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。
+
+接続先ごとの配置用 JSON はリポジトリ直下の `.work/TRPGItemPacker/` に置きます。`.resoloop/`、`.tools/`、`build/`、テスト用の `fixture.json`、配布用パッケージは Git 管理から除外します。
 
 本体の原作者表記と出典は [DEVELOPMENT.md](DEVELOPMENT.md) に記載しています。公開範囲や再配布条件はグループで確認してください。

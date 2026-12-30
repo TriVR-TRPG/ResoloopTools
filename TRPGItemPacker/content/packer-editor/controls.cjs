@@ -1,0 +1,44 @@
+// The theme owns BaseColor. Only the local button drives its background.
+function driver(ColorDrive) {
+  return {ColorDrive,TintColorMode:'Additive',NormalColor:[0,0,0,0],
+    HighlightColor:[-0.08,0.08,0.22,0],PressColor:[-0.24,0.01,0.12,0],
+    DisabledColor:[0.45,0.45,0.45,0.65]};
+}
+
+function checkbox(comp,key,TargetState) {
+  return comp(key+'-action','UIX.Checkbox',{TargetState,CheckVisual:'$member:'+key+'-visual-face.State'});
+}
+
+function configure({astra,assets,node,comp,ref,logo}) {
+  assets.children.push(node('pe-logo','trivrLogo',[
+    comp('pe-logo-texture','StaticTexture2D',{URL:logo.url}),
+    comp('pe-logo-sprite','SpriteProvider',{Texture:ref('pe-logo-texture')})
+  ]));
+  function visit(n) {
+    if (n.$recipe==='button') {
+      const {key,rect}=n.$with;
+      const id='uix-button--'+key;
+      const face=n.components.find(c=>c.key===key+'-face'||c.key===key+'-arc');
+      const color=face.key.endsWith('-arc')?'FillColor':'Tint';
+      const fields={SendSlotEvents:true,ColorDrivers:[driver('$member:'+face.key+'.'+color)]};
+      if (face.fields[color]) {
+        fields.BaseColor=face.fields[color];
+        delete face.fields[color];
+      }
+      n.slot={...n.slot,key:id,name:id};
+      n.components.unshift(comp(id+'-rect','UIX.RectTransform',rect),comp(id+'-button','UIX.Button',fields));
+      delete n.$recipe;
+      delete n.$with;
+    }
+    if (['Rear cover','Color panel rear cover'].includes(n.slot.name)) {
+      const key=n.slot.key+'-logo';
+      n.children.push(node(key,'trivrLogo',[
+        comp(key+'-rect','UIX.RectTransform',logo.rect),
+        comp(key+'-image','UIX.Image',{Sprite:ref('pe-logo-sprite'),Material:ref('pe-rear'),...logo.image})
+      ]));
+    }
+    for (const child of n.children||[]) visit(child);
+  }
+  visit(astra);
+}
+module.exports={configure,driver,checkbox};
