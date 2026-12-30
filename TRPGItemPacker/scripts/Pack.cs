@@ -59,23 +59,19 @@ public sealed class PackerRecord {
         DropChild(row,"Hover");
         Entries(row,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".UIX.Button") ||
             TypeOf((D)c,types).EndsWith(".ButtonDynamicImpulseTrigger"));
-        // Keep the original rounded sprite. Its black face and white ink are
-        // independent of the panel theme, with no hover or click behaviour.
+        // Reuse the active theme drive and foreground without a clickable button.
         var background=Component(row,".UIX.Image");
         Set(Field(background,"InteractionTarget"),"Data",false);
-        var tint=Entries(background,"Tint");
-        var text=Entries(Component(label,".UIX.Text"),"Color");
-        var shield=Entries(Component(Child(row,"Icon"),".UIX.Image"),"Tint");
-        for(int i=0;i<3;i++) {
-            tint[i]=new V(0f);
-            text[i]=new V(1f);
-            shield[i]=new V(1f);
-        }
         var visual=Child(sidebar,"public-pl visual");
+        var ink=Component(Child(visual,"Ink"),".BooleanValueDriver<colorX>");
+        Field(Component(label,".UIX.Text"),"Color").Children["Data"]=Field(ink,"TrueValue")["Data"];
+        Field(Component(Child(row,"Icon"),".UIX.Image"),"Tint").Children["Data"]=Field(ink,"TrueValue")["Data"];
         List<N> Colors(D slot) => Entries(Component(slot,".ValueMultiDriver<colorX>"),"Drives");
         var face=Component(Child(visual,"Face"),".BooleanValueDriver<colorX>");
         Colors(Child(sidebar,"Normal button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"FalseValue"));
-        Colors(Child(sidebar,"Active button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"TrueValue"));
+        var active=Colors(Child(sidebar,"Active button theme")).Cast<D>().Single(n=>Text(n["Data"])==Id(face,"TrueValue"));
+        Set(active,"Data",Id(background,"Tint"));
+        Field(background,"Tint").Children["Data"]=Field(face,"TrueValue")["Data"];
         DropChild(sidebar,"public-pl visual");
         DropChild(sidebar,"public-pl");
 
@@ -292,10 +288,10 @@ public sealed class PackerRecord {
         Set(Field(c,"Size"),"Data",size);
         Set(Field(c,"LineHeight"),"Data",(double)(float)lineHeight);
     }
-    public void Icon(string group,string name,string hash) {
+    public void Icon(string group,string name,string url) {
         var slot=Child(Child(Child(astra,"Assets"),group),name);
         var texture=Components(slot).Single(x=>TypeOf(x,types).EndsWith(".StaticTexture2D"));
-        Field(Field(texture,"Data"),"URL").Children["Data"]=new V(new Uri("packdb:///"+hash));
+        Field(Field(texture,"Data"),"URL").Children["Data"]=new V(new Uri(url));
     }
     D Component(D slot,string suffix) => Field(Components(slot).Single(x=>TypeOf(x,types).EndsWith(suffix)),"Data");
     void Pair(D slot,string key,double x,double y) {

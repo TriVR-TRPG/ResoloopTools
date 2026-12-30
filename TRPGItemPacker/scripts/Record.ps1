@@ -38,11 +38,12 @@ foreach ($row in $plan.rects) {
         if ($row.rect.$key) { $record.Rect($row.location,$key,$row.rect.$key) }
     }
 }
+$record.Icon('Sidebar icons','hand',$plan.grabIcon)
 $assets = [ordered]@{}
 foreach ($image in $plan.images) {
     $file = Get-Item -LiteralPath $image.file
     $hash = (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()
-    $record.Icon($image.group,$image.name,$hash)
+    $record.Icon($image.group,$image.name,"packdb:///$hash")
     $assets[$hash] = $file.FullName
 }
 $main = Join-Path $folder 'TRPGItemPacker.brson'

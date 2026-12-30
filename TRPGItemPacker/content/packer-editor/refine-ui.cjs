@@ -1,9 +1,14 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
 module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}){
  const names=['pipette','camera-off','hand','reset','footsteps','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
- for(const id of names)iconAssets['pe-ui-icon-'+id]=require('./target.cjs').mask('ui-'+id);
+ const {mask,grabIcon}=require('./target.cjs');
+ function texture(id){
+  if(id==='hand')return grabIcon;
+  iconAssets['pe-ui-icon-'+id]=mask('ui-'+id);
+  return '$asset:pe-ui-icon-'+id;
+ }
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
- assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:'$asset:pe-ui-icon-'+id}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
+ assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:texture(id)}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
  const system=astra.children.find(n=>n.slot.key==='pe-logic');
  const visuals=node('pe-ui-visuals','Driver.Sidebar',[],[]);system.children.push(visuals);
  const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1];
@@ -14,7 +19,6 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  const setRect=(n,x,y,w,h)=>{if(n.$with)n.$with.rect=rect(x,y,w,h);else n.components.find(c=>c.type===F+'UIX.RectTransform').fields=rect(x,y,w,h);return n;};
  const addButton=(id,s,tag,x,y,w,h)=>button([id,s,tag,x,y,w,h]);
  const spriteFields={Sprite:ref('pe-ui-icon-round-fill-sprite'),PreserveAspect:false,NineSliceSizing:'FixedSize'};
- const fixedInk=[1,1,1,1];
  const bodyTargets=[],lineTargets=[];
  function icon(k,id,x,y,w,h,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform',rect(x,y,w,h)),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:null,PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
  function line(parent,k,y){parent.children.push(node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform',rect(16,y,288,1)),comp(k+'-image','UIX.Image',{InteractionTarget:false,Tint:[0.1,0.15,0.12,0.2],Material:null})]));lineTargets.push('$member:'+k+'-image.Tint');}
@@ -23,7 +27,7 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  function plain(n,inButton=false){const isButton=!!n.$recipe;
   for(const c of n.components||[])if(c.type===F+'UIX.Text'){
    const fixed=c.key==='pe-public-fixed-label-text';
-   c.fields.Materials=[ref('pe-ui-text-material')];c.fields.Color=fixed?fixedInk:dark;c.fields.ParseRichText=true;
+   c.fields.Materials=[ref('pe-ui-text-material')];c.fields.Color=fixed?light:dark;c.fields.ParseRichText=true;
    if(!fixed&&!inButton&&!isButton)bodyTargets.push('$member:'+c.key+'.Color');
   }
   for(const child of n.children||[])plain(child,inButton||isButton);
@@ -70,12 +74,13 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  const editor=node('pe-edit-panel','配置編集',[comp('pe-edit-canvas','UIX.Canvas',{Size:[320,88]})],[
   setRect(all,16,16,140,56),setRect(clear,164,16,140,56)
  ],{position:[-0.35,0.06535,-0.03],scale:[0.00065,0.00065,0.00065]});
- // Match the button silhouette without adding a click target or state driver.
+ // Use the same theme output as the selected mode, with no button events.
  const fixedGM=get(publicPanel,'pe-public-fixed');
  fixedGM.components.push(comp('pe-public-fixed-face','UIX.Image',{
-  ...spriteFields,Material:ref('pe-face-material'),Tint:[0,0,0,1],InteractionTarget:false
+  ...spriteFields,Material:ref('pe-face-material'),InteractionTarget:false
  }));
- fixedGM.children.push(icon('pe-public-fixed-glyph','shield',12,12,24,24,fixedInk));
+ onTargets.push('$member:pe-public-fixed-face.Tint');
+ fixedGM.children.push(icon('pe-public-fixed-glyph','shield',12,12,24,24,light));
  surface(editor,'pe-edit-backdrop');
  // Existing controls keep their creation order after reparenting. Draw the backdrop first.
  editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));astra.children[0].children.push(editor);

@@ -71,8 +71,6 @@ const gmFace=component(gmRow,'UIX.Image');
 assert.equal(gmRow.Components.Data.length,2);
 assert(component(gmRow,'UIX.RectTransform'));
 assert.equal(gmFace.InteractionTarget.Data,false);
-assert.deepEqual(gmFace.Tint.Data,[0,0,0,1,'sRGB']);
-assert.deepEqual(shield.Tint.Data,[1,1,1,1,'sRGB']);
 assert.deepEqual(gmLabel.Color.Data,shield.Tint.Data);
 assert.equal(gmFace.Sprite.Data,component(child(child(child(astra,'Assets'),'Sidebar icons'),'round-fill'),'SpriteProvider').ID);
 assert.equal(gmFace.NineSliceSizing.Data,'FixedSize');
@@ -82,6 +80,19 @@ assert.equal(gmLabel.InteractionTarget.Data,false);
 assert.equal(shield.Sprite.Data,component(child(child(child(astra,'Assets'),'Sidebar icons'),'shield'),'SpriteProvider').ID);
 assert.equal(gmLabel.Content.Data,'GM    ON（固定）');
 const sidebar=child(system,'Driver.Sidebar');
+const restricted=child(sidebar,'public-gm visual');
+const activeColors=component(child(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').Drives.Data;
+for(const target of [gmFace.Tint.ID,component(child(restricted,'Face'),'BooleanValueDriver<colorX>').TrueValue.ID]) {
+  assert(activeColors.some(v=>v.Data===target),'GM and selected mode must share the active background');
+}
+assert.deepEqual(gmLabel.Color.Data,component(child(restricted,'Ink'),'BooleanValueDriver<colorX>').TrueValue.Data);
+const hand=child(child(child(astra,'Assets'),'Sidebar icons'),'hand');
+const grabTexture=component(hand,'StaticTexture2D');
+const grabSprite=component(hand,'SpriteProvider');
+assert.equal(grabTexture.URL.Data,'@'+require('../../shared/images.json').icons.grab);
+assert.equal(grabSprite.Texture.Data,grabTexture.ID);
+const grabButton=child(child(child(astra,'UI'),'操作パネル'),'uix-button--pe-grab');
+assert.equal(component(child(grabButton,'Icon'),'UIX.Image').Sprite.Data,grabSprite.ID);
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 const settings=child(system,'UI settings');

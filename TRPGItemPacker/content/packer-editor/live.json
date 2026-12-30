@@ -28,10 +28,6 @@
       "kind": "texture",
       "source": "../../../shared/images/packer/ui-camera-off.png"
     },
-    "pe-ui-icon-hand": {
-      "kind": "texture",
-      "source": "../../../shared/images/packer/ui-hand.png"
-    },
     "pe-ui-icon-reset": {
       "kind": "texture",
       "source": "../../../shared/images/packer/ui-reset.png"
@@ -4426,12 +4422,6 @@
                     "PreserveAspect": false,
                     "NineSliceSizing": "FixedSize",
                     "Material": "$component:pe-face-material",
-                    "Tint": [
-                      0,
-                      0,
-                      0,
-                      1
-                    ],
                     "InteractionTarget": false
                   }
                 }
@@ -4474,9 +4464,9 @@
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "Color": [
-                          1,
-                          1,
-                          1,
+                          0.98,
+                          0.98,
+                          0.98,
                           1
                         ],
                         "InteractionTarget": false,
@@ -4527,9 +4517,9 @@
                         "PreserveAspect": true,
                         "InteractionTarget": false,
                         "Tint": [
-                          1,
-                          1,
-                          1,
+                          0.98,
+                          0.98,
+                          0.98,
                           1
                         ]
                       }
@@ -9727,6 +9717,7 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                   "fields": {
                     "Drives": [
+                      "$member:pe-public-fixed-face.Tint",
                       "$member:pe-color-visual-face.TrueValue",
                       "$member:pe-camera-visual-face.TrueValue",
                       "$member:pe-grab-visual-face.TrueValue",
@@ -10295,7 +10286,7 @@
                   "key": "pe-ui-icon-hand-texture",
                   "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
                   "fields": {
-                    "URL": "$asset:pe-ui-icon-hand"
+                    "URL": "resdb:///8b1484c4b51318ce2e870ecf849be0eb8858386c9b6ba99d53ffa4a6250cbe8d.png"
                   }
                 },
                 {

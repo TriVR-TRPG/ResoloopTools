@@ -76,14 +76,19 @@ async function check(link,id,urls,checkpoint,operations) {
   const shield=part(find(fixed,'Icon'),'UIX.Image').members;
   const label=part(find(fixed,'pe-public-fixed-label'),'UIX.Text').members;
   for (const element of [face,shield,label]) assert.equal(element.InteractionTarget.value,false);
-  assert.deepEqual(face.Tint.value,{r:0,g:0,b:0,a:1,profile:'sRGB'});
-  assert.deepEqual(label.Color.value,{r:1,g:1,b:1,a:1,profile:'sRGB'});
   assert.deepEqual(shield.Tint.value,label.Color.value);
   const quad = find(find(find(panel,'OpenPanel'),'Surface'),'Quad');
   const touch = part(quad,'TouchButton');
   part(quad,'MeshCollider');
   part(quad,'GrabbableReceiverSurface');
   const assets = await section(find(astra,'Assets'),2);
+  const hand=find(find(assets,'Sidebar icons'),'hand');
+  const grabTexture=part(hand,'StaticTexture2D');
+  const grabSprite=part(hand,'SpriteProvider');
+  assert.equal(grabTexture.members.URL.value,plan.grabIcon);
+  assert.equal(grabSprite.members.Texture.targetId,grabTexture.id);
+  const grabIcon=find(find(find(ui,'操作パネル'),'uix-button--pe-grab'),'Icon');
+  assert.equal(part(grabIcon,'UIX.Image').members.Sprite.targetId,grabSprite.id);
   assert.equal(face.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'round-fill'),'SpriteProvider').id);
   for (const {group,name,file} of plan.images) {
     const icon = find(find(assets,group),name);
@@ -93,6 +98,12 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(astra,'System'),2);
+  const sidebar=await section(find(system,'Driver.Sidebar'),3);
+  const activeTheme=part(find(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').members;
+  const restricted=find(sidebar,'public-gm visual');
+  const onColor=part(find(restricted,'Face'),'BooleanValueDriver<colorX>').members.TrueValue;
+  for(const field of [face.Tint,onColor]) assert(activeTheme.Drives.elements.some(e=>e.targetId===field.id));
+  assert.deepEqual(label.Color.value,part(find(restricted,'Ink'),'BooleanValueDriver<colorX>').members.TrueValue.value);
   const grab=part(root,'Grabbable');
   assert(grab.members.ReparentOnRelease.value);
   const bodyGrab=part(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').members.Reference;
@@ -139,7 +150,6 @@ async function check(link,id,urls,checkpoint,operations) {
   if (!operations) {
     // Ignore user items under Panel/Nodes when rechecking the authored UI.
     const settings=await section(find(system,'UI settings'),2);
-    const sidebar=await section(find(system,'Driver.Sidebar'),3);
     const placement=find(system,'Placement');
     const count=verifyCheckboxBindings({...root,children:[colors,await section(dv,4),
       {...astra,children:[ui,{...system,children:[settings,sidebar,placement]}]}]});

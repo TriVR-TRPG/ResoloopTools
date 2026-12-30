@@ -28,10 +28,6 @@
       "kind": "texture",
       "source": "../../shared/images/packer/ui-camera-off.png"
     },
-    "2f825f229b8e8cd03843b482e2f40cb491c891dd291fd936be7cb4952cfc63ec": {
-      "kind": "texture",
-      "source": "../../shared/images/packer/ui-hand.png"
-    },
     "3aed5c65bbb81b297225d6b67039a59cdf0482239832de8be99bdde5841f8ebe": {
       "kind": "texture",
       "source": "../../shared/images/packer/ui-reset.png"
