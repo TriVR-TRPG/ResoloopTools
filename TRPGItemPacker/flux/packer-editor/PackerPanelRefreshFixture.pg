@@ -1,0 +1,22 @@
+// Isolated stand-in for the inspected original size branch; never deployed live.
+// Original configuration: Max.X + .2, fixed Y=1 and Z=.0001, write only if larger.
+module PackerPanelRefreshFixture
+in Root: Slot element
+out Size: float3
+out Calls: int
+where {
+    sync Current: float3;
+    sync Count: int;
+    Size = Current;
+    Calls = Count;
+    Items = FindChildByName(FindChildByName(Root,"Panel",false,false,1),"Nodes",false,false,1);
+    B = BoundingBoxProperties(ComputeBoundingBox(Items,false,Root,""));
+    X,Y,Z = B.Max->unpack;
+    W,H,D = (Current+pack(0.0,0.0,0.0))->unpack;
+    OnStart(OnlyHost=true,Trigger=impulse { Current <- pack(0.87,1.0,0.0001); });
+    CallInput(Target=impulse {
+        bind _count = (Count <- Count+1).OnWritten;
+        If(Condition=OR_Bool(W < X+0.2,OR_Bool(H < 1.0,D < 0.0001)),
+            OnTrue=impulse { Current <- pack(X+0.2,1.0,0.0001); });
+    });
+}

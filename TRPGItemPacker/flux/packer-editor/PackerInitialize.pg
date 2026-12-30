@@ -1,0 +1,7 @@
+// Deployment project: packer-editor.
+// Session selection must not survive a save/load. Joining guests do not reset it.
+module PackerInitialize
+in Root: Slot element
+where {
+    OnStart(OnlyHost=true,Trigger=DynamicImpulseTrigger("Packer/Reset",Root,true));
+}

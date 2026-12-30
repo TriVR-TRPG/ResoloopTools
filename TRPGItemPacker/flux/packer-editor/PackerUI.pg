@@ -1,0 +1,79 @@
+// Subpanel visibility is per-user. Shared settings write through native adapters.
+// Follow reparents the item once; the hierarchy supplies continuous motion.
+// Only button events and the host's departure event change the parent.
+module PackerUI
+in Root: Slot element
+in Sidebar: Slot element
+in EditingActive: bool
+in ResetPlacement: bool
+in GM: bool mutable
+in PL1: bool mutable
+in PL2: bool mutable
+in PL3: bool mutable
+in PL4: bool mutable
+in PL5: bool mutable
+in PL6: bool mutable
+in PL7: bool mutable
+in PL8: bool mutable
+out ColorVisible: bool
+out PublicVisible: bool
+out EditVisible: bool
+out FollowActive: bool
+out FollowLabel: string
+out PublicLabel: string
+out PlacementHelp: string
+where {
+ store SubMenu: int;
+ sync FollowUser: User;
+ sync OriginalParent: Slot;
+ sync FollowParent: Slot;
+ local NullUser: User;
+ local NullSlot: Slot;
+ Item = GetParentSlot(Root);
+ Panel = FindChildByName(Item,"Panel",false,false,1);
+ OpenPanel = FindChildByName(Panel,"OpenPanel",false,false,1);
+ Valid = AND_Bool(GetSlotActive(Sidebar),AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel)));
+ ColorVisible = AND_Bool(Valid,SubMenu == 1);
+ PublicVisible = AND_Bool(Valid,SubMenu == 2);
+ EditVisible = AND_Bool(Valid,AND_Bool(EditingActive,SubMenu == 3));
+ AnyPL = OR_Bool(OR_Bool(OR_Bool(PL1,PL2),OR_Bool(PL3,PL4)),OR_Bool(OR_Bool(PL5,PL6),OR_Bool(PL7,PL8)));
+ PublicLabel = if GM then (if AnyPL then "公開範囲\nGM＋指定PC" else "公開範囲\nGMのみ") else "公開範囲\n全員に公開";
+ HasFollowUser = IsNull<User>(FollowUser) == false;
+ Following = AND_Bool(HasFollowUser,AND_Bool(IsNull<Slot>(FollowParent) == false,GetParentSlot(Item) == FollowParent));
+ FollowActive = Following;
+ FollowLabel = if Following then "追従 ON" else "追従 OFF";
+ PlacementHelp = if ResetPlacement then "置いたアイテムを1倍に" else "置いたサイズを維持";
+ RequestedParent = UserRootSlot(LocalUser());
+ SafeOriginal = AND_Bool(IsNull<Slot>(OriginalParent) == false,IsChildOf(OriginalParent,Item,true) == false);
+ ReturnParent = if SafeOriginal then OriginalParent else RootSlot();
+ ClearFollow = impulse {
+  bind _cf0 = (FollowUser <- NullUser).OnWritten;
+  bind _cf1 = (FollowParent <- NullSlot).OnWritten;
+  OriginalParent <- NullSlot;
+ };
+ StopFollow = If(Condition=AND_Bool(IsNull<Slot>(FollowParent) == false,GetParentSlot(Item) == FollowParent),
+  OnTrue=SetParent(Instance=Item,NewParent=ReturnParent,PreserveGlobalPosition=true,
+   Next=If(Condition=GetParentSlot(Item) == ReturnParent,OnTrue=ClearFollow)),
+  OnFalse=ClearFollow);
+ switch DynamicImpulseReceiver(Tag="Packer/Color") | OnTriggered |> (SubMenu <- if SubMenu == 1 then 0 else 1);
+ switch DynamicImpulseReceiver(Tag="Packer/Public") | OnTriggered |> (SubMenu <- if SubMenu == 2 then 0 else 2);
+ switch DynamicImpulseReceiver(Tag="Packer/EditPanel") | OnTriggered |> If(Condition=AND_Bool(EditingActive,SubMenu == 3),
+  OnTrue=impulse { DynamicImpulseTrigger("Packer/Edit",Root,true); SubMenu <- 0; },
+  OnFalse=impulse { If(Condition=EditingActive == false,OnTrue=DynamicImpulseTrigger("Packer/Edit",Root,true)); SubMenu <- 3; });
+ switch DynamicImpulseReceiver(Tag="Packer/CloseSub") | OnTriggered |> (SubMenu <- 0);
+ switch DynamicImpulseReceiver(Tag="Packer/PublicAll") | OnTriggered |> (GM <- false);
+ switch DynamicImpulseReceiver(Tag="Packer/PublicRestricted") | OnTriggered |> (GM <- true);
+ switch DynamicImpulseReceiver(Tag="Packer/ResetScale") | OnTriggered |> SetLocalScale(Item,pack(1.0,1.0,1.0));
+ switch DynamicImpulseReceiver(Tag="Packer/Follow") | OnTriggered |> If(Condition=Following,
+  OnTrue=StopFollow,OnFalse=If(Condition=AND_Bool(IsNull<Slot>(RequestedParent) == false,IsChildOf(RequestedParent,Item,true) == false),OnTrue=impulse {
+   // Already under this user: OFF should leave the user hierarchy, not return
+   // to another descendant which would continue following despite its label.
+   bind _fp0 = (OriginalParent <- if IsChildOf(Item,RequestedParent,true) then RootSlot() else GetParentSlot(Item)).OnWritten;
+   bind _fp1 = (FollowParent <- RequestedParent).OnWritten;
+   SetParent(Instance=Item,NewParent=FollowParent,PreserveGlobalPosition=true,
+    Next=If(Condition=GetParentSlot(Item) == FollowParent,
+     OnTrue=(FollowUser <- LocalUser()),OnFalse=ClearFollow));
+  }));
+ switch DynamicImpulseReceiver(Tag="Packer/Reset") | OnTriggered |> If(Condition=IsLocalUser(HostUser()),OnTrue=StopFollow);
+ switch UserLeft(OnlyHost=true) | OnLeft Left |> If(Condition=AND_Bool(HasFollowUser,Left.LeftUser == FollowUser),OnTrue=StopFollow);
+}

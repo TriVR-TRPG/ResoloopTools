@@ -26,6 +26,26 @@
     "round-mask": "images/ui-round-fill.png",
     "add-disc": "images/insert-disc.png",
     "edit-frame": "images/edit-frame.png",
-    "receive-icon": "images/receive-icon.png"
+    "receive-icon": "images/receive-icon.png",
+    "packer-grid": "images/packer/grid.png",
+    "packer-horizontal": "images/packer/horizontal.png",
+    "packer-move": "images/packer/move.png",
+    "packer-ui-camera-off": "images/packer/ui-camera-off.png",
+    "packer-ui-check-all": "images/packer/ui-check-all.png",
+    "packer-ui-chevron-left": "images/packer/ui-chevron-left.png",
+    "packer-ui-close": "images/packer/ui-close.png",
+    "packer-ui-footsteps": "images/packer/ui-footsteps.png",
+    "packer-ui-globe": "images/packer/ui-globe.png",
+    "packer-ui-hand": "images/packer/ui-hand.png",
+    "packer-ui-magnet": "images/packer/ui-magnet.png",
+    "packer-ui-pipette": "images/packer/ui-pipette.png",
+    "packer-ui-reset": "images/packer/ui-reset.png",
+    "packer-ui-round-border": "images/packer/ui-round-border.png",
+    "packer-ui-round-fill": "images/packer/ui-round-fill.png",
+    "packer-ui-scale": "images/packer/ui-scale.png",
+    "packer-ui-select": "images/packer/ui-select.png",
+    "packer-ui-shield": "images/packer/ui-shield.png",
+    "packer-ui-users": "images/packer/ui-users.png",
+    "packer-vertical": "images/packer/vertical.png"
   }
 }

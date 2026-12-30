@@ -1,0 +1,226 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using Elements.Core;
+using D = Elements.Core.DataTreeDictionary;
+using L = Elements.Core.DataTreeList;
+using V = Elements.Core.DataTreeValue;
+using N = Elements.Core.DataTreeNode;
+
+// Operate on the typed Resonite tree. Preserve native delegates and unowned data.
+public sealed class PackerRecord {
+    readonly D tree, item, astra, system;
+    readonly List<N> types;
+    int serial = 0x1000000;
+    static D Load(string path) {
+        using var stream = File.OpenRead(path);
+        return DataTreeConverter.LoadAuto(stream);
+    }
+    static string Text(N n) => (string)((V)n).Value;
+    static D Field(D d,string name) => (D)d[name];
+    static string Name(D d) => Text(Field(d,"Name")["Data"]);
+    static IEnumerable<D> Slots(D slot) => ((L)slot["Children"]).Children.Cast<D>();
+    static IEnumerable<D> Components(D slot) => ((L)Field(slot,"Components")["Data"]).Children.Cast<D>();
+    static D Child(D root,string name) => Slots(root).Single(n => Name(n)==name);
+    static string TypeOf(D c,List<N> names) => Text(names[Convert.ToInt32(((V)c["Type"]).Value)]);
+    static void Set(D d,string key,IConvertible value) => d.Children[key]=new V(value);
+    string NewId() => (serial++).ToString("x8")+"-0000-0000-0000-000000000000";
+    public PackerRecord(string file,string expected) {
+        tree=Load(file);
+        types=((L)tree["Types"]).Children;
+        item=Child(Field(tree,"Object"),expected);
+        astra=Child(item,"Astra");
+        system=Child(astra,"System");
+    }
+    public void Save(string path) {
+        using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
+        Load(path);
+    }
+    // Keep the engine's serialized component defaults. Each new leaf owns fresh IDs.
+    D Leaf(D parent,D prototype,string name,bool keepComponents) {
+        if(Slots(prototype).Any() || Slots(parent).Any(s=>Name(s)==name))
+            throw new InvalidDataException("Unexpected slot layout: "+name);
+        using var buffer=new MemoryStream();
+        DataTreeConverter.ToBRSON(prototype,buffer,1);
+        buffer.Position=0;
+        var slot=DataTreeConverter.LoadAuto(buffer);
+        if(!keepComponents) ((L)Field(slot,"Components")["Data"]).Children.Clear();
+        var ids=Definitions(slot).ToDictionary(id=>id,id=>NewId());
+        foreach(var d in Dicts(slot))
+            foreach(var key in d.Children.Keys.ToArray())
+                if(d[key] is V v && v.Value is string s && ids.TryGetValue(s,out var id)) Set(d,key,id);
+        Set(slot,"ParentReference",NewId());
+        Set(Field(slot,"Name"),"Data",name);
+        var rotation=((L)Field(slot,"Rotation")["Data"]).Children;
+        for(int i=0;i<4;i++) rotation[i]=new V(i==3?1.0:0.0);
+        ((L)parent["Children"]).Children.Add(slot);
+        return slot;
+    }
+    public void SetVersion(string version,string displayName) {
+        var driver=Child(item,"NameDriver");
+        var dv=Child(item,"DV");
+        var prototype=Child(Child(Child(astra,"Assets"),"Sidebar icons"),"pipette");
+        var source=((L)Field(driver,"Components")["Data"]).Children;
+        D Variable(string key)=>Components(driver).Single(c=>
+            Field(c,"Data").TryGetDictionary("VariableName") is D field && Text(field["Data"])==key);
+        Set(Field(Field(Variable("Version"),"Data"),"Value"),"Data",version);
+        Set(Field(Field(Variable("NameFullText"),"Data"),"Value"),"Data",displayName);
+        Set(Field(Component(driver,".MultiValueTextFormatDriver"),"Format"),"Data","{0} V{1}");
+        // Move the two providers, keeping the field IDs used by the original formatter.
+        foreach(var key in new[]{"ToolName","Version"}) {
+            var variable=Variable(key);
+            var dest=Leaf(dv,prototype,key,false);
+            source.Remove(variable);
+            ((L)Field(dest,"Components")["Data"]).Children.Add(variable);
+        }
+        Set(Field(item,"Name"),"Data",displayName);
+        var scale=((L)Field(item,"Scale")["Data"]).Children;
+        for(int i=0;i<3;i++) scale[i]=new V(1.0);
+        foreach(var mode in new[]{"OpenPanel","ClosePanel"}) {
+            var title=Child(Child(Child(item,"Panel"),mode),"Title");
+            Set(Field(Component(title,".TextRenderer"),"NullText"),"Data",displayName);
+        }
+    }
+    public void AddLogo(string url,bool preserve,bool flip,bool interactive) {
+        var assets=Child(astra,"Assets");
+        var icon=Child(Child(assets,"Sidebar icons"),"pipette");
+        var provider=Leaf(assets,icon,"trivrLogo",true);
+        Field(Component(provider,".StaticTexture2D"),"URL").Children["Data"]=new V(new Uri(url));
+        var panel=Child(Child(astra,"UI"),"操作パネル");
+        var rear=Child(Child(panel,"Backdrop"),"Rear cover");
+        var slot=Leaf(rear,Child(Child(panel,"uix-button--pe-camera"),"Icon"),"trivrLogo",true);
+        var image=Component(slot,".UIX.Image");
+        Set(Field(image,"Sprite"),"Data",Text(Component(provider,".SpriteProvider")["ID"]));
+        Set(Field(image,"Material"),"Data",Text(Field(Component(rear,".UIX.Image"),"Material")["Data"]));
+        Set(Field(image,"PreserveAspect"),"Data",preserve);
+        Set(Field(image,"FlipHorizontally"),"Data",flip);
+        Set(Field(image,"InteractionTarget"),"Data",interactive);
+    }
+    public void SetLayout(string group,string name,double[] values) {
+        var slot=Child(Child(Child(astra,"State"),group),name);
+        var value=Field(Field(Components(slot).Single(),"Data"),"Value");
+        if(values.Length==1) Set(value,"Data",values[0]);
+        else {
+            var list=(L)value["Data"];
+            if(values.Length!=list.Count) throw new InvalidDataException(name);
+            for(int i=0;i<values.Length;i++) list.Children[i]=new V(values[i]);
+        }
+    }
+    public void SetHelp(string text,double size,double lineHeight) {
+        var help=Child(Child(Child(astra,"UI"),"Color panel rear cover"),"Color setting help");
+        var c=Field(Components(help).Single(x=>TypeOf(x,types).EndsWith(".UIX.Text")),"Data");
+        Set(Field(c,"Content"),"Data",text);
+        Set(Field(c,"Size"),"Data",size);
+        Set(Field(c,"LineHeight"),"Data",(double)(float)lineHeight);
+    }
+    public void Icon(string group,string name,string hash) {
+        var slot=Child(Child(Child(astra,"Assets"),group),name);
+        var texture=Components(slot).Single(x=>TypeOf(x,types).EndsWith(".StaticTexture2D"));
+        Field(Field(texture,"Data"),"URL").Children["Data"]=new V(new Uri("packdb:///"+hash));
+    }
+    D Component(D slot,string suffix) => Field(Components(slot).Single(x=>TypeOf(x,types).EndsWith(suffix)),"Data");
+    void Pair(D slot,string key,double x,double y) {
+        var list=(L)Field(Component(slot,".UIX.RectTransform"),key)["Data"];
+        list.Children[0]=new V(x); list.Children[1]=new V(y);
+    }
+    public void Rect(string[] path,string key,double[] xy) {
+        if(!new[]{"AnchorMin","AnchorMax","OffsetMin","OffsetMax"}.Contains(key))
+            throw new InvalidDataException(key);
+        Pair(path.Aggregate(Child(astra,"UI"),Child),key,xy[0],xy[1]);
+    }
+    public void ColorRows(double pad,double gap,double top,double bottom) {
+        var layout=Child(Child(Child(Child(item,"SettingUI"),"ActiveControlSlot"),"ColorSubMenu"),"Layout");
+        var rows=Slots(Child(layout,"Panel"));
+        var title=rows.Single(n=>Slots(n).Any(x=>Name(x)=="Title"));
+        var actions=rows.Single(n=>Slots(n).Any(x=>Name(x)=="CVRead"));
+        foreach(var n in new[]{Child(layout,"PanelCalor"),title}) {
+            Pair(n,"OffsetMin",pad,-pad-top); Pair(n,"OffsetMax",-pad,-pad);
+        }
+        Pair(actions,"OffsetMin",pad,-pad-top-gap-bottom);
+        Pair(actions,"OffsetMax",-pad,-pad-top-gap);
+        Set(Field(Component(actions,".UIX.HorizontalLayout"),"Spacing"),"Data",gap);
+    }
+    static bool Body(D n) => !Name(n).StartsWith("Meta:") && !Name(n).StartsWith("Assets:");
+    static bool IsPort(D n) => Name(n).StartsWith("Input:") || Name(n).StartsWith("Output:");
+    static IEnumerable<D> Dicts(D d) => new[]{d}.Concat(d.EnumerateTree().OfType<D>()).Distinct();
+    static bool IsId(string key) => key=="ID" || key.EndsWith("-ID");
+    static IEnumerable<string> Definitions(D n) => Dicts(n).SelectMany(d=>d.Children)
+        .Where(e=>IsId(e.Key) && e.Value is V v && v.Value is string).Select(e=>Text(e.Value));
+    long TypeIndex(string type,D source) {
+        int ix=types.FindIndex(x=>Text(x)==type);
+        if(ix>=0) return ix;
+        types.Add(new V(type));
+        if(Field(source,"TypeVersions").ContainsKey(type))
+            Field(tree,"TypeVersions").Children[type]=Field(source,"TypeVersions")[type];
+        return types.Count-1;
+    }
+    public void Module(string file,string name,bool modified) {
+        var sdk=Load(file);
+        var st=((L)sdk["Types"]).Children;
+        var original=Child(system,name);
+        var old=Slots(original).Where(Body).ToList();
+        var compiled=Slots(Child(Field(sdk,"Object"),"Flux")).Single();
+        var nodes=Slots(compiled).Where(Body).ToList();
+        var ports=old.Where(IsPort).ToDictionary(Name);
+        if(!ports.Keys.ToHashSet().SetEquals(nodes.Where(IsPort).Select(Name)))
+            throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
+        if(!modified) {
+            // Retain engine-created proxies, caches, and the saved node layout.
+            if(old.Count!=nodes.Count) throw new InvalidDataException(name+" node count mismatch");
+            for(int i=0;i<old.Count;i++){
+                var actual=Components(old[i]).Select(c=>TypeOf(c,types));
+                var expected=Components(nodes[i]).Select(c=>TypeOf(c,st)).ToArray();
+                if(Name(old[i])!=Name(nodes[i]) || !actual.Take(expected.Length).SequenceEqual(expected))
+                    throw new InvalidDataException(name+" mismatch at node "+i);
+            }
+            return;
+        }
+        // Each SDK file has its own local ID space. Rebase the whole graph at once.
+        var ids=nodes.SelectMany(Definitions).ToDictionary(id=>id,id=>NewId());
+        foreach(var slot in nodes) {
+            if(Slots(slot).Any()) throw new InvalidDataException("Nested SDK graph: "+name);
+            foreach(var d in Dicts(slot)) {
+                foreach(var key in d.Children.Keys.ToArray()) {
+                    if(d[key] is V v && v.Value is string s && Guid.TryParseExact(s,"D",out _)) {
+                        if(key=="ParentReference") continue;
+                        if(!ids.TryGetValue(s,out var next)) throw new InvalidDataException("External SDK reference "+s);
+                        Set(d,key,next);
+                    }
+                    if(key=="persistant-ID" || key=="Persistant-ID") {
+                        var k=key.Replace("ant-ID","ent-ID");
+                        d.Children[k]=d[key]; d.Remove(key);
+                        if(((V)d[k]).Value==null) Set(d,k,NewId());
+                    }
+                }
+            }
+            Set(slot,"ParentReference",NewId());
+            var rotation=(L)Field(slot,"Rotation")["Data"];
+            if(rotation.Children.All(n=>Convert.ToDouble(((V)n).Value)==0)) rotation.Children[3]=new V(1.0);
+            foreach(var c in Components(slot)) {
+                string type=TypeOf(c,st);
+                Set(c,"Type",TypeIndex(type,sdk));
+                if(type.EndsWith(".DynamicTypeVariable")) {
+                    var field=Field(Field(c,"Data"),"Value");
+                    var i=Convert.ToInt32(((V)field["Data"]).Value);
+                    Set(field,"Data",TypeIndex(Text(st[i]),sdk));
+                }
+            }
+            if(IsPort(slot)){
+                var before=ports[Name(slot)];
+                var link=Name(slot).StartsWith("Input:") ? "Reference" : "Drive";
+                var from=Components(before).ElementAt(1);
+                var to=Components(slot).ElementAt(1);
+                if(TypeOf(from,types)!=TypeOf(to,types)) throw new InvalidDataException("Port type changed: "+Name(slot));
+                Field(Field(to,"Data"),link).Children["Data"]=Field(Field(from,"Data"),link)["Data"];
+            }
+        }
+        if(name=="PackerPanelRefresh") {
+            D Trigger(IEnumerable<D> graph) => Field(Field(Components(graph.Single(c=>Name(c)=="DynamicImpulseReceiver")).First(),"Data"),"OnTriggered");
+            Trigger(nodes).Children["Data"]=Trigger(old)["Data"];
+        }
+        var children=((L)original["Children"]).Children;
+        children.RemoveAll(x=>Body((D)x));
+        children.AddRange(nodes);
+    }
+}

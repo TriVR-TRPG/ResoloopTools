@@ -1,0 +1,19 @@
+// The native receiver raises OnLocalReceived on the placing user's client,
+// after placing/reparenting. No polling and no write to existing items on toggle.
+module PackerPlacementScale
+in Root: Slot element
+in Surface: FrooxEngine.GrabbableReceiverSurface
+in ResetScale: bool
+out Label: string
+where {
+    Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
+    Items = FindChildByName(Panel,"Nodes",false,false,1);
+    Label = if ResetScale then "配置時等倍 ON" else "配置時等倍 OFF";
+    switch OnGrabbableReceiverSurfaceReceived(Source=Surface->asDrivenGlobal)
+        | OnReceived Event |> DynamicImpulseTriggerWithObject<Slot>(
+            "Packer/Placed",Root,true,GetSlot(Event.ReceivedGrabbable->as<FrooxEngine.IComponent>));
+    switch DynamicImpulseReceiverWithObject<Slot>(Tag="Packer/Placed")
+        | OnTriggered Event |> If(Condition=AND_Bool(ResetScale,
+            AND_Bool(IsNull<Slot>(Items) == false,AND_Bool(IsNull<Slot>(Event.Value) == false,GetParentSlot(Event.Value) == Items))),
+            OnTrue=SetLocalScale(Event.Value,pack(1.0,1.0,1.0)));
+}

@@ -1,0 +1,6 @@
+// Event bridge. Pack.cs preserves the connection from OnTriggered to the existing
+// panel-expansion If node after deploy, without entering the placement/snap path.
+module PackerPanelRefresh
+where {
+    DynamicImpulseReceiver(Tag="Packer/RefreshPanel");
+}

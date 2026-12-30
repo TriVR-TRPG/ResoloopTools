@@ -1,0 +1,26 @@
+// Deployment project: packer-editor.
+// Test-only producer: sends the same impulses as physical controls.
+module PackerProbe
+in Root: Slot element
+in Request: int
+in Tag: string
+in Point: float3
+out Ack: int
+where {
+    sync Seen: int;
+    Ack = Seen;
+    LocalUpdate(If(Condition=AND_Bool(IsLocalUser(HostUser()),Request != Seen),OnTrue=impulse {
+        Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
+        If(Condition=Tag == "Packer/TestHide",OnTrue=SetSlotActiveSelf(Panel,false));
+        If(Condition=Tag == "Packer/TestShow",OnTrue=SetSlotActiveSelf(Panel,true));
+        Items = FindChildByName(Panel,"Nodes",false,false,1);
+        Item = FindChildByName(Items,"Item 0",false,false,1);
+        If(Condition=Tag == "Packer/TestPlaced",OnTrue=DynamicImpulseTriggerWithObject<Slot>("Packer/Placed",Root,true,Item));
+        If(Condition=Tag == "Packer/TestPlacedNested",OnTrue=DynamicImpulseTriggerWithObject<Slot>("Packer/Placed",Root,true,FindChildByName(Item,"Visual",false,false,1)));
+        If(Condition=Tag == "Packer/TestPlacedOutside",OnTrue=DynamicImpulseTriggerWithObject<Slot>("Packer/Placed",Root,true,Panel));
+        If(Condition=OR_Bool(OR_Bool(Tag == "Packer/Begin",Tag == "Packer/Drag"),OR_Bool(Tag == "Packer/Point",Tag == "Packer/Preview")),
+            OnTrue=DynamicImpulseTriggerWithValue<float3>(Tag,Root,true,Point),
+            OnFalse=DynamicImpulseTrigger(Tag,Root,true));
+        Seen <- Request;
+    }));
+}
