@@ -234,6 +234,10 @@
           "mode": "source",
           "target": "$member:pe-gm-state.Value"
         },
+        "FollowCleanup": {
+          "mode": "drive",
+          "target": "$member:pe-follow-cleanup.DestroyTarget"
+        },
         "PL1": {
           "mode": "source",
           "target": "$member:pe-pl1-state.Value"

@@ -59,6 +59,7 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
 };
 module.exports.bindings=function(manifest,src,drive){
  const b={EditingActive:src('$member:pe-out-Active.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-style-follow.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content'),ResetPlacement:src('$member:pe-placement-enabled.Value'),GM:src('$member:pe-gm-state.Value')};
+ b.FollowCleanup=drive('$member:pe-follow-cleanup.DestroyTarget');
  for(let i=1;i<=8;i++)b['PL'+i]=src('$member:pe-pl'+i+'-state.Value');
  manifest.modules.push({name:'ui',dependsOn:['ui-style','core'],source:'PackerUI.pg',module:'PackerUI',bindings:b});
 };

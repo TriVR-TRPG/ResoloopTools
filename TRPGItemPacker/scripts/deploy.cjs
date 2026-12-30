@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -76,10 +76,16 @@ async function check(link,id,urls,checkpoint,operations) {
   const system = await section(find(astra,'System'),2);
   const template = await section(find(system,'Follow template'),2);
   const vp = part(template,'VirtualParent').members;
+  part(template,'DestroyWithoutChildren');
+  const cleanup=part(astra,'DestroyProxy').members.DestroyTarget;
+  const cleanupPort=find(find(system,'PackerUI'),'Output:FollowCleanup');
+  assert.equal(cleanupPort.components[1].members.Drive.targetId,cleanup.id);
+  assert(!cleanup.targetId,'Unexpected follow cleanup target on idle packer');
   for (const [target,key] of [['_targetPos','position'],['_targetRot','rotation'],['_targetScl','scale']]) {
     assert.equal(vp[target].targetId,template[key].id);
   }
   const variables = find(template,'DV');
+  assert.equal(part(variables,'DestroyProxy').members.DestroyTarget.targetId,part(template,'VirtualParent').id);
   const provider = name=>one(find(variables,name).components.filter(c=>c.members.VariableName?.value==='PackerFollow/'+name),name);
   assert.equal(provider('Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
   assert.equal(provider('Owner').members.Reference.targetId,astra.id);
@@ -104,6 +110,16 @@ async function check(link,id,urls,checkpoint,operations) {
   const receiver = find(find(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
   assert(receiver.components[0].members.OnTriggered.targetId,'Missing panel resize connection');
   const colors = await section(find(root,'SettingUI'),12);
+  if (!operations) {
+    // Ignore user items under Panel/Nodes when rechecking the authored UI.
+    const ui=await section(find(astra,'UI'),8);
+    const settings=await section(find(system,'UI settings'),2);
+    const sidebar=await section(find(system,'Driver.Sidebar'),3);
+    const placement=find(system,'Placement');
+    const count=verifyCheckboxBindings({...root,children:[colors,await section(dv,4),
+      {...astra,children:[ui,{...system,children:[settings,sidebar,placement]}]}]});
+    assert.equal(count,22,'Missing checkbox on deployed packer');
+  }
   const all = [...worldSlots(colors)].flatMap(s=>s.components || []);
   const target = one(all.filter(c=>c.componentType.endsWith('.ColorXMemberEditor')),'color editor').members._target.targetId;
   const buttons = all.filter(c=>c.componentType.endsWith('.ButtonEditColorX'));

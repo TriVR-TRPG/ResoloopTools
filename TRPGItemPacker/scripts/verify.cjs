@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const {prepare,variable} = require('./prepare.cjs');
-const {layout} = require('./world.cjs');
+const {layout,verifyCheckboxBindings} = require('./world.cjs');
 const plan = require('../build/plan.json');
 const tree = require('../build/tree.json');
 const manifest = require('../flux/packer-editor/live.json');
@@ -70,10 +70,15 @@ assert.equal(pointer.filter(c=>c.Data.Reference?.Data===touch.ID).length,2,'Poin
 const uiGraph=child(system,'PackerUI');
 assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>/\.Actions\.(Local)?Update$/.test(tree.Types[c.Type]))));
 const template=child(system,'Follow template'),vp=component(template,'VirtualParent');
+assert(component(template,'DestroyWithoutChildren'));
+const cleanup=component(astra,'DestroyProxy');
+assert.equal(cleanup.DestroyTarget.Data,null);
+assert.equal(child(uiGraph,'Output:FollowCleanup').Components.Data[1].Data.Drive.Data,cleanup.DestroyTarget.ID);
 for (const [target,k] of [['_targetPos','Position'],['_targetRot','Rotation'],['_targetScl','Scale']]) {
   assert.equal(vp[target].Data,template[k].ID);
 }
 const followDV=child(template,'DV');
+assert.equal(component(followDV,'DestroyProxy').DestroyTarget.Data,vp.ID);
 assert.equal(child(followDV,'Anchor').Components.Data[0].Data.TargetReference.Data,vp.OverrideParent.ID);
 assert.equal(child(followDV,'Owner').Components.Data[0].Data.Reference.Data,astra.ID);
 // Shared editing must work without a user reference between gestures.
@@ -184,6 +189,7 @@ function inspectControls(s) {
   for (const n of s.Children) inspectControls(n);
 }
 inspectControls(item);
+assert.equal(verifyCheckboxBindings(item,tree.Types),22);
 assert.equal(logos,4);
 const assets={};
 for (const {file} of plan.images) {

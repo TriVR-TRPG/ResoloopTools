@@ -214,6 +214,11 @@ where {
         bind _z0 = (Dragging <- false).OnWritten;
         GestureUser <- NullUser;
     };
+    CancelGesture = impulse {
+        EndGesture;
+        Moving <- false;
+        ClearMoveSnapshot;
+    };
     Stop = impulse {
         EndGesture;
         bind _z1 = (Editing <- false).OnWritten;
@@ -312,8 +317,12 @@ where {
         EndGesture;
     }));
     DynamicImpulseReceiver(Tag="Packer/Reset",OnTriggered=If(Condition=IsLocalUser(HostUser()),OnTrue=Stop));
+    // A hidden user cannot send the normal End/Select pair on handle release.
+    // Keep the selection available to the remaining viewers.
+    FireOnValueChange<bool>(OnlyForUser=GestureUser,Value=ValidPanel,
+        OnChanged=If(Condition=AND_Bool(IsLocalUser(GestureUser),AND_Bool(Dragging,ValidPanel == false)),OnTrue=CancelGesture));
     // Panel visibility is per viewer. Only closing the shared panel ends editing.
-    Open = GetSlotActive(OpenPanel);
+    Open = GetSlotActiveSelf(OpenPanel);
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Open,
         OnChanged=If(Condition=AND_Bool(Editing,Open == false),OnTrue=Stop));
     // A single observer tracks external moves/Undo and recovers abandoned
@@ -321,11 +330,7 @@ where {
     WatchUser = if AND_Bool(Editing,OR_Bool(Dragging,SelectionCount > 0)) then HostUser() else NullUser;
     SecondsTimer(UpdatingUser=WatchUser->asDrivenGlobal,SkipIfNull=true,Interval=0.2,
         OnUpdate=If(Condition=Dragging,
-            OnTrue=If(Condition=IsUserPresentInWorld(GestureUser) == false,OnTrue=impulse {
-                EndGesture;
-                Moving <- false;
-                ClearMoveSnapshot;
-            }),
+            OnTrue=If(Condition=IsUserPresentInWorld(GestureUser) == false,OnTrue=CancelGesture),
             OnFalse=If(Condition=AND_Bool(Editing,SelectionCount > 0),OnTrue=impulse {
                 Prune;
                 Measure;

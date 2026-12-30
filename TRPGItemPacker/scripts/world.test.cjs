@@ -42,17 +42,43 @@ test('each canvas has just one root rect and one bound collider',()=>{
 test('button and checkbox references must stay local after duplication',()=>{
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   const drive={targetId:'tint'},visual={targetId:'state'};
-  const s={name:{value:'toggle'},components:[
+  const s={name:{value:'ToggleSnap'},components:[
     part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:drive}}]}}),
     part('UIX.Image',{Tint:{id:'tint'}}),
     part('UIX.Checkbox',{TargetState:{targetId:'value'},CheckVisual:visual})
   ]};
-  const root={components:[part('ValueField<bool>',{Value:{id:'value'}}),
-    part('BooleanValueDriver<colorX>',{State:{id:'state'}})],children:[s]};
+  s.components.push(part('ValueField<bool>',{Value:{id:'value'}}),
+    part('BooleanValueDriver<colorX>',{State:{id:'state'}}));
+  const root={children:[s]};
   assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
   drive.targetId='other-tint';
   assert.throws(()=>verifyControls(root),/Wrong background/);
   drive.targetId='tint';
   visual.targetId='other-state';
-  assert.throws(()=>verifyControls(root),/Invalid Checkbox/);
+  assert.throws(()=>verifyControls(root),/CheckVisual/);
+});
+
+test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
+  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
+  const slot=(value,children=[],components=[])=>({name:{value},children,components});
+  const pcs=[1,2];
+  const system=slot('System',[
+    slot('UI settings',pcs.map(i=>slot('pl'+i,[],[part('ValueField<bool>',{Value:{id:'pc'+i}})]))),
+    slot('Driver.Sidebar',pcs.map(i=>slot('pl'+i+' visual',[
+      slot('Face',[],[part('BooleanValueDriver<colorX>',{State:{id:'face'+i}})])
+    ])))
+  ]);
+  const buttons=pcs.map(i=>slot('uix-button--pe-pl'+i,[],[
+    part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:{targetId:'tint'+i}}}]}}),
+    part('UIX.Image',{Tint:{id:'tint'+i}}),
+    part('UIX.Checkbox',{TargetState:{targetId:'pc'+i},CheckVisual:{targetId:'face'+i}})
+  ]));
+  const root=slot('Packer',[slot('Astra',[system,...buttons])]);
+  assert.equal(verifyControls(root).checkboxes,2);
+  const check=buttons[0].components[2].members;
+  check.TargetState.targetId='pc2';
+  assert.throws(()=>verifyControls(root),/pl1 TargetState/);
+  check.TargetState.targetId='pc1';
+  check.CheckVisual.targetId='face2';
+  assert.throws(()=>verifyControls(root),/pl1 CheckVisual/);
 });

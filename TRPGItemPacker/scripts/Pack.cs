@@ -58,12 +58,16 @@ public sealed class PackerRecord {
     void AddFollowTemplate() {
         var prototype=Child(Child(Child(astra,"Assets"),"Sidebar icons"),"pipette");
         var proxy=Leaf(system,prototype,"Follow template",false);
+        AddPart(astra,"DestroyProxy",("DestroyTarget",null));
+        AddPart(proxy,"DestroyWithoutChildren");
         AddPart(proxy,"DynamicVariableSpace",("SpaceName","PackerFollow"),("OnlyDirectBinding",true));
         var vp=AddPart(proxy,"VirtualParent",("OverrideParent",null),
             ("_targetPos",Text(Field(proxy,"Position")["ID"])),
             ("_targetRot",Text(Field(proxy,"Rotation")["ID"])),
             ("_targetScl",Text(Field(proxy,"Scale")["ID"])));
         var dv=Leaf(proxy,prototype,"DV",false);
+        // Remove the driver even if another object keeps the proxy alive.
+        AddPart(dv,"DestroyProxy",("DestroyTarget",Text(vp["ID"])));
         AddPart(Leaf(dv,prototype,"Anchor",false),"DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
             ("VariableName","PackerFollow/Anchor"),("TargetReference",Text(Field(vp,"OverrideParent")["ID"])));
         AddPart(Leaf(dv,prototype,"Owner",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
@@ -227,7 +231,9 @@ public sealed class PackerRecord {
             ports.Remove("Output:HitPosition");
             ports.Remove("Output:HitSize");
         }
-        if(!ports.Keys.ToHashSet().SetEquals(nodes.Where(IsPort).Select(Name)))
+        var expectedPorts=ports.Keys.ToHashSet();
+        if(name=="PackerUI") expectedPorts.Add("Output:FollowCleanup");
+        if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
         if(!modified) {
             // Retain engine-created proxies, caches, and the saved node layout.
@@ -271,6 +277,11 @@ public sealed class PackerRecord {
                 }
             }
             if(IsPort(slot)){
+                if(name=="PackerUI" && Name(slot)=="Output:FollowCleanup"){
+                    var target=Field(Component(astra,".DestroyProxy"),"DestroyTarget");
+                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Text(target["ID"]));
+                    continue;
+                }
                 var before=ports[Name(slot)];
                 var link=Name(slot).StartsWith("Input:") ? "Reference" : "Drive";
                 var from=Components(before).ElementAt(1);

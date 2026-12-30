@@ -18,6 +18,7 @@ out ColorVisible: bool
 out PublicVisible: bool
 out EditVisible: bool
 out FollowActive: bool
+out FollowCleanup: FrooxEngine.IDestroyable
 out FollowLabel: string
 out PublicLabel: string
 out PlacementHelp: string
@@ -52,6 +53,11 @@ where {
  Anchor = UserRootSlot(LocalUser());
  Owner = ReadDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Owner").Value;
  OwnProxy = AND_Bool(Following,AND_Bool(FollowProxy != Template,Owner == Root));
+ // DestroyProxy removes only our proxy's DV. DestroyWithoutChildren on the
+ // proxy waits until the item and any other children have gone.
+ ProxyDV = FindChildByName(FollowProxy,"DV",false,false,1);
+ FollowCleanup = (if OwnProxy then ProxyDV else NullSlot)->as<FrooxEngine.IDestroyable>;
+ OutsideUsers = IsNull<FrooxEngine.UserRoot>(GetActiveUserRoot(Item));
  ReturnParent = if IsNull<Slot>(WorldParent) then RootSlot() else WorldParent;
  ClearFollow = impulse {
   bind _s0 = (FollowUser <- NullUser).OnWritten;
@@ -59,11 +65,10 @@ where {
   WorldParent <- NullSlot;
  };
  ReleaseProxy = impulse {
-  // Never delete the item or another copy's proxy. Only DV normally remains.
+  // Removing DV also removes the native driver. Unrelated children survive.
   If(Condition=AND_Bool(OwnProxy,IsChildOf(Item,FollowProxy,true) == false),OnTrue=impulse {
    WriteDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Anchor",NullSlot);
-   If(Condition=AND_Bool(ChildrenCount(FollowProxy) == 1,GetChild(FollowProxy,0) == FindChildByName(FollowProxy,"DV",false,false,1)),
-      OnTrue=DestroySlot(FollowProxy,true,true));
+   If(Condition=NotNull<Slot>(ProxyDV),OnTrue=DestroySlot(ProxyDV,true,true));
   });
   ClearFollow;
  };
@@ -74,7 +79,7 @@ where {
   OnFalse=ReleaseProxy);
  // Allow the engine to initialize the proxy before attaching the item.
  Attach = If(Condition=AND_Bool(OwnProxy,Pending == FollowProxy),OnTrue=
-  If(Condition=AND_Bool(GetParentSlot(Item) == WorldParent,IsUserPresentInWorld(FollowUser)),
+  If(Condition=AND_Bool(OutsideUsers,AND_Bool(GetParentSlot(Item) == WorldParent,IsUserPresentInWorld(FollowUser))),
    OnTrue=SetParent(Instance=Item,NewParent=FollowProxy,PreserveGlobalPosition=true,
     Next=If(Condition=GetParentSlot(Item) != FollowProxy,OnTrue=ReleaseProxy)),
    OnFalse=ReleaseProxy));
@@ -101,7 +106,7 @@ where {
  switch DynamicImpulseReceiver(Tag="Packer/PublicRestricted") | OnTriggered |> (GM <- true);
  switch DynamicImpulseReceiver(Tag="Packer/ResetScale") | OnTriggered |> SetLocalScale(Item,pack(1.0,1.0,1.0));
  switch DynamicImpulseReceiver(Tag="Packer/Follow") | OnTriggered |> If(Condition=Following,
-  OnTrue=StopFollow,OnFalse=If(Condition=AND_Bool(NotNull<Slot>(Template),AND_Bool(NotNull<Slot>(Anchor),IsChildOf(Item,Anchor,true) == false)),OnTrue=StartFollow));
+  OnTrue=StopFollow,OnFalse=If(Condition=AND_Bool(OutsideUsers,AND_Bool(NotNull<Slot>(Template),NotNull<Slot>(Anchor))),OnTrue=StartFollow));
  switch DynamicImpulseReceiver(Tag="Packer/Reset") | OnTriggered |> If(Condition=IsLocalUser(HostUser()),OnTrue=StopFollow);
  // If a grab moves the item elsewhere, release the abandoned proxy only.
  FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Attached,

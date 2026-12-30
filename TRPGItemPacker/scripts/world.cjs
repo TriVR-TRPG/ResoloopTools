@@ -247,28 +247,69 @@ function verifyCanvases(root) {
   }
   return count;
 }
+// Use the same expected bindings for the prepared record and the live item.
+// Dynamic IDs differ, so identify each field by its slot, component and name.
+function verifyCheckboxBindings(root,types) {
+  const fields=new Map(), checks=[], membership=new Set();
+  const target=v=>types?v.Data:v.targetId;
+  function visit(s,path) {
+    const name=types?s.Name.Data:s.name?.value;
+    fields.set(types?s.Active.ID:s.isActive?.id,path+'.Active');
+    for (const c of (types?s.Components.Data:s.components||[])) {
+      const type=(types?types[c.Type]:c.componentType).replace(F,'');
+      const members=types?c.Data:c.members;
+      if (type==='DynamicValueVariableDriver<bool>') membership.add(target(members.Target));
+      if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','Grabbable','UIX.Checkbox'].includes(type)) continue;
+      for (const [k,v] of Object.entries(members)) {
+        const id=types?v?.ID:v?.id;
+        if (id) fields.set(id,path+'/'+type+'.'+k);
+      }
+      if (type==='UIX.Checkbox') {
+        checks.push({name,path,state:target(members.TargetState),visual:target(members.CheckVisual)});
+      }
+    }
+    for (const n of (types?s.Children:s.children||[])) visit(n,path+'/'+(types?n.Name.Data:n.name.value));
+  }
+  visit(root,'');
+  const native={
+    ButtonRGB:'/SettingUI/ActiveControlSlot/ColorSubMenu.Active',
+    ButtonCamera:'/DV/isHiddenFromCamera/DynamicValueVariable<bool>.Value',
+    ToggleGrab:'/Grabbable.Enabled',
+    ToggleOnlyGM:'/DV/canViewOnlyGM/DynamicValueVariable<bool>.Value',
+    ToggleOpenPL:'/SettingUI/ActiveControlSlot/PLSettingUI.Active'
+  };
+  for (const {name,path,state,visual} of checks) {
+    const sidebar=/^uix-button--pe-(camera|grab|snap|placement|pl[1-8])$/.exec(name)?.[1];
+    const pc=/^ToggleOpenPL([1-4])$/.exec(name)?.[1];
+    let setting=native[name], face=path;
+    if (sidebar) {
+      const source=sidebar==='placement'?'Placement':'UI settings/'+sidebar;
+      setting='/Astra/System/'+source+'/ValueField<bool>.Value';
+      face='/Astra/System/Driver.Sidebar/'+sidebar+' visual/Face';
+    } else if (pc) {
+      // Each WorldDVControl slot also has a field driven by the viewer's role.
+      assert(!membership.has(state),name+' must not modify player membership');
+      setting='/DV/WorldDVControl/'+pc+'/ValueField<bool>.Value';
+    }
+    else if (name==='ToggleSnap') setting=path+'/ValueField<bool>.Value';
+    assert(setting,'Unknown Checkbox '+name);
+    assert.equal(fields.get(state),setting,name+' TargetState');
+    assert.equal(fields.get(visual),face+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
+  }
+  return checks.length;
+}
 // Check ownership as well as presence. A valid reference can still point to
 // the original instance after duplication, or to an adjacent button.
 function verifyControls(root) {
+  const checkboxes=verifyCheckboxBindings(root);
   const slots=[...worldSlots(root)];
-  const fields=new Set(),states=new Set(),driven=new Set();
-  for (const s of slots) {
-    fields.add(s.isActive?.id);
-    for (const c of s.components||[]) {
-      for (const v of Object.values(c.members)) fields.add(v.id);
-      if (c.componentType===F+'BooleanValueDriver<colorX>') states.add(c.members.State.id);
-    }
-  }
-  let checkboxes=0;
+  const driven=new Set();
   for (const s of slots) {
     const parts=s.components||[];
     const button=parts.find(c=>c.componentType===F+'UIX.Button')?.members;
     const checkbox=parts.find(c=>c.componentType===F+'UIX.Checkbox')?.members;
     if (checkbox) {
-      const target=checkbox.TargetState.targetId,visual=checkbox.CheckVisual.targetId;
-      assert(button?.SendSlotEvents.value && target && fields.has(target) && visual && states.has(visual),
-        'Invalid Checkbox '+s.name.value);
-      checkboxes++;
+      assert(button?.SendSlotEvents.value,'Invalid Checkbox '+s.name.value);
     }
     if (!button) continue;
     const style=one(button.ColorDrivers.elements,'ColorDriver on '+s.name.value).members;
@@ -281,4 +322,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls};
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings};

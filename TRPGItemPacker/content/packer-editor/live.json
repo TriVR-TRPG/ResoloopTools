@@ -95,6 +95,11 @@
       "key": "pe-object-root",
       "type": "[FrooxEngine]FrooxEngine.ObjectRoot",
       "fields": {}
+    },
+    {
+      "key": "pe-follow-cleanup",
+      "type": "[FrooxEngine]FrooxEngine.DestroyProxy",
+      "fields": {}
     }
   ],
   "children": [
@@ -7764,6 +7769,11 @@
               }
             },
             {
+              "key": "pe-follow-empty",
+              "type": "[FrooxEngine]FrooxEngine.DestroyWithoutChildren",
+              "fields": {}
+            },
+            {
               "key": "pe-virtual-parent",
               "type": "[FrooxEngine]FrooxEngine.VirtualParent",
               "fields": {
@@ -7795,7 +7805,15 @@
                 "key": "pe-follow-dv",
                 "name": "DV"
               },
-              "components": [],
+              "components": [
+                {
+                  "key": "pe-follow-stop",
+                  "type": "[FrooxEngine]FrooxEngine.DestroyProxy",
+                  "fields": {
+                    "DestroyTarget": "$component:pe-virtual-parent"
+                  }
+                }
+              ],
               "children": [
                 {
                   "slot": {
