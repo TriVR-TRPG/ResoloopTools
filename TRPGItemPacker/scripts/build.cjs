@@ -47,19 +47,24 @@ if (!process.argv.includes('--validate-only')) {
     assert.ok(baseline[m.module],m.module);
     return {name:m.module,modified:crypto.createHash('sha256').update(pg).digest('hex')!==baseline[m.module]};
   });
-  const rects=[];
-  function capture(n,parents) {
-    const name=n.slot?.name??('uix-button--'+n.$with.key);
+  const rows=[];
+  function capture(n,parents,index=0) {
+    const name=n.slot.name;
     const location=[...parents,name];
-    const rect=n.$with?.rect??n.components?.find(c=>c.type.endsWith('.UIX.RectTransform'))?.fields;
-    if(rect?.OffsetMin && !['Border','trivrLogo'].includes(name)) rects.push({location,rect});
-    for(const child of n.children||[]) capture(child,location);
+    const fields=type=>n.components.find(c=>c.type.endsWith('.UIX.'+type))?.fields;
+    const rect=fields('RectTransform');
+    if(rect?.OffsetMin && name!=='trivrLogo') {
+      const vertical=fields('VerticalLayout'),horizontal=fields('HorizontalLayout');
+      const metrics=fields('LayoutElement');
+      rows.push({location,rect,metrics,index,vertical:!!vertical,layout:vertical||horizontal});
+    }
+    n.children?.forEach((child,i)=>capture(child,location,i));
   }
   const ui=read(content+'/live.json').children.find(n=>n.slot.name==='UI');
-  for(const n of ui.children.filter(n=>['公開範囲','配置編集','Color panel rear cover'].includes(n.slot.name))) capture(n,[]);
+  for(const n of ui.children.filter(n=>['操作パネル','公開範囲','配置編集','Color panel rear cover'].includes(n.slot.name))) capture(n,[]);
   const help=require('../content/packer-editor/color-help-node.cjs').components[1].fields.Content;
   const {itemName,templateName,version,logo,grabIcon}=require('../content/packer-editor/target.cjs');
   assert.match(grabIcon,/^resdb:\/\/\//,'Missing icons.grab in shared/images.json');
-  fs.writeFileSync('build/plan.json',JSON.stringify({production,rects,help,images,itemName,templateName,version,logo,grabIcon},null,2));
+  fs.writeFileSync('build/plan.json',JSON.stringify({production,rows,help,images,itemName,templateName,version,logo,grabIcon},null,2));
 }
 console.log('OK',manifest,modules.length,'modules');

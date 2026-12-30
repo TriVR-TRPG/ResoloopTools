@@ -40,6 +40,42 @@ test('each canvas has just one root rect and one bound collider',()=>{
   assert.throws(()=>verifyCanvases({components:[...components,component('extra','BoxCollider')]}),/BoxCollider/);
 });
 
+test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  const get=(s,k)=>s.children.find(c=>c.slot.key===k);
+  const fields=(s,k)=>s.components.find(c=>c.type.endsWith('.UIX.'+k)).fields;
+  function measure(group,rows=group.children) {
+    const layout=fields(group,'VerticalLayout');
+    let y=layout.PaddingTop;
+    const centers={};
+    for (const row of rows) {
+      const metrics=fields(row,'LayoutElement');
+      assert.equal(metrics.FlexibleHeight,-1);
+      assert.equal(metrics.MinHeight,metrics.PreferredHeight);
+      centers[row.slot.key]=y+metrics.PreferredHeight/2;
+      y+=metrics.PreferredHeight+layout.Spacing;
+    }
+    return {height:y-layout.Spacing+layout.PaddingBottom,centers};
+  }
+  const toolbar=get(ui,'pe-toolbar'),layout=get(toolbar,'pe-controls');
+  const {height,centers}=measure(layout);
+  assert.equal(height,fields(toolbar,'Canvas').Size[1]);
+  assert.equal(height-centers['pe-appearance-row'],750);
+  assert.equal(height-centers['uix-button--pe-public'],603);
+  assert.equal(height-centers['uix-button--pe-edit-open'],59);
+  const modes=get(get(ui,'pe-public-panel'),'pe-public-controls');
+  const audience=get(modes,'pe-audience');
+  assert.equal(measure(modes,modes.children.filter(c=>c!==audience)).height,220);
+  assert(measure(modes).height<=640);
+  assert.equal(measure(audience).height,fields(audience,'LayoutElement').PreferredHeight);
+  const pairs=audience.children.filter(c=>c.slot.key.startsWith('pe-pc-row-'));
+  assert.equal(pairs.length,4);
+  for(const row of [...pairs,get(get(ui,'pe-edit-panel'),'pe-edit-controls')]) {
+    assert.equal(fields(row,'HorizontalLayout').ForceExpandHeight,true);
+    assert.deepEqual(row.children.map(c=>fields(c,'LayoutElement').FlexibleWidth),[1,1]);
+  }
+});
+
 test('direct binding requires qualified DV names on drivers and connected Flux strings',()=>{
   const native='[FrooxEngine]FrooxEngine.';
   const flux='[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.';

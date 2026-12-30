@@ -3,9 +3,8 @@ const {checkbox}=require('./controls.cjs');
 module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  const system=astra.children.find(n=>n.slot.key==='pe-logic');
  const state=node('pe-ui-state','UI settings',[],[]);system.children.push(state);
- const rect=(x,y,w,h)=>({AnchorMin:[0,0],AnchorMax:[0,0],OffsetMin:[x,y],OffsetMax:[x+w,y+h]});
- function label(id,value,x,y,w,h,size=23){const n=text('pe-'+id,value,size);n.components[0].fields=rect(x,y,w,h);return n;}
- function action(id,value,tag,x,y,w=288,h=54){return button([id,value,tag,x,y,w,h]);}
+ const label=(id,value,size=23)=>text('pe-'+id,value,size);
+ const action=(id,value,tag)=>button([id,value,tag]);
  function input(id,labelText,external=true){
   // Omit adapters for directly owned settings. Even a disabled ValueCopy
   // retains its target drive and can pin a local toggle to false.
@@ -17,32 +16,32 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
     comp('pe-'+id+'-adapter','ValueCopy<bool>',{Target:'$member:pe-'+id+'-state.Value',WriteBack:true})
   ])]:[]));
  }
- function toggle(id,labelText,x,y,w=288){
+ function toggle(id,labelText){
   input(id,labelText,!/^pl[5-8]$/.test(id));
-  const n=action(id,labelText+' OFF','',x,y,w);
+  const n=action(id,labelText+' OFF','');
   n.components[1]=checkbox(comp,'pe-'+id,'$member:pe-'+id+'-state.Value');
   return n;
  }
  function backdrop(prefix){return node(prefix,'Backdrop',[comp(prefix+'-rect','UIX.RectTransform'),comp(prefix+'-image','UIX.Image',{Material:ref('pe-front'),InteractionTarget:false}),comp(prefix+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})],[node(prefix+'-rear','Rear cover',[comp(prefix+'-rear-rect','UIX.RectTransform'),comp(prefix+'-rear-image','UIX.Image',{Material:ref('pe-rear'),InteractionTarget:false}),comp(prefix+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-rear-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})])]);}
- const placement=action('placement','配置時等倍 OFF','',16,330);
+ const placement=action('placement','配置時等倍 OFF','');
  placement.components[1]=checkbox(comp,'pe-placement','$member:pe-placement-enabled.Value');
  toolbar.children=[backdrop('pe-backdrop'),
-  label('appearance-heading','見た目',16,901,288,34,22),action('color','色設定','Color',16,837,140),toggle('camera','撮影除外',164,837,140),
-  label('visibility-heading','公開',16,784,288,34,22),action('public','公開範囲：全員','Public',16,720),
-  label('panel-heading','パネル操作',16,666,288,34,22),toggle('grab','Grab',16,601,140),action('reset-scale','ResetScale','ResetScale',164,601,140),action('follow','追従 OFF','Follow',16,539),
-  label('items-heading','アイテム操作',16,469,288,34,22),toggle('snap','Snap',16,404),placement,
-  label('placement-help','置いたサイズを維持',16,296,288,28,20),
-  action('all','全選択','All',16,108,140),action('clear','解除','Clear',164,108,140)
+  label('appearance-heading','見た目'),action('color','色設定','Color'),toggle('camera','撮影除外'),
+  label('visibility-heading','公開'),action('public','公開範囲：全員','Public'),
+  label('panel-heading','パネル操作'),toggle('grab','Grab'),action('reset-scale','ResetScale','ResetScale'),action('follow','追従 OFF','Follow'),
+  label('items-heading','アイテム操作'),toggle('snap','Snap'),placement,
+  label('placement-help','置いたサイズを維持',18),
+  action('all','全選択','All'),action('clear','解除','Clear')
  ];
- const fixedLabel=label('public-fixed-label','GM    ON（固定）',44,4,236,40,21);
+ const fixedLabel=label('public-fixed-label','GM    ON（固定）',21);
  fixedLabel.components[1].fields.HorizontalAlign='Left';
- const fixedGM=node('pe-public-fixed','pe-public-fixed',[
-  comp('pe-public-fixed-rect','UIX.RectTransform',rect(16,320,288,48))
- ],[fixedLabel]);
- const publicPanel=node('pe-public-panel','公開範囲',[comp('pe-public-canvas','UIX.Canvas',{Size:[320,640]})],[backdrop('pe-public-backdrop'),label('public-title','<b>公開範囲</b>',16,579,220,40,26),action('public-close','×','CloseSub',254,574,50,48),
-  action('public-all','全員に公開','PublicAll',16,500),action('public-gm','公開範囲を制限する','PublicRestricted',16,438),fixedGM,label('public-help','公開範囲',16,382,288,32,21)
- ],{position:[-0.35,0.4,-0.03],scale:[0.00065,0.00065,0.00065]});
- for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PC '+i,16+((i-1)%2)*148,250-Math.floor((i-1)/2)*62,140));
+ const fixedGM=node('pe-public-fixed','pe-public-fixed',[comp('pe-public-fixed-rect','UIX.RectTransform')],[fixedLabel]);
+ const publicPanel=node('pe-public-panel','公開範囲',[comp('pe-public-canvas','UIX.Canvas')],[
+  backdrop('pe-public-backdrop'),label('public-title','<b>公開範囲</b>',26),action('public-close','×','CloseSub'),
+  action('public-all','全員に公開','PublicAll'),action('public-gm','公開範囲を制限する','PublicRestricted'),
+  fixedGM,label('public-help','公開範囲',21)
+ ],{scale:[0.00065,0.00065,0.00065]});
+ for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PC '+i));
  astra.children[0].children.push(publicPanel);
  // GM state is driven by the original variable; UI mode actions write through its adapter.
  state.children.push(node('pe-ui-gm','GM restriction',[{key:'pe-gm-state',type:F+'ValueField<bool>',initialFields:{Value:false}},comp('pe-gm-adapter','ValueCopy<bool>',{Target:'$member:pe-gm-state.Value',WriteBack:true})]));

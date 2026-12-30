@@ -65,11 +65,37 @@ assert.equal(touch.Enabled.Data,false);
 for(const [k,v] of Object.entries(plan.logo.image)) assert.equal(image[k].Data,v);
 for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(logo,'UIX.RectTransform')[k].Data,v);
 const system=child(astra,'System');
-const gmRow=child(child(child(astra,'UI'),'公開範囲'),'pe-public-fixed');
+const publicControls=child(child(child(astra,'UI'),'公開範囲'),'Controls');
+const audience=child(publicControls,'Audience');
+const display=child(child(astra,'State'),'Public audience display');
+const audienceTargets=component(display,'ValueMultiDriver<bool>').Drives.Data;
+assert(audienceTargets.some(e=>e.Data===audience.Active.ID),'Restricted rows must collapse together');
+for(const row of plan.rows) {
+  const slot=row.location.reduce(child,child(astra,'UI'));
+  const expected=row.vertical?'UIX.VerticalLayout':'UIX.HorizontalLayout';
+  for(const [type,fields] of [[expected,row.layout],['UIX.LayoutElement',row.metrics],['UIX.RectTransform',row.rect]]) {
+    if(!fields) continue;
+    const actual=component(slot,type);
+    for(const [key,value] of Object.entries(fields)) {
+      assert.deepEqual(actual[key].Data,value,row.location.join('/')+' '+key);
+    }
+  }
+}
+const nativeColor=child(child(child(item,'SettingUI'),'ActiveControlSlot'),'ColorSubMenu');
+const colorRows=child(child(nativeColor,'Layout'),'Panel');
+assert.equal(component(colorRows,'UIX.VerticalLayout').VerticalAlign.Data,'Top');
+const colorActions=colorRows.Children.find(s=>s.Children.some(n=>n.Name.Data==='CVRead'));
+for(const button of colorActions.Children) {
+  const m=component(button,'UIX.LayoutElement');
+  assert.equal(m.FlexibleWidth.Data,1);
+  assert.equal(m.FlexibleHeight.Data,-1,'Color actions must leave room for help text');
+}
+const gmRow=child(audience,'pe-public-fixed');
 const shield=component(child(gmRow,'Icon'),'UIX.Image');
 const gmLabel=component(child(gmRow,'pe-public-fixed-label'),'UIX.Text');
 const gmFace=component(gmRow,'UIX.Image');
-assert.equal(gmRow.Components.Data.length,2);
+assert.equal(gmRow.Components.Data.length,3);
+assert(component(gmRow,'UIX.LayoutElement'));
 assert(component(gmRow,'UIX.RectTransform'));
 assert.equal(gmFace.InteractionTarget.Data,false);
 assert.deepEqual(gmLabel.Color.Data,shield.Tint.Data);
@@ -92,7 +118,8 @@ const grabTexture=component(hand,'StaticTexture2D');
 const grabSprite=component(hand,'SpriteProvider');
 assert.equal(grabTexture.URL.Data,'@'+require('../../shared/images.json').icons.grab);
 assert.equal(grabSprite.Texture.Data,grabTexture.ID);
-const grabButton=child(child(child(astra,'UI'),'操作パネル'),'uix-button--pe-grab');
+const controls=child(child(child(astra,'UI'),'操作パネル'),'Controls');
+const grabButton=child(child(controls,'Panel actions'),'uix-button--pe-grab');
 assert.equal(component(child(grabButton,'Icon'),'UIX.Image').Sprite.Data,grabSprite.ID);
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));

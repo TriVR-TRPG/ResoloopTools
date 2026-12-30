@@ -12,10 +12,10 @@ const text = (key,content,size=23)=>node(key,key,[comp(key+'-rect','UIX.RectTran
 const iconNames=['horizontal','vertical','grid','move'];
 const iconAssets=Object.fromEntries(iconNames.map(id=>['pe-icon-'+id,targetConfig.mask(id)]));
 function icon(key,id,rectFields={}){return node(key,'Icon',[comp(key+'-rect','UIX.RectTransform',rectFields),comp(key+'-image','UIX.Image',{Sprite:ref('pe-icon-'+id+'-sprite'),Material:null,Tint:[0.94,0.97,1,1],PreserveAspect:true,InteractionTarget:false})]);}
-function button([id,label,tag,x,y,w,h]) {
+function button([id,label,tag]) {
  const k='pe-'+id;
  const face=comp(k+'-face','UIX.Image',{Tint:[0.16,0.2,0.25,1],Material:ref('pe-face-material'),InteractionTarget:true});
- return {$recipe:'button',$with:{key:k,rect:{AnchorMin:[0,0],AnchorMax:[0,0],OffsetMin:[x,y],OffsetMax:[x+w,y+h]}},components:[face,comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-root',PressedTag:'Packer/'+tag,ExcludeDisabled:true})],children:[text(k+'-label',label,23)]};
+ return {$recipe:'button',$with:{key:k,rect:{}},components:[face,comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-root',PressedTag:'Packer/'+tag,ExcludeDisabled:true})],children:[text(k+'-label',label,23)]};
 }
 function list(k,kind){let obj=kind==='ref',type=obj?'ReferenceList<'+F+'Slot>':'ValueList<float3>',member=obj?'References':'Values',collection=obj?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
  return node(k+'-slot',k,[comp(k,type),comp(k+'-source','ReferenceField<'+collection+'>',{Reference:`$member:${k}.${member}`})]);
@@ -105,8 +105,8 @@ function preserveDriven(n){
 }
 require('./ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({astra,toolbar,node,comp,button,ref,F,assets,iconAssets});
-require('./subpanel-responsive.cjs').configure(astra);
 controls.configure({astra,assets,node,comp,ref,logo:targetConfig.logo});
+require('./subpanel-responsive.cjs').configure({astra,node,comp});
 // Own the exact current font chain inside the saved item's asset boundary.
 const fonts=require('./fonts.json').fonts;
 assets.children.push(node('pe-fonts','Fonts',[],[

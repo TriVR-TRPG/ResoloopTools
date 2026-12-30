@@ -33,11 +33,23 @@ $record.SetLayout('Subpanel layout','Public panel width',@($side.publicWidth))
 $record.SetLayout('Subpanel layout','Edit panel size',$side.editSize)
 $record.SetHelp($plan.help,$color.helpFontSize,$color.helpLineHeight)
 $record.ColorRows($color.padding,$color.gap,$color.colorButtonHeight,$color.actionRowHeight)
-foreach ($row in $plan.rects) {
+foreach ($row in $plan.rows) {
+    if ($row.layout) {
+        $layout = $row.layout
+        $record.LayoutGroup($row.location,$row.vertical,$layout.Spacing,$layout.PaddingLeft,$layout.PaddingTop,$layout.PaddingBottom)
+    }
+    if ($row.metrics -or $row.location[-1].StartsWith('Link to ')) {
+        $record.PlaceControl($row.location,$row.index)
+    }
+    if ($row.metrics) {
+        $m = $row.metrics
+        $record.Metrics($row.location,$m.MinWidth,$m.PreferredWidth,$m.FlexibleWidth,$m.MinHeight,$m.PreferredHeight)
+    }
     foreach ($key in 'OffsetMin','OffsetMax','AnchorMin','AnchorMax') {
         if ($row.rect.$key) { $record.Rect($row.location,$key,$row.rect.$key) }
     }
 }
+$record.BindAudience()
 $record.Icon('Sidebar icons','hand',$plan.grabIcon)
 $assets = [ordered]@{}
 foreach ($image in $plan.images) {

@@ -74,9 +74,23 @@ async function check(link,id,urls,checkpoint,operations) {
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
   const ui=await section(find(astra,'UI'),8);
-  const fixed=find(find(ui,'公開範囲'),'pe-public-fixed');
+  for (const row of plan.rows) {
+    if (!row.layout) continue;
+    const group=row.location.reduce(find,ui);
+    const layout=part(group,row.vertical?'UIX.VerticalLayout':'UIX.HorizontalLayout');
+    assert(layout.members.Enabled.value);
+    const children=plan.rows.filter(r=>r.metrics && r.location.slice(0,-1).join('/')===row.location.join('/'));
+    assert.deepEqual(group.children.map(c=>c.name.value),children.map(r=>r.location.at(-1)),row.location.join('/'));
+    for (const [i,slot] of group.children.entries()) {
+      const m=part(slot,'UIX.LayoutElement').members;
+      for (const [k,v] of Object.entries(children[i].metrics)) assert.equal(m[k].value,v,slot.name.value+' '+k);
+    }
+  }
+  const publicControls=find(find(ui,'公開範囲'),'Controls');
+  const fixed=find(find(publicControls,'Audience'),'pe-public-fixed');
   assert.equal(fixed.children.length,2);
-  assert.equal(fixed.components.length,2);
+  assert.equal(fixed.components.length,3);
+  part(fixed,'UIX.LayoutElement');
   part(fixed,'UIX.RectTransform');
   const face=part(fixed,'UIX.Image').members;
   const shield=part(find(fixed,'Icon'),'UIX.Image').members;
@@ -93,7 +107,8 @@ async function check(link,id,urls,checkpoint,operations) {
   const grabSprite=part(hand,'SpriteProvider');
   assert.equal(grabTexture.members.URL.value,plan.grabIcon);
   assert.equal(grabSprite.members.Texture.targetId,grabTexture.id);
-  const grabIcon=find(find(find(ui,'操作パネル'),'uix-button--pe-grab'),'Icon');
+  const controls=find(find(ui,'操作パネル'),'Controls');
+  const grabIcon=find(find(find(controls,'Panel actions'),'uix-button--pe-grab'),'Icon');
   assert.equal(part(grabIcon,'UIX.Image').members.Sprite.targetId,grabSprite.id);
   assert.equal(face.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'round-fill'),'SpriteProvider').id);
   for (const {group,name,file} of plan.images) {

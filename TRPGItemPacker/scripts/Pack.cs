@@ -10,7 +10,7 @@ using N = Elements.Core.DataTreeNode;
 
 // Operate on the typed Resonite tree. Preserve native delegates and unowned data.
 public sealed class PackerRecord {
-    readonly D tree, item, astra, system;
+    readonly D tree, item, astra, system, layoutIcon;
     readonly List<N> types;
     int serial = 0x1000000;
     static D Load(string path) {
@@ -32,6 +32,7 @@ public sealed class PackerRecord {
         item=Child(Field(tree,"Object"),expected);
         astra=Child(item,"Astra");
         system=Child(astra,"System");
+        layoutIcon=Child(Child(Child(Child(astra,"UI"),"操作パネル"),"uix-button--pe-camera"),"Icon");
         var obsolete=Child(item,"TRPGItemPacker by hamadori V0.1 - Child");
         if(Slots(obsolete).Any() || Components(obsolete).Any())
             throw new InvalidDataException("Unexpected content in legacy child");
@@ -336,17 +337,83 @@ public sealed class PackerRecord {
             throw new InvalidDataException(key);
         Pair(path.Aggregate(Child(astra,"UI"),Child),key,xy[0],xy[1]);
     }
+    D LayoutParent(string[] path) => path.SkipLast(1).Aggregate(Child(astra,"UI"),Child);
+    public void LayoutGroup(string[] path,bool vertical,double spacing,double x,double top,double bottom) {
+        // Keep the engine's RectTransform fields and fresh IDs for each group.
+        var group=Leaf(LayoutParent(path),layoutIcon,path.Last(),true);
+        Entries(group,"Components").RemoveAll(n=>!TypeOf((D)n,types).EndsWith(".UIX.RectTransform"));
+        AddPart(group,vertical?"UIX.VerticalLayout":"UIX.HorizontalLayout",
+            ("PaddingLeft",x),("PaddingRight",x),("PaddingTop",top),("PaddingBottom",bottom),
+            ("Spacing",spacing),("HorizontalAlign","Center"),("VerticalAlign",vertical?"Top":"Middle"),
+            ("ForceExpandWidth",vertical),("ForceExpandHeight",!vertical));
+    }
+    public void PlaceControl(string[] path,int index) {
+        var parent=LayoutParent(path);
+        var slot=Slots(parent).SingleOrDefault(n=>Name(n)==path.Last());
+        if(slot==null) {
+            // Move the original slot intact: native events and Flux target its field IDs.
+            var canvas=Child(Child(astra,"UI"),path.First());
+            slot=Child(canvas,path.Last());
+            ((L)canvas["Children"]).Children.Remove(slot);
+            ((L)parent["Children"]).Children.Add(slot);
+        }
+        // Layout follows sibling order, including when controls predate the rows.
+        Set(Field(slot,"OrderOffset"),"Data",(index+1)*100000000L);
+    }
+    void Element(D slot,double minWidth,double width,double flex,double minHeight,double height) {
+        AddPart(slot,"UIX.LayoutElement",("MinWidth",minWidth),("PreferredWidth",width),
+            ("FlexibleWidth",flex),("MinHeight",minHeight),("PreferredHeight",height),
+            ("FlexibleHeight",-1.0),("UseZeroMetrics",false));
+    }
+    public void Metrics(string[] path,double minWidth,double width,double flex,double minHeight,double height) {
+        Element(path.Aggregate(Child(astra,"UI"),Child),minWidth,width,flex,minHeight,height);
+    }
+    public void BindAudience() {
+        var group=Child(Child(Child(Child(astra,"UI"),"公開範囲"),"Controls"),"Audience");
+        var display=Child(Child(astra,"State"),"Public audience display");
+        var drives=Entries(Component(display,".ValueMultiDriver<bool>"),"Drives");
+        var members=Slots(group).Where(s=>Name(s).StartsWith("PC ")).SelectMany(Slots)
+            .Concat(Slots(group).Where(s=>Name(s).StartsWith("pe-public-"))).ToList();
+        var ids=members.Select(s=>Id(s,"Active")).ToHashSet();
+        var active=drives.Cast<D>().Where(e=>ids.Contains(Text(e["Data"]))).ToList();
+        if(active.Count!=10) throw new InvalidDataException("Unexpected audience visibility drivers");
+        foreach(var s in members) Set(Field(s,"Active"),"Data",true);
+        Set(Field(group,"Active"),"Data",false);
+        Set(active[0],"Data",Id(group,"Active"));
+        foreach(var entry in active.Skip(1)) drives.Remove(entry);
+    }
     public void ColorRows(double pad,double gap,double top,double bottom) {
         var layout=Child(Child(Child(Child(item,"SettingUI"),"ActiveControlSlot"),"ColorSubMenu"),"Layout");
-        var rows=Slots(Child(layout,"Panel"));
+        var panel=Child(layout,"Panel");
+        var rows=Slots(panel);
         var title=rows.Single(n=>Slots(n).Any(x=>Name(x)=="Title"));
         var actions=rows.Single(n=>Slots(n).Any(x=>Name(x)=="CVRead"));
-        foreach(var n in new[]{Child(layout,"PanelCalor"),title}) {
-            Pair(n,"OffsetMin",pad,-pad-top); Pair(n,"OffsetMax",-pad,-pad);
+        var column=Component(panel,".UIX.VerticalLayout");
+        Set(Field(column,"Enabled"),"Data",true);
+        Set(Field(column,"VerticalAlign"),"Data","Top");
+        Set(Field(column,"ForceExpandHeight"),"Data",false);
+        Set(Field(column,"Spacing"),"Data",gap);
+        foreach(var side in new[]{"Left","Right","Top","Bottom"}) Set(Field(column,"Padding"+side),"Data",pad);
+        // The native color picker sits behind the non-interactive title.
+        var picker=Child(layout,"PanelCalor");
+        Pair(picker,"OffsetMin",pad,-pad-top); Pair(picker,"OffsetMax",-pad,-pad);
+        foreach(var n in new[]{title,actions}) {
+            Pair(n,"AnchorMin",0,0); Pair(n,"AnchorMax",1,1);
+            Pair(n,"OffsetMin",0,0); Pair(n,"OffsetMax",0,0);
+            var height=n==title?top:bottom;
+            Element(n,-1,-1,-1,height,height);
         }
-        Pair(actions,"OffsetMin",pad,-pad-top-gap-bottom);
-        Pair(actions,"OffsetMax",-pad,-pad-top-gap);
-        Set(Field(Component(actions,".UIX.HorizontalLayout"),"Spacing"),"Data",gap);
+        Set(Field(actions,"OrderOffset"),"Data",100000000L);
+        var buttons=Component(actions,".UIX.HorizontalLayout");
+        Set(Field(buttons,"Spacing"),"Data",gap);
+        Set(Field(buttons,"ForceExpandWidth"),"Data",false);
+        foreach(var button in Slots(actions)) {
+            var metrics=Component(button,".UIX.LayoutElement");
+            // Retain the native zero width override for the button sprite.
+            // Only the row sets the height; growing into the help text would hide it.
+            foreach(var key in new[]{"MinHeight","PreferredHeight","FlexibleHeight"})
+                Set(Field(metrics,key),"Data",-1.0);
+        }
     }
     static bool Body(D n) => !Name(n).StartsWith("Meta:") && !Name(n).StartsWith("Assets:");
     static bool IsPort(D n) => Name(n).StartsWith("Input:") || Name(n).StartsWith("Output:");

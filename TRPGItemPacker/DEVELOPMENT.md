@@ -43,6 +43,12 @@
 
 テスト専用の `PackerProbe.pg` と `PackerPanelRefreshFixture.pg` は `-Fixture` のときだけコンパイルされます。テスト入力の LocalUpdate は本体に含まれません。
 
+## 操作パネルのレイアウト
+
+[subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
+
+公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。各PCボタンの有効状態とグループの表示は `Public audience display` で切り替えます。色設定では `ColorSubMenu/Layout/Panel` がタイトルと読込・保存行の高さを決めます。ボタンが下の説明文まで伸びないよう、ボタンの `FlexibleHeight` は `-1` にします。
+
 ## ルートの DV
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。定義、ドライバー、ProtoFlux の入力と読み書きにはスペース名を含むパスを指定します。例えば、`DV/PanelSize` にある変数の読み書きには `TRPGItemPacker/PanelSize` を使います。Slot 名は `PanelSize` のままです。
@@ -65,7 +71,7 @@ ResoLoop 版のルートにある26定義を以下に示します。表では `T
 
 - 通常の変更では `base/` を更新しません。ハッシュだけを更新すると編集したモジュールが未変更扱いになります。基準版を変更するときは本体、SHA-256、ソース一覧、配線の対応をセットで見直してください。
 - 現在のビルドは既存のモジュール境界を使います。ポート名や型の変更、モジュール新設には本体との接続も更新してください。公開範囲の表示は PC です。playerConfig と連携する既存の内部キー `World/TRPG.IsPL.n`、`Handout/Show.PL.n` は維持します。
-- UI 定義からパッケージに転記する範囲は、公開範囲・配置編集・色設定のサブパネルの Rect、設定値、説明文、アイコンです。他の構造や主パネルの変更には `scripts/Pack.cs` と `scripts/build.cjs` の反映処理も追加してください。`build/tree.json` で最終的な内容を確認できます。
+- `scripts/build.cjs` が操作パネルとサブパネルの行構成、寸法、Rect を `build/plan.json` に出力します。`scripts/Record.ps1` と `scripts/Pack.cs` が本体の既存ボタンと参照を保って行に配置します。ResoLoop で生成する階層は `build/world-tree.json` で確認できます。
 - `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。色のテーマは `Button.BaseColor` に接続し、背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
 - 個人色は元のグループのクラウド変数 `G-1Nc5BgekFJQ.userUIColor` を参照します。設定の保存は既存の個人色にも影響します。接続先や権限が異なるグループへ移すときはこの設定を確認してください。
 
@@ -77,7 +83,7 @@ ResoLoop 版のルートにある26定義を以下に示します。表では `T
 - 追従中の本体を同じ中継スロットの直下に複製する。複製の初期化時に実際の親の `PackerFollow/Owner` を確認し、複製だけが中継スロットの外に出る。追従先を動かしても複製の位置が変わらず、元の本体は追従を続けることを確認する。
 - 新規生成した本体と子孫の `Slot.Tag` がすべて `null` であることを確認する。`Pack.cs` で保存前にスロットのタグを消し、操作に使うコンポーネントの `Tag` は維持する。
 
-- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
+- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。幅280と320で公開範囲を切り替え、PCが2列で表示されること、配置編集の2ボタンが等幅になること、色設定で説明文とボタンが重ならないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
 - 操作パネルの背面にロゴが正しい向きで表示され、表側の操作に干渉しないことを確認する。タイトルを変更し、開閉しても保持されることを確認する。
 - 1点目の後にレーザーが一度アイテムに当たっても最後の選択枠が残り、2点目に円形メニューが出る。余白のクリックで選択が解除される。
 - 中央の移動、横・縦・Grid 整列、Undo、解除後のパネル拡張を確認する。19個の Grid は 5 列で下段に空きを残す。
