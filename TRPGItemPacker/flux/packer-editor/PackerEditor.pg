@@ -184,9 +184,9 @@ where {
         Description=if Moving then "TRPGItemPacker: 選択アイテムを移動" else
             (if Layout == 0 then "TRPGItemPacker: 横整列" else
                 (if Layout == 1 then "TRPGItemPacker: 縦整列" else "TRPGItemPacker: Grid整列")),
-        Create=switch For(Count=N,Reverse=false)
+        Create=switch For(Count=if Moving then U else N,Reverse=false)
             | LoopIteration Step |> impulse {
-                TargetItem = GetAtObject<_,Slot>(Selected,Step.Iteration);
+                TargetItem = if Moving then GetAtObject<_,Slot>(UndoItems,Step.Iteration) else GetAtObject<_,Slot>(Selected,Step.Iteration);
                 If(Condition=AND_Bool(GetParentSlot(TargetItem) == Items,GetSlotActive(TargetItem)),
                     OnTrue=CreateTransformUndoStep(Target=TargetItem,
                         SaveParent=false,SavePosition=true,SaveRotation=false,SaveScale=false));
@@ -305,29 +305,31 @@ where {
             },OnFalse=ClearSelection);
         });
     switch DynamicImpulseReceiverWithValue<float3>(Tag="Packer/Drag")
-        | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,AND_Bool(OR_Bool(Drawing,IsLocalUser(GestureUser)),AND_Bool(Dragging,End != Event.Value))),OnTrue=impulse {
-            bind _d0 = (End <- Event.Value).OnWritten;
+        | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,AND_Bool(Dragging,OR_Bool(Drawing,IsLocalUser(GestureUser)))),OnTrue=impulse {
+            Changed = End != Event.Value;
+            X,Y,Z = Event.Value->unpack;
             If(Condition=AND_Bool(Moving,UndoReady),OnTrue=impulse {
-                If(Condition=AND_Bool(MoveRecorded == false,
-                    OR_Bool(ValueMax<float>(EX-SX,SX-EX) > 0.00001,ValueMax<float>(EY-SY,SY-EY) > 0.00001)),OnTrue=impulse {
+                If(Condition=AND_Bool(Changed,AND_Bool(MoveRecorded == false,
+                    OR_Bool(ValueMax<float>(X-SX,SX-X) > 0.00001,ValueMax<float>(Y-SY,SY-Y) > 0.00001))),OnTrue=impulse {
                     RecordPositions;
                     MoveRecorded <- true;
                 });
-                // Once hidden or detached, a card must not jump back into
-                // this drag if it becomes visible again before release.
+                // Observe membership even while the handle is stationary.
+                // Only a changed point writes positions or updates the bounds.
                 switch For(Count=U,Reverse=true)
                     | LoopIteration Step |> impulse {
                         Moved = GetAtObject<_,Slot>(UndoItems,Step.Iteration);
                         Original = GetAtValue<_,float3>(UndoPositions,Step.Iteration);
                         If(Condition=AND_Bool(GetParentSlot(Moved) == Items,GetSlotActive(Moved)),
-                            OnTrue=SetLocalPosition(Moved,Original+pack(EX-SX,EY-SY,0.0)),
+                            OnTrue=If(Condition=Changed,OnTrue=SetLocalPosition(Moved,Original+pack(X-SX,Y-SY,0.0))),
                             OnFalse=impulse {
                                 RemoveAt<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Step.Iteration,UndoItems);
                                 RemoveAt<FrooxEngine.SyncFieldList<float3>,float3>(Step.Iteration,UndoPositions);
                             });
                     }
-                    | LoopEnd |> Measure;
+                    | LoopEnd |> If(Condition=Changed,OnTrue=Measure);
             });
+            If(Condition=Changed,OnTrue=(End <- Event.Value));
         });
     DynamicImpulseReceiver(Tag="Packer/End",OnTriggered=If(Condition=AND_Bool(CanEdit,Dragging),OnTrue=impulse {
         If(Condition=Moving == false,OnTrue=impulse {

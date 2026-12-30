@@ -151,7 +151,9 @@ async function check(link,id,urls,checkpoint,operations) {
     // Ignore user items under Panel/Nodes when rechecking the authored UI.
     const settings=await section(find(system,'UI settings'),2);
     const placement=find(system,'Placement');
+    const open=find(panel,'OpenPanel');
     const count=verifyCheckboxBindings({...root,children:[colors,await section(dv,4),
+      {...panel,children:[{...open,children:[find(open,'Surface')]}]},
       {...astra,children:[ui,{...system,children:[settings,sidebar,placement]}]}]});
     assert.equal(count,22,'Missing checkbox on deployed packer');
   }

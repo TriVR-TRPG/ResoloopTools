@@ -71,8 +71,9 @@ where {
   WorldParent <- NullSlot;
  };
  ReleaseProxy = impulse {
-  // Removing DV also removes the native driver. Unrelated children survive.
-  If(Condition=AND_Bool(OwnProxy,IsChildOf(Item,FollowProxy,true) == false),OnTrue=impulse {
+  // A new parent below the proxy must survive, but must stop following.
+  // Only our DV subtree is removed. Its DestroyProxy releases VirtualParent.
+  If(Condition=OwnProxy,OnTrue=impulse {
    WriteDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Anchor",NullSlot);
    If(Condition=OwnDV,OnTrue=DestroySlot(ProxyDV,true,true));
   });
@@ -80,9 +81,11 @@ where {
  };
  Attached = AND_Bool(OwnProxy,GetParentSlot(Item) == FollowProxy);
  Held = IsGrabbableGrabbed(BodyGrab->as<FrooxEngine.IGrabbable>);
- FinishStop = If(Condition=Attached,
+ // Move the item out first if it was placed inside the cleanup subtree itself.
+ InCleanup = AND_Bool(OwnDV,IsChildOf(Item,ProxyDV,true));
+ FinishStop = If(Condition=OR_Bool(Attached,InCleanup),
   OnTrue=SetParent(Instance=Item,NewParent=ReturnParent,PreserveGlobalPosition=true,
-   Next=If(Condition=GetParentSlot(Item) != FollowProxy,OnTrue=ReleaseProxy)),
+   Next=If(Condition=GetParentSlot(Item) == ReturnParent,OnTrue=ReleaseProxy)),
   OnFalse=ReleaseProxy);
  // Grabbable needs its saved parent until release. Keep our proxy alive
  // even if another user switches follow off or the followed user leaves.
@@ -101,8 +104,8 @@ where {
  Attach = If(Condition=AND_Bool(OwnProxy,Pending == FollowProxy),OnTrue=
   If(Condition=AND_Bool(OutsideUsers,AND_Bool(GetParentSlot(Item) == WorldParent,IsUserPresentInWorld(FollowUser))),
    OnTrue=SetParent(Instance=Item,NewParent=FollowProxy,PreserveGlobalPosition=true,
-    Next=If(Condition=GetParentSlot(Item) != FollowProxy,OnTrue=ReleaseProxy)),
-   OnFalse=ReleaseProxy));
+    Next=If(Condition=GetParentSlot(Item) != FollowProxy,OnTrue=FinishStop)),
+   OnFalse=FinishStop));
  StartFollow = impulse {
   bind _fp0 = (WorldParent <- GetParentSlot(Item)).OnWritten;
   Copy = DuplicateSlot(Template,WorldParent);

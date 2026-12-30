@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {field,verifyReferences,verifyCanvases,verifyControls} = require('./world.cjs');
+const {field,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings} = require('./world.cjs');
+const {prepare} = require('./prepare.cjs');
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
   const uri = data=>field({type:'Uri'},data,[],{abc:'local:///texture'}).value;
@@ -39,6 +40,37 @@ test('each canvas has just one root rect and one bound collider',()=>{
   assert.throws(()=>verifyCanvases({components:[...components,component('extra','BoxCollider')]}),/BoxCollider/);
 });
 
+test('Snap conversion rewrites the receiver condition inside its SyncObject list',()=>{
+  const Types=[];
+  const part=(type,Data)=>({Type:Types.push('[FrooxEngine]FrooxEngine.'+type)-1,Data});
+  const slot=(name,Children=[],parts=[])=>({
+    Name:{Data:name},Active:{ID:name},Children,Components:{Data:parts},
+    Position:{Data:[0,0,0]},Rotation:{Data:[0,0,0,1]},Scale:{Data:[1,1,1]}
+  });
+  const check={State:{ID:'internal',Data:true},TargetState:{Data:null},CheckVisual:{Data:'visual'}};
+  const toggle=slot('ToggleSnap',[],[
+    part('UIX.Button',{SendSlotEvents:{},ColorDrivers:{Data:[{ColorDrive:{Data:'tint'}}]}}),
+    part('UIX.Checkbox',check),part('BooleanValueDriver<colorX>',{State:{ID:'visual'}})
+  ]);
+  const receiver={Field:{Data:'internal'},Invert:{Data:false}};
+  const quad=slot('Quad',[],[
+    part('GrabbableReceiverSurface',{Enabled:{ID:'receiver'}}),
+    part('MultiBoolConditionDriver',{Target:{Data:'receiver'},Conditions:{Data:[receiver]}})
+  ]);
+  const copy={WriteBack:{Data:true},Source:{Data:'internal'},Target:{Data:'sidebar'}};
+  const snap=slot('snap',[],[part('ValueField<bool>',{Value:{ID:'sidebar'}}),part('ValueCopy<bool>',copy)]);
+  const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
+    slot('Astra',[slot('System',[slot('UI settings',[snap])])])],[
+    part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'}}),
+    part('DynamicValueVariable<colorX>',{VariableName:{Data:'PanelColor.Main'},Value:{ID:'main'}})
+  ]);
+  prepare({Types,Object:{Children:[item]}},{});
+  assert.notEqual(check.TargetState.Data,'internal');
+  assert.equal(copy.Source.Data,check.TargetState.Data);
+  assert.equal(receiver.Field.Data,check.TargetState.Data);
+  assert.equal(verifyCheckboxBindings(item,Types),1);
+});
+
 test('button and checkbox references must stay local after duplication',()=>{
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   const drive={targetId:'tint'},visual={targetId:'state'};
@@ -49,8 +81,22 @@ test('button and checkbox references must stay local after duplication',()=>{
   ]};
   s.components.push(part('ValueField<bool>',{Value:{id:'value'}}),
     part('BooleanValueDriver<colorX>',{State:{id:'state'}}));
-  const root={children:[s]};
+  const slot=(value,children=[],components=[])=>({name:{value},children,components});
+  const condition={targetId:'value'};
+  const quad=slot('Quad',[],[
+    part('GrabbableReceiverSurface',{Enabled:{id:'receiver'}}),
+    part('MultiBoolConditionDriver',{Target:{targetId:'receiver'},Conditions:{elements:[{members:{Field:condition}}]}})
+  ]);
+  const snap=slot('snap',[],[
+    part('ValueField<bool>',{Value:{id:'sidebar'}}),
+    part('ValueCopy<bool>',{WriteBack:{value:true},Source:{targetId:'value'},Target:{targetId:'sidebar'}})
+  ]);
+  const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
+    slot('Astra',[slot('System',[slot('UI settings',[snap])])])]};
   assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
+  condition.targetId='old-checkbox-state';
+  assert.throws(()=>verifyControls(root),/Snap condition/);
+  condition.targetId='value';
   drive.targetId='other-tint';
   assert.throws(()=>verifyControls(root),/Wrong background/);
   drive.targetId='tint';

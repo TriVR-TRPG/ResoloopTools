@@ -66,12 +66,15 @@ function prepare(tree,definition) {
     assert(i>=0,'Detached component '+type(c));
     list.splice(i,1);
   }
-  const references=(target,fn)=>{
-    for (const c of components) for (const v of Object.values(c.Data)) {
-      if (v?.Data===target) fn(v,c);
-      if (Array.isArray(v?.Data)) for (const e of v.Data) if (e?.Data===target) fn(e,c);
+  // Follow nested SyncObjects such as Conditions[i].Field inside lists.
+  function references(target,fn) {
+    function visit(v,c) {
+      if (!v || typeof v!=='object') return;
+      if (v.Data===target) fn(v,c);
+      else for (const child of Object.values(v)) visit(child,c);
     }
-  };
+    for (const c of components) visit(c.Data,c);
+  }
 
   // These three native readers have constant paths. The SDK graphs use the
   // same input nodes. Their Value output (not the node ID) feeds consumers.

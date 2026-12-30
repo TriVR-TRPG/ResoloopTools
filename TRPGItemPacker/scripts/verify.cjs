@@ -144,6 +144,12 @@ const activeChecks=editor.Children.flatMap(s=>s.Components.Data)
 for (const name of ['Candidate','TargetItem','Moved']) {
   assert(activeChecks.includes(node(name).ID),'Missing active check for '+name);
 }
+// A stationary sample still prunes the move snapshot. Only the position
+// write on the valid branch may depend on a change in the pointer position.
+const moveIf=[...nodes.values()].find(n=>n.Condition?.Data===node('Changed').ID &&
+  nodes.get(n.OnTrue?.Data)?.Instance?.Data===node('Moved').ID);
+assert(moveIf && [...nodes.values()].some(n=>n.OnTrue?.Data===moveIf.ID && n.OnFalse?.Data),
+  'Check drag membership before filtering stationary samples');
 const actions=new Set(['All','Clear','Move','Horizontal','Vertical','Grid'].map(k=>'Packer/'+k));
 for (const receiver of nodes.values()) {
   const tag=nodes.get(receiver.Tag?.Data)?.Value?.Data;
@@ -164,6 +170,14 @@ assert.equal(cleanupChoice.OnTrue.Data,proxyDV.Value.ID);
 const destroy=component(child(uiGraph,'DestroySlot'),'DestroySlot');
 assert.equal(destroy.Instance.Data,proxyDV.Value.ID);
 assert([...uiNodes.values()].some(n=>n.Condition?.Data===ownDV.ID && n.OnTrue?.Data===destroy.ID));
+const release=component(child(uiGraph,'ReleaseProxy'),'Sequence');
+assert.equal(uiNodes.get(release.Calls.Data[0].Data).Condition.Data,component(child(uiGraph,'OwnProxy'),'AND_Bool').ID,
+  'A nested item must still release its own VirtualParent');
+const inCleanup=component(child(uiGraph,'InCleanup'),'AND_Bool');
+assert.equal(inCleanup.A.Data,ownDV.ID);
+assert.equal(uiNodes.get(inCleanup.B.Data).Other.Data,proxyDV.Value.ID);
+const finish=component(child(uiGraph,'FinishStop'),'If');
+assert.equal(uiNodes.get(finish.Condition.Data).B.Data,inCleanup.ID,'Move the item out before removing its DV');
 const connected=component(child(uiGraph,'Connected'),'AND_Bool');
 const keep=uiNodes.get(connected.B.Data);
 const attachedAndActive=uiNodes.get(keep.A.Data);

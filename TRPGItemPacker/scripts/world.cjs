@@ -252,12 +252,19 @@ function verifyCanvases(root) {
 function verifyCheckboxBindings(root,types) {
   const fields=new Map(), checks=[], membership=new Set();
   const target=v=>types?v.Data:v.targetId;
+  let receiver,snapGate,snapCopy;
   function visit(s,path) {
     const name=types?s.Name.Data:s.name?.value;
     fields.set(types?s.Active.ID:s.isActive?.id,path+'.Active');
     for (const c of (types?s.Components.Data:s.components||[])) {
       const type=(types?types[c.Type]:c.componentType).replace(F,'');
       const members=types?c.Data:c.members;
+      if (path==='/Panel/OpenPanel/Surface/Quad') {
+        if (type==='GrabbableReceiverSurface') receiver=members.Enabled;
+        if (type==='MultiBoolConditionDriver') snapGate=members;
+      }
+      if (path==='/Astra/System/UI settings/snap' && type==='ValueCopy<bool>' &&
+          (types?members.WriteBack.Data:members.WriteBack.value)) snapCopy=members;
       if (type==='DynamicValueVariableDriver<bool>') membership.add(target(members.Target));
       if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','Grabbable','UIX.Checkbox'].includes(type)) continue;
       for (const [k,v] of Object.entries(members)) {
@@ -290,8 +297,16 @@ function verifyCheckboxBindings(root,types) {
       // Each WorldDVControl slot also has a field driven by the viewer's role.
       assert(!membership.has(state),name+' must not modify player membership');
       setting='/DV/WorldDVControl/'+pc+'/ValueField<bool>.Value';
+    } else if (name==='ToggleSnap') {
+      setting=path+'/ValueField<bool>.Value';
+      // Both the sidebar write-back and the receiver must use the stored bit.
+      assert(receiver && snapGate && snapCopy,'Missing Snap wiring');
+      assert.equal(target(snapGate.Target),types?receiver.ID:receiver.id,'Snap receiver');
+      const first=types?snapGate.Conditions.Data[0]:snapGate.Conditions.elements[0].members;
+      assert.equal(target(first.Field),state,'Snap condition');
+      assert.equal(target(snapCopy.Source),state,'Snap source');
+      assert.equal(fields.get(target(snapCopy.Target)),'/Astra/System/UI settings/snap/ValueField<bool>.Value','Snap write-back');
     }
-    else if (name==='ToggleSnap') setting=path+'/ValueField<bool>.Value';
     assert(setting,'Unknown Checkbox '+name);
     assert.equal(fields.get(state),setting,name+' TargetState');
     assert.equal(fields.get(visual),face+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
