@@ -57,8 +57,11 @@ where {
  OwnProxy = AND_Bool(Following,AND_Bool(FollowProxy != Template,Owner == Root));
  // DestroyProxy removes only our proxy's DV. DestroyWithoutChildren on the
  // proxy waits until the item and any other children have gone.
- ProxyDV = FindChildByName(FollowProxy,"DV",false,false,1);
- FollowCleanup = (if OwnProxy then ProxyDV else NullSlot)->as<FrooxEngine.IDestroyable>;
+ // Duplication remaps the template's internal reference, even if a sibling
+ // with the same display name is added to the proxy later.
+ ProxyDV = ReadDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Cleanup").Value;
+ OwnDV = AND_Bool(OwnProxy,AND_Bool(NotNull<Slot>(ProxyDV),GetParentSlot(ProxyDV) == FollowProxy));
+ FollowCleanup = (if OwnDV then ProxyDV else NullSlot)->as<FrooxEngine.IDestroyable>;
  OutsideUsers = IsNull<FrooxEngine.UserRoot>(GetActiveUserRoot(Item));
  ReturnParent = if IsNull<Slot>(WorldParent) then RootSlot() else WorldParent;
  ClearFollow = impulse {
@@ -71,7 +74,7 @@ where {
   // Removing DV also removes the native driver. Unrelated children survive.
   If(Condition=AND_Bool(OwnProxy,IsChildOf(Item,FollowProxy,true) == false),OnTrue=impulse {
    WriteDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Anchor",NullSlot);
-   If(Condition=NotNull<Slot>(ProxyDV),OnTrue=DestroySlot(ProxyDV,true,true));
+   If(Condition=OwnDV,OnTrue=DestroySlot(ProxyDV,true,true));
   });
   ClearFollow;
  };

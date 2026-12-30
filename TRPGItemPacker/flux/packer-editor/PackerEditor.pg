@@ -96,6 +96,8 @@ where {
     IX1,IY1,IZ1 = ItemMax->unpack;
     MLX,MLY,MLZ = (MeasuredLower+pack(0.0,0.0,0.0))->unpack;
     MUX,MUY,MUZ = (MeasuredUpper+pack(0.0,0.0,0.0))->unpack;
+    // The host's timer may discard detached items, never another viewer's
+    // hidden cards. Visibility is checked by the user performing an action.
     Prune = switch For(Count=N,Reverse=true)
         | LoopIteration Step |> If(Condition=GetParentSlot(GetAtObject<_,Slot>(Selected,Step.Iteration)) != Items,
             OnTrue=impulse {
@@ -104,8 +106,7 @@ where {
                 RemoveAt<FrooxEngine.SyncFieldList<float3>,float3>(Step.Iteration,SelectedMinOffsets);
                 RemoveAt<FrooxEngine.SyncFieldList<float3>,float3>(Step.Iteration,SelectedMaxOffsets);
             });
-    // Only selection capture reads live geometry. Tracking and alignment use
-    // the cached bounds relative to each item's pivot, plus its current position.
+    // Tracking and individual drag samples use only cached pivot offsets.
     Measure = impulse {
         bind _m0 = (MeasuredLower <- pack(1000000.0,1000000.0,1000000.0)).OnWritten;
         bind _m1 = (MeasuredUpper <- pack(-1000000.0,-1000000.0,-1000000.0)).OnWritten;
@@ -134,6 +135,31 @@ where {
                 });
             };
     };
+    ClearOffsets = impulse {
+        bind _co0 = Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMinOffsets).OnCleared;
+        Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMaxOffsets);
+    };
+    CaptureOffsets = impulse {
+        bind _co1 = AddValue(ItemMin-LocalTransform(Item).LocalPosition,SelectedMinOffsets).OnAdded;
+        AddValue(ItemMax-LocalTransform(Item).LocalPosition,SelectedMaxOffsets);
+    };
+    // Rebuild in selection order once per move or alignment. The operator
+    // may differ from the selector, and cards may have been scaled or rotated.
+    RefreshSelection = impulse {
+        ClearOffsets;
+        switch For(Count=N,Reverse=true)
+            | LoopIteration Step |> impulse {
+                Candidate = GetAtObject<_,Slot>(Selected,Step.Iteration);
+                If(Condition=OR_Bool(GetParentSlot(Candidate) != Items,GetSlotActive(Candidate) == false),
+                    OnTrue=RemoveAt<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Step.Iteration,Selected));
+            };
+        switch For(Count=N,Reverse=false)
+            | LoopIteration Step |> impulse {
+                bind _rc = (Item <- GetAtObject<_,Slot>(Selected,Step.Iteration)).OnWritten;
+                CaptureOffsets;
+            }
+            | LoopEnd |> Measure;
+    };
     Snapshot = impulse {
         bind _s0 = (UndoReady <- false).OnWritten;
         bind _s1 = Clear<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems).OnCleared;
@@ -157,8 +183,7 @@ where {
         If(Condition=N > 0,OnTrue=DynamicImpulseTrigger("Packer/RefreshPanel",Root,true));
         ClearMoveSnapshot;
         bind _cl0 = Clear<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected).OnCleared;
-        bind _cl1 = Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMinOffsets).OnCleared;
-        bind _cl2 = Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMaxOffsets).OnCleared;
+        ClearOffsets;
         bind _cl3 = (MenuOffset <- pack(0.0,0.0,0.0)).OnWritten;
         SelectionCount <- 0;
     };
@@ -169,9 +194,12 @@ where {
             (if Layout == 0 then "TRPGItemPacker: 横整列" else
                 (if Layout == 1 then "TRPGItemPacker: 縦整列" else "TRPGItemPacker: Grid整列")),
         Create=switch For(Count=N,Reverse=false)
-            | LoopIteration Step |> CreateTransformUndoStep(
-                Target=GetAtObject<_,Slot>(Selected,Step.Iteration),
-                SaveParent=false,SavePosition=true,SaveRotation=false,SaveScale=false)));
+            | LoopIteration Step |> impulse {
+                TargetItem = GetAtObject<_,Slot>(Selected,Step.Iteration);
+                If(Condition=AND_Bool(GetParentSlot(TargetItem) == Items,GetSlotActive(TargetItem)),
+                    OnTrue=CreateTransformUndoStep(Target=TargetItem,
+                        SaveParent=false,SavePosition=true,SaveRotation=false,SaveScale=false));
+            }));
     SelectRectangle = impulse {
         ClearSelection;
         switch ForEachObject<_,Slot>(Collection=Children(Items),Reverse=false)
@@ -181,16 +209,14 @@ where {
                     AND_Bool(CY >= ValueMin<float>(SY,EY),CY <= ValueMax<float>(SY,EY)));
                 If(Condition=AND_Bool(GetSlotActive(Item),OR_Bool(All,Inside)),OnTrue=impulse {
                     bind _r2 = AddObject(Item,Selected).OnAdded;
-                    bind _r3 = AddValue(ItemMin-LocalTransform(Item).LocalPosition,SelectedMinOffsets).OnAdded;
-                    AddValue(ItemMax-LocalTransform(Item).LocalPosition,SelectedMaxOffsets);
+                    CaptureOffsets;
                 });
             }
             | LoopEnd |> Measure;
     };
     Align = impulse {
-        Prune;
+        RefreshSelection;
         If(Condition=N > 0,OnTrue=impulse {
-            Measure;
             If(Condition=RecordNativeUndo == false,OnTrue=Snapshot);
             RecordPositions;
             bind _a0 = (Columns <- if Layout == 0 then N else (if Layout == 1 then 1 else CeilToInt_Float(Sqrt_Float(Cast_int_To_float(N))))).OnWritten;
@@ -259,7 +285,8 @@ where {
         switch For(Count=U,Reverse=false)
             | LoopIteration Step |> impulse {
                 OldItem = GetAtObject<_,Slot>(UndoItems,Step.Iteration);
-                If(Condition=GetParentSlot(OldItem) == Items,OnTrue=SetLocalPosition(OldItem,GetAtValue<_,float3>(UndoPositions,Step.Iteration)));
+                If(Condition=AND_Bool(GetParentSlot(OldItem) == Items,GetSlotActive(OldItem)),
+                    OnTrue=SetLocalPosition(OldItem,GetAtValue<_,float3>(UndoPositions,Step.Iteration)));
             }
             | LoopEnd |> impulse { bind _u0 = (UndoReady <- false).OnWritten; Prune; Measure; };
     }));
@@ -276,13 +303,15 @@ where {
         | OnTriggered Event |> If(Condition=AND_Bool(IsLocalUser(GestureUser),AND_Bool(CanEdit,AND_Bool(Drawing,End != Event.Value))),OnTrue=(End <- Event.Value));
     switch DynamicImpulseReceiverWithValue<float3>(Tag="Packer/Begin")
         | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,Dragging == false),OnTrue=impulse {
-            Prune;
             bind _bUser = (GestureUser <- LocalUser()).OnWritten;
             bind _b0 = (Start <- Event.Value).OnWritten;
             bind _b1 = (End <- Event.Value).OnWritten;
             bind _b2 = (Dragging <- true).OnWritten;
             bind _b3 = (MoveRecorded <- false).OnWritten;
-            If(Condition=Moving,OnTrue=Snapshot,OnFalse=ClearSelection);
+            If(Condition=Moving,OnTrue=impulse {
+                RefreshSelection;
+                If(Condition=N > 0,OnTrue=Snapshot,OnFalse=CancelGesture);
+            },OnFalse=ClearSelection);
         });
     switch DynamicImpulseReceiverWithValue<float3>(Tag="Packer/Drag")
         | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,AND_Bool(OR_Bool(Drawing,IsLocalUser(GestureUser)),AND_Bool(Dragging,End != Event.Value))),OnTrue=impulse {
@@ -293,11 +322,18 @@ where {
                     RecordPositions;
                     MoveRecorded <- true;
                 });
-                switch For(Count=U,Reverse=false)
+                // Once hidden or detached, a card must not jump back into
+                // this drag if it becomes visible again before release.
+                switch For(Count=U,Reverse=true)
                     | LoopIteration Step |> impulse {
                         Moved = GetAtObject<_,Slot>(UndoItems,Step.Iteration);
                         Original = GetAtValue<_,float3>(UndoPositions,Step.Iteration);
-                        If(Condition=GetParentSlot(Moved) == Items,OnTrue=SetLocalPosition(Moved,Original+pack(EX-SX,EY-SY,0.0)));
+                        If(Condition=AND_Bool(GetParentSlot(Moved) == Items,GetSlotActive(Moved)),
+                            OnTrue=SetLocalPosition(Moved,Original+pack(EX-SX,EY-SY,0.0)),
+                            OnFalse=impulse {
+                                RemoveAt<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Step.Iteration,UndoItems);
+                                RemoveAt<FrooxEngine.SyncFieldList<float3>,float3>(Step.Iteration,UndoPositions);
+                            });
                     }
                     | LoopEnd |> Measure;
             });

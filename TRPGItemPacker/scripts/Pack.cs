@@ -75,6 +75,8 @@ public sealed class PackerRecord {
             ("VariableName","PackerFollow/Anchor"),("TargetReference",Text(Field(vp,"OverrideParent")["ID"])));
         AddPart(Leaf(dv,prototype,"Owner",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
             ("VariableName","PackerFollow/Owner"),("Reference",Text(astra["ID"])));
+        AddPart(Leaf(dv,prototype,"Cleanup",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Cleanup"),("Reference",Text(dv["ID"])));
     }
     void UseReceiverInput() {
         var ui=Child(astra,"UI");

@@ -102,7 +102,9 @@ const follow=node('pe-follow-template','Follow template',[
  node('pe-follow-anchor','Anchor',[comp('pe-follow-binding','DynamicReference<'+F+'Slot>',{
   VariableName:'PackerFollow/Anchor',TargetReference:'$member:pe-virtual-parent.OverrideParent'})]),
  node('pe-follow-owner','Owner',[comp('pe-follow-owner-ref','DynamicReferenceVariable<'+F+'Slot>',{
-  VariableName:'PackerFollow/Owner',Reference:'$slot:pe-root'})])
+  VariableName:'PackerFollow/Owner',Reference:'$slot:pe-root'})]),
+ node('pe-follow-cleanup-slot','Cleanup',[comp('pe-follow-cleanup-ref','DynamicReferenceVariable<'+F+'Slot>',{
+  VariableName:'PackerFollow/Cleanup',Reference:'$slot:pe-follow-dv'})])
 ])]);
 const system=astra.children.find(n=>n.slot.key==='pe-logic');
 system.children.push(follow);

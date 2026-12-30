@@ -7853,6 +7853,23 @@
                     }
                   ],
                   "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-follow-cleanup-slot",
+                    "name": "Cleanup"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-follow-cleanup-ref",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "VariableName": "PackerFollow/Cleanup",
+                        "Reference": "$slot:pe-follow-dv"
+                      }
+                    }
+                  ],
+                  "children": []
                 }
               ]
             }

@@ -91,8 +91,8 @@ function prepare(tree,definition) {
   for (const c of components.filter(c=>type(c).startsWith(PF+'ReadDynamic'))) {
     const path=byId.get(c.Data.Path.Data),source=byId.get(c.Data.Source.Data);
     const name=path.Data.Value.Data;
-    // The proxy is created at runtime, so its owner requires a scoped read.
-    if (name==='PackerFollow/Owner') continue;
+    // The proxy and its cleanup target are created at runtime.
+    if (name==='PackerFollow/Owner' || name==='PackerFollow/Cleanup') continue;
     assert(['NameFullText','PanelColor.Main'].includes(name),name);
     input(c,name==='NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
     drop(owner.get(path));

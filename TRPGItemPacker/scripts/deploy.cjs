@@ -96,6 +96,7 @@ async function check(link,id,urls,checkpoint,operations) {
   const provider = name=>one(find(variables,name).components.filter(c=>c.members.VariableName?.value==='PackerFollow/'+name),name);
   assert.equal(provider('Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
   assert.equal(provider('Owner').members.Reference.targetId,astra.id);
+  assert.equal(provider('Cleanup').members.Reference.targetId,variables.id);
   const active = find(find(system,'Driver.UI'),'Active');
   assert.equal(part(active,'ValueCopy<bool>').members.Target.targetId,touch.members.Enabled.id);
   const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);

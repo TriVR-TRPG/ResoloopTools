@@ -87,6 +87,7 @@ const followDV=child(template,'DV');
 assert.equal(component(followDV,'DestroyProxy').DestroyTarget.Data,vp.ID);
 assert.equal(child(followDV,'Anchor').Components.Data[0].Data.TargetReference.Data,vp.OverrideParent.ID);
 assert.equal(child(followDV,'Owner').Components.Data[0].Data.Reference.Data,astra.ID);
+assert.equal(child(followDV,'Cleanup').Components.Data[0].Data.Reference.Data,followDV.ID);
 // Shared editing must work without a user reference between gestures.
 const editor=child(system,'PackerEditor');
 const nodes=new Map(editor.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
@@ -95,6 +96,15 @@ const canEdit=node('CanEdit');
 assert.equal(canEdit.A.Data,node('Editing').ID);
 assert.equal(canEdit.B.Data,node('ValidPanel').ID);
 assert.equal(node('HandleEnabled').A.Data,canEdit.ID);
+// Move and align must refresh the operator's selection before using bounds.
+const refresh=node('RefreshSelection');
+assert.equal(node('Align').Calls.Data[0].Data,refresh.ID);
+assert.equal([...nodes.values()].filter(n=>n.Calls?.Data[0]?.Data===refresh.ID).length,2);
+const activeChecks=editor.Children.flatMap(s=>s.Components.Data)
+  .filter(c=>tree.Types[c.Type].endsWith('.GetSlotActive')).map(c=>c.Data.Instance.Data);
+for (const name of ['Candidate','TargetItem','Moved']) {
+  assert(activeChecks.includes(node(name).ID),'Missing active check for '+name);
+}
 const actions=new Set(['All','Clear','Move','Horizontal','Vertical','Grid'].map(k=>'Packer/'+k));
 for (const receiver of nodes.values()) {
   const tag=nodes.get(receiver.Tag?.Data)?.Value?.Data;
@@ -104,6 +114,17 @@ for (const receiver of nodes.values()) {
 }
 assert.equal(actions.size,0,'Missing shared controls: '+[...actions]);
 const uiNodes=new Map(uiGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+// Both cleanup paths must target the DV reference remapped by DuplicateSlot.
+const proxyDV=child(uiGraph,'ProxyDV').Components.Data[0].Data;
+assert.equal(uiNodes.get(proxyDV.Path.Data).Value.Data,'PackerFollow/Cleanup');
+assert.equal(proxyDV.Source.Data,child(uiGraph,'FollowProxy').Components.Data[0].Data.ID);
+const cleanupChoice=uiNodes.get(child(uiGraph,'FollowCleanup').Components.Data[0].Data.Input.Data);
+const ownDV=component(child(uiGraph,'OwnDV'),'AND_Bool');
+assert.equal(cleanupChoice.Condition.Data,ownDV.ID);
+assert.equal(cleanupChoice.OnTrue.Data,proxyDV.Value.ID);
+const destroy=component(child(uiGraph,'DestroySlot'),'DestroySlot');
+assert.equal(destroy.Instance.Data,proxyDV.Value.ID);
+assert([...uiNodes.values()].some(n=>n.Condition?.Data===ownDV.ID && n.OnTrue?.Data===destroy.ID));
 const connected=component(child(uiGraph,'Connected'),'AND_Bool');
 const keep=uiNodes.get(connected.B.Data);
 const attachedAndActive=uiNodes.get(keep.A.Data);
@@ -176,7 +197,7 @@ function inspect(s,space) {
     const name=type(c);
     if (name.includes('.ReadDynamic')) {
       const path=uiNodes.get(c.Data.Path.Data);
-      assert.equal(path?.Value.Data,'PackerFollow/Owner');
+      assert(['PackerFollow/Owner','PackerFollow/Cleanup'].includes(path?.Value.Data));
     }
     assert.notEqual(name,'ButtonToggle');
     if (variable.test(name)) {
