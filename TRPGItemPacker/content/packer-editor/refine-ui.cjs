@@ -14,13 +14,18 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  const setRect=(n,x,y,w,h)=>{if(n.$with)n.$with.rect=rect(x,y,w,h);else n.components.find(c=>c.type===F+'UIX.RectTransform').fields=rect(x,y,w,h);return n;};
  const addButton=(id,s,tag,x,y,w,h)=>button([id,s,tag,x,y,w,h]);
  const spriteFields={Sprite:ref('pe-ui-icon-round-fill-sprite'),PreserveAspect:false,NineSliceSizing:'FixedSize'};
+ const fixedInk=[1,1,1,1];
  const bodyTargets=[],lineTargets=[];
- function icon(k,id,x,y,w,h){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform',rect(x,y,w,h)),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:null,PreserveAspect:true,InteractionTarget:false,Tint:dark})]);}
+ function icon(k,id,x,y,w,h,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform',rect(x,y,w,h)),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:null,PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
  function line(parent,k,y){parent.children.push(node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform',rect(16,y,288,1)),comp(k+'-image','UIX.Image',{InteractionTarget:false,Tint:[0.1,0.15,0.12,0.2],Material:null})]));lineTargets.push('$member:'+k+'-image.Tint');}
  function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
  // All sidebar text has its own plain material; radial labels retain their outline.
  function plain(n,inButton=false){const isButton=!!n.$recipe;
-  for(const c of n.components||[])if(c.type===F+'UIX.Text'){c.fields.Materials=[ref('pe-ui-text-material')];c.fields.Color=dark;c.fields.ParseRichText=true;if(!inButton&&!isButton)bodyTargets.push('$member:'+c.key+'.Color');}
+  for(const c of n.components||[])if(c.type===F+'UIX.Text'){
+   const fixed=c.key==='pe-public-fixed-label-text';
+   c.fields.Materials=[ref('pe-ui-text-material')];c.fields.Color=fixed?fixedInk:dark;c.fields.ParseRichText=true;
+   if(!fixed&&!inButton&&!isButton)bodyTargets.push('$member:'+c.key+'.Color');
+  }
   for(const child of n.children||[])plain(child,inButton||isButton);
  }
  function styleButton(n,id,{tile=false,source=null,labelSize=22,iconId=null}={}){
@@ -65,9 +70,12 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  const editor=node('pe-edit-panel','配置編集',[comp('pe-edit-canvas','UIX.Canvas',{Size:[320,88]})],[
   setRect(all,16,16,140,56),setRect(clear,164,16,140,56)
  ],{position:[-0.35,0.06535,-0.03],scale:[0.00065,0.00065,0.00065]});
- const shield=icon('pe-public-fixed-glyph','shield',12,12,24,24);
- get(publicPanel,'pe-public-fixed').children.push(shield);
- bodyTargets.push('$member:pe-public-fixed-glyph-image.Tint');
+ // Match the button silhouette without adding a click target or state driver.
+ const fixedGM=get(publicPanel,'pe-public-fixed');
+ fixedGM.components.push(comp('pe-public-fixed-face','UIX.Image',{
+  ...spriteFields,Material:ref('pe-face-material'),Tint:[0,0,0,1],InteractionTarget:false
+ }));
+ fixedGM.children.push(icon('pe-public-fixed-glyph','shield',12,12,24,24,fixedInk));
  surface(editor,'pe-edit-backdrop');
  // Existing controls keep their creation order after reparenting. Draw the backdrop first.
  editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));astra.children[0].children.push(editor);

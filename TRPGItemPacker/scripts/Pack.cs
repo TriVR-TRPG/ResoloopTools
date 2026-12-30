@@ -53,13 +53,26 @@ public sealed class PackerRecord {
         // Retain the row's Active field and its existing shield and text references.
         var row=Child(Child(Child(astra,"UI"),"公開範囲"),"uix-button--pe-public-pl");
         Set(Field(row,"Name"),"Data","pe-public-fixed");
-        Set(Field(Child(row,"pe-public-pl-label"),"Name"),"Data","pe-public-fixed-label");
+        var label=Child(row,"pe-public-pl-label");
+        Set(Field(label,"Name"),"Data","pe-public-fixed-label");
         DropChild(row,"Border");
         DropChild(row,"Hover");
-        Entries(row,"Components").RemoveAll(c=>!TypeOf((D)c,types).EndsWith(".UIX.RectTransform"));
+        Entries(row,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".UIX.Button") ||
+            TypeOf((D)c,types).EndsWith(".ButtonDynamicImpulseTrigger"));
+        // Keep the original rounded sprite. Its black face and white ink are
+        // independent of the panel theme, with no hover or click behaviour.
+        var background=Component(row,".UIX.Image");
+        Set(Field(background,"InteractionTarget"),"Data",false);
+        var tint=Entries(background,"Tint");
+        var text=Entries(Component(label,".UIX.Text"),"Color");
+        var shield=Entries(Component(Child(row,"Icon"),".UIX.Image"),"Tint");
+        for(int i=0;i<3;i++) {
+            tint[i]=new V(0f);
+            text[i]=new V(1f);
+            shield[i]=new V(1f);
+        }
         var visual=Child(sidebar,"public-pl visual");
         List<N> Colors(D slot) => Entries(Component(slot,".ValueMultiDriver<colorX>"),"Drives");
-        Colors(Child(sidebar,"Text contrast")).AddRange(Colors(Child(visual,"Ink")));
         var face=Component(Child(visual,"Face"),".BooleanValueDriver<colorX>");
         Colors(Child(sidebar,"Normal button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"FalseValue"));
         Colors(Child(sidebar,"Active button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"TrueValue"));

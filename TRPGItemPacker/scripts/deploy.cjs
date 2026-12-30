@@ -70,15 +70,21 @@ async function check(link,id,urls,checkpoint,operations) {
   const ui=await section(find(astra,'UI'),8);
   const fixed=find(find(ui,'公開範囲'),'pe-public-fixed');
   assert.equal(fixed.children.length,2);
-  assert.equal(fixed.components.length,1);
+  assert.equal(fixed.components.length,2);
   part(fixed,'UIX.RectTransform');
-  assert.equal(part(find(fixed,'Icon'),'UIX.Image').members.InteractionTarget.value,false);
-  assert.equal(part(find(fixed,'pe-public-fixed-label'),'UIX.Text').members.InteractionTarget.value,false);
+  const face=part(fixed,'UIX.Image').members;
+  const shield=part(find(fixed,'Icon'),'UIX.Image').members;
+  const label=part(find(fixed,'pe-public-fixed-label'),'UIX.Text').members;
+  for (const element of [face,shield,label]) assert.equal(element.InteractionTarget.value,false);
+  assert.deepEqual(face.Tint.value,{r:0,g:0,b:0,a:1,profile:'sRGB'});
+  assert.deepEqual(label.Color.value,{r:1,g:1,b:1,a:1,profile:'sRGB'});
+  assert.deepEqual(shield.Tint.value,label.Color.value);
   const quad = find(find(find(panel,'OpenPanel'),'Surface'),'Quad');
   const touch = part(quad,'TouchButton');
   part(quad,'MeshCollider');
   part(quad,'GrabbableReceiverSurface');
   const assets = await section(find(astra,'Assets'),2);
+  assert.equal(face.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'round-fill'),'SpriteProvider').id);
   for (const {group,name,file} of plan.images) {
     const icon = find(find(assets,group),name);
     const texture = part(icon,'StaticTexture2D');

@@ -67,7 +67,15 @@ const system=child(astra,'System');
 const gmRow=child(child(child(astra,'UI'),'公開範囲'),'pe-public-fixed');
 const shield=component(child(gmRow,'Icon'),'UIX.Image');
 const gmLabel=component(child(gmRow,'pe-public-fixed-label'),'UIX.Text');
-assert.equal(gmRow.Components.Data.length,1);
+const gmFace=component(gmRow,'UIX.Image');
+assert.equal(gmRow.Components.Data.length,2);
+assert(component(gmRow,'UIX.RectTransform'));
+assert.equal(gmFace.InteractionTarget.Data,false);
+assert.deepEqual(gmFace.Tint.Data,[0,0,0,1,'sRGB']);
+assert.deepEqual(shield.Tint.Data,[1,1,1,1,'sRGB']);
+assert.deepEqual(gmLabel.Color.Data,shield.Tint.Data);
+assert.equal(gmFace.Sprite.Data,component(child(child(child(astra,'Assets'),'Sidebar icons'),'round-fill'),'SpriteProvider').ID);
+assert.equal(gmFace.NineSliceSizing.Data,'FixedSize');
 assert.equal(gmRow.Children.length,2);
 assert.equal(shield.InteractionTarget.Data,false);
 assert.equal(gmLabel.InteractionTarget.Data,false);
@@ -75,7 +83,7 @@ assert.equal(shield.Sprite.Data,component(child(child(child(astra,'Assets'),'Sid
 assert.equal(gmLabel.Content.Data,'GM    ON（固定）');
 const sidebar=child(system,'Driver.Sidebar');
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
-for(const target of [shield.Tint.ID,gmLabel.Color.ID]) assert(ink.some(v=>v.Data===target));
+for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 const settings=child(system,'UI settings');
 for(let i=1;i<=8;i++) {
   const pc=child(settings,'pl'+i);

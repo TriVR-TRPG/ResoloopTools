@@ -4417,6 +4417,23 @@
                       -272
                     ]
                   }
+                },
+                {
+                  "key": "pe-public-fixed-face",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Sprite": "$component:pe-ui-icon-round-fill-sprite",
+                    "PreserveAspect": false,
+                    "NineSliceSizing": "FixedSize",
+                    "Material": "$component:pe-face-material",
+                    "Tint": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "InteractionTarget": false
+                  }
                 }
               ],
               "children": [
@@ -4456,6 +4473,12 @@
                         "Size": 21,
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
+                        "Color": [
+                          1,
+                          1,
+                          1,
+                          1
+                        ],
                         "InteractionTarget": false,
                         "Materials": [
                           "$component:pe-ui-text-material"
@@ -4502,7 +4525,13 @@
                         "Sprite": "$component:pe-ui-icon-shield-sprite",
                         "Material": null,
                         "PreserveAspect": true,
-                        "InteractionTarget": false
+                        "InteractionTarget": false,
+                        "Tint": [
+                          1,
+                          1,
+                          1,
+                          1
+                        ]
                       }
                     }
                   ],
@@ -9821,13 +9850,11 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-public-fixed-glyph-image.Tint",
                       "$member:pe-appearance-heading-text.Color",
                       "$member:pe-visibility-heading-text.Color",
                       "$member:pe-panel-heading-text.Color",
                       "$member:pe-items-heading-text.Color",
                       "$member:pe-public-title-text.Color",
-                      "$member:pe-public-fixed-label-text.Color",
                       "$member:pe-public-help-text.Color",
                       "$member:pe-submenu-link-color-image.Tint",
                       "$member:pe-submenu-link-public-image.Tint",
