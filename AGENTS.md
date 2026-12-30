@@ -25,6 +25,7 @@
 ## アイテムの構成
 
 - 個別の指定がない限り、生成時に `ObjectRoot` を持つSlotの初期 `Scale` を `(1, 1, 1)` に、`Grabbable.Scalable` を `true` に設定する。
+- 新規生成する `Slot.Tag` は用途がなければ `null` にする。[FlexTableの列とセルの照合](FlexTable/flux/spreadsheet/Table.pg)など、検索や外部連携に必要なタグは維持する。コンポーネントのイベント用 `Tag` や利用者が追加したSlotのタグは一括で消さない。
 - Canvas内外を問わず、空間配置に使わない生成Slotはローカル位置をゼロ、回転を単位回転、スケールを等倍にする。矩形の配置はUIXのLayoutやRectTransformで行う。本体の配置、Canvasの倍率、音源の位置、ProtoFluxノードの配置など意味のある変換は維持する。
 - 動的変数を生成するときは、`DynamicVariableSpace` を持つSlotの直下に `DV` を1つ作り、その下に変数ごとのSlotを作る。変数を定義する `DynamicValueVariable`、`DynamicField` などは対応する `DV/<変数名>` に置く。
 - 可変の識別子を含む変数名は `Width.A` のように `.` でつなぐ。Space名との区切りには `/` を使い、変数のパスは `FlexTable/Width.A`、配置先は `DV/Width.A` とする。
@@ -36,8 +37,10 @@
 - 表示中のUIXを退避するときは、Canvas配下のSlotをCanvas外の非アクティブな親へ移さない。元の階層を保ち、必要な範囲を複製する。[Canvasが消えた場合の確認と復旧](.agents/skills/resonite-item-architecture/references/ui-reuse.md#slotの移動後にcanvasが消える)も参照する。
 - `LayoutElement` の未指定の寸法は `-1` にする。通常の寸法には `PreferredWidth` / `PreferredHeight`、下限には `MinWidth` / `MinHeight` を使う。明示的に0で上書きする項目がある場合だけ `UseZeroMetrics = true` にする。
 - 個別の指定がない限り、`TextEditor.Text` が参照する `UIX.Text` は `ParseRichText = true` で生成する。
+- 状態を表示するだけの行には押下処理を付けず、表示専用の画像と文字は `InteractionTarget = false` にする。ボタンの選択時と同じ配色にする場合は、同じテーマ色を参照する。
 - 通常のボタンを追加するときは、必ず `Button.ColorDrivers` の `ColorDrive` をそのボタンの背景に接続し、通常・ホバー・押下で色を変える。複製後も操作したボタンだけが反応することを確認する。状態に応じて別の処理が背景色を制御する場合も、ホバーと押下を色で区別する。
 - 真偽値とオン・オフの表示を連動させるトグルには `UIX.Checkbox` を使う。同じSlotの `Button.SendSlotEvents` を有効にし、`TargetState` に切り替えるフィールド、`CheckVisual` に表示を制御するboolフィールドを接続する。背景色で示す場合は、FlexTableのGrabbableと同様に `CheckVisual` から `BooleanValueDriver<colorX>.State` を駆動する。
+- トグルを追加・変更したら、オンとオフの両方で表示と実際の機能を制御するフィールドを照合する。個体ごとに独立する設定では、複製を操作しても元の個体が変化しないことを確認する。
 
 ## 開発ワールドへの反映
 
