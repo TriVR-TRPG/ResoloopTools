@@ -1,0 +1,130 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {field,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings} = require('./world.cjs');
+const {prepare} = require('./prepare.cjs');
+
+test('record icons must resolve to imported textures, public assets keep their URL',()=>{
+  const uri = data=>field({type:'Uri'},data,[],{abc:'local:///texture'}).value;
+  assert.equal(uri('@packdb:///abc'),'local:///texture');
+  assert.equal(uri('@resdb:///font'),'resdb:///font');
+  assert.throws(()=>uri('@packdb:///unknown'),/Missing icon/);
+});
+
+test('convert BRSON values using reflected field types',()=>{
+  const nullable = type=>({type:'Nullable<>',genericArguments:[{type}]});
+  assert.deepEqual(field(nullable('floatQ'),null),{$type:'floatQ?',value:null});
+  assert.deepEqual(field(nullable('[Renderite.Shared]Renderite.Shared.ColorProfile'),'sRGB'),
+    {$type:'enum?',value:'sRGB'});
+  assert.deepEqual(field({type:'colorX'},[2,0,0,0.5,'sRGBAlpha']),
+    {$type:'colorX',value:{r:2,g:0,b:0,a:0.5,profile:'sRGBAlpha'}});
+  assert.deepEqual(field({type:'Rect'},{X:1,Y:2,Width:3,Height:4}).value,
+    {position:{x:1,y:2},size:{x:3,y:4}});
+  assert.deepEqual(field({type:'Type'},1,['int','bool']),{$type:'type',type:'bool'});
+  assert.throws(()=>field({type:'Type'},2,['int','bool']),/Unknown record type/);
+});
+
+test('readback detects a missing or misdirected nested drive',()=>{
+  const color = targetId=>({$type:'reference',id:'drive',targetId});
+  const expected = [{data:{members:{ColorDrivers:{elements:[{members:{ColorDrive:color('tint')}}]}}}}];
+  assert.equal(verifyReferences(expected,{members:{Tint:color('tint')}}),1);
+  assert.throws(()=>verifyReferences(expected,{}),/Wrong reference/);
+  assert.throws(()=>verifyReferences(expected,color('other')),/Wrong reference/);
+});
+
+test('each canvas has just one root rect and one bound collider',()=>{
+  const component = (id,type)=>({id,componentType:'[FrooxEngine]FrooxEngine.'+type});
+  const canvas = component('canvas','UIX.Canvas');
+  canvas.members = {Collider:{targetId:'box'},_rootRect:{targetId:'rect'}};
+  const components = [canvas,component('box','BoxCollider'),component('rect','UIX.RectTransform')];
+  assert.equal(verifyCanvases({children:[{components}]}),1);
+  assert.throws(()=>verifyCanvases({components:[...components,component('extra','BoxCollider')]}),/BoxCollider/);
+});
+
+test('Snap conversion rewrites the receiver condition inside its SyncObject list',()=>{
+  const Types=[];
+  const part=(type,Data)=>({Type:Types.push('[FrooxEngine]FrooxEngine.'+type)-1,Data});
+  const slot=(name,Children=[],parts=[])=>({
+    Name:{Data:name},Active:{ID:name},Children,Components:{Data:parts},
+    Position:{Data:[0,0,0]},Rotation:{Data:[0,0,0,1]},Scale:{Data:[1,1,1]}
+  });
+  const check={State:{ID:'internal',Data:true},TargetState:{Data:null},CheckVisual:{Data:'visual'}};
+  const toggle=slot('ToggleSnap',[],[
+    part('UIX.Button',{SendSlotEvents:{},ColorDrivers:{Data:[{ColorDrive:{Data:'tint'}}]}}),
+    part('UIX.Checkbox',check),part('BooleanValueDriver<colorX>',{State:{ID:'visual'}})
+  ]);
+  const receiver={Field:{Data:'internal'},Invert:{Data:false}};
+  const quad=slot('Quad',[],[
+    part('GrabbableReceiverSurface',{Enabled:{ID:'receiver'}}),
+    part('MultiBoolConditionDriver',{Target:{Data:'receiver'},Conditions:{Data:[receiver]}})
+  ]);
+  const copy={WriteBack:{Data:true},Source:{Data:'internal'},Target:{Data:'sidebar'}};
+  const snap=slot('snap',[],[part('ValueField<bool>',{Value:{ID:'sidebar'}}),part('ValueCopy<bool>',copy)]);
+  const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
+    slot('Astra',[slot('System',[slot('UI settings',[snap])])])],[
+    part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'}}),
+    part('DynamicValueVariable<colorX>',{VariableName:{Data:'PanelColor.Main'},Value:{ID:'main'}})
+  ]);
+  prepare({Types,Object:{Children:[item]}},{});
+  assert.notEqual(check.TargetState.Data,'internal');
+  assert.equal(copy.Source.Data,check.TargetState.Data);
+  assert.equal(receiver.Field.Data,check.TargetState.Data);
+  assert.equal(verifyCheckboxBindings(item,Types),1);
+});
+
+test('button and checkbox references must stay local after duplication',()=>{
+  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
+  const drive={targetId:'tint'},visual={targetId:'state'};
+  const s={name:{value:'ToggleSnap'},components:[
+    part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:drive}}]}}),
+    part('UIX.Image',{Tint:{id:'tint'}}),
+    part('UIX.Checkbox',{TargetState:{targetId:'value'},CheckVisual:visual})
+  ]};
+  s.components.push(part('ValueField<bool>',{Value:{id:'value'}}),
+    part('BooleanValueDriver<colorX>',{State:{id:'state'}}));
+  const slot=(value,children=[],components=[])=>({name:{value},children,components});
+  const condition={targetId:'value'};
+  const quad=slot('Quad',[],[
+    part('GrabbableReceiverSurface',{Enabled:{id:'receiver'}}),
+    part('MultiBoolConditionDriver',{Target:{targetId:'receiver'},Conditions:{elements:[{members:{Field:condition}}]}})
+  ]);
+  const snap=slot('snap',[],[
+    part('ValueField<bool>',{Value:{id:'sidebar'}}),
+    part('ValueCopy<bool>',{WriteBack:{value:true},Source:{targetId:'value'},Target:{targetId:'sidebar'}})
+  ]);
+  const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
+    slot('Astra',[slot('System',[slot('UI settings',[snap])])])]};
+  assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
+  condition.targetId='old-checkbox-state';
+  assert.throws(()=>verifyControls(root),/Snap condition/);
+  condition.targetId='value';
+  drive.targetId='other-tint';
+  assert.throws(()=>verifyControls(root),/Wrong background/);
+  drive.targetId='tint';
+  visual.targetId='other-state';
+  assert.throws(()=>verifyControls(root),/CheckVisual/);
+});
+
+test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
+  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
+  const slot=(value,children=[],components=[])=>({name:{value},children,components});
+  const pcs=[1,2];
+  const system=slot('System',[
+    slot('UI settings',pcs.map(i=>slot('pl'+i,[],[part('ValueField<bool>',{Value:{id:'pc'+i}})]))),
+    slot('Driver.Sidebar',pcs.map(i=>slot('pl'+i+' visual',[
+      slot('Face',[],[part('BooleanValueDriver<colorX>',{State:{id:'face'+i}})])
+    ])))
+  ]);
+  const buttons=pcs.map(i=>slot('uix-button--pe-pl'+i,[],[
+    part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:{targetId:'tint'+i}}}]}}),
+    part('UIX.Image',{Tint:{id:'tint'+i}}),
+    part('UIX.Checkbox',{TargetState:{targetId:'pc'+i},CheckVisual:{targetId:'face'+i}})
+  ]));
+  const root=slot('Packer',[slot('Astra',[system,...buttons])]);
+  assert.equal(verifyControls(root).checkboxes,2);
+  const check=buttons[0].components[2].members;
+  check.TargetState.targetId='pc2';
+  assert.throws(()=>verifyControls(root),/pl1 TargetState/);
+  check.TargetState.targetId='pc1';
+  check.CheckVisual.targetId='face2';
+  assert.throws(()=>verifyControls(root),/pl1 CheckVisual/);
+});

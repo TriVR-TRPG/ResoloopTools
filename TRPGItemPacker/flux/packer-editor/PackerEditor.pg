@@ -1,5 +1,5 @@
 // Deployment project: packer-editor.
-// Shared layout editor. One operator owns mutation while editing.
+// Shared edit session. Only continuous pointer samples belong to one gesture.
 // Items remain direct children of Nodes. Only their local position is written.
 module PackerEditor
 in Root: Slot element
@@ -12,14 +12,10 @@ in UndoItems: FrooxEngine.SyncRefList<FrooxEngine.Slot>
 in UndoPositions: FrooxEngine.SyncFieldList<float3>
 out Active: bool
 out Visible: bool
-out Status: string
-out CountText: string
 out EditText: string
 out WorkPosition: float3
 out WorkRotation: floatQ
 out WorkScale: float3
-out HitPosition: float3
-out HitSize: float3
 out FrameVisible: bool
 out FramePosition: float3
 out FrameScale: float3
@@ -27,7 +23,7 @@ out MenuVisible: bool
 out HandleEnabled: bool
 out SliderOrigin: float3
 where {
-    sync Operator: User;
+    sync GestureUser: User;
     sync Editing: bool;
     sync Moving: bool;
     sync Dragging: bool;
@@ -35,8 +31,7 @@ where {
     sync End: float3;
     sync Lower: float3;
     sync Upper: float3;
-    // Keep the interaction surface and rectangle at the panel plane, regardless
-    // of the depth of any item on it. The small offsets below avoid z-fighting.
+    // Only the non-interactive frame and radial handle sit in front of the panel.
     Front = 0.0;
     sync MenuOffset: float3;
     sync UndoReady: bool;
@@ -55,23 +50,19 @@ where {
     Items = FindChildByName(Panel,"Nodes",false,false,1);
     OpenPanel = FindChildByName(Panel,"OpenPanel",false,false,1);
     ValidPanel = AND_Bool(IsNull<Slot>(Items) == false,AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel)));
-    CanEdit = AND_Bool(Editing,AND_Bool(IsLocalUser(Operator),ValidPanel));
+    CanEdit = AND_Bool(Editing,ValidPanel);
     N = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected);
     U = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems);
-    PanelDims = ReadDynamicValueVariable<float3>(Root,"TRPGItemPacker/PanelSize");
-    W,H,D = ValueConditional<float3>(PanelDims.Value,pack(0.87,0.60,0.001),PanelDims.FoundValue)->unpack;
     WorkPosition = TransformPoint(Items,Root,pack(0.0,0.0,0.0));
     WorkRotation = TransformRotation(Items,Root,LookRotation_floatQ(pack(0.0,0.0,1.0),pack(0.0,1.0,0.0)));
     WorkScale = TransformScale(Items,Root,pack(1.0,1.0,1.0));
-    Active = AND_Bool(Editing,ValidPanel);
-    Visible = ValidPanel;
-    HitPosition = pack(W*0.5,H*0.5,Front-0.01);
-    HitSize = pack(ValueMax<float>(0.01,W),ValueMax<float>(0.01,H),0.002);
-    CountText = ConcatenateString(ToString_Int(V=SelectionCount)," 個選択");
+    Active = CanEdit;
+    // Keep the toolbar reachable in GM-only mode without revealing the
+    // panel contents or enabling selection for a hidden viewer.
+    Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
+    GMAvailable = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any").Value;
+    Visible = OR_Bool(ValidPanel,AND_Bool(Restricted,GMAvailable == false));
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
-    Status = if Editing then (if IsLocalUser(Operator) then
-        (if Moving then "移動中：離して確定" else (if Dragging then "2点目をクリックで確定\nレーザーが外れると範囲を保持" else (if SelectionCount > 0 then "パネルをクリックで選択解除" else "1点目をクリックして範囲選択")))
-        else "他のユーザーが配置編集中") else "配置編集で範囲を選択";
     SX,SY,SZ = (Start+pack(0.0,0.0,0.0))->unpack;
     EX,EY,EZ = (End+pack(0.0,0.0,0.0))->unpack;
     MOX,MOY,MOZ = (MenuOffset+pack(0.0,0.0,0.0))->unpack;
@@ -92,13 +83,12 @@ where {
     GoodBounds = AND_Bool(B.Valid,B.Empty == false);
     Center = if GoodBounds then B.Center else LocalTransform(Item).LocalPosition;
     CX,CY,CZ = Center->unpack;
-    BX,BY,BZ = B.Size->unpack;
     ItemMin = if GoodBounds then B.Min else Center-pack(0.025,0.025,0.0);
     ItemMax = if GoodBounds then B.Max else Center+pack(0.025,0.025,0.0);
-    IX0,IY0,IZ0 = ItemMin->unpack;
-    IX1,IY1,IZ1 = ItemMax->unpack;
     MLX,MLY,MLZ = (MeasuredLower+pack(0.0,0.0,0.0))->unpack;
     MUX,MUY,MUZ = (MeasuredUpper+pack(0.0,0.0,0.0))->unpack;
+    // The host's timer may discard detached items, never another viewer's
+    // hidden cards. Visibility is checked by the user performing an action.
     Prune = switch For(Count=N,Reverse=true)
         | LoopIteration Step |> If(Condition=GetParentSlot(GetAtObject<_,Slot>(Selected,Step.Iteration)) != Items,
             OnTrue=impulse {
@@ -107,8 +97,7 @@ where {
                 RemoveAt<FrooxEngine.SyncFieldList<float3>,float3>(Step.Iteration,SelectedMinOffsets);
                 RemoveAt<FrooxEngine.SyncFieldList<float3>,float3>(Step.Iteration,SelectedMaxOffsets);
             });
-    // Only selection capture reads live geometry. Tracking and alignment use
-    // the cached bounds relative to each item's pivot, plus its current position.
+    // Tracking and individual drag samples use only cached pivot offsets.
     Measure = impulse {
         bind _m0 = (MeasuredLower <- pack(1000000.0,1000000.0,1000000.0)).OnWritten;
         bind _m1 = (MeasuredUpper <- pack(-1000000.0,-1000000.0,-1000000.0)).OnWritten;
@@ -137,6 +126,31 @@ where {
                 });
             };
     };
+    ClearOffsets = impulse {
+        bind _co0 = Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMinOffsets).OnCleared;
+        Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMaxOffsets);
+    };
+    CaptureOffsets = impulse {
+        bind _co1 = AddValue(ItemMin-LocalTransform(Item).LocalPosition,SelectedMinOffsets).OnAdded;
+        AddValue(ItemMax-LocalTransform(Item).LocalPosition,SelectedMaxOffsets);
+    };
+    // Rebuild in selection order once per move or alignment. The operator
+    // may differ from the selector, and cards may have been scaled or rotated.
+    RefreshSelection = impulse {
+        ClearOffsets;
+        switch For(Count=N,Reverse=true)
+            | LoopIteration Step |> impulse {
+                Candidate = GetAtObject<_,Slot>(Selected,Step.Iteration);
+                If(Condition=OR_Bool(GetParentSlot(Candidate) != Items,GetSlotActive(Candidate) == false),
+                    OnTrue=RemoveAt<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Step.Iteration,Selected));
+            };
+        switch For(Count=N,Reverse=false)
+            | LoopIteration Step |> impulse {
+                bind _rc = (Item <- GetAtObject<_,Slot>(Selected,Step.Iteration)).OnWritten;
+                CaptureOffsets;
+            }
+            | LoopEnd |> Measure;
+    };
     Snapshot = impulse {
         bind _s0 = (UndoReady <- false).OnWritten;
         bind _s1 = Clear<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems).OnCleared;
@@ -160,8 +174,7 @@ where {
         If(Condition=N > 0,OnTrue=DynamicImpulseTrigger("Packer/RefreshPanel",Root,true));
         ClearMoveSnapshot;
         bind _cl0 = Clear<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected).OnCleared;
-        bind _cl1 = Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMinOffsets).OnCleared;
-        bind _cl2 = Clear<FrooxEngine.SyncFieldList<float3>,float3>(SelectedMaxOffsets).OnCleared;
+        ClearOffsets;
         bind _cl3 = (MenuOffset <- pack(0.0,0.0,0.0)).OnWritten;
         SelectionCount <- 0;
     };
@@ -171,10 +184,13 @@ where {
         Description=if Moving then "TRPGItemPacker: 選択アイテムを移動" else
             (if Layout == 0 then "TRPGItemPacker: 横整列" else
                 (if Layout == 1 then "TRPGItemPacker: 縦整列" else "TRPGItemPacker: Grid整列")),
-        Create=switch For(Count=N,Reverse=false)
-            | LoopIteration Step |> CreateTransformUndoStep(
-                Target=GetAtObject<_,Slot>(Selected,Step.Iteration),
-                SaveParent=false,SavePosition=true,SaveRotation=false,SaveScale=false)));
+        Create=switch For(Count=if Moving then U else N,Reverse=false)
+            | LoopIteration Step |> impulse {
+                TargetItem = if Moving then GetAtObject<_,Slot>(UndoItems,Step.Iteration) else GetAtObject<_,Slot>(Selected,Step.Iteration);
+                If(Condition=AND_Bool(GetParentSlot(TargetItem) == Items,GetSlotActive(TargetItem)),
+                    OnTrue=CreateTransformUndoStep(Target=TargetItem,
+                        SaveParent=false,SavePosition=true,SaveRotation=false,SaveScale=false));
+            }));
     SelectRectangle = impulse {
         ClearSelection;
         switch ForEachObject<_,Slot>(Collection=Children(Items),Reverse=false)
@@ -184,16 +200,14 @@ where {
                     AND_Bool(CY >= ValueMin<float>(SY,EY),CY <= ValueMax<float>(SY,EY)));
                 If(Condition=AND_Bool(GetSlotActive(Item),OR_Bool(All,Inside)),OnTrue=impulse {
                     bind _r2 = AddObject(Item,Selected).OnAdded;
-                    bind _r3 = AddValue(ItemMin-LocalTransform(Item).LocalPosition,SelectedMinOffsets).OnAdded;
-                    AddValue(ItemMax-LocalTransform(Item).LocalPosition,SelectedMaxOffsets);
+                    CaptureOffsets;
                 });
             }
             | LoopEnd |> Measure;
     };
     Align = impulse {
-        Prune;
+        RefreshSelection;
         If(Condition=N > 0,OnTrue=impulse {
-            Measure;
             If(Condition=RecordNativeUndo == false,OnTrue=Snapshot);
             RecordPositions;
             bind _a0 = (Columns <- if Layout == 0 then N else (if Layout == 1 then 1 else CeilToInt_Float(Sqrt_Float(Cast_int_To_float(N))))).OnWritten;
@@ -213,29 +227,35 @@ where {
                 | LoopEnd |> Measure;
         });
     };
-    Stop = impulse {
+    EndGesture = impulse {
         bind _z0 = (Dragging <- false).OnWritten;
+        GestureUser <- NullUser;
+    };
+    CancelGesture = impulse {
+        EndGesture;
+        Moving <- false;
+        ClearMoveSnapshot;
+    };
+    Stop = impulse {
+        EndGesture;
         bind _z1 = (Editing <- false).OnWritten;
         bind _z2 = (Moving <- false).OnWritten;
         bind _z3 = (UndoReady <- false).OnWritten;
-        bind _z4 = (Operator <- NullUser).OnWritten;
         ClearSelection;
     };
     DynamicImpulseReceiver(Tag="Packer/Edit",OnTriggered=If(Condition=Editing,
-        OnTrue=If(Condition=IsLocalUser(Operator),OnTrue=Stop),OnFalse=If(Condition=ValidPanel,OnTrue=impulse {
-            bind _e0 = (Operator <- LocalUser()).OnWritten;
+        OnTrue=Stop,OnFalse=If(Condition=ValidPanel,OnTrue=impulse {
             bind _e1 = (Moving <- false).OnWritten;
             bind _e2 = (Dragging <- false).OnWritten;
             Editing <- true;
         })));
     DynamicImpulseReceiver(Tag="Packer/Select",OnTriggered=If(Condition=CanEdit,OnTrue=impulse {
-        bind _t0 = (Dragging <- false).OnWritten; Moving <- false;
+        EndGesture;
+        Moving <- false;
     }));
-    DynamicImpulseReceiver(Tag="Packer/Move",OnTriggered=If(Condition=AND_Bool(CanEdit,N > 0),OnTrue=impulse {
-        bind _t1 = (Dragging <- false).OnWritten; Moving <- true;
-    }));
+    DynamicImpulseReceiver(Tag="Packer/Move",OnTriggered=If(Condition=AND_Bool(CanEdit,AND_Bool(N > 0,Dragging == false)),OnTrue=(Moving <- true)));
     DynamicImpulseReceiver(Tag="Packer/Clear",OnTriggered=If(Condition=CanEdit,OnTrue=impulse {
-        bind _c0 = (Dragging <- false).OnWritten;
+        EndGesture;
         bind _c1 = (Moving <- false).OnWritten;
         ClearSelection;
     }));
@@ -256,7 +276,8 @@ where {
         switch For(Count=U,Reverse=false)
             | LoopIteration Step |> impulse {
                 OldItem = GetAtObject<_,Slot>(UndoItems,Step.Iteration);
-                If(Condition=GetParentSlot(OldItem) == Items,OnTrue=SetLocalPosition(OldItem,GetAtValue<_,float3>(UndoPositions,Step.Iteration)));
+                If(Condition=AND_Bool(GetParentSlot(OldItem) == Items,GetSlotActive(OldItem)),
+                    OnTrue=SetLocalPosition(OldItem,GetAtValue<_,float3>(UndoPositions,Step.Iteration)));
             }
             | LoopEnd |> impulse { bind _u0 = (UndoReady <- false).OnWritten; Prune; Measure; };
     }));
@@ -270,33 +291,45 @@ where {
             },OnFalse=If(Condition=N > 0,OnTrue=ClearSelection,
                 OnFalse=DynamicImpulseTriggerWithValue<float3>("Packer/Begin",Root,true,Event.Value))));
     switch DynamicImpulseReceiverWithValue<float3>(Tag="Packer/Preview")
-        | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,AND_Bool(Drawing,End != Event.Value)),OnTrue=(End <- Event.Value));
+        | OnTriggered Event |> If(Condition=AND_Bool(IsLocalUser(GestureUser),AND_Bool(CanEdit,AND_Bool(Drawing,End != Event.Value))),OnTrue=(End <- Event.Value));
     switch DynamicImpulseReceiverWithValue<float3>(Tag="Packer/Begin")
-        | OnTriggered Event |> If(Condition=CanEdit,OnTrue=impulse {
-            Prune;
+        | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,Dragging == false),OnTrue=impulse {
+            bind _bUser = (GestureUser <- LocalUser()).OnWritten;
             bind _b0 = (Start <- Event.Value).OnWritten;
             bind _b1 = (End <- Event.Value).OnWritten;
             bind _b2 = (Dragging <- true).OnWritten;
             bind _b3 = (MoveRecorded <- false).OnWritten;
-            If(Condition=Moving,OnTrue=Snapshot,OnFalse=ClearSelection);
+            If(Condition=Moving,OnTrue=impulse {
+                RefreshSelection;
+                If(Condition=N > 0,OnTrue=Snapshot,OnFalse=CancelGesture);
+            },OnFalse=ClearSelection);
         });
     switch DynamicImpulseReceiverWithValue<float3>(Tag="Packer/Drag")
-        | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,AND_Bool(Dragging,End != Event.Value)),OnTrue=impulse {
-            bind _d0 = (End <- Event.Value).OnWritten;
+        | OnTriggered Event |> If(Condition=AND_Bool(CanEdit,AND_Bool(Dragging,OR_Bool(Drawing,IsLocalUser(GestureUser)))),OnTrue=impulse {
+            Changed = End != Event.Value;
+            X,Y,Z = Event.Value->unpack;
             If(Condition=AND_Bool(Moving,UndoReady),OnTrue=impulse {
-                If(Condition=AND_Bool(MoveRecorded == false,
-                    OR_Bool(ValueMax<float>(EX-SX,SX-EX) > 0.00001,ValueMax<float>(EY-SY,SY-EY) > 0.00001)),OnTrue=impulse {
+                If(Condition=AND_Bool(Changed,AND_Bool(MoveRecorded == false,
+                    OR_Bool(ValueMax<float>(X-SX,SX-X) > 0.00001,ValueMax<float>(Y-SY,SY-Y) > 0.00001))),OnTrue=impulse {
                     RecordPositions;
                     MoveRecorded <- true;
                 });
-                switch For(Count=U,Reverse=false)
+                // Observe membership even while the handle is stationary.
+                // Only a changed point writes positions or updates the bounds.
+                switch For(Count=U,Reverse=true)
                     | LoopIteration Step |> impulse {
                         Moved = GetAtObject<_,Slot>(UndoItems,Step.Iteration);
                         Original = GetAtValue<_,float3>(UndoPositions,Step.Iteration);
-                        If(Condition=GetParentSlot(Moved) == Items,OnTrue=SetLocalPosition(Moved,Original+pack(EX-SX,EY-SY,0.0)));
+                        If(Condition=AND_Bool(GetParentSlot(Moved) == Items,GetSlotActive(Moved)),
+                            OnTrue=If(Condition=Changed,OnTrue=SetLocalPosition(Moved,Original+pack(X-SX,Y-SY,0.0))),
+                            OnFalse=impulse {
+                                RemoveAt<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Step.Iteration,UndoItems);
+                                RemoveAt<FrooxEngine.SyncFieldList<float3>,float3>(Step.Iteration,UndoPositions);
+                            });
                     }
-                    | LoopEnd |> Measure;
+                    | LoopEnd |> If(Condition=Changed,OnTrue=Measure);
             });
+            If(Condition=Changed,OnTrue=(End <- Event.Value));
         });
     DynamicImpulseReceiver(Tag="Packer/End",OnTriggered=If(Condition=AND_Bool(CanEdit,Dragging),OnTrue=impulse {
         If(Condition=Moving == false,OnTrue=impulse {
@@ -310,21 +343,25 @@ where {
             });
         });
         If(Condition=AND_Bool(Moving,RecordNativeUndo),OnTrue=ClearMoveSnapshot);
-        Dragging <- false;
+        EndGesture;
     }));
     DynamicImpulseReceiver(Tag="Packer/Reset",OnTriggered=If(Condition=IsLocalUser(HostUser()),OnTrue=Stop));
-    // Local visibility cancels immediately on the operating user's client.
-    FireOnValueChange<bool>(OnlyForUser=Operator,Value=ValidPanel,
-        OnChanged=If(Condition=AND_Bool(Editing,ValidPanel == false),OnTrue=Stop));
-    // Departure recovery runs only on the host while an edit session exists.
-    WatchUser = if Editing then HostUser() else NullUser;
-    SecondsTimer(UpdatingUser=WatchUser->asDrivenGlobal,SkipIfNull=true,Interval=0.5,
-        OnUpdate=If(Condition=AND_Bool(Editing,IsUserPresentInWorld(Operator) == false),OnTrue=Stop));
-    // Native Undo and external moves are observed at 5 Hz by the operator only.
-    // Geometry remains frozen; this reads only pivots and cached bounds.
-    SecondsTimer(UpdatingUser=Operator->asDrivenGlobal,SkipIfNull=true,Interval=0.2,
-        OnUpdate=If(Condition=AND_Bool(CanEdit,AND_Bool(Dragging == false,SelectionCount > 0)),OnTrue=impulse {
-            Prune;
-            Measure;
-        }));
+    // A hidden user cannot send the normal End/Select pair on handle release.
+    // Keep the selection available to the remaining viewers.
+    FireOnValueChange<bool>(OnlyForUser=GestureUser,Value=ValidPanel,
+        OnChanged=If(Condition=AND_Bool(IsLocalUser(GestureUser),AND_Bool(Dragging,ValidPanel == false)),OnTrue=CancelGesture));
+    // Panel visibility is per viewer. Only closing the shared panel ends editing.
+    Open = GetSlotActiveSelf(OpenPanel);
+    FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Open,
+        OnChanged=If(Condition=AND_Bool(Editing,Open == false),OnTrue=Stop));
+    // A single observer tracks external moves/Undo and recovers abandoned
+    // gestures. The session and completed selection survive a user leaving.
+    WatchUser = if AND_Bool(Editing,OR_Bool(Dragging,SelectionCount > 0)) then HostUser() else NullUser;
+    SecondsTimer(UpdatingUser=WatchUser->asDrivenGlobal,SkipIfNull=true,Interval=0.2,
+        OnUpdate=If(Condition=Dragging,
+            OnTrue=If(Condition=IsUserPresentInWorld(GestureUser) == false,OnTrue=CancelGesture),
+            OnFalse=If(Condition=AND_Bool(Editing,SelectionCount > 0),OnTrue=impulse {
+                Prune;
+                Measure;
+            })));
 }

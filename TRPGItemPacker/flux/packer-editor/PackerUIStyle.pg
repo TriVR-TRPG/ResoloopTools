@@ -1,38 +1,19 @@
 // Shared theme outputs for the compact two-action edit panel.
 // Pure local presentation; no user settings or item transforms are written here.
 module PackerUIStyle
-in Root: Slot element
 in DarkInk: colorX
 in LightInk: colorX
 in GM: bool
 in PublicWidth: float
-in PL1: bool
-in PL2: bool
-in PL3: bool
-in PL4: bool
-in PL5: bool
-in PL6: bool
-in PL7: bool
-in PL8: bool
 out OffFace: colorX
 out OnFace: colorX
 out BodyInk: colorX
 out LineInk: colorX
 out PublicAll: bool
-out PublicGM: bool
-out PublicPL: bool
 out PublicSize: float2
 out PublicPosition: float3
-out DisplayPL1: bool
-out DisplayPL2: bool
-out DisplayPL3: bool
-out DisplayPL4: bool
-out DisplayPL5: bool
-out DisplayPL6: bool
-out DisplayPL7: bool
-out DisplayPL8: bool
 where {
- Background = ReadDynamicValueVariable<colorX>(Root,"TRPGItemPacker/PanelColor.BG");
+ Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/PanelColor.BG");
  OffFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,LightInk,0.88),1.0);
  OnFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,DarkInk,0.80),1.0);
  LinearRGB = Unpack_Color(ColorXToProfile(Background.Value,ColorProfile.Linear));
@@ -40,18 +21,7 @@ where {
  BodyInk = if RelativeLuminance > 0.179 then DarkInk else LightInk;
  LineInk = ColorXSetAlpha(BodyInk,0.22);
  PublicAll = GM == false;
- PublicGM = GM;
- PublicPL = GM;
  // Keep the top edge fixed; the audience rows expand down below the modes.
  PublicSize = pack(PublicWidth,if GM then 640.0 else 220.0);
  PublicPosition = pack(-0.35-(PublicWidth-320.0)*0.00065*0.5,if GM then 0.28245 else 0.41895,-0.03);
- // Presentation does not overwrite the remembered restricted audience.
- DisplayPL1 = OR_Bool(PublicAll,PL1);
- DisplayPL2 = OR_Bool(PublicAll,PL2);
- DisplayPL3 = OR_Bool(PublicAll,PL3);
- DisplayPL4 = OR_Bool(PublicAll,PL4);
- DisplayPL5 = OR_Bool(PublicAll,PL5);
- DisplayPL6 = OR_Bool(PublicAll,PL6);
- DisplayPL7 = OR_Bool(PublicAll,PL7);
- DisplayPL8 = OR_Bool(PublicAll,PL8);
 }

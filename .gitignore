@@ -11,11 +11,9 @@ build/
 **/.protograph/
 *.brson
 
-# TRPGItemPacker keeps the original record, but regenerates both manifests.
+# TRPGItemPacker tracks the portable ResoLoop definitions and original record.
 !/TRPGItemPacker/base/TRPGItemPacker-V2.1.brson
-/TRPGItemPacker/content/packer-editor/live.json
 /TRPGItemPacker/content/packer-editor/fixture.json
-/TRPGItemPacker/flux/packer-editor/live.json
 /TRPGItemPacker/flux/packer-editor/fixture.json
 /TRPGItemPacker/*.resonitepackage
 

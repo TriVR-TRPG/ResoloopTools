@@ -13,7 +13,7 @@ function parentRect(kind,name,old){
  if(name==='uix-button--pe-public-close')return rect([1,1],[1,1],[-p-50,lo[1]],[-p,hi[1]]);
  const match=name.match(/^uix-button--pe-pl([1-8])$/);
  if(match){const right=Number(match[1])%2===0;return rect([right?.5:0,1],[right?1:.5,1],[right?g/2:p,lo[1]],[right?-p:-g/2,hi[1]]);}
- if(['uix-button--pe-public-all','uix-button--pe-public-gm','uix-button--pe-public-pl','pe-public-help'].includes(name))return rect([0,1],[1,1],[p,lo[1]],[-p,hi[1]]);
+ if(['uix-button--pe-public-all','uix-button--pe-public-gm','pe-public-fixed','pe-public-help'].includes(name))return rect([0,1],[1,1],[p,lo[1]],[-p,hi[1]]);
  return null;
 }
 const childRect=(name,hasIcon)=>name==='Icon'?rect([0,.5],[0,.5],[cfg.iconInset,-cfg.iconSize/2],[cfg.iconInset+cfg.iconSize,cfg.iconSize/2]):name.endsWith('-label')?rect([0,0],[1,1],[hasIcon?cfg.labelInset:6,4],[-(hasIcon?cfg.labelEnd:6),-4]):null;

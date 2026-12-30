@@ -11,5 +11,5 @@ function mask(id) {
 }
 module.exports = {
   templateName:'TRPGItemPacker by hamadori V2.1', itemName:'TRPGItemPacker V'+version,
-  version, suffix:'team', mask, logo:catalog.trivrLogo
+  version, suffix:'team', mask, logo:catalog.trivrLogo, grabIcon:catalog.icons.grab
 };

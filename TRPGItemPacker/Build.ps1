@@ -2,6 +2,7 @@
 param(
     [string]$ResonitePath = $env:RESONITE_MANAGED_DATA_PATH,
     [switch]$Fixture,
+    [switch]$RecordOnly,
     [switch]$ValidateOnly,
     [ValidateRange(0,65535)][int]$Port = 0
 )
@@ -29,7 +30,8 @@ try {
     node scripts/build.cjs @options
     if ($LASTEXITCODE) { throw 'Build failed' }
     if (!$ValidateOnly) {
-        & "$PSScriptRoot/scripts/Package.ps1"
+        . "$PSScriptRoot/scripts/Record.ps1"
+        if (!$RecordOnly) { & "$PSScriptRoot/scripts/Package.ps1" }
     }
 } finally {
     foreach ($key in $original.Keys) { [Environment]::SetEnvironmentVariable($key,$original[$key]) }

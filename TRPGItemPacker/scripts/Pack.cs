@@ -32,10 +32,172 @@ public sealed class PackerRecord {
         item=Child(Field(tree,"Object"),expected);
         astra=Child(item,"Astra");
         system=Child(astra,"System");
+        var obsolete=Child(item,"TRPGItemPacker by hamadori V0.1 - Child");
+        if(Slots(obsolete).Any() || Components(obsolete).Any())
+            throw new InvalidDataException("Unexpected content in legacy child");
+        ((L)item["Children"]).Children.Remove(obsolete);
+        UseReceiverInput();
+        SimplifyAudience();
+        SimplifyPanel();
+        AddFollowTemplate();
+    }
+    static List<N> Entries(D data,string key) => ((L)Field(data,key)["Data"]).Children;
+    static void DropChild(D parent,string name) => ((L)parent["Children"]).Children.Remove(Child(parent,name));
+    static string Id(D data,string key) => Text(Field(data,key)["ID"]);
+    void SimplifyAudience() {
+        var state=Child(astra,"State");
+        DropChild(state,"Editor diagnostics");
+        var sidebar=Child(system,"Driver.Sidebar");
+        var settings=Child(system,"UI settings");
+        var audience=Child(state,"Public audience display");
+        // Retain the row's Active field and its existing shield and text references.
+        var row=Child(Child(Child(astra,"UI"),"公開範囲"),"uix-button--pe-public-pl");
+        Set(Field(row,"Name"),"Data","pe-public-fixed");
+        var label=Child(row,"pe-public-pl-label");
+        Set(Field(label,"Name"),"Data","pe-public-fixed-label");
+        DropChild(row,"Border");
+        DropChild(row,"Hover");
+        Entries(row,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".UIX.Button") ||
+            TypeOf((D)c,types).EndsWith(".ButtonDynamicImpulseTrigger"));
+        // Reuse the active theme drive and foreground without a clickable button.
+        var background=Component(row,".UIX.Image");
+        Set(Field(background,"InteractionTarget"),"Data",false);
+        var visual=Child(sidebar,"public-pl visual");
+        var ink=Component(Child(visual,"Ink"),".BooleanValueDriver<colorX>");
+        Field(Component(label,".UIX.Text"),"Color").Children["Data"]=Field(ink,"TrueValue")["Data"];
+        Field(Component(Child(row,"Icon"),".UIX.Image"),"Tint").Children["Data"]=Field(ink,"TrueValue")["Data"];
+        List<N> Colors(D slot) => Entries(Component(slot,".ValueMultiDriver<colorX>"),"Drives");
+        var face=Component(Child(visual,"Face"),".BooleanValueDriver<colorX>");
+        Colors(Child(sidebar,"Normal button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"FalseValue"));
+        var active=Colors(Child(sidebar,"Active button theme")).Cast<D>().Single(n=>Text(n["Data"])==Id(face,"TrueValue"));
+        Set(active,"Data",Id(background,"Tint"));
+        Field(background,"Tint").Children["Data"]=Field(face,"TrueValue")["Data"];
+        DropChild(sidebar,"public-pl visual");
+        DropChild(sidebar,"public-pl");
+
+        // These rows are only visible while restricted, so their labels and ink
+        // can follow the selected PC bits directly, including after reopening.
+        void UseSetting(D parent,string oldName,string setting,int expected) {
+            var oldId=Id(Component(Child(parent,oldName),".ValueField<bool>"),"Value");
+            var newId=Id(Component(Child(settings,setting),".ValueField<bool>"),"Value");
+            var copies=Slots(settings).Concat(Slots(sidebar)).SelectMany(Components)
+                .Where(c=>TypeOf(c,types).EndsWith(".ValueCopy<bool>"))
+                .Select(c=>Field(Field(c,"Data"),"Source")).Where(f=>Text(f["Data"])==oldId).ToList();
+            if(copies.Count!=expected) throw new InvalidDataException("Unexpected display wiring: "+oldName);
+            foreach(var f in copies) Set(f,"Data",newId);
+            DropChild(parent,oldName);
+        }
+        UseSetting(sidebar,"public-gm","GM restriction",1);
+        for(int i=1;i<=8;i++) UseSetting(audience,"PL "+i,"pl"+i,2);
+    }
+    void SimplifyPanel() {
+        var panel=Child(item,"Panel");
+        var open=Child(panel,"OpenPanel");
+        var slider=Child(open,"ScaleSlider");
+        var state=Child(Child(item,"DV"),"State");
+        // The slider is the writable PanelSize field. Read its position for the
+        // mesh and border too, without a second provider bound to the same key.
+        var size=Components(state).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariable<float3>")
+            && Text(Field(Field(c,"Data"),"VariableName")["Data"])=="PanelSize");
+        var oldId=Id(Field(size,"Data"),"Value");
+        var quad=Child(Child(open,"Surface"),"Quad");
+        foreach(var c in Components(quad).Concat(Components(Child(open,"Border")))
+            .Where(c=>TypeOf(c,types).EndsWith(".Float3ToFloat2SwizzleDriver"))) {
+            var source=Field(Field(c,"Data"),"Source");
+            if(Text(source["Data"])==oldId) Set(source,"Data",Id(slider,"Position"));
+        }
+        Entries(state,"Components").Remove(size);
+        // The legacy scale switch is disabled and its second driver pins the
+        // panel to the unit scale already stored on the slot.
+        var toggle=Component(panel,".DynamicValueVariableDriver<bool>");
+        var scale=Component(panel,".BooleanValueDriver<float3>");
+        if((bool)((V)Field(toggle,"Enabled")["Data"]).Value ||
+            Text(Field(toggle,"Target")["Data"])!=Id(scale,"State") ||
+            Text(Field(scale,"TargetField")["Data"])!=Id(panel,"Scale"))
+            throw new InvalidDataException("Unexpected panel scale wiring");
+        Entries(panel,"Components").RemoveAll(n=>Field((D)n,"Data")==toggle || Field((D)n,"Data")==scale);
+        // Only the base panel and old settings have orphaned drivers. Keep
+        // components with a target even when the control starts out disabled.
+        void PruneDrivers(D slot) {
+            Entries(slot,"Components").RemoveAll(n=>{
+                var c=(D)n;
+                var type=TypeOf(c,types);
+                var data=Field(c,"Data");
+                if(type.EndsWith(".ValueMultiDriver<colorX>"))
+                    Entries(data,"Drives").RemoveAll(x=>Text(((D)x)["Data"])==null);
+                return (type.Contains(".DynamicValueVariableDriver<") || type.EndsWith(".ValueCopy<float3>")
+                    || type.EndsWith(".Float3ToFloat2SwizzleDriver")) && Text(Field(data,"Target")["Data"])==null;
+            });
+            foreach(var child in Slots(slot)) PruneDrivers(child);
+        }
+        PruneDrivers(panel);
+        PruneDrivers(Child(item,"SettingUI"));
+    }
+    D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
+        var component=new D();
+        Set(component,"Type",TypeIndex("[FrooxEngine]FrooxEngine."+type,tree));
+        var data=new D();
+        component.Children["Data"]=data;
+        Set(data,"ID",NewId());
+        Set(data,"persistent-ID",NewId());
+        foreach(var pair in fields) {
+            var field=new D();
+            Set(field,"ID",NewId());
+            Set(field,"Data",pair.value);
+            data.Children[pair.name]=field;
+        }
+        ((L)Field(slot,"Components")["Data"]).Children.Add(component);
+        return data;
+    }
+    void AddFollowTemplate() {
+        var grab=Component(item,".Grabbable");
+        Set(Field(grab,"ReparentOnRelease"),"Data",true);
+        AddPart(system,"ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>",("Reference",Text(grab["ID"])));
+        var prototype=Child(Child(Child(astra,"Assets"),"Sidebar icons"),"pipette");
+        var proxy=Leaf(system,prototype,"Follow template",false);
+        AddPart(astra,"DestroyProxy",("DestroyTarget",null));
+        AddPart(proxy,"DestroyWithoutChildren");
+        AddPart(proxy,"DynamicVariableSpace",("SpaceName","PackerFollow"),("OnlyDirectBinding",true));
+        var vp=AddPart(proxy,"VirtualParent",("OverrideParent",null),
+            ("_targetPos",Text(Field(proxy,"Position")["ID"])),
+            ("_targetRot",Text(Field(proxy,"Rotation")["ID"])),
+            ("_targetScl",Text(Field(proxy,"Scale")["ID"])));
+        var dv=Leaf(proxy,prototype,"DV",false);
+        // Remove the driver even if another object keeps the proxy alive.
+        AddPart(dv,"DestroyProxy",("DestroyTarget",Text(vp["ID"])));
+        AddPart(Leaf(dv,prototype,"Anchor",false),"DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Anchor"),("TargetReference",Text(Field(vp,"OverrideParent")["ID"])));
+        AddPart(Leaf(dv,prototype,"Owner",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Owner"),("Reference",Text(astra["ID"])));
+        AddPart(Leaf(dv,prototype,"Cleanup",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Cleanup"),("Reference",Text(dv["ID"])));
+    }
+    void UseReceiverInput() {
+        var ui=Child(astra,"UI");
+        var old=Child(ui,"Selection input");
+        var quad=Child(Child(Child(Child(item,"Panel"),"OpenPanel"),"Surface"),"Quad");
+        Component(quad,".GrabbableReceiverSurface");
+        Component(quad,".MeshCollider");
+        // Preserve both the pointer input and the global button event reference.
+        var touch=Components(old).Single(c=>TypeOf(c,types).EndsWith(".TouchButton"));
+        var enabled=Field(Field(touch,"Data"),"Enabled");
+        Set(enabled,"Data",false);
+        ((L)Field(quad,"Components")["Data"]).Children.Add(touch);
+        var drivers=Child(system,"Driver.UI");
+        Set(Field(Component(Child(drivers,"Active"),".ValueCopy<bool>"),"Target"),"Data",Text(enabled["ID"]));
+        ((L)drivers["Children"]).Children.Remove(Child(drivers,"HitPosition"));
+        ((L)ui["Children"]).Children.Remove(old);
     }
     public void Save(string path) {
+        // The original record and the SDK both add editor metadata to Slot.Tag.
+        // Keep component fields such as DynamicImpulseReceiver.Tag intact.
+        ClearSlotTags(Field(tree,"Object"));
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
         Load(path);
+    }
+    static void ClearSlotTags(D slot) {
+        Set(Field(slot,"Tag"),"Data",null);
+        foreach(var child in Slots(slot)) ClearSlotTags(child);
     }
     // Keep the engine's serialized component defaults. Each new leaf owns fresh IDs.
     D Leaf(D parent,D prototype,string name,bool keepComponents) {
@@ -66,7 +228,12 @@ public sealed class PackerRecord {
             Field(c,"Data").TryGetDictionary("VariableName") is D field && Text(field["Data"])==key);
         Set(Field(Field(Variable("Version"),"Data"),"Value"),"Data",version);
         Set(Field(Field(Variable("NameFullText"),"Data"),"Value"),"Data",displayName);
-        Set(Field(Component(driver,".MultiValueTextFormatDriver"),"Format"),"Data","{0} V{1}");
+        var formatter=Component(driver,".MultiValueTextFormatDriver");
+        Set(Field(formatter,"Format"),"Data","{0} V{1}");
+        var author=Variable("Autor");
+        var authorId=Id(Field(author,"Data"),"Value");
+        Entries(formatter,"Sources").RemoveAll(n=>Text(((D)n)["Data"])==authorId);
+        source.Remove(author);
         // Move the two providers, keeping the field IDs used by the original formatter.
         foreach(var key in new[]{"ToolName","Version"}) {
             var variable=Variable(key);
@@ -92,7 +259,14 @@ public sealed class PackerRecord {
         var slot=Leaf(rear,Child(Child(panel,"uix-button--pe-camera"),"Icon"),"trivrLogo",true);
         var image=Component(slot,".UIX.Image");
         Set(Field(image,"Sprite"),"Data",Text(Component(provider,".SpriteProvider")["ID"]));
-        Set(Field(image,"Material"),"Data",Text(Field(Component(rear,".UIX.Image"),"Material")["Data"]));
+        // Render after the back cover with a separate depth bias, retaining
+        // depth testing so objects in front still occlude the logo.
+        var material=Component(Leaf(assets,Child(assets,"Toolbar back"),"trivrLogo material",true),".UI_UnlitMaterial");
+        Set(Field(material,"ZWrite"),"Data","Off");
+        Set(Field(material,"OffsetFactor"),"Data",-1f);
+        Set(Field(material,"OffsetUnits"),"Data",-16f);
+        Set(Field(material,"RenderQueue"),"Data",3010);
+        Set(Field(image,"Material"),"Data",Text(material["ID"]));
         Set(Field(image,"PreserveAspect"),"Data",preserve);
         Set(Field(image,"FlipHorizontally"),"Data",flip);
         Set(Field(image,"InteractionTarget"),"Data",interactive);
@@ -114,10 +288,10 @@ public sealed class PackerRecord {
         Set(Field(c,"Size"),"Data",size);
         Set(Field(c,"LineHeight"),"Data",(double)(float)lineHeight);
     }
-    public void Icon(string group,string name,string hash) {
+    public void Icon(string group,string name,string url) {
         var slot=Child(Child(Child(astra,"Assets"),group),name);
         var texture=Components(slot).Single(x=>TypeOf(x,types).EndsWith(".StaticTexture2D"));
-        Field(Field(texture,"Data"),"URL").Children["Data"]=new V(new Uri("packdb:///"+hash));
+        Field(Field(texture,"Data"),"URL").Children["Data"]=new V(new Uri(url));
     }
     D Component(D slot,string suffix) => Field(Components(slot).Single(x=>TypeOf(x,types).EndsWith(suffix)),"Data");
     void Pair(D slot,string key,double x,double y) {
@@ -163,7 +337,25 @@ public sealed class PackerRecord {
         var compiled=Slots(Child(Field(sdk,"Object"),"Flux")).Single();
         var nodes=Slots(compiled).Where(Body).ToList();
         var ports=old.Where(IsPort).ToDictionary(Name);
-        if(!ports.Keys.ToHashSet().SetEquals(nodes.Where(IsPort).Select(Name)))
+        if(name=="PackerEditor" && modified) {
+            // No separate hit plane is needed on the receiver mesh.
+            ports.Remove("Output:HitPosition");
+            ports.Remove("Output:HitSize");
+            ports.Remove("Output:CountText");
+            ports.Remove("Output:Status");
+        }
+        if(name=="PackerUIStyle" && modified) {
+            ports.Remove("Input:[Elem]Root");
+            ports.Remove("Output:PublicGM");
+            ports.Remove("Output:PublicPL");
+            for(int i=1;i<=8;i++) {
+                ports.Remove("Input:PL"+i);
+                ports.Remove("Output:DisplayPL"+i);
+            }
+        }
+        var expectedPorts=ports.Keys.ToHashSet();
+        if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
+        if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
         if(!modified) {
             // Retain engine-created proxies, caches, and the saved node layout.
@@ -207,6 +399,16 @@ public sealed class PackerRecord {
                 }
             }
             if(IsPort(slot)){
+                if(name=="PackerUI" && Name(slot)=="Input:BodyGrab"){
+                    var source=Field(Component(system,".ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>"),"Reference");
+                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Reference"),"Data",Text(source["ID"]));
+                    continue;
+                }
+                if(name=="PackerUI" && Name(slot)=="Output:FollowCleanup"){
+                    var target=Field(Component(astra,".DestroyProxy"),"DestroyTarget");
+                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Text(target["ID"]));
+                    continue;
+                }
                 var before=ports[Name(slot)];
                 var link=Name(slot).StartsWith("Input:") ? "Reference" : "Drive";
                 var from=Components(before).ElementAt(1);

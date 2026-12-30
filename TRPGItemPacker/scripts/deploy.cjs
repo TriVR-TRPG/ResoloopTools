@@ -1,0 +1,244 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {spawnSync} = require('node:child_process');
+const {createHash} = require('node:crypto');
+const {connect} = require('./link.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings} = require('./world.cjs');
+
+process.chdir(path.resolve(__dirname,'..'));
+const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
+const hash = data=>createHash('sha256').update(data).digest('hex');
+const plan = read('build/plan.json');
+const tree = read('build/world-tree.json');
+const portable = read('content/packer.json');
+const manifest = read('flux/packer-editor/live.json');
+const url = process.env.RESONITE_LINK_URL;
+const [parent,xyz,mode] = process.argv.slice(2);
+assert(/^ws:\/\/localhost:\d+\/$/.test(url) && parent && ['apply','diff'].includes(mode));
+const position = xyz.split(',').map(Number);
+assert(position.length===3 && position.every(Number.isFinite),'Expected x,y,z');
+const key = hash(url+'|'+parent).slice(0,16);
+const work = '../.work/TRPGItemPacker';
+const scene = work+'/packer-world-'+key+'.json';
+const state = '.resoloop/packer-'+key+'.json';
+const receipt = '.resoloop/packer-'+key+'-record.json';
+const fingerprint = hash(JSON.stringify([tree,portable]));
+
+function run(...args) {
+  const r = spawnSync('resoloop',[...args,'--json'],{encoding:'utf8',maxBuffer:64*1024*1024});
+  if (r.error) throw r.error;
+  const result = JSON.parse(r.stdout || '{}');
+  if (r.status || !result.ok || result.data?.valid===false) {
+    throw Error(JSON.stringify(result.error || result.data || r.stderr,null,2));
+  }
+  return result.data;
+}
+const find = (s,name)=>one(s.children.filter(c=>c.name.value===name),name);
+const part = (s,type)=>one(s.components.filter(c=>c.componentType.endsWith('.'+type)),type);
+async function check(link,id,urls,checkpoint,operations) {
+  const root = await link.get(id,operations?24:2,true);
+  assert.equal(root.id,checkpoint.slots.packer.id);
+  for (const [key,slot] of Object.entries(checkpoint.slots)) {
+    if (key!=='packer') assert(root.children.some(s=>s.id===slot.id),'Section changed: '+key);
+  }
+  assert.equal(root.parent.targetId,parent);
+  if (operations) {
+    assert.equal(root.name.value,plan.itemName);
+    for (const slot of worldSlots(root)) assert.equal(slot.tag.value,null,'Unexpected slot tag: '+slot.name.value);
+    const canvases = verifyCanvases(root);
+    assert.equal(canvases,operations.filter(op=>op.data.componentType?.endsWith('.UIX.Canvas')).length);
+    console.log('Verified',verifyReferences(operations,root),'internal references,',canvases,'canvases');
+    const controls=verifyControls(root);
+    console.log('Verified',controls.buttons,'button backgrounds,',controls.checkboxes,'checkboxes');
+    assert.deepEqual(root.scale.value,{x:1,y:1,z:1});
+  }
+  assert(part(root,'Grabbable').members.Scalable.value);
+  const dv = find(root,'DV');
+  for (const [name,value] of [['Version',plan.version],['ToolName','TRPGItemPacker']]) {
+    assert.equal(part(find(dv,name),'DynamicValueVariable<string>').members.Value.value,value);
+  }
+  const astra = find(root,'Astra');
+  const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
+  assert(!root.children.some(s=>s.name.value==='TRPGItemPacker by hamadori V0.1 - Child'));
+  const panel = await section(find(root,'Panel'),3);
+  const size = find(dv,'PanelSize');
+  assert(!dv.children.some(s=>s.name.value==='Autor'));
+  assert.equal(size.components.length,1);
+  assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
+    find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
+  const ui=await section(find(astra,'UI'),8);
+  const fixed=find(find(ui,'公開範囲'),'pe-public-fixed');
+  assert.equal(fixed.children.length,2);
+  assert.equal(fixed.components.length,2);
+  part(fixed,'UIX.RectTransform');
+  const face=part(fixed,'UIX.Image').members;
+  const shield=part(find(fixed,'Icon'),'UIX.Image').members;
+  const label=part(find(fixed,'pe-public-fixed-label'),'UIX.Text').members;
+  for (const element of [face,shield,label]) assert.equal(element.InteractionTarget.value,false);
+  assert.deepEqual(shield.Tint.value,label.Color.value);
+  const quad = find(find(find(panel,'OpenPanel'),'Surface'),'Quad');
+  const touch = part(quad,'TouchButton');
+  part(quad,'MeshCollider');
+  part(quad,'GrabbableReceiverSurface');
+  const assets = await section(find(astra,'Assets'),2);
+  const hand=find(find(assets,'Sidebar icons'),'hand');
+  const grabTexture=part(hand,'StaticTexture2D');
+  const grabSprite=part(hand,'SpriteProvider');
+  assert.equal(grabTexture.members.URL.value,plan.grabIcon);
+  assert.equal(grabSprite.members.Texture.targetId,grabTexture.id);
+  const grabIcon=find(find(find(ui,'操作パネル'),'uix-button--pe-grab'),'Icon');
+  assert.equal(part(grabIcon,'UIX.Image').members.Sprite.targetId,grabSprite.id);
+  assert.equal(face.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'round-fill'),'SpriteProvider').id);
+  for (const {group,name,file} of plan.images) {
+    const icon = find(find(assets,group),name);
+    const texture = part(icon,'StaticTexture2D');
+    assert.equal(texture.members.URL.value,urls[hash(fs.readFileSync(file))]);
+    assert.equal(part(icon,'SpriteProvider').members.Texture.targetId,texture.id);
+  }
+  assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
+  const system = await section(find(astra,'System'),2);
+  const sidebar=await section(find(system,'Driver.Sidebar'),3);
+  const activeTheme=part(find(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').members;
+  const restricted=find(sidebar,'public-gm visual');
+  const onColor=part(find(restricted,'Face'),'BooleanValueDriver<colorX>').members.TrueValue;
+  for(const field of [face.Tint,onColor]) assert(activeTheme.Drives.elements.some(e=>e.targetId===field.id));
+  assert.deepEqual(label.Color.value,part(find(restricted,'Ink'),'BooleanValueDriver<colorX>').members.TrueValue.value);
+  const grab=part(root,'Grabbable');
+  assert(grab.members.ReparentOnRelease.value);
+  const bodyGrab=part(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').members.Reference;
+  assert.equal(bodyGrab.targetId,grab.id);
+  const grabPort=find(find(system,'PackerUI'),'Input:BodyGrab');
+  assert.equal(grabPort.components[1].members.Reference.targetId,bodyGrab.id);
+  const template = await section(find(system,'Follow template'),2);
+  const vp = part(template,'VirtualParent').members;
+  part(template,'DestroyWithoutChildren');
+  const cleanup=part(astra,'DestroyProxy').members.DestroyTarget;
+  const cleanupPort=find(find(system,'PackerUI'),'Output:FollowCleanup');
+  assert.equal(cleanupPort.components[1].members.Drive.targetId,cleanup.id);
+  assert(!cleanup.targetId,'Unexpected follow cleanup target on idle packer');
+  for (const [target,key] of [['_targetPos','position'],['_targetRot','rotation'],['_targetScl','scale']]) {
+    assert.equal(vp[target].targetId,template[key].id);
+  }
+  const variables = find(template,'DV');
+  assert.equal(part(variables,'DestroyProxy').members.DestroyTarget.targetId,part(template,'VirtualParent').id);
+  const provider = name=>one(find(variables,name).components.filter(c=>c.members.VariableName?.value==='PackerFollow/'+name),name);
+  assert.equal(provider('Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
+  assert.equal(provider('Owner').members.Reference.targetId,astra.id);
+  assert.equal(provider('Cleanup').members.Reference.targetId,variables.id);
+  const active = find(find(system,'Driver.UI'),'Active');
+  assert.equal(part(active,'ValueCopy<bool>').members.Target.targetId,touch.members.Enabled.id);
+  const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);
+  assert.equal(pointer.filter(c=>c.members.Reference?.targetId===touch.id).length,2);
+  let ports = 0;
+  for (const m of manifest.modules) {
+    const mod = find(system,m.module);
+    const bound = [];
+    for (const slot of mod.children) {
+      const match = /^(Input|Output):(?:\[.*?\])?(.+)$/.exec(slot.name.value);
+      if (!match) continue;
+      const ref = slot.components[1].members[match[1]==='Input'?'Reference':'Drive'];
+      assert(ref?.targetId,'Unbound '+m.module+' '+match[2]);
+      bound.push(match[2]);
+    }
+    assert.deepEqual(bound.sort(),Object.keys(m.bindings).sort(),m.module);
+    ports += bound.length;
+  }
+  const receiver = find(find(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
+  assert(receiver.components[0].members.OnTriggered.targetId,'Missing panel resize connection');
+  const colors = await section(find(root,'SettingUI'),12);
+  if (!operations) {
+    // Ignore user items under Panel/Nodes when rechecking the authored UI.
+    const settings=await section(find(system,'UI settings'),2);
+    const placement=find(system,'Placement');
+    const open=find(panel,'OpenPanel');
+    const count=verifyCheckboxBindings({...root,children:[colors,await section(dv,4),
+      {...panel,children:[{...open,children:[find(open,'Surface')]}]},
+      {...astra,children:[ui,{...system,children:[settings,sidebar,placement]}]}]});
+    assert.equal(count,22,'Missing checkbox on deployed packer');
+  }
+  const all = [...worldSlots(colors)].flatMap(s=>s.components || []);
+  const target = one(all.filter(c=>c.componentType.endsWith('.ColorXMemberEditor')),'color editor').members._target.targetId;
+  const buttons = all.filter(c=>c.componentType.endsWith('.ButtonEditColorX'));
+  assert(target && buttons.length===2 && buttons.every(c=>c.members.Target.targetId===target));
+  console.log('Verified',id,manifest.modules.length,'modules,',ports,'ports,',plan.images.length,'icons, 2 color buttons');
+}
+
+async function main() {
+  const status = run('status');
+  console.log(status.url,'Resonite',status.resoniteVersion);
+  const link = await connect(url);
+  try {
+    const {assets,slot}=portable;
+    const model = layout(tree,plan,assets,slot.parent,slot.position);
+    assert.deepEqual(model.scene,portable,'Rebuild content/packer.json before deployment');
+    model.scene=structuredClone(portable);
+    Object.assign(model.scene.slot,{parent,position});
+    for (const asset of Object.values(model.scene.assets)) {
+      asset.source=path.relative(work,path.resolve('content',asset.source)).split(path.sep).join('/');
+    }
+    fs.mkdirSync(work,{recursive:true});
+    const container = await link.get(parent,1);
+    const children = container.children || [];
+    const matches = children.filter(s=>s.name.value===plan.itemName);
+    const saved = fs.existsSync(receipt) && read(receipt);
+    const previous = fs.existsSync(state) && read(state);
+    const current = children.find(s=>s.id===saved?.id);
+    if (!current && children.some(s=>s.name.value==='Follow template')) {
+      for (const candidate of children.filter(s=>s.name.value==='Follow template')) {
+        const proxy=await link.get(candidate.id,1,true);
+        if (proxy.components?.some(c=>c.componentType.endsWith('.VirtualParent')) &&
+            proxy.children?.some(s=>s.id===saved?.id || s.name.value===plan.itemName)) {
+          throw Error('追従中の本体があります。追従をOFFにしてから再実行してください。');
+        }
+      }
+    }
+    const urls = s=>Object.fromEntries(Object.entries(s.assets).map(([k,v])=>[k,v.url]));
+    if (current || matches.length) {
+      if (!current || current.id!==previous?.slots?.packer?.id || saved.fingerprint!==fingerprint) {
+        throw Error('同名または別のビルドの本体があります。別の親スロットを指定してください。');
+      }
+      await check(link,current.id,urls(previous),previous);
+      delete model.scene.slot.position; // Position is only for new instances.
+      // A duplicate name or custom title prevents path-based reconciliation.
+      // Inspect the checkpoint by ID only. Never adopt or rename another item.
+      if (matches.length!==1 || matches[0].id!==current.id) {
+        console.log('Name changed or shared. Verified by ID only. No changes.');
+        return;
+      }
+    }
+    fs.writeFileSync(scene,JSON.stringify(model.scene,null,2));
+    run('validate',scene,'--strict','--brief');
+    const defs = await link.definitions(model.types);
+    const diff = run('diff',scene,'--state',state,'--brief');
+    console.log(container.name.value,parent,plan.itemName,'ResoLoop',diff.creates,'creates,',diff.updates,'updates,',diff.deletes,'deletes');
+    if (current) {
+      assert(!diff.creates && !diff.updates && !diff.deletes && !diff.renames,'Unexpected ResoLoop diff');
+      console.log('Already deployed. No changes.');
+      return;
+    }
+    const creates = diff.operations.filter(op=>op.kind==='slot' && op.action==='create');
+    if (diff.updates || diff.deletes || diff.renames || creates.length!==model.sections.size) {
+      throw Error('New deployment must contain only creates. Check the parent and state file.');
+    }
+    const preview = compile(tree,model,defs,null,Object.fromEntries(Object.keys(assets).map(k=>[k,'$asset:'+k])));
+    console.log('Full item:',preview.length,'ResoniteLink operations,',plan.images.length,'icons');
+    if (mode!=='apply') return;
+    const result = run('apply',scene,'--state',state,'--brief');
+    const root = await link.get(result.slotId,1,true);
+    assert(result.created && root.parent.targetId===parent && root.children.length===model.sections.size-1);
+    assert(root.children.every(c=>!c.children?.length && !c.components?.length));
+    const checkpoint = read(state);
+    const images = urls(checkpoint);
+    const operations = compile(tree,model,defs,root,images);
+    assert.equal(operations.length,preview.length);
+    console.log('ResoniteLink:',operations.length,'operations under',root.id);
+    await link.batch(operations);
+    await check(link,root.id,images,checkpoint,operations);
+    fs.writeFileSync(receipt,JSON.stringify({id:root.id,fingerprint},null,2));
+    const after = run('diff',scene,'--state',state,'--brief');
+    assert(!after.creates && !after.updates && !after.deletes && !after.renames,'Unexpected changes after deployment');
+    console.log('OK',plan.itemName,root.id,'No pending changes.');
+  } finally { link.close(); }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

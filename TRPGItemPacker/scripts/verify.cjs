@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
+const path = require('node:path');
+const {prepare,variable} = require('./prepare.cjs');
+const {layout,verifyCheckboxBindings} = require('./world.cjs');
 const plan = require('../build/plan.json');
 const tree = require('../build/tree.json');
 const manifest = require('../flux/packer-editor/live.json');
@@ -46,10 +49,161 @@ const logo=child(back,'trivrLogo'), image=component(logo,'UIX.Image');
 const provider=child(child(astra,'Assets'),'trivrLogo');
 assert.equal(component(provider,'StaticTexture2D').URL.Data,'@'+plan.logo.url);
 assert.equal(image.Sprite.Data,component(provider,'SpriteProvider').ID);
-assert.equal(image.Material.Data,component(back,'UIX.Image').Material.Data);
+const logoMaterial=component(child(child(astra,'Assets'),'trivrLogo material'),'UI_UnlitMaterial');
+assert.equal(image.Material.Data,logoMaterial.ID);
+assert.equal(logoMaterial.Sidedness.Data,'Back');
+assert.equal(logoMaterial.ZWrite.Data,'Off');
+assert.equal(logoMaterial.ZTest.Data,'LessOrEqual');
+assert(logoMaterial.OffsetUnits.Data<0 && logoMaterial.RenderQueue.Data>3000);
+assert(!item.Children.some(s=>s.Name.Data==='TRPGItemPacker by hamadori V0.1 - Child'));
+assert(!child(astra,'UI').Children.some(s=>s.Name.Data==='Selection input'));
+const quad=child(child(child(child(item,'Panel'),'OpenPanel'),'Surface'),'Quad');
+const touch=component(quad,'TouchButton');
+assert(component(quad,'MeshCollider') && component(quad,'GrabbableReceiverSurface'));
+assert.equal(touch.Enabled.Data,false);
 for(const [k,v] of Object.entries(plan.logo.image)) assert.equal(image[k].Data,v);
 for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(logo,'UIX.RectTransform')[k].Data,v);
 const system=child(astra,'System');
+const gmRow=child(child(child(astra,'UI'),'公開範囲'),'pe-public-fixed');
+const shield=component(child(gmRow,'Icon'),'UIX.Image');
+const gmLabel=component(child(gmRow,'pe-public-fixed-label'),'UIX.Text');
+const gmFace=component(gmRow,'UIX.Image');
+assert.equal(gmRow.Components.Data.length,2);
+assert(component(gmRow,'UIX.RectTransform'));
+assert.equal(gmFace.InteractionTarget.Data,false);
+assert.deepEqual(gmLabel.Color.Data,shield.Tint.Data);
+assert.equal(gmFace.Sprite.Data,component(child(child(child(astra,'Assets'),'Sidebar icons'),'round-fill'),'SpriteProvider').ID);
+assert.equal(gmFace.NineSliceSizing.Data,'FixedSize');
+assert.equal(gmRow.Children.length,2);
+assert.equal(shield.InteractionTarget.Data,false);
+assert.equal(gmLabel.InteractionTarget.Data,false);
+assert.equal(shield.Sprite.Data,component(child(child(child(astra,'Assets'),'Sidebar icons'),'shield'),'SpriteProvider').ID);
+assert.equal(gmLabel.Content.Data,'GM    ON（固定）');
+const sidebar=child(system,'Driver.Sidebar');
+const restricted=child(sidebar,'public-gm visual');
+const activeColors=component(child(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').Drives.Data;
+for(const target of [gmFace.Tint.ID,component(child(restricted,'Face'),'BooleanValueDriver<colorX>').TrueValue.ID]) {
+  assert(activeColors.some(v=>v.Data===target),'GM and selected mode must share the active background');
+}
+assert.deepEqual(gmLabel.Color.Data,component(child(restricted,'Ink'),'BooleanValueDriver<colorX>').TrueValue.Data);
+const hand=child(child(child(astra,'Assets'),'Sidebar icons'),'hand');
+const grabTexture=component(hand,'StaticTexture2D');
+const grabSprite=component(hand,'SpriteProvider');
+assert.equal(grabTexture.URL.Data,'@'+require('../../shared/images.json').icons.grab);
+assert.equal(grabSprite.Texture.Data,grabTexture.ID);
+const grabButton=child(child(child(astra,'UI'),'操作パネル'),'uix-button--pe-grab');
+assert.equal(component(child(grabButton,'Icon'),'UIX.Image').Sprite.Data,grabSprite.ID);
+const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
+for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
+const settings=child(system,'UI settings');
+for(let i=1;i<=8;i++) {
+  const pc=child(settings,'pl'+i);
+  const value=component(pc,'ValueField<bool>').Value.ID;
+  for(const s of [pc,child(sidebar,'pl'+i+' visual')]) {
+    assert(s.Components.Data.some(c=>c.Data.Source?.Data===value),'PC '+i+' must reflect its stored setting');
+  }
+}
+const grab=component(item,'Grabbable');
+assert.equal(grab.ReparentOnRelease.Data,true);
+const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
+assert.equal(bodyGrab.Data,grab.ID);
+assert.equal(component(child(child(system,'Driver.UI'),'Active'),'ValueCopy<bool>').Target.Data,touch.Enabled.ID);
+const pointer=child(system,'PackerPointer').Children.flatMap(s=>s.Components.Data);
+assert.equal(pointer.filter(c=>c.Data.Reference?.Data===touch.ID).length,2,'Pointer port and event source');
+const uiGraph=child(system,'PackerUI');
+assert.equal(child(uiGraph,'Input:BodyGrab').Components.Data[1].Data.Reference.Data,bodyGrab.ID);
+const held=component(child(uiGraph,'Held'),'IsGrabbableGrabbed');
+assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>/\.Actions\.(Local)?Update$/.test(tree.Types[c.Type]))));
+const template=child(system,'Follow template'),vp=component(template,'VirtualParent');
+assert(component(template,'DestroyWithoutChildren'));
+const cleanup=component(astra,'DestroyProxy');
+assert.equal(cleanup.DestroyTarget.Data,null);
+assert.equal(child(uiGraph,'Output:FollowCleanup').Components.Data[1].Data.Drive.Data,cleanup.DestroyTarget.ID);
+for (const [target,k] of [['_targetPos','Position'],['_targetRot','Rotation'],['_targetScl','Scale']]) {
+  assert.equal(vp[target].Data,template[k].ID);
+}
+const followDV=child(template,'DV');
+assert.equal(component(followDV,'DestroyProxy').DestroyTarget.Data,vp.ID);
+assert.equal(child(followDV,'Anchor').Components.Data[0].Data.TargetReference.Data,vp.OverrideParent.ID);
+assert.equal(child(followDV,'Owner').Components.Data[0].Data.Reference.Data,astra.ID);
+assert.equal(child(followDV,'Cleanup').Components.Data[0].Data.Reference.Data,followDV.ID);
+// Shared editing must work without a user reference between gestures.
+const editor=child(system,'PackerEditor');
+const nodes=new Map(editor.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+const node=name=>child(editor,name).Components.Data[0].Data;
+const canEdit=node('CanEdit');
+assert.equal(canEdit.A.Data,node('Editing').ID);
+assert.equal(canEdit.B.Data,node('ValidPanel').ID);
+assert.equal(node('HandleEnabled').A.Data,canEdit.ID);
+// Move and align must refresh the operator's selection before using bounds.
+const refresh=node('RefreshSelection');
+assert.equal(node('Align').Calls.Data[0].Data,refresh.ID);
+assert.equal([...nodes.values()].filter(n=>n.Calls?.Data[0]?.Data===refresh.ID).length,2);
+const activeChecks=editor.Children.flatMap(s=>s.Components.Data)
+  .filter(c=>tree.Types[c.Type].endsWith('.GetSlotActive')).map(c=>c.Data.Instance.Data);
+for (const name of ['Candidate','TargetItem','Moved']) {
+  assert(activeChecks.includes(node(name).ID),'Missing active check for '+name);
+}
+// A stationary sample still prunes the move snapshot. Only the position
+// write on the valid branch may depend on a change in the pointer position.
+const moveIf=[...nodes.values()].find(n=>n.Condition?.Data===node('Changed').ID &&
+  nodes.get(n.OnTrue?.Data)?.Instance?.Data===node('Moved').ID);
+assert(moveIf && [...nodes.values()].some(n=>n.OnTrue?.Data===moveIf.ID && n.OnFalse?.Data),
+  'Check drag membership before filtering stationary samples');
+const actions=new Set(['All','Clear','Move','Horizontal','Vertical','Grid'].map(k=>'Packer/'+k));
+for (const receiver of nodes.values()) {
+  const tag=nodes.get(receiver.Tag?.Data)?.Value?.Data;
+  if (!actions.delete(tag)) continue;
+  const condition=nodes.get(nodes.get(receiver.OnTriggered.Data).Condition.Data);
+  assert(condition===canEdit || condition.A.Data===canEdit.ID,tag);
+}
+assert.equal(actions.size,0,'Missing shared controls: '+[...actions]);
+const uiNodes=new Map(uiGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+// Both cleanup paths must target the DV reference remapped by DuplicateSlot.
+const proxyDV=child(uiGraph,'ProxyDV').Components.Data[0].Data;
+assert.equal(uiNodes.get(proxyDV.Path.Data).Value.Data,'PackerFollow/Cleanup');
+assert.equal(proxyDV.Source.Data,child(uiGraph,'FollowProxy').Components.Data[0].Data.ID);
+const cleanupChoice=uiNodes.get(child(uiGraph,'FollowCleanup').Components.Data[0].Data.Input.Data);
+const ownDV=component(child(uiGraph,'OwnDV'),'AND_Bool');
+assert.equal(cleanupChoice.Condition.Data,ownDV.ID);
+assert.equal(cleanupChoice.OnTrue.Data,proxyDV.Value.ID);
+const destroy=component(child(uiGraph,'DestroySlot'),'DestroySlot');
+assert.equal(destroy.Instance.Data,proxyDV.Value.ID);
+assert([...uiNodes.values()].some(n=>n.Condition?.Data===ownDV.ID && n.OnTrue?.Data===destroy.ID));
+const release=component(child(uiGraph,'ReleaseProxy'),'Sequence');
+assert.equal(uiNodes.get(release.Calls.Data[0].Data).Condition.Data,component(child(uiGraph,'OwnProxy'),'AND_Bool').ID,
+  'A nested item must still release its own VirtualParent');
+const inCleanup=component(child(uiGraph,'InCleanup'),'AND_Bool');
+assert.equal(inCleanup.A.Data,ownDV.ID);
+assert.equal(uiNodes.get(inCleanup.B.Data).Other.Data,proxyDV.Value.ID);
+const finish=component(child(uiGraph,'FinishStop'),'If');
+assert.equal(uiNodes.get(finish.Condition.Data).B.Data,inCleanup.ID,'Move the item out before removing its DV');
+const connected=component(child(uiGraph,'Connected'),'AND_Bool');
+const keep=uiNodes.get(connected.B.Data);
+const attachedAndActive=uiNodes.get(keep.A.Data);
+assert.equal(attachedAndActive.A.Data,component(child(uiGraph,'Attached'),'AND_Bool').ID);
+const active=component(child(uiGraph,'FollowActive'),'AND_Bool');
+assert.equal(attachedAndActive.B.Data,active.ID);
+assert.equal(keep.B.Data,held.ID,'Grab must keep the follow proxy alive');
+assert.equal(component(child(uiGraph,'FireOnValueChange'),'FireOnValueChange<bool>').Value.Data,connected.ID);
+// While held, OFF must change the requested state without deleting the return parent.
+const stop=component(child(uiGraph,'StopFollow'),'If');
+assert.equal(uiNodes.get(stop.Condition.Data).B.Data,held.ID);
+const request=uiNodes.get(stop.OnTrue.Data);
+assert.equal(request.Variable.Data,component(child(uiGraph,'StopRequested'),'DataModelValueFieldStore<bool>').ID);
+assert.equal(uiNodes.get(request.Value.Data).Value.Data,true);
+assert.equal(uiNodes.get(active.B.Data).A.Data,request.Variable.Data);
+// A same-parent copy must leave the original proxy with its world pose intact.
+const reset=component(child(uiGraph,'ResetFollow'),'If');
+assert.equal(reset.Condition.Data,component(child(uiGraph,'ForeignProxy'),'AND_Bool').ID);
+assert.equal(reset.OnFalse.Data,stop.ID);
+const detach=uiNodes.get(reset.OnTrue.Data);
+assert.equal(detach.Instance.Data,component(child(uiGraph,'Item'),'GetParentSlot').ID);
+assert.equal(uiNodes.get(detach.NewParent.Data).Instance.Data,component(child(uiGraph,'Parent'),'GetParentSlot').ID);
+assert.equal(uiNodes.get(detach.PreserveGlobalPosition.Data).Value.Data,true);
+const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND_Bool').B.Data);
+const menuChoice=uiNodes.get(editMenu.B.Data);
+assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,0,'Default submenu must expose shared editing');
 const state=child(child(item,'DV'),'State');
 const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data==='canViewOnlyGM').Data.Value.ID;
 const gate=child(child(state,'canView'),'OnlyPLn').Components.Data.find(c=>tree.Types[c.Type].endsWith('ValueCopy<bool>'));
@@ -71,3 +225,97 @@ for(const m of manifest.modules){
 const bridge=child(child(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
 assert(ids.has(bridge.Components.Data[0].Data.OnTriggered.Data),'Missing panel resize action');
 console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.size,'ports,',icons.size,'icons');
+
+// The package record is only the input to the ResoLoop build. Check the
+// actual graph again after replacing the native controls and variable nodes.
+prepare(tree,require('../content/packer-editor/live.json'));
+const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');
+assert.deepEqual(format.Sources.Data.map(v=>v.Data),
+  ['ToolName','Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
+assert(!dv.Children.some(s=>s.Name.Data==='Autor'));
+const open=child(child(item,'Panel'),'OpenPanel');
+const position=child(open,'ScaleSlider').Position.ID;
+const size=child(dv,'PanelSize');
+assert.equal(size.Components.Data.length,1);
+assert.equal(component(size,'DynamicField<float3>').TargetField.Data,position);
+for(const s of [quad,child(open,'Border')]) {
+  for(const c of s.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.Float3ToFloat2SwizzleDriver'))) {
+    assert.equal(c.Data.Source.Data,position);
+    assert(c.Data.Target.Data);
+  }
+}
+ids.clear();
+references.length=0;
+check(tree);
+for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
+const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
+const backgrounds=new Set(),visuals=new Set(),values=new Set(),fluxTargets=new Set();
+let buttons=0,checks=0,logos=0,definitions=0;
+function inspect(s,space) {
+  assert.equal(s.Tag.Data,null,'Unexpected slot tag: '+s.Name.Data);
+  const parts=s.Components.Data;
+  const get=name=>parts.find(c=>type(c)===name)?.Data;
+  if (get('DynamicVariableSpace')) space=child(s,'DV');
+  if (get('ObjectRoot')) assert.deepEqual(s.Scale.Data,[1,1,1]);
+  if (get('Grabbable')) assert.equal(get('Grabbable').Scalable.Data,true);
+  if (get('UIX.Image')) backgrounds.add(get('UIX.Image').Tint.ID);
+  if (get('UIX.OutlinedArc')) backgrounds.add(get('UIX.OutlinedArc').FillColor.ID);
+  if (get('BooleanValueDriver<colorX>')) visuals.add(get('BooleanValueDriver<colorX>').State.ID);
+  for (const c of parts) {
+    const name=type(c);
+    if (name.includes('.ReadDynamic')) {
+      const path=uiNodes.get(c.Data.Path.Data);
+      assert(['PackerFollow/Owner','PackerFollow/Cleanup'].includes(path?.Value.Data));
+    }
+    assert.notEqual(name,'ButtonToggle');
+    if (variable.test(name)) {
+      const key=c.Data.VariableName.Data.split('/').at(-1);
+      assert.equal(child(space,key).ID,s.ID,key);
+      if (c.Data.Value) values.add(c.Data.Value.ID);
+      definitions++;
+    }
+    if (name.includes('ProtoFlux')) {
+      for (const v of Object.values(c.Data)) if (typeof v?.Data==='string') fluxTargets.add(v.Data);
+    }
+  }
+  if (['Rear cover','Color panel rear cover'].includes(s.Name.Data)) {
+    const brand=child(s,'trivrLogo');
+    const mark=component(brand,'UIX.Image');
+    assert.equal(mark.Material.Data,logoMaterial.ID);
+    assert.notEqual(mark.Material.Data,get('UIX.Image').Material.Data);
+    assert.equal(mark.Sprite.Data,image.Sprite.Data);
+    for (const [k,v] of Object.entries(plan.logo.image)) assert.equal(mark[k].Data,v);
+    for (const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(brand,'UIX.RectTransform')[k].Data,v);
+    logos++;
+  }
+  for (const n of s.Children) inspect(n,space);
+}
+inspect(item);
+for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
+function inspectControls(s) {
+  const get=name=>s.Components.Data.find(c=>type(c)===name)?.Data;
+  const b=get('UIX.Button'),check=get('UIX.Checkbox');
+  if (b) {
+    const [style]=b.ColorDrivers.Data;
+    assert(backgrounds.has(style.ColorDrive.Data),s.Name.Data);
+    assert.equal(new Set(['NormalColor','HighlightColor','PressColor'].map(k=>String(style[k].Data))).size,3,s.Name.Data);
+    buttons++;
+  }
+  if (check) {
+    assert(b.SendSlotEvents.Data && check.TargetState.Data && visuals.has(check.CheckVisual.Data),s.Name.Data);
+    checks++;
+  }
+  for (const n of s.Children) inspectControls(n);
+}
+inspectControls(item);
+assert.equal(verifyCheckboxBindings(item,tree.Types),22);
+assert.equal(logos,4);
+const assets={};
+for (const {file} of plan.images) {
+  const hash=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  assets[hash]={kind:'texture',source:path.relative('content',file).split(path.sep).join('/')};
+}
+const {scene}=layout(tree,plan,assets,'Root',[-0.55,0.9,1.5]);
+fs.writeFileSync('content/packer.json',JSON.stringify(scene,null,2)+'\n');
+fs.writeFileSync('build/world-tree.json',JSON.stringify(tree));
+console.log('ResoLoop:',definitions,'variables,',buttons,'buttons,',checks,'checkboxes,',logos,'logos');

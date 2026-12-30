@@ -1,6 +1,6 @@
 # TRPGItemPacker for Resonite
 
-TRPGItemPacker by hamadori V2.1 をベースに、編集した ProtoGraph、UI 設定、アイコンを組み込んだ Resonite パッケージを生成します。通常のビルドはワールドへの接続も、元アイテムの手動配置も不要です。
+TRPGItemPacker by hamadori V2.1 をベースに、編集した ProtoGraph、UI 設定、アイコンを組み込んだ本体を **ResoLoop からワールドに直接生成** できます。元アイテムの配置やファイルのドロップは不要です。配布用パッケージも別途作れます。
 
 ## 最初のビルド
 
@@ -14,7 +14,43 @@ dotnet tool install ResoLoop --version 0.2.0 --tool-path ./.tools/bin
 dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 ```
 
-Steam の「ローカルファイルを閲覧」で開くフォルダーを指定してください。標準の Steam ライブラリを使っていればパス指定を省略できます。
+以下のコマンドは `TRPGItemPacker/` で実行します。標準以外の Steam ライブラリを使っている場合は、`Deploy.ps1` と `Build.ps1` の引数に `-ResonitePath` で Resonite のインストール先を指定します。
+
+## ResoLoop からワールドに生成する
+
+開発ワールドの Session → Settings で ResoniteLink を有効にし、例のポート番号を置き換えます。
+
+```powershell
+# ビルド、型検証、配置先と差分の確認。ワールドへの書き込みは行わない
+./Deploy.ps1 -Port 12345
+
+# 同じ接続先に生成し、参照と差分を読み戻す
+./Deploy.ps1 -Port 12345 -Apply
+```
+
+既定の配置先は `Root` 直下で、左下の位置は `(-0.55, 0.9, 1.5)`、スケールは等倍です。配置先を変えるときは両方のコマンドに `-Parent Reso_ABC -Position 0,1,2` のように親スロットの ID とローカル座標を指定してください。確認したい場合は `resoloop hierarchy --url ws://localhost:12345/ --depth 1 --summary` で親の名前と ID を照合できます。
+
+成功すると `OK` と本体の ID が表示されます。同じポート・親・ソースで再実行すると、配置済みの個体を検査します。位置の指定は新規生成時だけ使います。タイトル変更や同名の複製があっても、配置記録と ID が一致する本体を読み取れます。配置記録のない同名の本体や別のビルドを検出した場合は停止します。新しい個体を作るときは別の親スロットを指定できます。既存のパネルや利用者データは置換しません。
+
+## 配置編集と追従
+
+配置編集を開始すると、パネルの利用者は選択を共有できます。選択した人と別の人が中央のハンドルで移動したり、横・縦・Grid に整列したりできます。移動中に操作者が公開対象から外れると移動が止まり、他の利用者は確定済みの選択を引き継げます。色設定や公開範囲を閉じると、編集中は全選択・解除のメニューに戻ります。Undo は操作した人の履歴に記録されます。
+
+移動・整列を始めると、操作者に表示されていないカードは共有選択から外れます。移動中に非表示になったカードはその場に残り、同じ操作中に再表示されても動きません。選択後にカードを拡大・縮小した場合も、整列時に現在の大きさで間隔を計算します。
+
+追従は `Astra/System/Follow template` の `VirtualParent` を使います。[PackerUI.pg](flux/packer-editor/PackerUI.pg) の `Packer/Follow` が本体と同じ親の下にひな型を複製し、ユーザールートを `OverrideParent` に設定します。追従中の本体はこの複製の子になります。追従を OFF にすると、本体はワールド上の位置を保って元の親に戻ります。再配置の前に追従を OFF にしてください。
+
+追従 ON のまま本体を Grab して位置を調整できます。手を離すと、その位置で同じ中継スロットに戻り、追従が続きます。Grab 中に追従を OFF にすると、手を離した位置で追従開始前の親に戻ります。離す前に ON に戻すと、追従を続けられます。
+
+追従中の本体を同じ親の下に複製すると、複製はその場で追従 OFF になり、元の本体だけが追従を続けます。本体が誰かのユーザールート配下にある間は、新たに追従を開始できません。
+
+追従中に本体を削除すると中継スロットも片付きます。別の物が中継スロット内にある場合は追従だけが止まり、最後の物を取り出したときに中継スロットが消えます。
+
+GM 限定中に GM がいなくなった場合も、操作パネルから公開範囲を変更できます。非公開のカードは公開範囲を変更するまで隠れたままです。
+
+## 配布用パッケージを作る
+
+ワールドへの接続は不要です。
 
 ```powershell
 ./Build.ps1 -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
@@ -29,13 +65,16 @@ Steam の「ローカルファイルを閲覧」で開くフォルダーを指�
 - ロジックは `flux/packer-editor/*.pg` を編集します。例として `PackerUI.pg` の `FollowLabel` を変更し、再ビルドすると追従ボタンの文言が変わります。
 - 公開範囲と配置編集の幅・余白は `content/packer-editor/subpanel-layout.json`、色設定は `color-layout.json`、説明文は `color-help-node.cjs` で調整します。
 - アイコンは [共通画像一覧](../shared/images.json) の `packer-*` に対応する [PNG](../shared/images/packer/) を使います。図形から作り直す場合だけ `content/packer-editor/` の `make-icons.ps1` と `make-toolbar-icons.ps1` を実行してください。これらは既存 PNG を上書きします。
-- 変更後は同じ `Build.ps1` を実行します。ビルドスクリプトの C# を編集した場合は新しい PowerShell プロセスで再実行してください。
+- 変更後は目的に合わせて `Deploy.ps1` または `Build.ps1` を実行します。ビルドスクリプトの C# を編集した場合は新しい PowerShell プロセスで再実行してください。
 
 [構成、編集できる範囲、動作確認の手順](DEVELOPMENT.md) も参照してください。
 
 ## 追加の検証
 
 ```powershell
+# 直接生成用の型変換、参照、Canvas の検査をオフラインでテスト
+node --test scripts/world.test.cjs
+
 # UI と接続定義の検査のみ
 ./Build.ps1 -ValidateOnly
 
@@ -46,10 +85,20 @@ Steam の「ローカルファイルを閲覧」で開くフォルダーを指�
 ./Build.ps1 -Fixture -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
 ```
 
-`-Port` は読み取り検証用です。ワールドの既存アイテムは変更しません。ビルド時に `FrooxEngine.dll` が見つからない場合はインストール先を確認し、`System.Runtime` の読み込みに失敗した場合は `[Environment]::Version` と `dotnet --list-runtimes` で .NET 11 を確認してください。
+`Build.ps1 -Port` は読み取り検証用です。ワールドへの書き込みは `Deploy.ps1 -Apply` で行います。ビルド時に `FrooxEngine.dll` が見つからない場合はインストール先を確認し、`System.Runtime` の読み込みに失敗した場合は `[Environment]::Version` と `dotnet --list-runtimes` で .NET 11 を確認してください。
 
 ## Git で共有するもの
 
-作業コピーには `TRPGItemPacker/` と同じ階層に `shared/` が必要です。基準ファイル **`base/TRPGItemPacker-V2.1.brson`** は Git で管理しています。生成物、導入したツール、セッションの状態は除外します。
+作業コピーには `TRPGItemPacker/` と同じ階層に `shared/` が必要です。ResoLoop 版の生成元、基準ファイル `base/TRPGItemPacker-V2.1.brson`、次の共通定義を Git で管理します。
+
+| 定義 | 内容 |
+| --- | --- |
+| [content/packer.json](content/packer.json) | 本体のルート、主要スロット、画像 |
+| [content/packer-editor/live.json](content/packer-editor/live.json) | Astra の UI、状態、ドライバー |
+| [flux/packer-editor/live.json](flux/packer-editor/live.json) | 9 モジュールとポートの接続 |
+
+生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。
+
+接続先ごとの配置用 JSON はリポジトリ直下の `.work/TRPGItemPacker/` に置きます。`.resoloop/`、`.tools/`、`build/`、テスト用の `fixture.json`、配布用パッケージは Git 管理から除外します。
 
 本体の原作者表記と出典は [DEVELOPMENT.md](DEVELOPMENT.md) に記載しています。公開範囲や再配布条件はグループで確認してください。
