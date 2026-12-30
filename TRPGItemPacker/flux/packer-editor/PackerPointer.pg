@@ -1,0 +1,13 @@
+// Two-click selection. Hover loss and button release intentionally do not commit.
+module PackerPointer
+in Root: Slot element
+in Surface: FrooxEngine.TouchButton element
+where {
+    Button: FrooxEngine.IButton = Surface->as<FrooxEngine.IButton>;
+    Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
+    Items = FindChildByName(Panel,"Nodes",false,false,1);
+    switch ButtonEvents(Button=Button->asDrivenGlobal)
+        | Pressed E |> DynamicImpulseTriggerWithValue<float3>("Packer/Point",Root,true,TransformPoint(ToSpace=Items,SourcePoint=E.GlobalPoint))
+        | HoverStay E |> DynamicImpulseTriggerWithValue<float3>("Packer/Preview",Root,true,TransformPoint(ToSpace=Items,SourcePoint=E.GlobalPoint))
+        | HoverEnter E |> DynamicImpulseTriggerWithValue<float3>("Packer/Preview",Root,true,TransformPoint(ToSpace=Items,SourcePoint=E.GlobalPoint));
+}

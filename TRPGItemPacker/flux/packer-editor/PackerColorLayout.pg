@@ -1,0 +1,20 @@
+// Local presentation only. Keep both Canvas right edges fixed as width changes.
+module PackerColorLayout
+in Size: float2
+in MinimumHeightRules: float3
+in EditSize: float2
+out NativePosition: float3
+out BackgroundPosition: float3
+out EditPosition: float3
+out EffectiveSize: float2
+where {
+ Width = Unpack_Float2(Size);
+ Rules = Unpack_Float3(MinimumHeightRules);
+ MinimumHeight = if Width.X < Rules.X then Rules.Z else Rules.Y;
+ EffectiveSize = pack(Width.X,if Width.Y < MinimumHeight then MinimumHeight else Width.Y);
+ Delta = Width.X - 320.0;
+ NativePosition = pack(-0.43929350375 - Delta*0.0008125*0.5,0.64313885808,-0.038534736625);
+ BackgroundPosition = pack(-0.35 - Delta*0.00065*0.5,0.5145,-0.028);
+ Edit = Unpack_Float2(EditSize);
+ EditPosition = pack(-0.35-(Edit.X-320.0)*0.00065*0.5,0.06535,-0.03);
+}

@@ -1,0 +1,11 @@
+{
+  "padding": 12,
+  "gap": 12,
+  "publicWidth": 320,
+  "editSize": [320, 72],
+  "minimumWidth": 280,
+  "iconSize": 24,
+  "iconInset": 12,
+  "labelInset": 44,
+  "labelEnd": 8
+}

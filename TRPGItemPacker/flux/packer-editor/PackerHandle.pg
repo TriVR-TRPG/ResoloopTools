@@ -1,0 +1,28 @@
+// Slider constrains the grip to the panel's XY plane without reparenting.
+module PackerHandle
+in Root: Slot element
+in Handle: Slot element
+in Slider: FrooxEngine.Slider element
+in Allowed: bool
+where {
+    store Held: bool;
+    local NullUser: User;
+    GripUser = if AND_Bool(Held,Allowed) then LocalUser() else NullUser;
+    G: FrooxEngine.IGrabbable = Slider->as<FrooxEngine.IGrabbable>;
+    Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
+    Items = FindChildByName(Panel,"Nodes",false,false,1);
+    Point = TransformPoint(Handle,Items,pack(0.0,0.0,0.0));
+    OnGrabbableGrabbed(Grabbable=G->asDrivenGlobal,OnGrabbed=If(Condition=Allowed,OnTrue=impulse {
+        DynamicImpulseTrigger("Packer/Move",Root,true);
+        DynamicImpulseTriggerWithValue<float3>("Packer/Begin",Root,true,Point);
+        Held <- true;
+    }));
+    Update(UpdatingUser=GripUser->asDrivenGlobal,SkipIfNull=true,OnUpdate=
+        DynamicImpulseTriggerWithValue<float3>("Packer/Drag",Root,true,Point));
+    OnGrabbableReleased(Grabbable=G->asDrivenGlobal,OnReleased=If(Condition=Held,OnTrue=impulse {
+        DynamicImpulseTriggerWithValue<float3>("Packer/Drag",Root,true,Point);
+        DynamicImpulseTrigger("Packer/End",Root,true);
+        DynamicImpulseTrigger("Packer/Select",Root,true);
+        Held <- false;
+    }));
+}

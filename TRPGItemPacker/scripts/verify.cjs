@@ -1,0 +1,73 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const plan = require('../build/plan.json');
+const tree = require('../build/tree.json');
+const manifest = require('../flux/packer-editor/live.json');
+const ids = new Set(), references = [], icons = new Set();
+const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+function check(node) {
+  if (!node || typeof node !== 'object') return;
+  for (const [key,value] of Object.entries(node)) {
+    if (typeof value !== 'string') { check(value); continue; }
+    if (value.startsWith('@packdb:///')) icons.add(value.slice(11));
+    if (!uuid.test(value)) continue;
+    if (key==='ID' || key.endsWith('-ID') || key==='ParentReference') {
+      assert(!ids.has(value),'Duplicate ID '+value);
+      ids.add(value);
+    } else references.push(value);
+  }
+}
+check(tree);
+for (const ref of references) assert(ids.has(ref),'Unresolved ID '+ref);
+for(const asset of Object.values(require('../content/packer-editor/live.json').assets)){
+  const data=fs.readFileSync('content/packer-editor/'+asset.source);
+  assert(icons.has(crypto.createHash('sha256').update(data).digest('hex')),asset.source);
+}
+function child(slot,name) {
+  const hits=slot.Children.filter(n=>n.Name.Data===name);
+  assert.equal(hits.length,1,name);
+  return hits[0];
+}
+const item=child(tree.Object,plan.itemName), astra=child(item,'Astra');
+const component=(slot,type)=>slot.Components.Data.find(c=>tree.Types[c.Type].endsWith('.'+type)).Data;
+const dv=child(item,'DV');
+for(const [key,value] of Object.entries({ToolName:'TRPGItemPacker',Version:plan.version})){
+  const field=component(child(dv,key),'DynamicValueVariable<string>');
+  assert.equal(field.VariableName.Data,key);
+  assert.equal(field.Value.Data,value);
+}
+for(const mode of ['OpenPanel','ClosePanel']){
+  const title=child(child(child(item,'Panel'),mode),'Title');
+  assert.equal(component(title,'TextRenderer').NullText.Data,plan.itemName);
+}
+const back=child(child(child(child(astra,'UI'),'操作パネル'),'Backdrop'),'Rear cover');
+const logo=child(back,'trivrLogo'), image=component(logo,'UIX.Image');
+const provider=child(child(astra,'Assets'),'trivrLogo');
+assert.equal(component(provider,'StaticTexture2D').URL.Data,'@'+plan.logo.url);
+assert.equal(image.Sprite.Data,component(provider,'SpriteProvider').ID);
+assert.equal(image.Material.Data,component(back,'UIX.Image').Material.Data);
+for(const [k,v] of Object.entries(plan.logo.image)) assert.equal(image[k].Data,v);
+for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(logo,'UIX.RectTransform')[k].Data,v);
+const system=child(astra,'System');
+const state=child(child(item,'DV'),'State');
+const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data==='canViewOnlyGM').Data.Value.ID;
+const gate=child(child(state,'canView'),'OnlyPLn').Components.Data.find(c=>tree.Types[c.Type].endsWith('ValueCopy<bool>'));
+assert.equal(gate.Data.Source.Data,gm,'Visibility must follow the GM restriction flag');
+const inputs=new Set();
+for(const m of manifest.modules){
+  const mod=child(system,m.module);
+  const bound=[];
+  for (const n of mod.Children){
+    const match=/^(Input|Output):(?:\[.*?\])?(.+)$/.exec(n.Name.Data);
+    if(!match) continue;
+    const field=n.Components.Data[1].Data[match[1]==='Input'?'Reference':'Drive'];
+    assert(ids.has(field.Data),'Unbound '+m.module+' '+match[2]);
+    bound.push(match[2]);
+    inputs.add(m.module+'.'+match[2]);
+  }
+  assert.deepEqual(bound.sort(),Object.keys(m.bindings).sort(),m.module);
+}
+const bridge=child(child(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
+assert(ids.has(bridge.Components.Data[0].Data.OnTriggered.Data),'Missing panel resize action');
+console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.size,'ports,',icons.size,'icons');

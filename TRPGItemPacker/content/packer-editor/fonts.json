@@ -1,0 +1,77 @@
+{
+  "provenance": "Exact existing FontChain settings observed on 2026-11-19; original order and resdb assets preserved.",
+  "fonts": [
+    {
+      "key": "main",
+      "fields": {
+        "URL": "resdb:///fcff04f4bec2b3636f05ed894dc1f9a752c4cb587ee49857ec7a82abaf6ca016",
+        "Padding": 1,
+        "PixelRange": 4,
+        "GlyphEmSize": 32,
+        "MipMaps": true,
+        "MipMapFiltering": "Box",
+        "LODBias": -1
+      }
+    },
+    {
+      "key": "fallback-1",
+      "fields": {
+        "URL": "resdb:///c801b8d2522fb554678f17f4597158b1af3f9be3abd6ce35d5a3112a81e2bf39",
+        "Padding": 1,
+        "PixelRange": 4,
+        "GlyphEmSize": 32,
+        "MipMaps": true,
+        "MipMapFiltering": "Box",
+        "LODBias": -1
+      }
+    },
+    {
+      "key": "fallback-2",
+      "fields": {
+        "URL": "resdb:///4cac521169034ddd416c6deffe2eb16234863761837df677a910697ec5babd25",
+        "Padding": 1,
+        "PixelRange": 4,
+        "GlyphEmSize": 32,
+        "MipMaps": true,
+        "MipMapFiltering": "Box",
+        "LODBias": -1
+      }
+    },
+    {
+      "key": "fallback-3",
+      "fields": {
+        "URL": "resdb:///23e7ad7cb0a5a4cf75e07c9e0848b1eb06bba15e8fa9b8cb0579fc823c532927",
+        "Padding": 1,
+        "PixelRange": 4,
+        "GlyphEmSize": 32,
+        "MipMaps": true,
+        "MipMapFiltering": "Box",
+        "LODBias": -1
+      }
+    },
+    {
+      "key": "fallback-4",
+      "fields": {
+        "URL": "resdb:///415dc6290378574135b64c808dc640c1df7531973290c4970c51fdeb849cb0c5",
+        "Padding": 1,
+        "PixelRange": 4,
+        "GlyphEmSize": 32,
+        "MipMaps": true,
+        "MipMapFiltering": "Box",
+        "LODBias": -1
+      }
+    },
+    {
+      "key": "fallback-5",
+      "fields": {
+        "URL": "resdb:///bcda0bcc22bab28ea4fedae800bfbf9ec76d71cc3b9f851779a35b7e438a839d",
+        "Padding": 1,
+        "PixelRange": 4,
+        "GlyphEmSize": 32,
+        "MipMaps": true,
+        "MipMapFiltering": "Box",
+        "LODBias": -1
+      }
+    }
+  ]
+}

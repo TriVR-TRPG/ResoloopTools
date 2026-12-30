@@ -10,6 +10,9 @@
 | --- | --- |
 | [`FlexTable/`](FlexTable/README.md) | Resonite 内で使う表計算アイテム |
 | [`SoundDeck/`](SoundDeck/README.md) | 動画・音源をリストに登録し、BGM と SE を各1曲まで再生するアイテム |
+| [`TRPGItemPacker/`](TRPGItemPacker/README.md) | TRPGのアイテムをパネルにまとめ、矩形選択・一括移動・整列・公開範囲の設定ができるツール |
+
+リポジトリ全体を取得し、各ツールのディレクトリで README の手順を実行してください。TRPGItemPacker はローカルで `.resonitepackage` を生成でき、通常のビルドに ResoniteLink は不要です。
 
 ## 共通画像
 
