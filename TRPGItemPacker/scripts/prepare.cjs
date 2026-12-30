@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {driver} = require('../content/packer-editor/controls.cjs');
 const F='[FrooxEngine]FrooxEngine.';
 const PF='[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.';
-const variable=/^Dynamic(?:ValueVariable<|ReferenceVariable<|Field<|TypeVariable$)/;
+const variable=/^Dynamic(?:ValueVariable<|ReferenceVariable<|Reference<|Field<|TypeVariable$)/;
 
 function prepare(tree,definition) {
   const item=tree.Object.Children[0];
@@ -91,6 +91,8 @@ function prepare(tree,definition) {
   for (const c of components.filter(c=>type(c).startsWith(PF+'ReadDynamic'))) {
     const path=byId.get(c.Data.Path.Data),source=byId.get(c.Data.Source.Data);
     const name=path.Data.Value.Data;
+    // The proxy is created at runtime, so its owner requires a scoped read.
+    if (name==='PackerFollow/Owner') continue;
     assert(['NameFullText','PanelColor.Main'].includes(name),name);
     input(c,name==='NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
     drop(owner.get(path));

@@ -91,6 +91,19 @@ const placement=node('pe-placement-settings','Placement',[
  comp('pe-placement-source','ReferenceField<'+F+'GrabbableReceiverSurface>')
 ]);
 const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[{key:'pe-native-undo',type:F+'ValueField<bool>',initialFields:{Value:true}}],[node('pe-drivers','Driver.UI',[],drivers),placement,node('pe-input','Receiver input',[touch])]),assets]);
+// Each temporary proxy has its own scope and follows its OverrideParent.
+const follow=node('pe-follow-template','Follow template',[
+ comp('pe-follow-space','DynamicVariableSpace',{SpaceName:'PackerFollow',OnlyDirectBinding:true}),
+ comp('pe-virtual-parent','VirtualParent',{
+  _targetPos:'$slot-member:pe-follow-template.Position',_targetRot:'$slot-member:pe-follow-template.Rotation',
+  _targetScl:'$slot-member:pe-follow-template.Scale',LocalPosition:[0,0,0],LocalRotation:[0,0,0,1],LocalScale:[1,1,1]})
+],[node('pe-follow-dv','DV',[],[
+ node('pe-follow-anchor','Anchor',[comp('pe-follow-binding','DynamicReference<'+F+'Slot>',{
+  VariableName:'PackerFollow/Anchor',TargetReference:'$member:pe-virtual-parent.OverrideParent'})]),
+ node('pe-follow-owner','Owner',[comp('pe-follow-owner-ref','DynamicReferenceVariable<'+F+'Slot>',{
+  VariableName:'PackerFollow/Owner',Reference:'$slot:pe-root'})])
+])]);
+astra.children.find(n=>n.slot.key==='pe-logic').children.push(follow);
 function preserveDriven(n){
  for(const c of n.components||[]){const property=['pe-edit-open-label-text','pe-count-label-text','pe-status-label-text','pe-placement-label-text'].includes(c.key)?'Content':null;if(property){c.initialFields={...(c.initialFields||{}),[property]:c.fields[property]};delete c.fields[property];}}
  for(const child of n.children||[])preserveDriven(child);

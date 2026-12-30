@@ -7751,6 +7751,92 @@
         },
         {
           "slot": {
+            "key": "pe-follow-template",
+            "name": "Follow template"
+          },
+          "components": [
+            {
+              "key": "pe-follow-space",
+              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+              "fields": {
+                "SpaceName": "PackerFollow",
+                "OnlyDirectBinding": true
+              }
+            },
+            {
+              "key": "pe-virtual-parent",
+              "type": "[FrooxEngine]FrooxEngine.VirtualParent",
+              "fields": {
+                "_targetPos": "$slot-member:pe-follow-template.Position",
+                "_targetRot": "$slot-member:pe-follow-template.Rotation",
+                "_targetScl": "$slot-member:pe-follow-template.Scale",
+                "LocalPosition": [
+                  0,
+                  0,
+                  0
+                ],
+                "LocalRotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "LocalScale": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "pe-follow-dv",
+                "name": "DV"
+              },
+              "components": [],
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-follow-anchor",
+                    "name": "Anchor"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-follow-binding",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "VariableName": "PackerFollow/Anchor",
+                        "TargetReference": "$member:pe-virtual-parent.OverrideParent"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-follow-owner",
+                    "name": "Owner"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-follow-owner-ref",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                      "fields": {
+                        "VariableName": "PackerFollow/Owner",
+                        "Reference": "$slot:pe-root"
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": {
             "key": "pe-ui-state",
             "name": "UI settings"
           },

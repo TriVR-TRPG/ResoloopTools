@@ -68,10 +68,14 @@ assert.equal(component(child(child(system,'Driver.UI'),'Active'),'ValueCopy<bool
 const pointer=child(system,'PackerPointer').Children.flatMap(s=>s.Components.Data);
 assert.equal(pointer.filter(c=>c.Data.Reference?.Data===touch.ID).length,2,'Pointer port and event source');
 const uiGraph=child(system,'PackerUI');
-assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>tree.Types[c.Type].endsWith('.SetParent'))));
-const update=child(uiGraph,'Update');
-assert.equal(component(update,'ProtoFlux.GlobalValue<bool>').Value.Data,true);
-assert.equal(component(update,'Actions.Update').SkipIfNull.Data,component(update,'ProtoFlux.GlobalValue<bool>').ID);
+assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>/\.Actions\.(Local)?Update$/.test(tree.Types[c.Type]))));
+const template=child(system,'Follow template'),vp=component(template,'VirtualParent');
+for (const [target,k] of [['_targetPos','Position'],['_targetRot','Rotation'],['_targetScl','Scale']]) {
+  assert.equal(vp[target].Data,template[k].ID);
+}
+const followDV=child(template,'DV');
+assert.equal(child(followDV,'Anchor').Components.Data[0].Data.TargetReference.Data,vp.OverrideParent.ID);
+assert.equal(child(followDV,'Owner').Components.Data[0].Data.Reference.Data,astra.ID);
 // Shared editing must work without a user reference between gestures.
 const editor=child(system,'PackerEditor');
 const nodes=new Map(editor.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
@@ -135,7 +139,11 @@ function inspect(s,space) {
   if (get('BooleanValueDriver<colorX>')) visuals.add(get('BooleanValueDriver<colorX>').State.ID);
   for (const c of parts) {
     const name=type(c);
-    assert(!name.includes('.ReadDynamic') && name!=='ButtonToggle',name);
+    if (name.includes('.ReadDynamic')) {
+      const path=uiNodes.get(c.Data.Path.Data);
+      assert.equal(path?.Value.Data,'PackerFollow/Owner');
+    }
+    assert.notEqual(name,'ButtonToggle');
     if (variable.test(name)) {
       const key=c.Data.VariableName.Data.split('/').at(-1);
       assert.equal(child(space,key).ID,s.ID,key);

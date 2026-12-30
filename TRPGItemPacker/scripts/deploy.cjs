@@ -74,6 +74,15 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(astra,'System'),2);
+  const template = await section(find(system,'Follow template'),2);
+  const vp = part(template,'VirtualParent').members;
+  for (const [target,key] of [['_targetPos','position'],['_targetRot','rotation'],['_targetScl','scale']]) {
+    assert.equal(vp[target].targetId,template[key].id);
+  }
+  const variables = find(template,'DV');
+  const provider = name=>one(find(variables,name).components.filter(c=>c.members.VariableName?.value==='PackerFollow/'+name),name);
+  assert.equal(provider('Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
+  assert.equal(provider('Owner').members.Reference.targetId,astra.id);
   const active = find(find(system,'Driver.UI'),'Active');
   assert.equal(part(active,'ValueCopy<bool>').members.Target.targetId,touch.members.Enabled.id);
   const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);
@@ -122,6 +131,15 @@ async function main() {
     const saved = fs.existsSync(receipt) && read(receipt);
     const previous = fs.existsSync(state) && read(state);
     const current = children.find(s=>s.id===saved?.id);
+    if (!current && children.some(s=>s.name.value==='Follow template')) {
+      for (const candidate of children.filter(s=>s.name.value==='Follow template')) {
+        const proxy=await link.get(candidate.id,1,true);
+        if (proxy.components?.some(c=>c.componentType.endsWith('.VirtualParent')) &&
+            proxy.children?.some(s=>s.id===saved?.id || s.name.value===plan.itemName)) {
+          throw Error('追従中の本体があります。追従をOFFにしてから再実行してください。');
+        }
+      }
+    }
     const urls = s=>Object.fromEntries(Object.entries(s.assets).map(([k,v])=>[k,v.url]));
     if (current || matches.length) {
       if (!current || current.id!==previous?.slots?.packer?.id || saved.fingerprint!==fingerprint) {

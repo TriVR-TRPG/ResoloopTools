@@ -37,6 +37,37 @@ public sealed class PackerRecord {
             throw new InvalidDataException("Unexpected content in legacy child");
         ((L)item["Children"]).Children.Remove(obsolete);
         UseReceiverInput();
+        AddFollowTemplate();
+    }
+    D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
+        var component=new D();
+        Set(component,"Type",TypeIndex("[FrooxEngine]FrooxEngine."+type,tree));
+        var data=new D();
+        component.Children["Data"]=data;
+        Set(data,"ID",NewId());
+        Set(data,"persistent-ID",NewId());
+        foreach(var pair in fields) {
+            var field=new D();
+            Set(field,"ID",NewId());
+            Set(field,"Data",pair.value);
+            data.Children[pair.name]=field;
+        }
+        ((L)Field(slot,"Components")["Data"]).Children.Add(component);
+        return data;
+    }
+    void AddFollowTemplate() {
+        var prototype=Child(Child(Child(astra,"Assets"),"Sidebar icons"),"pipette");
+        var proxy=Leaf(system,prototype,"Follow template",false);
+        AddPart(proxy,"DynamicVariableSpace",("SpaceName","PackerFollow"),("OnlyDirectBinding",true));
+        var vp=AddPart(proxy,"VirtualParent",("OverrideParent",null),
+            ("_targetPos",Text(Field(proxy,"Position")["ID"])),
+            ("_targetRot",Text(Field(proxy,"Rotation")["ID"])),
+            ("_targetScl",Text(Field(proxy,"Scale")["ID"])));
+        var dv=Leaf(proxy,prototype,"DV",false);
+        AddPart(Leaf(dv,prototype,"Anchor",false),"DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Anchor"),("TargetReference",Text(Field(vp,"OverrideParent")["ID"])));
+        AddPart(Leaf(dv,prototype,"Owner",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Owner"),("Reference",Text(astra["ID"])));
     }
     void UseReceiverInput() {
         var ui=Child(astra,"UI");

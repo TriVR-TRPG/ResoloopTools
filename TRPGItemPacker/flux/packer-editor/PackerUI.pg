@@ -1,6 +1,5 @@
 // Subpanel visibility is per-user. Shared settings write through native adapters.
-// A virtual parent transform is evaluated only by the following user.
-// The item's real parent and scale are never changed by follow.
+// Follow uses a world-side VirtualParent proxy. Flux only handles transitions.
 module PackerUI
 in Root: Slot element
 in Sidebar: Slot element
@@ -25,34 +24,71 @@ out PlacementHelp: string
 where {
  store SubMenu: int;
  sync FollowUser: User;
- store FollowPosition: float3;
- store FollowRotation: floatQ;
- store WorldParent: Slot;
+ sync FollowProxy: Slot;
+ sync WorldParent: Slot;
+ local Pending: Slot;
+ local NullSlot: Slot;
  local NullUser: User;
  Item = GetParentSlot(Root);
  Panel = FindChildByName(Item,"Panel",false,false,1);
  OpenPanel = FindChildByName(Panel,"OpenPanel",false,false,1);
- Valid = AND_Bool(GetSlotActive(Sidebar),AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel)));
+ // The native sidebar also permits recovery when no GM is registered.
+ Recovery = AND_Bool(GM,DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any").Value == false);
+ Valid = AND_Bool(GetSlotActive(Sidebar),OR_Bool(Recovery,AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel))));
  ColorVisible = AND_Bool(Valid,SubMenu == 1);
  PublicVisible = AND_Bool(Valid,SubMenu == 2);
  // Everyone can use the shared selection. A local settings menu temporarily covers it.
  EditVisible = AND_Bool(Valid,AND_Bool(EditingActive,SubMenu == 0));
  AnyPL = OR_Bool(OR_Bool(OR_Bool(PL1,PL2),OR_Bool(PL3,PL4)),OR_Bool(OR_Bool(PL5,PL6),OR_Bool(PL7,PL8)));
  PublicLabel = if GM then (if AnyPL then "公開範囲\nGM＋指定PC" else "公開範囲\nGMのみ") else "公開範囲\n全員に公開";
- Anchor = UserRootSlot(FollowUser);
- Following = AND_Bool(IsNull<User>(FollowUser) == false,IsNull<Slot>(Anchor) == false);
+ SystemSlot = FindChildByName(Root,"System",false,false,1);
+ Template = FindChildByName(SystemSlot,"Follow template",false,false,1);
+ Following = IsNull<Slot>(FollowProxy) == false;
  FollowActive = Following;
  FollowLabel = if Following then "追従 ON" else "追従 OFF";
  PlacementHelp = if ResetPlacement then "置いたアイテムを1倍に" else "置いたサイズを維持";
- RequestedParent = UserRootSlot(LocalUser());
- StopFollow = (FollowUser <- NullUser);
- // Null unregisters the update callback. Stop on reparent (e.g. a grab).
- Update(UpdatingUser=FollowUser->asDrivenGlobal,SkipIfNull=true,
-  OnUpdate=If(Condition=AND_Bool(Following,GetParentSlot(Item) == WorldParent),
-   OnTrue=impulse {
-    SetLocalPosition(Item,TransformPoint(Anchor,WorldParent,FollowPosition));
-    SetLocalRotation(Item,TransformRotation(Anchor,WorldParent,FollowRotation));
-   },OnFalse=StopFollow));
+ // Keep the template in the item across saves and duplicates. Only the
+ // freshly created proxy is detached. Its native driver follows the user.
+ Anchor = UserRootSlot(LocalUser());
+ Owner = ReadDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Owner").Value;
+ OwnProxy = AND_Bool(Following,AND_Bool(FollowProxy != Template,Owner == Root));
+ ReturnParent = if IsNull<Slot>(WorldParent) then RootSlot() else WorldParent;
+ ClearFollow = impulse {
+  bind _s0 = (FollowUser <- NullUser).OnWritten;
+  bind _s1 = (FollowProxy <- NullSlot).OnWritten;
+  WorldParent <- NullSlot;
+ };
+ ReleaseProxy = impulse {
+  // Never delete the item or another copy's proxy. Only DV normally remains.
+  If(Condition=AND_Bool(OwnProxy,IsChildOf(Item,FollowProxy,true) == false),OnTrue=impulse {
+   WriteDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Anchor",NullSlot);
+   If(Condition=AND_Bool(ChildrenCount(FollowProxy) == 1,GetChild(FollowProxy,0) == FindChildByName(FollowProxy,"DV",false,false,1)),
+      OnTrue=DestroySlot(FollowProxy,true,true));
+  });
+  ClearFollow;
+ };
+ Attached = AND_Bool(OwnProxy,GetParentSlot(Item) == FollowProxy);
+ StopFollow = If(Condition=Attached,
+  OnTrue=SetParent(Instance=Item,NewParent=ReturnParent,PreserveGlobalPosition=true,
+   Next=If(Condition=GetParentSlot(Item) != FollowProxy,OnTrue=ReleaseProxy)),
+  OnFalse=ReleaseProxy);
+ // Allow the engine to initialize the proxy before attaching the item.
+ Attach = If(Condition=AND_Bool(OwnProxy,Pending == FollowProxy),OnTrue=
+  If(Condition=AND_Bool(GetParentSlot(Item) == WorldParent,IsUserPresentInWorld(FollowUser)),
+   OnTrue=SetParent(Instance=Item,NewParent=FollowProxy,PreserveGlobalPosition=true,
+    Next=If(Condition=GetParentSlot(Item) != FollowProxy,OnTrue=ReleaseProxy)),
+   OnFalse=ReleaseProxy));
+ StartFollow = impulse {
+  bind _fp0 = (WorldParent <- GetParentSlot(Item)).OnWritten;
+  Copy = DuplicateSlot(Template,WorldParent);
+  Copy;
+  bind _fp1 = (Pending <- Copy.Duplicate).OnWritten;
+  bind _fp2 = (FollowProxy <- Pending).OnWritten;
+  bind _fp3 = (FollowUser <- LocalUser()).OnWritten;
+  WriteDynamicObjectVariable<Slot>(Pending,"PackerFollow/Anchor",Anchor,
+   OnSuccess=StartAsyncTask(TaskStart=DelayUpdates(Updates=4,Next=Attach)),
+   OnNotFound=ReleaseProxy,OnFailed=ReleaseProxy);
+ };
  switch DynamicImpulseReceiver(Tag="Packer/Color") | OnTriggered |> (SubMenu <- if SubMenu == 1 then 0 else 1);
  switch DynamicImpulseReceiver(Tag="Packer/Public") | OnTriggered |> (SubMenu <- if SubMenu == 2 then 0 else 2);
  // SubMenu is local, EditingActive is shared. Anyone can end a session.
@@ -65,12 +101,11 @@ where {
  switch DynamicImpulseReceiver(Tag="Packer/PublicRestricted") | OnTriggered |> (GM <- true);
  switch DynamicImpulseReceiver(Tag="Packer/ResetScale") | OnTriggered |> SetLocalScale(Item,pack(1.0,1.0,1.0));
  switch DynamicImpulseReceiver(Tag="Packer/Follow") | OnTriggered |> If(Condition=Following,
-  OnTrue=StopFollow,OnFalse=If(Condition=AND_Bool(IsNull<Slot>(RequestedParent) == false,IsChildOf(RequestedParent,Item,true) == false),OnTrue=impulse {
-   bind _fp0 = (WorldParent <- GetParentSlot(Item)).OnWritten;
-   bind _fp1 = (FollowPosition <- TransformPoint(Item,RequestedParent,pack(0.0,0.0,0.0))).OnWritten;
-   bind _fp2 = (FollowRotation <- TransformRotation(Item,RequestedParent,LookRotation_floatQ(pack(0.0,0.0,1.0),pack(0.0,1.0,0.0)))).OnWritten;
-   FollowUser <- LocalUser();
-  }));
+  OnTrue=StopFollow,OnFalse=If(Condition=AND_Bool(NotNull<Slot>(Template),AND_Bool(NotNull<Slot>(Anchor),IsChildOf(Item,Anchor,true) == false)),OnTrue=StartFollow));
  switch DynamicImpulseReceiver(Tag="Packer/Reset") | OnTriggered |> If(Condition=IsLocalUser(HostUser()),OnTrue=StopFollow);
- switch UserLeft(OnlyHost=true) | OnLeft Left |> If(Condition=Left.LeftUser == FollowUser,OnTrue=StopFollow);
+ // If a grab moves the item elsewhere, release the abandoned proxy only.
+ FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Attached,
+  OnChanged=If(Condition=AND_Bool(OwnProxy,Attached == false),OnTrue=ReleaseProxy));
+ switch UserLeft(OnlyHost=true) | OnLeft Left |> If(
+  Condition=AND_Bool(Following,OR_Bool(Left.LeftUser == FollowUser,IsNull<User>(FollowUser))),OnTrue=StopFollow);
 }

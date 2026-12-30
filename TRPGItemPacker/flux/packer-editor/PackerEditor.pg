@@ -59,7 +59,11 @@ where {
     WorkRotation = TransformRotation(Items,Root,LookRotation_floatQ(pack(0.0,0.0,1.0),pack(0.0,1.0,0.0)));
     WorkScale = TransformScale(Items,Root,pack(1.0,1.0,1.0));
     Active = CanEdit;
-    Visible = ValidPanel;
+    // Keep the toolbar reachable in GM-only mode without revealing the
+    // panel contents or enabling selection for a hidden viewer.
+    Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
+    GMAvailable = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any").Value;
+    Visible = OR_Bool(ValidPanel,AND_Bool(Restricted,GMAvailable == false));
     CountText = ConcatenateString(ToString_Int(V=SelectionCount)," 個選択");
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
     Status = if Editing then
