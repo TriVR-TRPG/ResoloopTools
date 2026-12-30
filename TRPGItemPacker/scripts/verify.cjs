@@ -106,9 +106,27 @@ assert.equal(actions.size,0,'Missing shared controls: '+[...actions]);
 const uiNodes=new Map(uiGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
 const connected=component(child(uiGraph,'Connected'),'AND_Bool');
 const keep=uiNodes.get(connected.B.Data);
-assert.equal(keep.A.Data,component(child(uiGraph,'Attached'),'AND_Bool').ID);
+const attachedAndActive=uiNodes.get(keep.A.Data);
+assert.equal(attachedAndActive.A.Data,component(child(uiGraph,'Attached'),'AND_Bool').ID);
+const active=component(child(uiGraph,'FollowActive'),'AND_Bool');
+assert.equal(attachedAndActive.B.Data,active.ID);
 assert.equal(keep.B.Data,held.ID,'Grab must keep the follow proxy alive');
 assert.equal(component(child(uiGraph,'FireOnValueChange'),'FireOnValueChange<bool>').Value.Data,connected.ID);
+// While held, OFF must change the requested state without deleting the return parent.
+const stop=component(child(uiGraph,'StopFollow'),'If');
+assert.equal(uiNodes.get(stop.Condition.Data).B.Data,held.ID);
+const request=uiNodes.get(stop.OnTrue.Data);
+assert.equal(request.Variable.Data,component(child(uiGraph,'StopRequested'),'DataModelValueFieldStore<bool>').ID);
+assert.equal(uiNodes.get(request.Value.Data).Value.Data,true);
+assert.equal(uiNodes.get(active.B.Data).A.Data,request.Variable.Data);
+// A same-parent copy must leave the original proxy with its world pose intact.
+const reset=component(child(uiGraph,'ResetFollow'),'If');
+assert.equal(reset.Condition.Data,component(child(uiGraph,'ForeignProxy'),'AND_Bool').ID);
+assert.equal(reset.OnFalse.Data,stop.ID);
+const detach=uiNodes.get(reset.OnTrue.Data);
+assert.equal(detach.Instance.Data,component(child(uiGraph,'Item'),'GetParentSlot').ID);
+assert.equal(uiNodes.get(detach.NewParent.Data).Instance.Data,component(child(uiGraph,'Parent'),'GetParentSlot').ID);
+assert.equal(uiNodes.get(detach.PreserveGlobalPosition.Data).Value.Data,true);
 const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND_Bool').B.Data);
 const menuChoice=uiNodes.get(editMenu.B.Data);
 assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,0,'Default submenu must expose shared editing');

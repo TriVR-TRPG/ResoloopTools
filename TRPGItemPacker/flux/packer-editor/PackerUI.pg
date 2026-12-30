@@ -28,6 +28,7 @@ where {
  sync FollowUser: User;
  sync FollowProxy: Slot;
  sync WorldParent: Slot;
+ sync StopRequested: bool;
  local Pending: Slot;
  local NullSlot: Slot;
  local NullUser: User;
@@ -46,8 +47,8 @@ where {
  SystemSlot = FindChildByName(Root,"System",false,false,1);
  Template = FindChildByName(SystemSlot,"Follow template",false,false,1);
  Following = IsNull<Slot>(FollowProxy) == false;
- FollowActive = Following;
- FollowLabel = if Following then "追従 ON" else "追従 OFF";
+ FollowActive = AND_Bool(Following,StopRequested == false);
+ FollowLabel = if FollowActive then "追従 ON" else "追従 OFF";
  PlacementHelp = if ResetPlacement then "置いたアイテムを1倍に" else "置いたサイズを維持";
  // Keep the template in the item across saves and duplicates. Only the
  // freshly created proxy is detached. Its native driver follows the user.
@@ -63,6 +64,7 @@ where {
  ClearFollow = impulse {
   bind _s0 = (FollowUser <- NullUser).OnWritten;
   bind _s1 = (FollowProxy <- NullSlot).OnWritten;
+  bind _s2 = (StopRequested <- false).OnWritten;
   WorldParent <- NullSlot;
  };
  ReleaseProxy = impulse {
@@ -74,10 +76,24 @@ where {
   ClearFollow;
  };
  Attached = AND_Bool(OwnProxy,GetParentSlot(Item) == FollowProxy);
- StopFollow = If(Condition=Attached,
+ Held = IsGrabbableGrabbed(BodyGrab->as<FrooxEngine.IGrabbable>);
+ FinishStop = If(Condition=Attached,
   OnTrue=SetParent(Instance=Item,NewParent=ReturnParent,PreserveGlobalPosition=true,
    Next=If(Condition=GetParentSlot(Item) != FollowProxy,OnTrue=ReleaseProxy)),
   OnFalse=ReleaseProxy);
+ // Grabbable needs its saved parent until release. Keep our proxy alive
+ // even if another user switches follow off or the followed user leaves.
+ StopFollow = If(Condition=AND_Bool(OwnProxy,Held),
+  OnTrue=(StopRequested <- true),OnFalse=FinishStop);
+ // A duplicate can already be under the original's proxy even when the
+ // copied sync references have been cleared. Inspect the actual parent.
+ Parent = GetParentSlot(Item);
+ ParentOwner = ReadDynamicObjectVariable<Slot>(Parent,"PackerFollow/Owner").Value;
+ ForeignProxy = AND_Bool(NotNull<Slot>(ParentOwner),AND_Bool(ParentOwner != Root,
+  GetParentSlot(GetParentSlot(ParentOwner)) == Parent));
+ ResetFollow = If(Condition=ForeignProxy,
+  OnTrue=SetParent(Instance=Item,NewParent=GetParentSlot(Parent),PreserveGlobalPosition=true,Next=ClearFollow),
+  OnFalse=StopFollow);
  // Allow the engine to initialize the proxy before attaching the item.
  Attach = If(Condition=AND_Bool(OwnProxy,Pending == FollowProxy),OnTrue=
   If(Condition=AND_Bool(OutsideUsers,AND_Bool(GetParentSlot(Item) == WorldParent,IsUserPresentInWorld(FollowUser))),
@@ -107,18 +123,19 @@ where {
  switch DynamicImpulseReceiver(Tag="Packer/PublicRestricted") | OnTriggered |> (GM <- true);
  switch DynamicImpulseReceiver(Tag="Packer/ResetScale") | OnTriggered |> SetLocalScale(Item,pack(1.0,1.0,1.0));
  switch DynamicImpulseReceiver(Tag="Packer/Follow") | OnTriggered |> If(Condition=Following,
-  OnTrue=StopFollow,OnFalse=If(Condition=AND_Bool(OutsideUsers,AND_Bool(NotNull<Slot>(Template),NotNull<Slot>(Anchor))),OnTrue=StartFollow));
- switch DynamicImpulseReceiver(Tag="Packer/Reset") | OnTriggered |> If(Condition=IsLocalUser(HostUser()),OnTrue=StopFollow);
+  OnTrue=If(Condition=AND_Bool(StopRequested,IsUserPresentInWorld(FollowUser)),
+   OnTrue=(StopRequested <- false),OnFalse=StopFollow),
+  OnFalse=If(Condition=AND_Bool(OutsideUsers,AND_Bool(NotNull<Slot>(Template),NotNull<Slot>(Anchor))),OnTrue=StartFollow));
+ switch DynamicImpulseReceiver(Tag="Packer/Reset") | OnTriggered |> If(Condition=IsLocalUser(HostUser()),OnTrue=ResetFollow);
  // Grabbable temporarily parents the item to the hand. ReparentOnRelease
  // restores the proxy at the new world pose. Allow both changes to settle
  // before treating a different parent as an intentional detach.
- Held = IsGrabbableGrabbed(BodyGrab->as<FrooxEngine.IGrabbable>);
- Connected = AND_Bool(OwnProxy,OR_Bool(Attached,Held));
+ Connected = AND_Bool(OwnProxy,OR_Bool(AND_Bool(Attached,FollowActive),Held));
  FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Connected,
   OnChanged=If(Condition=AND_Bool(OwnProxy,Connected == false),OnTrue=impulse {
    bind _p = (Pending <- FollowProxy).OnWritten;
    StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=If(
-    Condition=AND_Bool(Pending == FollowProxy,AND_Bool(OwnProxy,Connected == false)),OnTrue=ReleaseProxy)));
+    Condition=AND_Bool(Pending == FollowProxy,AND_Bool(OwnProxy,Connected == false)),OnTrue=FinishStop)));
   }));
  switch UserLeft(OnlyHost=true) | OnLeft Left |> If(
   Condition=AND_Bool(Following,OR_Bool(Left.LeftUser == FollowUser,IsNull<User>(FollowUser))),OnTrue=StopFollow);
