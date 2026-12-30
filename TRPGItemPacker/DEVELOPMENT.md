@@ -47,7 +47,9 @@
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
-公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。各PCボタンの有効状態とグループの表示は `Public audience display` で切り替えます。色設定では `ColorSubMenu/Layout/Panel` がタイトルと読込・保存行の高さを決めます。ボタンが下の説明文まで伸びないよう、ボタンの `FlexibleHeight` は `-1` にします。
+公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。幅280と320では2列4行で、セルの高さは64に保ち、横幅は `ExpandWidthToFit` で調整します。各PCボタンの有効状態とグループの表示は `Public audience display` で切り替えます。
+
+色設定では `ColorSubMenu/Layout/Panel` がタイトルと読込・保存行の高さを決めます。ボタンが下の説明文まで伸びないよう、ボタンの `FlexibleHeight` は `-1` にします。
 
 ## ルートの DV
 

@@ -34,11 +34,13 @@ $record.SetLayout('Subpanel layout','Edit panel size',$side.editSize)
 $record.SetHelp($plan.help,$color.helpFontSize,$color.helpLineHeight)
 $record.ColorRows($color.padding,$color.gap,$color.colorButtonHeight,$color.actionRowHeight)
 foreach ($row in $plan.rows) {
-    if ($row.layout) {
-        $layout = $row.layout
-        $record.LayoutGroup($row.location,$row.vertical,$layout.Spacing,$layout.PaddingLeft,$layout.PaddingTop,$layout.PaddingBottom)
+    $layout = $row.layout
+    if ($row.layoutType -eq 'GridLayout') {
+        $record.GridGroup($row.location,$layout.CellSize,$layout.Spacing,$layout.ExpandWidthToFit,$layout.PreserveAspectOnExpand)
+    } elseif ($layout) {
+        $record.LayoutGroup($row.location,($row.layoutType -eq 'VerticalLayout'),$layout.Spacing,$layout.PaddingLeft,$layout.PaddingTop,$layout.PaddingBottom)
     }
-    if ($row.metrics -or $row.location[-1].StartsWith('Link to ')) {
+    if ($row.layoutChild -or $row.location[-1].StartsWith('Link to ')) {
         $record.PlaceControl($row.location,$row.index)
     }
     if ($row.metrics) {

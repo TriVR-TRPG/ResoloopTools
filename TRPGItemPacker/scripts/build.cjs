@@ -48,17 +48,17 @@ if (!process.argv.includes('--validate-only')) {
     return {name:m.module,modified:crypto.createHash('sha256').update(pg).digest('hex')!==baseline[m.module]};
   });
   const rows=[];
-  function capture(n,parents,index=0) {
+  function capture(n,parents,index=0,layoutChild=false) {
     const name=n.slot.name;
     const location=[...parents,name];
     const fields=type=>n.components.find(c=>c.type.endsWith('.UIX.'+type))?.fields;
     const rect=fields('RectTransform');
+    const layoutType=['VerticalLayout','HorizontalLayout','GridLayout'].find(type=>fields(type));
     if(rect?.OffsetMin && name!=='trivrLogo') {
-      const vertical=fields('VerticalLayout'),horizontal=fields('HorizontalLayout');
       const metrics=fields('LayoutElement');
-      rows.push({location,rect,metrics,index,vertical:!!vertical,layout:vertical||horizontal});
+      rows.push({location,rect,metrics,index,layoutChild,layoutType,layout:layoutType&&fields(layoutType)});
     }
-    n.children?.forEach((child,i)=>capture(child,location,i));
+    n.children?.forEach((child,i)=>capture(child,location,i,!!layoutType));
   }
   const ui=read(content+'/live.json').children.find(n=>n.slot.name==='UI');
   for(const n of ui.children.filter(n=>['操作パネル','公開範囲','配置編集','Color panel rear cover'].includes(n.slot.name))) capture(n,[]);

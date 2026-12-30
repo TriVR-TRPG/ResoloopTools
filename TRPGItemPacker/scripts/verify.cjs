@@ -72,7 +72,7 @@ const audienceTargets=component(display,'ValueMultiDriver<bool>').Drives.Data;
 assert(audienceTargets.some(e=>e.Data===audience.Active.ID),'Restricted rows must collapse together');
 for(const row of plan.rows) {
   const slot=row.location.reduce(child,child(astra,'UI'));
-  const expected=row.vertical?'UIX.VerticalLayout':'UIX.HorizontalLayout';
+  const expected='UIX.'+row.layoutType;
   for(const [type,fields] of [[expected,row.layout],['UIX.LayoutElement',row.metrics],['UIX.RectTransform',row.rect]]) {
     if(!fields) continue;
     const actual=component(slot,type);

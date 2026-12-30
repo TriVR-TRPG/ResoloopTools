@@ -338,14 +338,30 @@ public sealed class PackerRecord {
         Pair(path.Aggregate(Child(astra,"UI"),Child),key,xy[0],xy[1]);
     }
     D LayoutParent(string[] path) => path.SkipLast(1).Aggregate(Child(astra,"UI"),Child);
-    public void LayoutGroup(string[] path,bool vertical,double spacing,double x,double top,double bottom) {
+    D LayoutSlot(string[] path) {
         // Keep the engine's RectTransform fields and fresh IDs for each group.
         var group=Leaf(LayoutParent(path),layoutIcon,path.Last(),true);
         Entries(group,"Components").RemoveAll(n=>!TypeOf((D)n,types).EndsWith(".UIX.RectTransform"));
-        AddPart(group,vertical?"UIX.VerticalLayout":"UIX.HorizontalLayout",
+        return group;
+    }
+    public void LayoutGroup(string[] path,bool vertical,double spacing,double x,double top,double bottom) {
+        AddPart(LayoutSlot(path),vertical?"UIX.VerticalLayout":"UIX.HorizontalLayout",
             ("PaddingLeft",x),("PaddingRight",x),("PaddingTop",top),("PaddingBottom",bottom),
             ("Spacing",spacing),("HorizontalAlign","Center"),("VerticalAlign",vertical?"Top":"Middle"),
             ("ForceExpandWidth",vertical),("ForceExpandHeight",!vertical));
+    }
+    public void GridGroup(string[] path,double[] cellSize,double[] spacing,bool expand,bool preserve) {
+        var grid=AddPart(LayoutSlot(path),"UIX.GridLayout",("CellSize",null),("Spacing",null),
+            ("HorizontalAlign","Center"),("VerticalAlign","Top"),
+            ("ExpandWidthToFit",expand),("PreserveAspectOnExpand",preserve));
+        void Vector(string key,double[] xy) {
+            var pair=new L();
+            pair.Children.Add(new V(xy[0]));
+            pair.Children.Add(new V(xy[1]));
+            Field(grid,key).Children["Data"]=pair;
+        }
+        Vector("CellSize",cellSize);
+        Vector("Spacing",spacing);
     }
     public void PlaceControl(string[] path,int index) {
         var parent=LayoutParent(path);
@@ -372,7 +388,7 @@ public sealed class PackerRecord {
         var group=Child(Child(Child(Child(astra,"UI"),"公開範囲"),"Controls"),"Audience");
         var display=Child(Child(astra,"State"),"Public audience display");
         var drives=Entries(Component(display,".ValueMultiDriver<bool>"),"Drives");
-        var members=Slots(group).Where(s=>Name(s).StartsWith("PC ")).SelectMany(Slots)
+        var members=Slots(Child(group,"PC grid"))
             .Concat(Slots(group).Where(s=>Name(s).StartsWith("pe-public-"))).ToList();
         var ids=members.Select(s=>Id(s,"Active")).ToHashSet();
         var active=drives.Cast<D>().Where(e=>ids.Contains(Text(e["Data"]))).ToList();

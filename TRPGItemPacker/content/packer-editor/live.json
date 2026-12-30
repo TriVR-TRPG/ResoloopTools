@@ -5178,12 +5178,12 @@
                     },
                     {
                       "slot": {
-                        "key": "pe-pc-row-1",
-                        "name": "PC 1 and 2"
+                        "key": "pe-pc-grid",
+                        "name": "PC grid"
                       },
                       "components": [
                         {
-                          "key": "pe-pc-row-1-rect",
+                          "key": "pe-pc-grid-rect",
                           "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                           "fields": {
                             "AnchorMin": [
@@ -5205,29 +5205,32 @@
                           }
                         },
                         {
-                          "key": "pe-pc-row-1-layout",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+                          "key": "pe-pc-grid-layout",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.GridLayout",
                           "fields": {
-                            "PaddingLeft": 0,
-                            "PaddingRight": 0,
-                            "PaddingTop": 0,
-                            "PaddingBottom": 0,
-                            "Spacing": 12,
+                            "CellSize": [
+                              122,
+                              64
+                            ],
+                            "Spacing": [
+                              12,
+                              12
+                            ],
                             "HorizontalAlign": "Center",
-                            "VerticalAlign": "Middle",
-                            "ForceExpandWidth": false,
-                            "ForceExpandHeight": true
+                            "VerticalAlign": "Top",
+                            "ExpandWidthToFit": true,
+                            "PreserveAspectOnExpand": false
                           }
                         },
                         {
-                          "key": "pe-pc-row-1-metrics",
+                          "key": "pe-pc-grid-metrics",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
                             "MinWidth": -1,
                             "PreferredWidth": -1,
                             "FlexibleWidth": -1,
-                            "MinHeight": 64,
-                            "PreferredHeight": 64,
+                            "MinHeight": 292,
+                            "PreferredHeight": 292,
                             "FlexibleHeight": -1,
                             "UseZeroMetrics": false
                           }
@@ -5312,19 +5315,6 @@
                               "fields": {
                                 "TargetState": "$member:pe-pl1-state.Value",
                                 "CheckVisual": "$member:pe-pl1-visual-face.State"
-                              }
-                            },
-                            {
-                              "key": "uix-button--pe-pl1-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
                               }
                             }
                           ],
@@ -5494,19 +5484,6 @@
                                 "TargetState": "$member:pe-pl2-state.Value",
                                 "CheckVisual": "$member:pe-pl2-visual-face.State"
                               }
-                            },
-                            {
-                              "key": "uix-button--pe-pl2-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
-                              }
                             }
                           ],
                           "children": [
@@ -5595,67 +5572,7 @@
                             "key": "uix-button--pe-pl2",
                             "name": "uix-button--pe-pl2"
                           }
-                        }
-                      ]
-                    },
-                    {
-                      "slot": {
-                        "key": "pe-pc-row-3",
-                        "name": "PC 3 and 4"
-                      },
-                      "components": [
-                        {
-                          "key": "pe-pc-row-3-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
                         },
-                        {
-                          "key": "pe-pc-row-3-layout",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
-                          "fields": {
-                            "PaddingLeft": 0,
-                            "PaddingRight": 0,
-                            "PaddingTop": 0,
-                            "PaddingBottom": 0,
-                            "Spacing": 12,
-                            "HorizontalAlign": "Center",
-                            "VerticalAlign": "Middle",
-                            "ForceExpandWidth": false,
-                            "ForceExpandHeight": true
-                          }
-                        },
-                        {
-                          "key": "pe-pc-row-3-metrics",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": -1,
-                            "PreferredWidth": -1,
-                            "FlexibleWidth": -1,
-                            "MinHeight": 64,
-                            "PreferredHeight": 64,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": false
-                          }
-                        }
-                      ],
-                      "children": [
                         {
                           "components": [
                             {
@@ -5734,19 +5651,6 @@
                               "fields": {
                                 "TargetState": "$member:pe-pl3-state.Value",
                                 "CheckVisual": "$member:pe-pl3-visual-face.State"
-                              }
-                            },
-                            {
-                              "key": "uix-button--pe-pl3-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
                               }
                             }
                           ],
@@ -5916,19 +5820,6 @@
                                 "TargetState": "$member:pe-pl4-state.Value",
                                 "CheckVisual": "$member:pe-pl4-visual-face.State"
                               }
-                            },
-                            {
-                              "key": "uix-button--pe-pl4-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
-                              }
                             }
                           ],
                           "children": [
@@ -6017,67 +5908,7 @@
                             "key": "uix-button--pe-pl4",
                             "name": "uix-button--pe-pl4"
                           }
-                        }
-                      ]
-                    },
-                    {
-                      "slot": {
-                        "key": "pe-pc-row-5",
-                        "name": "PC 5 and 6"
-                      },
-                      "components": [
-                        {
-                          "key": "pe-pc-row-5-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
                         },
-                        {
-                          "key": "pe-pc-row-5-layout",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
-                          "fields": {
-                            "PaddingLeft": 0,
-                            "PaddingRight": 0,
-                            "PaddingTop": 0,
-                            "PaddingBottom": 0,
-                            "Spacing": 12,
-                            "HorizontalAlign": "Center",
-                            "VerticalAlign": "Middle",
-                            "ForceExpandWidth": false,
-                            "ForceExpandHeight": true
-                          }
-                        },
-                        {
-                          "key": "pe-pc-row-5-metrics",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": -1,
-                            "PreferredWidth": -1,
-                            "FlexibleWidth": -1,
-                            "MinHeight": 64,
-                            "PreferredHeight": 64,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": false
-                          }
-                        }
-                      ],
-                      "children": [
                         {
                           "components": [
                             {
@@ -6156,19 +5987,6 @@
                               "fields": {
                                 "TargetState": "$member:pe-pl5-state.Value",
                                 "CheckVisual": "$member:pe-pl5-visual-face.State"
-                              }
-                            },
-                            {
-                              "key": "uix-button--pe-pl5-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
                               }
                             }
                           ],
@@ -6338,19 +6156,6 @@
                                 "TargetState": "$member:pe-pl6-state.Value",
                                 "CheckVisual": "$member:pe-pl6-visual-face.State"
                               }
-                            },
-                            {
-                              "key": "uix-button--pe-pl6-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
-                              }
                             }
                           ],
                           "children": [
@@ -6439,67 +6244,7 @@
                             "key": "uix-button--pe-pl6",
                             "name": "uix-button--pe-pl6"
                           }
-                        }
-                      ]
-                    },
-                    {
-                      "slot": {
-                        "key": "pe-pc-row-7",
-                        "name": "PC 7 and 8"
-                      },
-                      "components": [
-                        {
-                          "key": "pe-pc-row-7-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
                         },
-                        {
-                          "key": "pe-pc-row-7-layout",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
-                          "fields": {
-                            "PaddingLeft": 0,
-                            "PaddingRight": 0,
-                            "PaddingTop": 0,
-                            "PaddingBottom": 0,
-                            "Spacing": 12,
-                            "HorizontalAlign": "Center",
-                            "VerticalAlign": "Middle",
-                            "ForceExpandWidth": false,
-                            "ForceExpandHeight": true
-                          }
-                        },
-                        {
-                          "key": "pe-pc-row-7-metrics",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": -1,
-                            "PreferredWidth": -1,
-                            "FlexibleWidth": -1,
-                            "MinHeight": 64,
-                            "PreferredHeight": 64,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": false
-                          }
-                        }
-                      ],
-                      "children": [
                         {
                           "components": [
                             {
@@ -6578,19 +6323,6 @@
                               "fields": {
                                 "TargetState": "$member:pe-pl7-state.Value",
                                 "CheckVisual": "$member:pe-pl7-visual-face.State"
-                              }
-                            },
-                            {
-                              "key": "uix-button--pe-pl7-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
                               }
                             }
                           ],
@@ -6759,19 +6491,6 @@
                               "fields": {
                                 "TargetState": "$member:pe-pl8-state.Value",
                                 "CheckVisual": "$member:pe-pl8-visual-face.State"
-                              }
-                            },
-                            {
-                              "key": "uix-button--pe-pl8-metrics",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                              "fields": {
-                                "MinWidth": -1,
-                                "PreferredWidth": -1,
-                                "FlexibleWidth": 1,
-                                "MinHeight": -1,
-                                "PreferredHeight": -1,
-                                "FlexibleHeight": -1,
-                                "UseZeroMetrics": false
                               }
                             }
                           ],

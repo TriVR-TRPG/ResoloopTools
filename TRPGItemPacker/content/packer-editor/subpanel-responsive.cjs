@@ -78,17 +78,24 @@ function configure({astra,node,comp}) {
   metrics(get(panel,'pe-public-title'),{FlexibleWidth:1}),
   metrics(button(panel,'public-close'),{MinWidth:50,PreferredWidth:50})
  ],gap);
- const pairs=Array.from({length:4},(_,i)=>{
-  const first=2*i+1;
-  return height(pair('pc-row-'+first,'PC '+first+' and '+(first+1),
-   button(panel,'pl'+first),button(panel,'pl'+(first+1))),64);
- });
+ // Size two cells for the narrow panel. Only the width expands at 320.
+ const players=Array.from({length:8},(_,i)=>button(panel,'pl'+(i+1)));
+ const cellWidth=(cfg.minimumWidth-2*padding-gap)/2, cellHeight=64;
+ const gridHeight=4*cellHeight+3*gap;
+ const grid=node('pe-pc-grid','PC grid',[
+  comp('pe-pc-grid-rect','UIX.RectTransform',fill),
+  comp('pe-pc-grid-layout','UIX.GridLayout',{
+   CellSize:[cellWidth,cellHeight],Spacing:[gap,gap],
+   HorizontalAlign:'Center',VerticalAlign:'Top',
+   ExpandWidthToFit:true,PreserveAspectOnExpand:false
+  })
+ ],players);
  const audience=group('audience','Audience',true,[
-  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),...pairs
+  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(grid,gridHeight)
  ],gap);
  panel.children=[get(panel,'pe-public-backdrop'),group('public-controls','Controls',true,[
   height(title,52),height(button(panel,'public-all'),54),height(button(panel,'public-gm'),54),
-  height(audience,32+48+4*64+5*gap)
+  height(audience,32+48+gridHeight+2*gap)
  ],gap,padding,18)];
  editor.children=[get(editor,'pe-edit-backdrop'),pair('edit-controls','Selection actions',
   button(editor,'all'),button(editor,'clear'),gap,padding)];

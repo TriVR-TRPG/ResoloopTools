@@ -68,12 +68,26 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
   assert.equal(measure(modes,modes.children.filter(c=>c!==audience)).height,220);
   assert(measure(modes).height<=640);
   assert.equal(measure(audience).height,fields(audience,'LayoutElement').PreferredHeight);
-  const pairs=audience.children.filter(c=>c.slot.key.startsWith('pe-pc-row-'));
-  assert.equal(pairs.length,4);
-  for(const row of [...pairs,get(get(ui,'pe-edit-panel'),'pe-edit-controls')]) {
-    assert.equal(fields(row,'HorizontalLayout').ForceExpandHeight,true);
-    assert.deepEqual(row.children.map(c=>fields(c,'LayoutElement').FlexibleWidth),[1,1]);
+  const row=get(get(ui,'pe-edit-panel'),'pe-edit-controls');
+  assert.equal(fields(row,'HorizontalLayout').ForceExpandHeight,true);
+  assert.deepEqual(row.children.map(c=>fields(c,'LayoutElement').FlexibleWidth),[1,1]);
+});
+
+test('one grid places PC 1 through 8 in reading order with four equal-height rows',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  const cfg=require('../content/packer-editor/subpanel-layout.json');
+  const grid=['pe-public-panel','pe-public-controls','pe-audience','pe-pc-grid']
+    .reduce((s,key)=>s.children.find(c=>c.slot.key===key),ui);
+  const fields=type=>grid.components.find(c=>c.type.endsWith('.UIX.'+type)).fields;
+  const layout=fields('GridLayout'),[w,h]=layout.CellSize,[dx,dy]=layout.Spacing;
+  assert.deepEqual(grid.children.map(s=>s.slot.key),Array.from({length:8},(_,i)=>'uix-button--pe-pl'+(i+1)));
+  assert(grid.children.every(s=>!s.components.some(c=>c.type.endsWith('.UIX.LayoutElement'))));
+  assert.equal(layout.ExpandWidthToFit,true);
+  assert.equal(layout.PreserveAspectOnExpand,false);
+  for(const width of [cfg.minimumWidth,cfg.publicWidth]) {
+    assert.equal(Math.floor((width-2*cfg.padding+dx)/(w+dx)),2);
   }
+  assert.equal(fields('LayoutElement').PreferredHeight,4*h+3*dy);
 });
 
 test('direct binding requires qualified DV names on drivers and connected Flux strings',()=>{

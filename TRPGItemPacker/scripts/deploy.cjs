@@ -77,11 +77,17 @@ async function check(link,id,urls,checkpoint,operations) {
   for (const row of plan.rows) {
     if (!row.layout) continue;
     const group=row.location.reduce(find,ui);
-    const layout=part(group,row.vertical?'UIX.VerticalLayout':'UIX.HorizontalLayout');
+    const layout=part(group,'UIX.'+row.layoutType);
     assert(layout.members.Enabled.value);
-    const children=plan.rows.filter(r=>r.metrics && r.location.slice(0,-1).join('/')===row.location.join('/'));
+    if (row.layoutType==='GridLayout') {
+      for (const [key,v] of Object.entries(row.layout)) {
+        assert.deepEqual(layout.members[key].value,Array.isArray(v)?{x:v[0],y:v[1]}:v,key);
+      }
+    }
+    const children=plan.rows.filter(r=>r.layoutChild && r.location.slice(0,-1).join('/')===row.location.join('/'));
     assert.deepEqual(group.children.map(c=>c.name.value),children.map(r=>r.location.at(-1)),row.location.join('/'));
     for (const [i,slot] of group.children.entries()) {
+      if (!children[i].metrics) continue;
       const m=part(slot,'UIX.LayoutElement').members;
       for (const [k,v] of Object.entries(children[i].metrics)) assert.equal(m[k].value,v,slot.name.value+' '+k);
     }
