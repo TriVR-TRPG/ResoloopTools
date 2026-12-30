@@ -72,6 +72,26 @@ assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>tree.Types[c.Type].en
 const update=child(uiGraph,'Update');
 assert.equal(component(update,'ProtoFlux.GlobalValue<bool>').Value.Data,true);
 assert.equal(component(update,'Actions.Update').SkipIfNull.Data,component(update,'ProtoFlux.GlobalValue<bool>').ID);
+// Shared editing must work without a user reference between gestures.
+const editor=child(system,'PackerEditor');
+const nodes=new Map(editor.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+const node=name=>child(editor,name).Components.Data[0].Data;
+const canEdit=node('CanEdit');
+assert.equal(canEdit.A.Data,node('Editing').ID);
+assert.equal(canEdit.B.Data,node('ValidPanel').ID);
+assert.equal(node('HandleEnabled').A.Data,canEdit.ID);
+const actions=new Set(['All','Clear','Move','Horizontal','Vertical','Grid'].map(k=>'Packer/'+k));
+for (const receiver of nodes.values()) {
+  const tag=nodes.get(receiver.Tag?.Data)?.Value?.Data;
+  if (!actions.delete(tag)) continue;
+  const condition=nodes.get(nodes.get(receiver.OnTriggered.Data).Condition.Data);
+  assert(condition===canEdit || condition.A.Data===canEdit.ID,tag);
+}
+assert.equal(actions.size,0,'Missing shared controls: '+[...actions]);
+const uiNodes=new Map(uiGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND_Bool').B.Data);
+const menuChoice=uiNodes.get(editMenu.B.Data);
+assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,0,'Default submenu must expose shared editing');
 const state=child(child(item,'DV'),'State');
 const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data==='canViewOnlyGM').Data.Value.ID;
 const gate=child(child(state,'canView'),'OnlyPLn').Components.Data.find(c=>tree.Types[c.Type].endsWith('ValueCopy<bool>'));

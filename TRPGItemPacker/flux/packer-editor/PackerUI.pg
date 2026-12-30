@@ -35,7 +35,8 @@ where {
  Valid = AND_Bool(GetSlotActive(Sidebar),AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel)));
  ColorVisible = AND_Bool(Valid,SubMenu == 1);
  PublicVisible = AND_Bool(Valid,SubMenu == 2);
- EditVisible = AND_Bool(Valid,AND_Bool(EditingActive,SubMenu == 3));
+ // Everyone can use the shared selection. A local settings menu temporarily covers it.
+ EditVisible = AND_Bool(Valid,AND_Bool(EditingActive,SubMenu == 0));
  AnyPL = OR_Bool(OR_Bool(OR_Bool(PL1,PL2),OR_Bool(PL3,PL4)),OR_Bool(OR_Bool(PL5,PL6),OR_Bool(PL7,PL8)));
  PublicLabel = if GM then (if AnyPL then "公開範囲\nGM＋指定PC" else "公開範囲\nGMのみ") else "公開範囲\n全員に公開";
  Anchor = UserRootSlot(FollowUser);
@@ -56,7 +57,7 @@ where {
  switch DynamicImpulseReceiver(Tag="Packer/Public") | OnTriggered |> (SubMenu <- if SubMenu == 2 then 0 else 2);
  // SubMenu is local, EditingActive is shared. Anyone can end a session.
  switch DynamicImpulseReceiver(Tag="Packer/EditPanel") | OnTriggered |> impulse {
-  bind _menu = (SubMenu <- if EditingActive then 0 else 3).OnWritten;
+  bind _menu = (SubMenu <- 0).OnWritten;
   DynamicImpulseTrigger("Packer/Edit",Root,true);
  };
  switch DynamicImpulseReceiver(Tag="Packer/CloseSub") | OnTriggered |> (SubMenu <- 0);
