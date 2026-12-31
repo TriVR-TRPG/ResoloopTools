@@ -216,7 +216,9 @@ def input_tile(key, name, shape, value, size=20, align="Center", dynamic=False, 
     face = anchored(input_key, "Input", CELL_FACE if cell else FILL, [
         image(key, CELL, True, driven=True),
         button(input_key, key, CELL, keeps_focus=True),
-        comp(input_key + "-editor", "TextEditor", {"Text": target, **({"FinishHandling": "NullOnEmpty"} if value is None else {})}),
+        comp(input_key + "-editor", "TextEditor", {
+            "Text": target, "Undo": True, **({"FinishHandling": "NullOnEmpty"} if value is None else {}),
+        }),
         comp(input_key + "-input", "UIX.TextField", {
             "Editor": "$component:" + input_key + "-editor", "__text": target,
         }),
@@ -331,7 +333,7 @@ def header_input(key, size):
     control["fields"]["ColorDrivers"][0].update(DisabledColor=HEADER)
     return anchored(key, "Header", FILL, [
         face, control,
-        comp(key + "-editor", "TextEditor", {"Text": target, "FinishHandling": "NullOnWhitespace"}),
+        comp(key + "-editor", "TextEditor", {"Text": target, "Undo": True, "FinishHandling": "NullOnWhitespace"}),
         comp(key + "-input", "UIX.TextField", {
             "Editor": "$component:" + key + "-editor", "__text": target,
         }, {"Enabled": False}),

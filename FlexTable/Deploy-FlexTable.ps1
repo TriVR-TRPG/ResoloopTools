@@ -71,6 +71,10 @@ function Repair-TextInput($Tile, [switch]$Cell) {
             $null = Invoke-ResoLoop @('component', 'remove', $extra.id, '--yes')
         }
     }
+    # Existing headers and cells have their own copies of the template editor.
+    if (!$active.members.Undo.value) {
+        $null = Invoke-ResoLoop @('component', 'set', $active.id, 'Undo', 'true')
+    }
     if (!$Cell) { return }
     if ($active.members.FinishHandling.value -ne 'NullOnEmpty') {
         $null = Invoke-ResoLoop @('component', 'set', $active.id, 'FinishHandling', 'NullOnEmpty')

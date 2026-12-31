@@ -1425,6 +1425,7 @@
                           "type": "[FrooxEngine]FrooxEngine.TextEditor",
                           "fields": {
                             "Text": "$component:title-label-text",
+                            "Undo": true,
                             "FinishHandling": "NullOnEmpty"
                           }
                         },
@@ -4293,7 +4294,8 @@
                                       "key": "csv-value-input-face-editor",
                                       "type": "[FrooxEngine]FrooxEngine.TextEditor",
                                       "fields": {
-                                        "Text": "$component:csv-value-label-text"
+                                        "Text": "$component:csv-value-label-text",
+                                        "Undo": true
                                       }
                                     },
                                     {
@@ -6058,6 +6060,7 @@
                       "type": "[FrooxEngine]FrooxEngine.TextEditor",
                       "fields": {
                         "Text": "$component:column-template-header-label-text",
+                        "Undo": true,
                         "FinishHandling": "NullOnWhitespace"
                       }
                     },
@@ -7826,6 +7829,7 @@
                       "type": "[FrooxEngine]FrooxEngine.TextEditor",
                       "fields": {
                         "Text": "$component:row-template-header-label-text",
+                        "Undo": true,
                         "FinishHandling": "NullOnWhitespace"
                       }
                     },
@@ -9569,6 +9573,7 @@
                   "type": "[FrooxEngine]FrooxEngine.TextEditor",
                   "fields": {
                     "Text": "$component:cell-template-label-text",
+                    "Undo": true,
                     "FinishHandling": "NullOnEmpty"
                   }
                 },
