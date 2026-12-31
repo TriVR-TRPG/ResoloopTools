@@ -78,9 +78,9 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));astra.children[0].children.push(editor);
  // The native color Canvas is added to the color driver when packing the item.
  const panels={
-  color:{name:'Original color panel',targets:['$slot-member:pe-color-rear-cover.IsActive']},
-  public:{name:'Public panel visibility',targets:['$slot-member:pe-public-panel.IsActive']},
-  edit:{name:'Edit panel visibility',targets:['$slot-member:pe-edit-panel.IsActive']}
+  color:{opener:get(toolbar,'pe-color'),targets:['$slot-member:pe-color-rear-cover.IsActive']},
+  public:{opener:get(toolbar,'pe-public'),targets:['$slot-member:pe-public-panel.IsActive']},
+  edit:{opener:editOpen,targets:['$slot-member:pe-edit-panel.IsActive']}
  };
  const audienceTargets=['$slot-member:pe-audience.IsActive'];
  for(const panel of [toolbar,publicPanel,editor]){
@@ -89,12 +89,12 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  }
  for(const y of [685,558,312])line(toolbar,'pe-divider-'+y,y);
  const controls=[
-  [get(toolbar,'pe-color'),'color',{tile:true,iconId:'pipette',drives:panels.color.targets}],
+  [panels.color.opener,'color',{tile:true,iconId:'pipette',drives:panels.color.targets}],
   [get(toolbar,'pe-camera'),'camera',{tile:true,iconId:'camera-off',labelSize:20}],
   [get(toolbar,'pe-grab'),'grab',{tile:true,iconId:'hand'}],
   [get(toolbar,'pe-receivable'),'receivable',{tile:true,iconId:'receive',labelSize:19}],
   [get(toolbar,'pe-reset-scale'),'reset-scale',{tile:true,iconId:'reset',labelSize:20}],
-  [get(toolbar,'pe-public'),'public',{iconId:'users',drives:panels.public.targets,labelSize:20}],
+  [panels.public.opener,'public',{iconId:'users',drives:panels.public.targets,labelSize:20}],
   [get(toolbar,'pe-follow'),'follow',{tile:true,iconId:'footsteps',direct:true}],
   [get(toolbar,'pe-snap'),'snap',{iconId:'magnet'}],
   [get(toolbar,'pe-placement'),'placement',{iconId:'scale'}],
@@ -107,12 +107,11 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  for(let i=1;i<=8;i++)controls.push([get(publicPanel,'pe-pl'+i),'pl'+i,{labelSize:21}]);
  for(const [n,id,config]of controls)styleButton(n,id,config);
  // Short links meet the source button and the centered submenu across the gap.
- const settings=system.children.find(n=>key(n)==='pe-ui-state');
- for(const [id,{name,targets}] of Object.entries(panels)){
+ for(const [id,{opener,targets}] of Object.entries(panels)){
   const k='pe-submenu-link-'+id;
   toolbar.children.push(node(k,'Link to '+id,[comp(k+'-rect','UIX.RectTransform',{AnchorMin:[0,0.5],AnchorMax:[0,0.5],OffsetMin:[-43,-1.5],OffsetMax:[0,1.5]}),comp(k+'-image','UIX.Image',{Material:null,InteractionTarget:false})]));
   targets.push('$slot-member:'+k+'.IsActive');
-  settings.children.push(node('pe-ui-'+id+'-visible',name,[comp('pe-'+id+'-visible','ValueMultiDriver<bool>',{Drives:targets})]));
+  opener.components.push(comp('pe-'+id+'-visible','ValueMultiDriver<bool>',{Drives:targets}));
   bodyTargets.push('$member:'+k+'-image.Tint');
  }
  visuals.children.push(node('pe-theme-off','Normal button theme',[comp('pe-theme-off-color','ValueMultiDriver<colorX>',{Drives:offTargets})]));

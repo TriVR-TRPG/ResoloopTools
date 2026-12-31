@@ -130,8 +130,8 @@ const sidebarCopy=component(child(settings,'Sidebar visibility'),'ValueCopy<bool
 assert.equal(sidebarCopy.Source.Data,child(child(item,'SettingUI'),'ActiveControlSlot').Active.ID);
 assert.equal(sidebarCopy.Target.Data,child(ui,'操作パネル').Active.ID);
 assert.equal(sidebarCopy.WriteBack.Data,false);
-assert.equal(settings.Children.length,4);
-for(const slot of settings.Children) assert.equal(slot.Components.Data.length,1,slot.Name.Data);
+assert.equal(settings.Children.length,1);
+assert.equal(child(settings,'Sidebar visibility').Components.Data.length,1);
 function visualStates(key) {
   const visual=child(sidebar,key+' visual');
   return ['Face','Ink'].map(n=>component(child(visual,n),'BooleanValueDriver<colorX>').State.ID);
@@ -142,12 +142,14 @@ function directDisplay(module,port,slot,targets) {
   assert.equal(output.Components.Data[1].Data.Drive.Data,driver.Value.ID,port);
   assert.deepEqual(driver.Drives.Data.map(e=>e.Data).sort(),targets.sort(),port);
 }
-const link=(row,key)=>child(child(row,'uix-button--pe-'+(key==='edit'?'edit-open':key)),'Link to '+key).Active.ID;
-directDisplay('PackerUI','ColorVisible',child(settings,'Original color panel'),[
-  nativeColor.Active.ID,child(ui,'Color panel rear cover').Active.ID,link(child(controls,'Appearance'),'color'),...visualStates('color')]);
-directDisplay('PackerUI','PublicVisible',child(settings,'Public panel visibility'),[
-  child(ui,'公開範囲').Active.ID,link(controls,'public'),...visualStates('public')]);
-directDisplay('PackerUI','EditVisible',child(settings,'Edit panel visibility'),[child(ui,'配置編集').Active.ID,link(controls,'edit')]);
+const colorButton=child(child(controls,'Appearance'),'uix-button--pe-color');
+const publicButton=child(controls,'uix-button--pe-public');
+const editButton=child(controls,'uix-button--pe-edit-open');
+directDisplay('PackerUI','ColorVisible',colorButton,[
+  nativeColor.Active.ID,child(ui,'Color panel rear cover').Active.ID,child(colorButton,'Link to color').Active.ID,...visualStates('color')]);
+directDisplay('PackerUI','PublicVisible',publicButton,[
+  child(ui,'公開範囲').Active.ID,child(publicButton,'Link to public').Active.ID,...visualStates('public')]);
+directDisplay('PackerUI','EditVisible',editButton,[child(ui,'配置編集').Active.ID,child(editButton,'Link to edit').Active.ID]);
 directDisplay('PackerUI','FollowActive',child(sidebar,'follow visual'),visualStates('follow'));
 directDisplay('PackerUIStyle','PublicAll',child(sidebar,'public-all visual'),visualStates('public-all'));
 directDisplay('PackerUIStyle','PublicGM',display,[...visualStates('public-gm'),audience.Active.ID,

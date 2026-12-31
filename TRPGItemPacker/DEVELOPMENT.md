@@ -51,7 +51,15 @@
 
 `Checkbox.CheckVisual` は `Astra/System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
 
-`PackerUI` の `ColorVisible`、`PublicVisible`、`EditVisible` は `Astra/System/UI settings` の各 `ValueMultiDriver<bool>` に直接接続し、パネルと接続線をまとめて表示します。色設定と公開範囲はボタンの配色も連動します。配置編集ボタンは他のメニューを開いても編集状態を示すため、共有の編集状態に連動します。`Sidebar visibility` の `ValueCopy<bool>` は、既存の `SettingUI/ActiveControlSlot` の表示状態を操作パネルに反映します。
+サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`Astra/UI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。
+
+| 出力 | ボタンの相対パス | 表示対象 |
+|---|---|---|
+| `ColorVisible` | `Appearance/uix-button--pe-color` | 色設定、背面、接続線、ボタンの配色 |
+| `PublicVisible` | `uix-button--pe-public` | 公開範囲、接続線、ボタンの配色 |
+| `EditVisible` | `uix-button--pe-edit-open` | 配置編集、接続線 |
+
+色設定の `SettingUI/ActiveControlSlot/ColorSubMenu.Active` は既存の `MainSettingUI/Layout/ButtonRGB` の `Checkbox.TargetState` と共通です。公開範囲の開閉は公開設定を変更しません。配置編集ボタンの配色は、他のメニューを開いても編集状態を示せるように共有の編集状態に連動します。`Astra/System/UI settings/Sidebar visibility` の `ValueCopy<bool>` は、既存の `SettingUI/ActiveControlSlot` の表示状態を操作パネルに反映します。
 
 撮影除外と Snap は既存の設定画面と同じ値を直接操作します。PC1〜8 は `DV/WorldDVControl/<番号>` に公開設定と閲覧者の所属を別々の `ValueField<bool>` で保持します。公開ボタンの `TargetState`、`PackerUI` の `Input:PL<番号>`、`MultiBoolConditionDriver` の第1条件が同じ公開設定を参照します。第2条件は `World/TRPG.IsPL.<番号>` から読み取った所属です。両方が有効なときに `Handout/Show.PL.<番号>` が有効になります。
 

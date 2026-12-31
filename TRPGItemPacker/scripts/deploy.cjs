@@ -134,6 +134,14 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(astra,'System'),2);
+  for(const [port,opener] of [
+    ['ColorVisible',find(find(controls,'Appearance'),'uix-button--pe-color')],
+    ['PublicVisible',find(controls,'uix-button--pe-public')],
+    ['EditVisible',find(controls,'uix-button--pe-edit-open')]
+  ]) {
+    const output=find(find(system,'PackerUI'),'Output:'+port);
+    assert.equal(output.components[1].members.Drive.targetId,part(opener,'ValueMultiDriver<bool>').members.Value.id,port);
+  }
   const grid=find(find(publicControls,'Audience'),'PC grid');
   for(let i=1;i<=8;i++) {
     const pc=part(find(grid,'uix-button--pe-pl'+i),'UIX.Checkbox');

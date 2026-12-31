@@ -105,7 +105,9 @@ public sealed class PackerRecord {
         var toolbar=Child(ui,"操作パネル");
         void Bind(string key,string name) {
             var slot=Child(settings,name);
-            var display=AddPart(slot,"ValueMultiDriver<bool>",("Drives",null));
+            // The opener remains available when the submenu it controls is hidden.
+            var opener=Child(toolbar,"uix-button--pe-"+(key=="edit"?"edit-open":key));
+            var display=AddPart(opener,"ValueMultiDriver<bool>",("Drives",null));
             Field(display,"Drives").Children["Data"]=new L();
             // Keep the Value ID already targeted by the PackerUI output proxy.
             display.Children["Value"]=Field(TakePart(slot,".ValueField<bool>"),"Value");
@@ -116,6 +118,8 @@ public sealed class PackerRecord {
                 Entries(display,"Drives").Add(Field(copy,"Target"));
             }
             Include(slot);
+            if(Components(slot).Any() || Slots(slot).Any()) throw new InvalidDataException(name);
+            DropChild(settings,name);
             Include(Child(toolbar,"Link to "+key));
             if(key=="color") Include(Child(ui,"Color panel rear cover"));
             // Edit highlights the shared edit mode even while a submenu covers it.
