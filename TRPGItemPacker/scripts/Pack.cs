@@ -307,7 +307,18 @@ public sealed class PackerRecord {
         Set(Field(branch,"OnTrue"),"Data",null);
         Set(Field(branch,"OnFalse"),"Data",Text(write["Data"]));
         Set(write,"Data",Text(branch["ID"]));
-        Set(Field(grip,"Name"),"Data",Name(grip).Replace("(36 Nodes)","(37 Nodes)"));
+        // Any_Bool3 decides whether to write. Reuse its per-axis comparison
+        // so a height increase cannot overwrite a wider panel, or vice versa.
+        var less=Component(Child(grip,"LessThan_Float3"),".LessThan_Float3");
+        var expand=Leaf(grip,Child(grip,"Mask_Float3"),"Expand only",true);
+        SetPosition(expand,2.31,0.90,-0.002);
+        var mask=Component(expand,".Mask_Float3");
+        Set(Field(mask,"Mask"),"Data",Text(less["ID"]));
+        Set(Field(mask,"OnTrue"),"Data",Text(Field(less,"B")["Data"]));
+        Set(Field(mask,"OnFalse"),"Data",Text(Field(less,"A")["Data"]));
+        var writer=Component(Child(grip,"WriteDynamicValueVariable`1"),".WriteDynamicValueVariable<float3>");
+        Set(Field(writer,"Value"),"Data",Text(mask["ID"]));
+        Set(Field(grip,"Name"),"Data",Name(grip).Replace("(36 Nodes)","(38 Nodes)"));
     }
     void BindEditorOutputs() {
         var editor=Child(system,"PackerEditor");
@@ -405,6 +416,44 @@ public sealed class PackerRecord {
         Entries(camera,"Components").Add(render);
         AddPart(camera,"DynamicField<bool>",("VariableName","TRPGItemPacker/Camera.RenderAllowed"),
             ("TargetField",Id(Field(render,"Data"),"Value")));
+    }
+    // Store the same theme -> BaseColor -> face chain in both formats.
+    public void StyleButtons(string mode,double[] normal,double[] highlight,double[] press,double[] disabled) {
+        var targets=new Dictionary<string,string>();
+        void Style(D slot) {
+            if(Name(slot).StartsWith("uix-button--pe-")) {
+                var button=Component(slot,".UIX.Button");
+                var arc=Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.OutlinedArc"));
+                var tint=arc ? Field(Component(slot,".UIX.OutlinedArc"),"FillColor")
+                             : Field(Component(slot,".UIX.Image"),"Tint");
+                Field(button,"BaseColor").Children["Data"]=tint["Data"];
+                targets.Add(Text(tint["ID"]),Id(button,"BaseColor"));
+                var entry=new D();
+                Set(entry,"ID",NewId());
+                void Add(string key,N value) {
+                    var field=new D();
+                    Set(field,"ID",NewId());
+                    field.Children["Data"]=value;
+                    entry.Children[key]=field;
+                }
+                Add("ColorDrive",tint["ID"]);
+                Add("TintColorMode",new V(mode));
+                foreach(var (key,rgba) in new[]{("NormalColor",normal),("HighlightColor",highlight),
+                                                ("PressColor",press),("DisabledColor",disabled)}) {
+                    var color=new L();
+                    foreach(var channel in rgba) color.Children.Add(new V(channel));
+                    color.Children.Add(new V("sRGB"));
+                    Add(key,color);
+                }
+                Entries(button,"ColorDrivers").Add(entry);
+                if(!arc) DropChild(slot,"Hover");
+            }
+            foreach(var child in Slots(slot)) Style(child);
+        }
+        Style(Child(astra,"UI"));
+        foreach(var field in Dicts(Child(system,"Driver.Sidebar")))
+            if(field.ContainsKey("Data") && field["Data"] is V v && v.Value is string id &&
+               targets.TryGetValue(id,out var target)) Set(field,"Data",target);
     }
     public void Save(string path) {
         PublishEditorSettings();

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyDynamicBindings} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyDynamicBindings} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -227,7 +227,16 @@ async function check(link,id,urls,checkpoint,operations) {
     ports += bound.length;
   }
   const receiver = find(find(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
-  assert(receiver.components[0].members.OnTriggered.targetId,'Missing panel resize connection');
+  const grip=await section(one(find(root,'Flux').children.filter(n=>n.name.value.includes('>GripSnap<')),'GripSnap'),1);
+  const resize=part(find(grip,'If'),'If');
+  const less=part(find(grip,'LessThan_Float3'),'LessThan_Float3');
+  const expand=part(find(grip,'Expand only'),'Mask_Float3');
+  const writer=part(find(grip,'WriteDynamicValueVariable`1'),'WriteDynamicValueVariable<float3>');
+  assert.equal(receiver.components[0].members.OnTriggered.targetId,resize.id);
+  assert.equal(writer.members.Value.targetId,expand.id);
+  assert.equal(expand.members.Mask.targetId,less.id);
+  assert.equal(expand.members.OnTrue.targetId,less.members.B.targetId);
+  assert.equal(expand.members.OnFalse.targetId,less.members.A.targetId);
   const colors = await section(find(root,'SettingUI'),12);
   assert(!system.children.some(s=>s.name.value==='UI settings'));
   const activeDrive=find(colors,'ActiveDrive');
@@ -245,6 +254,7 @@ async function check(link,id,urls,checkpoint,operations) {
     const canvas=slot.components?.find(c=>c.componentType.endsWith('.UIX.Canvas'));
     if(canvas)assert(Object.values(canvas.members.Size.value).every(Number.isInteger),slot.name.value+' canvas size');
   }
+  verifyButtonImpulses(ui,astra.id);
   const checked=verifyControls(authored);
   assert.deepEqual(checked,{buttons:41,checkboxes:23},'Missing controls on deployed packer');
   console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');

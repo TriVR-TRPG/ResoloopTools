@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const {prepare,variable} = require('./prepare.cjs');
-const {layout,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
+const {layout,verifyCheckboxBindings,verifyButtonImpulses,verifyDynamicBindings} = require('./world.cjs');
 const plan = require('../build/plan.json');
 const tree = require('../build/tree.json');
 const manifest = require('../flux/packer-editor/live.json');
@@ -140,6 +140,7 @@ assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,comp
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 const ui=child(astra,'UI');
+verifyButtonImpulses(ui,astra.ID,tree.Types);
 assert(!system.Children.some(s=>s.Name.Data==='UI settings'));
 const nativeUI=child(item,'SettingUI');
 const activeDrive=child(nativeUI,'ActiveDrive');
@@ -225,6 +226,11 @@ settingInput(child(system,'PackerEditor'),'RecordNativeUndo','RecordNativeUndo',
 const grab=component(item,'Grabbable');
 for(const [button,field] of [[grabButton,grab.Enabled],[receiveButton,grab.Receivable]]) {
   assert.equal(component(button,'UIX.Checkbox').TargetState.Data,field.ID);
+  const key=button.Name.Data.slice('uix-button--pe-'.length);
+  const face=component(child(child(sidebar,key+' visual'),'Face'),'BooleanValueDriver<colorX>');
+  const control=component(button,'UIX.Button');
+  assert.equal(face.TargetField.Data,control.BaseColor.ID,key+' theme');
+  assert.equal(control.ColorDrivers.Data[0].ColorDrive.Data,component(button,'UIX.Image').Tint.ID,key+' background');
 }
 assert.equal(grab.ReparentOnRelease.Data,true);
 const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
@@ -377,12 +383,25 @@ assert.equal(component(child(grip,'Sequence'),'Sequence').Calls.Data[0].Data,res
 assert.equal(resize.OnTrue.Data,guard.ID);
 assert.equal(guard.Condition.Data,component(child(grip,'BoundingBoxProperties'),'BoundingBoxProperties').Empty.ID);
 assert.equal(guard.OnTrue.Data,null);
-assert.equal(guard.OnFalse.Data,child(grip,'WriteDynamicValueVariable`1').Components.Data[0].Data.ID);
+const writer=component(child(grip,'WriteDynamicValueVariable`1'),'WriteDynamicValueVariable<float3>');
+const expand=component(child(grip,'Expand only'),'Mask_Float3');
+const less=component(child(grip,'LessThan_Float3'),'LessThan_Float3');
+const any=component(child(grip,'Any_Bool3'),'Any_Bool3');
+assert.equal(guard.OnFalse.Data,writer.ID);
+assert.equal(resize.Condition.Data,any.ID);
+assert.equal(any.V.Data,less.ID);
+assert.equal(less.A.Data,component(child(grip,'DynamicVariableValueInput`1'),'DynamicVariableValueInput<float3>').Value.ID);
+assert.equal(less.B.Data,component(child(grip,'Mask_Float3'),'Mask_Float3').ID);
+assert.equal(writer.Value.Data,expand.ID);
+assert.equal(expand.Mask.Data,less.ID);
+assert.equal(expand.OnTrue.Data,less.B.Data);
+assert.equal(expand.OnFalse.Data,less.A.Data);
 console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.size,'ports,',icons.size,'icons');
 
 // The package record is only the input to the ResoLoop build. Check the
 // actual graph again after replacing the native controls and variable nodes.
 prepare(tree,require('../content/packer-editor/live.json'));
+verifyButtonImpulses(ui,astra.ID,tree.Types);
 verifyDynamicBindings(item,tree.Types);
 const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');
 assert.deepEqual(format.Sources.Data.map(v=>v.Data),
@@ -422,6 +441,7 @@ for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1]
 const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
 const backgrounds=new Set(),values=new Set(),fluxTargets=new Set();
 const storedFields=new Map(),publishedFields=new Set(),drivenFields=new Set();
+const rootDefinitions={};
 let buttons=0,checks=0,logos=0,definitions=0;
 function inspect(s,space,spaceName) {
   assert.equal(s.Tag.Data,null,'Unexpected slot tag: '+s.Name.Data);
@@ -453,6 +473,7 @@ function inspect(s,space,spaceName) {
       const handout=space===dv && /^Show\.PL\.[1-8]$/.test(key);
       assert.equal(prefix,handout?'Handout':spaceName,'DV space for '+key);
       assert.equal(child(space,key).ID,s.ID,key);
+      if (space===dv) rootDefinitions[prefix]=(rootDefinitions[prefix]||0)+1;
       if (c.Data.Value) values.add(c.Data.Value.ID);
       definitions++;
     }
@@ -473,6 +494,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:35,Handout:8},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

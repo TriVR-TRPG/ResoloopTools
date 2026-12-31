@@ -58,6 +58,8 @@ foreach ($row in $plan.rows) {
     }
 }
 $record.BindAudience()
+$style = $plan.buttonStyle
+$record.StyleButtons($style.TintColorMode,$style.NormalColor,$style.HighlightColor,$style.PressColor,$style.DisabledColor)
 $record.Icon('Sidebar icons','hand',$plan.grabIcon)
 $assets = [ordered]@{}
 foreach ($image in $plan.images) {

@@ -380,6 +380,33 @@ function verifyCheckboxBindings(root,types) {
   }
   return checks.length;
 }
+// An impulse can have a valid local target but invoke a different action.
+function verifyButtonImpulses(ui,astraId,types) {
+  const expected=new Map(Object.entries({
+    color:'Color',public:'Public',follow:'Follow','reset-scale':'ResetScale','edit-open':'EditPanel',
+    'radial-horizontal':'Horizontal','radial-grid':'Grid','radial-vertical':'Vertical',
+    'public-close':'CloseSub','public-all':'PublicAll','public-gm':'PublicRestricted',all:'All',clear:'Clear'
+  }).map(([key,action])=>['uix-button--pe-'+key,'Packer/'+action]));
+  const value=v=>types?v.Data:v.value;
+  for (const s of types?descendants(ui):worldSlots(ui)) {
+    const name=types?s.Name.Data:s.name.value;
+    const parts=type=>(types?s.Components.Data:s.components||[])
+      .filter(c=>(types?types[c.Type]:c.componentType)===F+type).map(c=>types?c.Data:c.members);
+    const triggers=parts('ButtonDynamicImpulseTrigger');
+    if (!expected.has(name)) {
+      assert.equal(triggers.length,0,'Unexpected impulse on '+name);
+      continue;
+    }
+    const trigger=one(triggers,'impulse on '+name);
+    assert.equal(value(one(parts('UIX.Button'),'button on '+name).SendSlotEvents),true,name+' SendSlotEvents');
+    assert.equal(value(trigger.Enabled),true,name+' impulse disabled');
+    assert.equal(value(trigger.ExcludeDisabled),true,name+' ExcludeDisabled');
+    assert.equal(value(trigger.PressedTag),expected.get(name),name+' PressedTag');
+    assert.equal(types?trigger.Target.Data:trigger.Target.targetId,astraId,name+' impulse target');
+    expected.delete(name);
+  }
+  assert.equal(expected.size,0,'Missing impulse buttons: '+[...expected.keys()]);
+}
 // Check ownership as well as presence. A valid reference can still point to
 // the original instance after duplication, or to an adjacent button.
 function verifyControls(root) {
@@ -404,4 +431,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings,verifyDynamicBindings};
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings};

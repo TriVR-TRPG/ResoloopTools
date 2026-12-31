@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {field,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
+const {field,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
 const {prepare} = require('./prepare.cjs');
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
@@ -169,6 +169,43 @@ test('Snap conversion rewrites the receiver condition inside its SyncObject list
   assert.notEqual(check.TargetState.Data,'internal');
   assert.equal(receiver.Field.Data,check.TargetState.Data);
   assert.equal(verifyCheckboxBindings(item,Types),1);
+});
+
+test('impulse buttons reject swapped actions, foreign targets and missing event delivery',()=>{
+  const ui={name:{value:'UI'},children:[]};
+  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
+  function collect(n) {
+    const trigger=n.components?.find(c=>c.type.endsWith('.ButtonDynamicImpulseTrigger'));
+    if (trigger) {
+      assert.equal(trigger.fields.Target,'$slot:pe-root');
+      ui.children.push({name:{value:n.slot.name},components:[
+        part('UIX.Button',{SendSlotEvents:{value:true}}),
+        part('ButtonDynamicImpulseTrigger',{Enabled:{value:true},ExcludeDisabled:{value:true},
+          Target:{targetId:'astra'},PressedTag:{value:trigger.fields.PressedTag}})
+      ]});
+    }
+    n.children?.forEach(collect);
+  }
+  collect(require('../content/packer-editor/live.json'));
+  const verify=()=>verifyButtonImpulses(ui,'astra');
+  verify();
+  const button=ui.children.find(s=>s.name.value==='uix-button--pe-public-all');
+  const [control,trigger]=button.components.map(c=>c.members);
+  trigger.PressedTag.value='Packer/PublicRestricted';
+  assert.throws(verify,/public-all PressedTag/);
+  trigger.PressedTag.value='Packer/PublicAll';
+  trigger.Target.targetId='other-astra';
+  assert.throws(verify,/public-all impulse target/);
+  trigger.Target.targetId='astra';
+  control.SendSlotEvents.value=false;
+  assert.throws(verify,/public-all SendSlotEvents/);
+  control.SendSlotEvents.value=true;
+  trigger.Enabled.value=false;
+  assert.throws(verify,/public-all impulse disabled/);
+  button.components.pop();
+  assert.throws(verify,/Expected one impulse/);
+  ui.children.splice(ui.children.indexOf(button),1);
+  assert.throws(verify,/Missing impulse buttons/);
 });
 
 test('button and checkbox references must stay local after duplication',()=>{

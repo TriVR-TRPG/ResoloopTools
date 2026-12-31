@@ -170,19 +170,30 @@ function prepare(tree,definition) {
     const tint=get(s,'UIX.Image')?.Data.Tint||get(s,'UIX.OutlinedArc')?.Data.FillColor;
     const toggle=get(s,'ButtonToggle');
     let visual;
-    if (authored || !b.ColorDrivers.Data[0]?.ColorDrive.Data) {
-      const style=authored?.ColorDrivers[0]||driver(null);
-      const {ColorDrive,...colors}=style;
+    if (authored) {
+      // Never repair the package's authored buttons only for ResoLoop.
+      const name=s.Name.Data;
+      assert.equal(b.ColorDrivers.Data.length,1,name);
+      const style=b.ColorDrivers.Data[0];
+      assert.equal(style.ColorDrive.Data,tint.ID,name);
+      assert(!s.Children.some(n=>n.Name.Data==='Hover'),name);
+      const {ColorDrive,...colors}=authored.ColorDrivers[0];
+      for (const [key,v] of Object.entries(colors))
+        assert.deepEqual(style[key].Data,Array.isArray(v)?[...v,'sRGB']:v,name+' '+key);
+      if (authored.BaseColor)
+        assert.deepEqual(b.BaseColor.Data.slice(0,4).map(Math.fround),authored.BaseColor.map(Math.fround),name);
+      controls.delete(name);
+    } else if (!b.ColorDrivers.Data[0]?.ColorDrive.Data) {
+      const {ColorDrive,...colors}=driver(null);
       for (const [key,v] of Object.entries(colors)) if (Array.isArray(v)) colors[key]=[...v,'sRGB'];
       b.ColorDrivers.Data=[{ID:id(),ColorDrive:field(tint.ID),...data(colors)}];
-      b.BaseColor.Data=authored?.BaseColor?[...authored.BaseColor,'sRGB']:tint.Data;
+      b.BaseColor.Data=tint.Data;
       references(tint.ID,(v,c)=>{
         if (type(c)==='BooleanValueDriver<colorX>') visual=c.Data;
         if (['BooleanValueDriver<colorX>','ValueMultiDriver<colorX>','ColorXMemberEditor','ValueCopy<colorX>'].includes(type(c)))
           v.Data=b.BaseColor.ID;
       });
       s.Children=s.Children.filter(n=>n.Name.Data!=='Hover');
-      controls.delete(s.Name.Data);
     }
     if (toggle) {
       visual??=get(s,'BooleanValueDriver<colorX>')?.Data;
