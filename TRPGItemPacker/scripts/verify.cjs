@@ -44,9 +44,11 @@ function verifyTitleEditor() {
 }
 verifyTitleEditor();
 const dv=child(item,'DV');
-for(const [key,value] of Object.entries({ToolName:'TRPGItemPacker',Version:plan.version})){
-  const field=component(child(dv,key),'DynamicValueVariable<string>');
-  assert.equal(field.VariableName.Data,'TRPGItemPacker/'+key);
+if(plan.version.endsWith('-dev')) assert.equal(plan.publishedAt,'');
+else assert.equal(new Date(plan.publishedAt).toISOString(),plan.publishedAt);
+for(const [key,value] of Object.entries({ToolName:'TRPGItemPacker',Version:plan.version,PublishedAt:plan.publishedAt})){
+  const field=component(child(dv,'Static.'+key),'DynamicValueVariable<string>');
+  assert.equal(field.VariableName.Data,'TRPGItemPacker/Static.'+key);
   assert.equal(field.Value.Data,value);
 }
 for(const mode of ['OpenPanel','ClosePanel']){
@@ -414,7 +416,7 @@ verifyButtonImpulses(ui,astra.ID,tree.Types);
 verifyDynamicBindings(item,tree.Types);
 const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');
 assert.deepEqual(format.Sources.Data.map(v=>v.Data),
-  ['ToolName','Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
+  ['Static.ToolName','Static.Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
 assert(!dv.Children.some(s=>s.Name.Data==='Autor'));
 const open=child(child(item,'Panel'),'OpenPanel');
 const position=child(open,'ScaleSlider').Position.ID;
@@ -503,7 +505,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:35,Handout:8},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:36,Handout:8},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

@@ -143,6 +143,10 @@ try {
     $versionFields = ($dv.children | Where-Object { $_.slot.key -eq 'version-slot' }).components[0].fields
     if (!$toolName -or !$versionFields.Value) { throw 'Missing FlexTable/Static.ToolName or FlexTable/Static.Version.' }
     if ($Version) { $versionFields.Value = $Version }
+    if ($versionFields.Value -cmatch '^[0-9]+\.[0-9]+\.[0-9]+$') {
+        $published = ($dv.children | Where-Object { $_.slot.key -eq 'published-at-slot' }).components[0]
+        $published.initialFields.Value = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ', [Globalization.CultureInfo]::InvariantCulture)
+    }
     $itemName = "$toolName V$($versionFields.Value)"
     $canvas = $document.children | Where-Object { $_.slot.key -eq 'canvas' }
     $panel = $canvas.children | Where-Object { $_.slot.key -eq 'panel' }

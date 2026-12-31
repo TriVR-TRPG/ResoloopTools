@@ -75,6 +75,7 @@ if (!process.argv.includes('--validate-only')) {
   const {itemName,templateName,version,logo,grabIcon}=require('../content/packer-editor/target.cjs');
   assert.match(grabIcon,/^resdb:\/\/\//,'Missing icons.grab in shared/images.json');
   const buttonStyle=require('../content/packer-editor/controls.cjs').driver(null);
-  fs.writeFileSync('build/plan.json',JSON.stringify({production,rows,canvases,roundSize,help,images,itemName,templateName,version,logo,grabIcon,buttonStyle},null,2));
+  const publishedAt=version.endsWith('-dev') ? '' : new Date().toISOString();
+  fs.writeFileSync('build/plan.json',JSON.stringify({production,rows,canvases,roundSize,help,images,itemName,templateName,version,publishedAt,logo,grabIcon,buttonStyle},null,2));
 }
 console.log('OK',manifest,modules.length,'modules');

@@ -799,6 +799,8 @@ def main():
                                          {"VariableName": "FlexTable/Static.ToolName", "Value": TOOL_NAME})),
                             dv_slot(comp("version", "DynamicValueVariable<string>",
                                          {"VariableName": "FlexTable/Static.Version", "Value": VERSION})),
+                            dv_slot(comp("published-at", "DynamicValueVariable<string>",
+                                         {"VariableName": "FlexTable/Static.PublishedAt"}, {"Value": ""})),
                             dv_slot(dynamic_field("title", "string", "Title", "title-label-text.Content",
                                                   space="FlexTable"), slot_key="title-slot"),
                             dv_slot(dynamic_field("csv-value", "string", "CsvSource", "csv-value-label-text.Content",

@@ -31,8 +31,8 @@ out EffectTime: string
 out MusicTitle: string
 out EffectTitle: string
 where {
-    ToolName = DynamicVariableObjectInput<string>(VariableName="SoundDeck/ToolName").Value;
-    Version = DynamicVariableObjectInput<string>(VariableName="SoundDeck/Version").Value;
+    ToolName = DynamicVariableObjectInput<string>(VariableName="SoundDeck/Static.ToolName").Value;
+    Version = DynamicVariableObjectInput<string>(VariableName="SoundDeck/Static.Version").Value;
     DisplayName = ConcatenateString(ConcatenateString(ToolName," V"),Version);
     Editing = DynamicVariableValueInput<bool>(VariableName="SoundDeck/Edit").Value;
     // Keep the selected row with the output across operators and module reloads.

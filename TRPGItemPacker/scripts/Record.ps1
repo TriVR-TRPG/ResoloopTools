@@ -12,9 +12,9 @@ if (!('PackerRecord' -as [type])) {
     $refs = (Get-ChildItem "$PSHOME/ref/*.dll").FullName + $dll
     Add-Type -Path "$PSScriptRoot/Pack.cs" -ReferencedAssemblies $refs
 }
-$plan = Get-Content -LiteralPath "$folder/plan.json" -Raw | ConvertFrom-Json
+$plan = Get-Content -LiteralPath "$folder/plan.json" -Raw | ConvertFrom-Json -DateKind String
 $record = [PackerRecord]::new($native,$plan.templateName)
-$record.SetVersion($plan.version,$plan.itemName)
+$record.SetVersion($plan.version,$plan.itemName,$plan.publishedAt)
 $logo = $plan.logo
 $record.AddLogo($logo.url,$logo.image.PreserveAspect,$logo.image.FlipHorizontally,$logo.image.InteractionTarget)
 foreach ($key in 'OffsetMin','OffsetMax','AnchorMin','AnchorMax') {

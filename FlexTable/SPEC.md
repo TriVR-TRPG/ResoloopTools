@@ -111,7 +111,7 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 | 接頭辞 | 用途 | 該当する変数 |
 | --- | --- | --- |
 | `State.` | ツールの操作や処理で値が変わるもの。生成時に書き込む参照も含みます。 | `FlexTable/State.CsvUseHeader`、`Table/State.Size`、`Cell/State.WidthSource` など |
-| `Static.` | ツールの処理では値や参照先が変わらないもの | `FlexTable/Static.ToolName`、`FlexTable/Static.Version`、`Table/Static.SizeField` |
+| `Static.` | ツールの処理では値や参照先が変わらないもの | `FlexTable/Static.ToolName`、`FlexTable/Static.Version`、`FlexTable/Static.PublishedAt`、`Table/Static.SizeField` |
 | `Config.` | Inspectorなどで利用者が設定し、ツールが読み取るだけのもの | 現在は該当なし |
 
 - UIとロジックは表のアイテム内に収めます。各行・列のテンプレートの `Heading/Header` に `UIX.TextField` と `TextEditor` を1個ずつ固定します。`Header/Text` の `UIX.Text.Content` がラベル、`NullContent` が位置に応じたプレースホルダーです。再採番では入力済みのラベルを保ち、プレースホルダーとSlot名を更新します。
@@ -138,6 +138,7 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 - ProtoFluxは設定や合計欄の表示に合わせて余白を切り替えます。ポインターの判定とドラッグガイドは、Canvasとデータ領域の `RectSizeDriver` が読み取った配置後の寸法を使います。
 - 表のルートに `DynamicVariableSpace`（`FlexTable`）を置き、直下の `DV/State.Edit`、`DV/State.Settings`、`DV/State.Viewing` に同名の `DynamicValueVariable<bool>` を1つずつ置きます。`FlexTable/State.Edit` と `FlexTable/State.Settings` は各ボタンの `UIX.Checkbox` で独立して切り替えます。`FlexTable/State.Viewing` は編集状態を反転した値です。
 - ルートの `DV/Static.ToolName` と `DV/Static.Version` に `DynamicValueVariable<string>` として `FlexTable/Static.ToolName` と `FlexTable/Static.Version` を置きます。既定値はそれぞれ `FlexTable` と [VERSION](VERSION) の値です。開発・検証時もツール名は固定し、識別が必要な場合はバージョンに `2.5.0-dev.resoloop-test.1` などを指定します。
+- `DV/Static.PublishedAt` は公開版を新規配置した日時をUTCのISO 8601形式で保持します。配置用JSONの `initialFields` で初期化し、再配置や複製では初回の値を保ちます。開発版・プレリリース版は空文字です。
 - タイトルとCSV入力欄の `Text.Content` はルートの `DV/State.Title` と `DV/State.CsvSource` から `DynamicField<string>` で公開します。設定状態は `DynamicVariableValueInput<bool>`、ツール名・バージョン・タイトル・CSV入力は `DynamicVariableObjectInput<string>` で読み取ります。集計やドラッグなど、対象の行・列・セルが変わる読み取りは対象Slotを指定して行います。
 - CSV取り込み中の新しい行・列は非表示の `Templates/CSV staging` 配下の `Rows` と `Columns` に作ります。全セルの書き込みに成功したときだけ表を置き換えます。取り込み成功時と設定を閉じたときは `DV/State.CsvOpen` をオフにし、`DV/State.CsvUseHeader` の選択は保ちます。
 - 表のルート直下の `Assets` にマテリアル、テクスチャ、スプライトをまとめます。

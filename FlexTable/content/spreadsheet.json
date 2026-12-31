@@ -104,6 +104,25 @@
         },
         {
           "slot": {
+            "key": "published-at-slot",
+            "name": "Static.PublishedAt"
+          },
+          "components": [
+            {
+              "key": "published-at",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "FlexTable/Static.PublishedAt"
+              },
+              "initialFields": {
+                "Value": ""
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "title-slot",
             "name": "State.Title"
           },

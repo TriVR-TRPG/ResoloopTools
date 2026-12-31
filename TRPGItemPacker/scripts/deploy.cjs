@@ -23,7 +23,11 @@ const work = '../.work/TRPGItemPacker';
 const scene = work+'/packer-world-'+key+'.json';
 const state = '.resoloop/packer-'+key+'.json';
 const receipt = '.resoloop/packer-'+key+'-record.json';
-const fingerprint = hash(JSON.stringify([tree,portable]));
+// A rebuild for the same deployment must not replace the original publication time.
+const fingerprint = hash(JSON.stringify([tree,portable],function(key,value) {
+  if (key==='Value' && this.VariableName?.Data==='TRPGItemPacker/Static.PublishedAt') return {...value,Data:''};
+  return value;
+}));
 
 function run(...args) {
   const r = spawnSync('resoloop',[...args,'--json'],{encoding:'utf8',maxBuffer:64*1024*1024});
@@ -36,7 +40,7 @@ function run(...args) {
 }
 const find = (s,name)=>one(s.children.filter(c=>c.name.value===name),name);
 const part = (s,type)=>one(s.components.filter(c=>c.componentType.endsWith('.'+type)),type);
-async function check(link,id,urls,checkpoint,operations) {
+async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const root = await link.get(id,operations?24:2,true);
   assert.equal(root.id,checkpoint.slots.packer.id);
   for (const [key,slot] of Object.entries(checkpoint.slots)) {
@@ -57,9 +61,9 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   assert(part(root,'Grabbable').members.Scalable.value);
   const dv = find(root,'DV');
-  for (const [name,value] of [['Version',plan.version],['ToolName','TRPGItemPacker']]) {
-    const variable=part(find(dv,name),'DynamicValueVariable<string>').members;
-    assert.equal(variable.VariableName.value,'TRPGItemPacker/'+name);
+  for (const [name,value] of [['Version',plan.version],['ToolName','TRPGItemPacker'],['PublishedAt',publishedAt]]) {
+    const variable=part(find(dv,'Static.'+name),'DynamicValueVariable<string>').members;
+    assert.equal(variable.VariableName.value,'TRPGItemPacker/Static.'+name);
     assert.equal(variable.Value.value,value);
   }
   const astra = find(root,'Astra');
@@ -304,7 +308,7 @@ async function main() {
       if (!current || current.id!==previous?.slots?.packer?.id || saved.fingerprint!==fingerprint) {
         throw Error('同名または別のビルドの本体があります。別の親スロットを指定してください。');
       }
-      await check(link,current.id,urls(previous),previous);
+      await check(link,current.id,urls(previous),previous,saved.publishedAt);
       delete model.scene.slot.position; // Position is only for new instances.
       // A duplicate name or custom title prevents path-based reconciliation.
       // Inspect the checkpoint by ID only. Never adopt or rename another item.
@@ -340,8 +344,8 @@ async function main() {
     assert.equal(operations.length,preview.length);
     console.log('ResoniteLink:',operations.length,'operations under',root.id);
     await link.batch(operations);
-    await check(link,root.id,images,checkpoint,operations);
-    fs.writeFileSync(receipt,JSON.stringify({id:root.id,fingerprint},null,2));
+    await check(link,root.id,images,checkpoint,plan.publishedAt,operations);
+    fs.writeFileSync(receipt,JSON.stringify({id:root.id,fingerprint,publishedAt:plan.publishedAt},null,2));
     const after = run('diff',scene,'--state',state,'--brief');
     assert(!after.creates && !after.updates && !after.deletes && !after.renames,'Unexpected changes after deployment');
     console.log('OK',plan.itemName,root.id,'No pending changes.');

@@ -620,7 +620,7 @@ public sealed class PackerRecord {
         ((L)parent["Children"]).Children.Add(slot);
         return slot;
     }
-    public void SetVersion(string version,string displayName) {
+    public void SetVersion(string version,string displayName,string publishedAt) {
         var driver=Child(item,"NameDriver");
         var dv=Child(item,"DV");
         var prototype=Child(Child(Child(astra,"Assets"),"Sidebar icons"),"pipette");
@@ -638,10 +638,14 @@ public sealed class PackerRecord {
         // Move the two providers, keeping the field IDs used by the original formatter.
         foreach(var key in new[]{"ToolName","Version"}) {
             var variable=Variable(key);
-            var dest=Leaf(dv,prototype,key,false);
+            var name="Static."+key;
+            Set(Field(Field(variable,"Data"),"VariableName"),"Data",name);
+            var dest=Leaf(dv,prototype,name,false);
             source.Remove(variable);
             ((L)Field(dest,"Components")["Data"]).Children.Add(variable);
         }
+        AddPart(Leaf(dv,prototype,"Static.PublishedAt",false),"DynamicValueVariable<string>",
+            ("VariableName","Static.PublishedAt"),("Value",publishedAt));
         Set(Field(item,"Name"),"Data",displayName);
         var scale=((L)Field(item,"Scale")["Data"]).Children;
         for(int i=0;i<3;i++) scale[i]=new V(1.0);

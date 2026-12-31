@@ -27,7 +27,9 @@
 
 ## 変更箇所の目安
 
-本体の開発版には [VERSION](VERSION) を適用します。`DV/ToolName` と `DV/Version` に元の変数を移し、既存の名前生成処理に接続したまま使います。タイトルは未入力時の文言だけを更新します。操作パネルの背面には [共通画像定義](../shared/images.json) の `trivrLogo` を配置します。ビルド後の検査には変数、既定タイトル、ロゴの位置・マテリアル・入力判定も含まれます。
+本体の開発版には [VERSION](VERSION) を適用します。`DV/Static.ToolName` と `DV/Static.Version` に元の変数を移し、既存の名前生成処理に接続したまま使います。タイトルは未入力時の文言だけを更新します。操作パネルの背面には [共通画像定義](../shared/images.json) の `trivrLogo` を配置します。ビルド後の検査には変数、既定タイトル、ロゴの位置・マテリアル・入力判定も含まれます。
+
+公開版のレコード生成時に `DV/Static.PublishedAt` にUTCのISO 8601形式で日時を記録します。配布用パッケージとResoLoop用のツリーは同じレコードを使います。再配置時のビルド照合からはこの日時だけを除き、既存の本体は初回配置記録の日時と照合します。開発版は空文字です。
 
 | ファイル | 担当 |
 | --- | --- |
@@ -83,11 +85,12 @@
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。定義、ドライバー、ProtoFlux の入力と読み書きにはスペース名を含むパスを指定します。例えば、`DV/PanelSize` にある変数の読み書きには `TRPGItemPacker/PanelSize` を使います。Slot 名は `PanelSize` のままです。
 
-ResoLoop 版のルートの `DV/` 直下には `TRPGItemPacker/` の35定義と `Handout/` の8定義があり、合計43定義です。表では `TRPGItemPacker/` を省略しています。閲覧者の役割を読む `World/`、追従用の `PackerFollow/` はそれぞれのスペース名を維持します。利用箇所を調べるときは変数名による読み書きと、コンポーネントのフィールドへの直接参照を両方確認します。
+ResoLoop 版のルートの `DV/` 直下には `TRPGItemPacker/` の36定義と `Handout/` の8定義があり、合計44定義です。表では `TRPGItemPacker/` を省略しています。閲覧者の役割を読む `World/`、追従用の `PackerFollow/` はそれぞれのスペース名を維持します。利用箇所を調べるときは変数名による読み書きと、コンポーネントのフィールドへの直接参照を両方確認します。
 
 | 変数 | 利用箇所 |
 | --- | --- |
-| `ToolName`、`Version`、`NameFullText`、`Title` | `NameDriver` が最初の2つから既定名を組み立て、`TitleDrive` が入力済みタイトルと既定名を切り替える |
+| `Static.ToolName`、`Static.Version`、`NameFullText`、`Title` | `NameDriver` が最初の2つから既定名を組み立て、`TitleDrive` が入力済みタイトルと既定名を切り替える |
+| `Static.PublishedAt` | 公開版の生成日時 |
 | `RecordNativeUndo`、`ResetPlacement` | 標準Undoへの記録、受け取ったアイテムの等倍化 |
 | `UI.DarkInk`、`UI.LightInk` | 背景色に応じて選択する濃い文字色と明るい文字色 |
 | `UI.ColorSize`、`UI.ColorMinimumHeights`、`UI.PublicWidth`、`UI.EditSize` | 色設定の要求寸法・最低高さの条件、公開範囲の幅、配置編集の寸法 |
