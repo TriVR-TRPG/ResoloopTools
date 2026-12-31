@@ -113,8 +113,8 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 - `Cell/Accepted` は `bool` を選択した時点または最後に確定した時点の文字列です。変換に失敗したときはこの文字列を `Cell/Text` に戻し、表示・Grab・合計に反映します。`string` に戻すと退避した値を消します。
 - 閲覧中は各セルの `Read only` が入力欄とチェックボックスの手前で操作を受けます。値が `null` なら子の `Grab cell` を無効にし、空文字ならその画像を操作対象から外します。`ValueFieldProxySource<string>` は通常セルの保存文字列または合計セルの表示文字列を参照します。編集中の通常セルでは `UIX.TextField` がGrabとPasteを処理し、貼り付け後は入力時と同様に合計を再計算します。
 - `Panel` の `VerticalLayout` が上部バー、表本体、設定フッター、CSV欄を縦に並べます。上部バーはタイトルの幅を可変にし、同じ大きさの4つのボタンを `GridLayout` で横に並べます。CSV欄は縦に並べ、ステータスと実行ボタンは横に並べます。
-- 上部バーの4ボタンと「CSV取り込み」は `UIX.Checkbox` の `TargetState` で対象の真偽値を切り替えます。`CheckVisual` が `BooleanValueDriver<colorX>.State` を駆動し、オンなら緑、オフなら青灰色を `Button.BaseColor` に設定します。`ColorDrivers` が通常・ホバー・押下の背景色を制御します。
-- 「1行目をヘッダーにする」も `UIX.Checkbox` で切り替え、`CheckVisual` から `BooleanValueDriver<string>` を通してラベルのチェック表示を更新します。`TableCsv` は入力内容やヘッダー設定が変わるとエラー表示を消します。ヘッダーを使う場合は先頭レコードの各項目を一時領域の列の `Table/Header` に書き込みます。
+- 上部バーの4ボタンと「CSV取り込み」は `UIX.Checkbox` の `TargetState` で対象の真偽値を切り替えます。「CSV取り込み」の接続先は `FlexTable/CsvOpen` です。`CheckVisual` が `BooleanValueDriver<colorX>.State` を駆動し、オンなら緑、オフなら青灰色を `Button.BaseColor` に設定します。`ColorDrivers` が通常・ホバー・押下の背景色を制御します。
+- 「1行目をヘッダーにする」は `UIX.Checkbox` で `FlexTable/CsvUseHeader` を切り替え、`CheckVisual` から `BooleanValueDriver<string>` を通してラベルのチェック表示を更新します。`TableCsv` は入力内容やヘッダー設定が変わるとエラー表示を消します。ヘッダーを使う場合は先頭レコードの各項目を一時領域の列の `Table/Header` に書き込みます。
 - `Columns` と各行の `Cells` は `HorizontalLayout` で各列・セルの `PreferredWidth` に従って並びます。`Rows` の `VerticalLayout` は各行の `PreferredHeight` に従います。列幅は初期値130・下限90、行高は初期値48・下限42です。入力面と閲覧時の操作面はセルの四辺から1ずつ内側に配置します。
 - `LayoutElement` の未指定項目は `-1` です。CSVのステータスは、長い文字列で表示領域が広がらないよう、テキスト由来の寸法を0で上書きするために `UseZeroMetrics` を有効にしています。
 - 列見出しは横方向、行見出しは縦方向のLayoutで入力欄とハンドルを並べます。設定をオフにするとハンドルが隠れ、その分だけ入力欄が広がります。
@@ -131,15 +131,17 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 - 表のルートに `DynamicVariableSpace`（`FlexTable`）を置き、直下の `DV/Edit`、`DV/Settings`、`DV/Viewing` に同名の `DynamicValueVariable<bool>` を1つずつ置きます。`FlexTable/Edit` と `FlexTable/Settings` は各ボタンの `UIX.Checkbox` で独立して切り替えます。`FlexTable/Viewing` は編集状態を反転した値です。
 - ルートの `DV/ToolName` と `DV/Version` に `DynamicValueVariable<string>` として `FlexTable/ToolName` と `FlexTable/Version` を置きます。既定値はそれぞれ `FlexTable` と [VERSION](VERSION) の値です。開発・検証時もツール名は固定し、識別が必要な場合はバージョンに `2.5.0-dev.resoloop-test.1` などを指定します。
 - タイトルとCSV入力欄の `Text.Content` はルートの `DV/Title` と `DV/CsvSource` から `DynamicField<string>` で公開します。設定状態は `DynamicVariableValueInput<bool>`、ツール名・バージョン・タイトル・CSV入力は `DynamicVariableObjectInput<string>` で読み取ります。集計やドラッグなど、対象の行・列・セルが変わる読み取りは対象Slotを指定して行います。
+- CSV取り込み中の新しい行・列は非表示の `Templates/CSV staging` 配下の `Rows` と `Columns` に作ります。全セルの書き込みに成功したときだけ表を置き換えます。取り込み成功時と設定を閉じたときは `DV/CsvOpen` をオフにし、`DV/CsvUseHeader` の選択は保ちます。
 - 表のルート直下の `Assets` にマテリアル、テクスチャ、スプライトをまとめます。
 - `DynamicValueVariableDriver<bool>` が編集枠、セル入力、ハイライト、閲覧用の操作面を編集状態に連動させます。タイトル、行・列見出しの入力、ハンドル、追加・削除ボタン、設定フッターは設定状態に連動します。同じ状態を複数のフィールドに渡す箇所には `ValueMultiDriver<bool>` を使います。
-- 合計が有効な行・列があるかをそれぞれ記録し、合計の切り替えや削除、CSV置換、起動時に更新します。有効な合計の有無だけを調べる場合は最初の1件で探索を終えます。編集・設定の切り替え時にProtoFluxで行・列やセルを走査する処理はありません。
+- 合計が有効な行・列があるかをルートの `DV/HasRowTotals` と `DV/HasColumnTotals` にそれぞれ記録し、合計の切り替えや削除、CSV置換、起動時に更新します。有効な合計の有無だけを調べる場合は最初の1件で探索を終えます。編集・設定の切り替え時にProtoFluxで行・列やセルを走査する処理はありません。
 - 同じ更新内で直前に集計した行または列に再び変更通知が届いた場合、その軸の再計算を省きます。行と列は独立して判定するため、同じ行の別の列にPasteした場合も貼り付け先の列合計を更新します。
 - 表本体（ObjectRoot）の初期スケールは `(1, 1, 1)` です。`Grabbable.Scalable` を有効にしているため、本体をつかんで表全体を拡大・縮小できます。
 - Canvasのローカルスケールは `(0.001, 0.001, 0.001)` です。Canvasの中心を表本体の原点に固定し、ポインターの位置はCanvasのローカル座標で判定します。
 - Canvas本体と配下の `RectTransform` を持つUIXスロットのローカル位置と回転は `(0, 0, 0)` です。Canvas配下のUIXスロットはスケールを `(1, 1, 1)` に保ちます。
 - 処理はUIイベントや値の変化を起点にし、`LocalUpdate` は使いません。行・列の `Move handle` と `Resize handle` はそれぞれの `Button.ColorDrivers` で背景色を変えます。ボタンは押下・解放時に対象の行・列のSlotを表へ渡します。
-- 並べ替えではポインターを越える最初の行・列の中心まで探索します。隣り合う中心の間では、表の構成の更新番号と対象軸の要素数・全長が変わらない限り挿入位置を再利用します。行・列の追加、削除、並べ替え、CSV置換で更新番号を進め、他の利用者の操作も検知します。
+- 並べ替えではポインターを越える最初の行・列の中心まで探索します。隣り合う中心の間では、表の構成の更新番号 `DV/StructureRevision` と対象軸の要素数・全長が変わらない限り挿入位置を再利用します。行・列の追加、削除、並べ替え、CSV置換で更新番号を進め、他の利用者の操作も検知します。
+- ドラッグガイドの種類と位置を `DV/PointerPreview`、表示文を `DV/PointerPreviewText` に保持します。`PointerPreview` の X は非表示が0、列・行の挿入が1・2、列・行のリサイズが3・4です。Y はガイドの位置、Z はリサイズ範囲の始点で、W は未使用です。
 - ドロップ時は最後に受け取ったCanvas上の座標と現在の配置で挿入位置を再計算します。ドラッグ中の座標を受け取らなかった場合や、移動元の位置に別の行・列がある場合は並べ替えません。
 - リサイズでは `HandleInput` が押下時の `LocalPoint` を保持し、ドラッグ中はそこからの移動量を `TablePointer` に渡します。リサイズのガイドはホバー開始時に計算し、ポインターが離れたときに隠します。
 
@@ -148,7 +150,7 @@ CSV取り込みを開いたまま閲覧と編集を切り替えても、パネ�
 ### Slot階層と配置手順
 
 - **列幅の参照先**。ルートに列ごとの幅変数がないこと。列の追加・並べ替え・削除・CSV置換・表の複製後も、各セルの `ValueCopy<float>.Source` が同じ表の対応する列の `Table/Size` の `Value` を指すこと。1列の幅を変えるとその列のセルだけが追従すること。
-- **変数の共有範囲**。Canvas、タイトル、CSV入力欄に個別のSpaceがないこと。設定状態、ツール名、バージョン、タイトルがCSV置換で消えないこと。
+- **変数の共有範囲**。Canvas、タイトル、CSV入力欄に個別のSpaceがないこと。設定状態、ツール名、バージョン、タイトルがCSV置換で消えないこと。CSV取り込み後に作業用の行・列が残らず、合計の有無、CSV設定、構成の更新番号、ドラッグガイドが複製ごとに独立していること。
 - **表の複製**。各セルに異なる値を入れ、列ごとに幅を変えてから表を複製する。各行の値や列幅が先頭セルの値に揃わず、元の表と複製で独立して変更できること。
 
 - **同じ版の再配置**。テスト用の表を新規生成し、初期の3行・3列が揃ってから同じ名前・配置記録で `Deploy-FlexTable.ps1 -Apply` を再実行する。列・行の `Heading/Header/Text` とセルの `Input/Text` の検査が通り、既存の行・列やEditorが増えないこと。初回配置中の定義の再適用は、初期の行・列を生成する前に行われる。

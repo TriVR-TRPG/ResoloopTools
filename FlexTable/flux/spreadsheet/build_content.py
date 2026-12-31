@@ -79,10 +79,11 @@ def variable(key, field, type_name, initial):
     return comp(key + "-" + field.lower(), "DynamicValueVariable<" + type_name + ">",
                 {"VariableName": "Table/" + field}, {"Value": initial})
 
-def mode_variable(key, name, initial=False):
-    part = comp(key, "DynamicValueVariable<bool>", {"VariableName": "FlexTable/" + name}, {"Value": initial})
+def root_variable(key, name, type_name, initial, *drivers):
+    part = comp(key, "DynamicValueVariable<" + type_name + ">",
+                {"VariableName": "FlexTable/" + name}, {"Value": initial})
     part["identityFields"] = ["VariableName"]
-    return part
+    return node(key + "-slot", name, [part, *drivers])
 
 def mode_drivers(key, mode, *targets):
     # Keep the driver on an active ancestor, outside any slot it switches off.
@@ -617,8 +618,7 @@ def csv_panel():
         "TargetField": "$member:csv-header-label-text.Content",
         "FalseValue": "□ 1行目をヘッダーにする", "TrueValue": "☑ 1行目をヘッダーにする",
     }))
-    # Keep the existing state key so deployments retain the user's first-row setting.
-    attach_checkbox(use_header, "csv-skip.Value", "csv-header-mark.State")
+    attach_checkbox(use_header, "csv-use-header.Value", "csv-header-mark.State")
     header = anchored("csv-options", "CSV options", FILL, [
         stack("csv-options", vertical=False, PaddingBottom=1),
     ], [layout_item(use_header, PreferredWidth=248)])
@@ -643,7 +643,7 @@ def panel():
     footer = anchored("footer", "Settings footer", FILL, [
         stack("footer", vertical=False, HorizontalAlign="Right", PaddingRight=12, PaddingTop=3, PaddingBottom=4),
     ], [
-        layout_item(color_toggle("csv-open", "Toggle CSV", "csv-open-state.Value",
+        layout_item(color_toggle("csv-open", "Toggle CSV", "csv-open-dv.Value",
                                  label("csv-open-label", "CSV取り込み")), PreferredWidth=138),
     ])
     return anchored("panel", "Panel", FILL, [
@@ -752,6 +752,10 @@ CELL_TEMPLATE["components"] += [
 TEMPLATES = node("templates", "Templates", children=[
     # During duplication cell fields must never register in the enclosing row's space.
     axis_template("column"), axis_template("row"), table_scope(CELL_TEMPLATE, "Cell"),
+    # Build replacement rows and columns outside the Canvas until the import succeeds.
+    node("csv-staging", "CSV staging", children=[
+        node("csv-staging-columns", "Columns"), node("csv-staging-rows", "Rows"),
+    ]),
 ])
 def dump(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -801,15 +805,21 @@ def main():
                             node("csv-source-slot", "CsvSource", [
                                 dynamic_field("csv-value", "string", "CsvSource", "csv-value-label-text.Content", space="FlexTable"),
                             ]),
-                            node("edit-mode-slot", "Edit", [mode_variable("edit-mode", "Edit")]),
-                            node("setup-mode-slot", "Settings", [mode_variable("setup-mode", "Settings")]),
-                            node("view-mode-slot", "Viewing", [
-                                mode_variable("view-mode", "Viewing", True),
+                            root_variable("edit-mode", "Edit", "bool", False),
+                            root_variable("setup-mode", "Settings", "bool", False),
+                            root_variable("view-mode", "Viewing", "bool", True,
                                 comp("view-inverse", "ValueEqualityDriver<bool>", {
                                     "TargetValue": "$member:edit-mode.Value", "Reference": False,
                                     "Target": "$member:view-mode.Value",
                                 }),
-                            ]),
+                            ),
+                            root_variable("csv-open-dv", "CsvOpen", "bool", False),
+                            root_variable("csv-use-header", "CsvUseHeader", "bool", False),
+                            root_variable("has-row-totals", "HasRowTotals", "bool", False),
+                            root_variable("has-column-totals", "HasColumnTotals", "bool", False),
+                            root_variable("structure-revision-dv", "StructureRevision", "int", 0),
+                            root_variable("pointer-preview", "PointerPreview", "float4", [0, 0, 0, 0]),
+                            root_variable("pointer-preview-text", "PointerPreviewText", "string", ""),
                         ]),
                         node("assets", "Assets", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),
@@ -841,35 +851,15 @@ def main():
                             sprite("insert-disc", "Insert disc", "insert-texture"),
                             sprite("edit-frame-sprite", "Edit frame sprite", "edit-frame-texture", 48),
                         ]),
-                        node("logic", "Logic"), node("state", "State", children=[
-                          node("row-totals-state", "Has row totals", [comp("row-totals", "ValueField<bool>")]),
-                          node("column-totals-state", "Has column totals", [comp("column-totals", "ValueField<bool>")]),
-                          node("csv-state", "CSV state", [
-                            comp("csv-open-state", "ValueField<bool>", initial={"Value": False}),
-                          ], [
-                              node("csv-skip-state", "Use first record as header", [
-                                  comp("csv-skip", "ValueField<bool>", initial={"Value": False}),
-                              ]),
-                          ]),
-                          node("structure-revision-state", "Structure revision", [
-                              comp("structure-revision", "ValueField<int>", initial={"Value": 0}),
-                          ]),
-                          node("preview-state", "Pointer preview", [
-                              comp("preview", "ValueField<float4>", initial={"Value": [0, 0, 0, 0]}),
-                              comp("preview-text", "ValueField<string>", initial={"Value": ""}),
-                          ]),
-                          node("csv-stage", "CSV staging", children=[
-                              node("stage-columns", "Columns"), node("stage-rows", "Rows"),
-                          ]),
-                        ]), CANVAS, TEMPLATES],
+                        node("logic", "Logic"), CANVAS, TEMPLATES],
                        parent="Root", position=[0.0, 1.82, -1.56], scale=[1, 1, 1],
                        managedFields=["scale"])}
     check_button_colors(document)
     dump(PROJECT / "content" / "spreadsheet.json", document)
     modules = []
-    total_flags = {"HasRowTotals": "$member:row-totals.Value", "HasColumnTotals": "$member:column-totals.Value"}
+    csv_stage = {"StageColumns": "$slot:csv-staging-columns", "StageRows": "$slot:csv-staging-rows"}
     add_module(modules, "TableLayout", {
-        **total_flags, "Logic": "$slot:logic", "CsvOpen": "$member:csv-open-state.Value",
+        "Logic": "$slot:logic",
         "CsvPanel": "$slot:csv",
         "ViewportSize": "$member:csv-viewport-size.Value", "TextSize": "$member:csv-value-label-size.Value",
         "ScrollPosition": "$member:csv-scroll.NormalizedPosition", "ScrollValue": "$member:csv-slider-control.Value",
@@ -882,11 +872,10 @@ def main():
         "HandleMin": "$member:csv-handle-rect.OffsetMin", "HandleMax": "$member:csv-handle-rect.OffsetMax",
     })
     add_module(modules, "TableTotals", {
-        **total_flags, "Columns": "$slot:columns", "Rows": "$slot:rows",
+        "Logic": "$slot:logic", "Columns": "$slot:columns", "Rows": "$slot:rows",
     })
     add_module(modules, "TableCsv", {
-        "Logic": "$slot:logic", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
-        "CsvOpen": "$member:csv-open-state.Value", "UseHeader": "$member:csv-skip.Value",
+        "Logic": "$slot:logic", **csv_stage,
         "Status": "$member:csv-status-text.Content",
         "ApplyButton": "$component:csv-apply-button",
     })
@@ -894,13 +883,10 @@ def main():
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows",
         "PanelSize": "$member:panel-size.Value",
-        "StructureRevision": "$member:structure-revision.Value",
         "DataSize": "$member:data-size.Value", "PanelMinWidth": "$member:panel-element.MinWidth",
         "FirstX": "$member:body-layout.PaddingLeft", "RightPadding": "$member:body-layout.PaddingRight",
         "TopPadding": "$member:body-layout.PaddingTop", "ToolbarHeight": "$member:toolbar-element.PreferredHeight",
         "MinColumnWidth": "$member:column-template-layout.MinWidth", "MinRowHeight": "$member:row-template-layout.MinHeight",
-        "Preview": "$member:preview.Value",
-        "PreviewText": "$member:preview-text.Value",
     }, {
         "InsertVisible": "$member:insert-guide-image.Enabled",
         "ResizeVisible": "$member:resize-guide-image.Enabled",
@@ -939,14 +925,11 @@ def main():
         "modules": cell_modules,
     })
     main_bindings = {
-        **total_flags,
+        **csv_stage,
         "Logic": "$slot:logic",
         "Columns": "$slot:columns", "Rows": "$slot:rows", "Templates": "$slot:templates",
         "ColumnTemplate": "$slot:column-template", "RowTemplate": "$slot:row-template",
         "CellTemplate": "$slot:cell-template",
-        "Stage": "$slot:csv-stage", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
-        "CsvOpen": "$member:csv-open-state.Value",
-        "StructureRevision": "$member:structure-revision.Value",
     }
     add_module(modules, "Table", main_bindings, depends=["TableLayout", "TableTotals", "TablePointer", "TableCsv"])
     dump(MODULES / "modules.json", {

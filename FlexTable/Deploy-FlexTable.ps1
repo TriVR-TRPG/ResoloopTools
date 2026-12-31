@@ -192,8 +192,7 @@ try {
     $obsolete = @(
         "component Root/$itemName/Templates/Cell/@cell-template-binding-proxyenabled",
         "component Root/$itemName/Templates/Cell/Input/@cell-template-input-face-proxy",
-        "slot Root/$itemName/State/Selected header",
-        "slot Root/$itemName/State/CSV state/Preview",
+        "slot Root/$itemName/State",
         "slot Root/$itemName/Canvas/Panel/CSV import/CSV content/Preview",
         "slot Root/$itemName/Canvas/Settings footer/Text",
         "slot Root/$itemName/Canvas/Settings footer/Edit label"

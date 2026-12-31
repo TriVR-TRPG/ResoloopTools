@@ -5,7 +5,6 @@ in Columns: Slot element
 in Rows: Slot element
 in PanelSize: float2
 in DataSize: float2
-in StructureRevision: int
 in PanelMinWidth: float
 in FirstX: float
 in RightPadding: float
@@ -13,8 +12,6 @@ in TopPadding: float
 in ToolbarHeight: float
 in MinColumnWidth: float
 in MinRowHeight: float
-in Preview: float4 mutable
-in PreviewText: string mutable
 out InsertVisible: bool
 out ResizeVisible: bool
 out WashVisible: bool
@@ -33,6 +30,9 @@ out CaptionBackground: colorX
 out CaptionForeground: colorX
 where {
     SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
+    StructureRevision = DynamicVariableValueInput<int>(VariableName="FlexTable/StructureRevision").Value;
+    Preview = DynamicVariableValueInput<float4>(VariableName="FlexTable/PointerPreview").Value;
+    PreviewText = DynamicVariableObjectInput<string>(VariableName="FlexTable/PointerPreviewText").Value;
     // Read the rectangles produced by UIX. These coordinates only serve hit tests and guides.
     FirstY = ToolbarHeight+TopPadding;
     TopY = FirstY-42.0;
@@ -149,11 +149,12 @@ where {
     AxisId = if ParentAxis == Columns then 1 else if ParentAxis == Rows then 2 else 0;
     Label = ReadDynamicObjectVariable<string>(ItemSlot,"Table/Header").Value;
     Header = if StringLength(Label) > 0 then Label else GetSlotName(ItemSlot);
-    Hide = If(Condition=Cue.X != 0.0,OnTrue=impulse { Preview <- pack(0.0,0.0,0.0,0.0); });
-    WriteCaption = If(Condition=PreviewText != CaptionValue,OnTrue=impulse { PreviewText <- CaptionValue; });
-    SetCue = If(Condition=Cue.X != CueKind or Cue.Y != CueEdge or Cue.Z != CueStart,OnTrue=impulse {
-        Preview <- pack(CueKind+0.0,CueEdge+0.0,CueStart+0.0,0.0);
-    });
+    Hide = If(Condition=Cue.X != 0.0,
+        OnTrue=WriteDynamicValueVariable<float4>(Logic,"FlexTable/PointerPreview",pack(0.0,0.0,0.0,0.0)));
+    WriteCaption = If(Condition=PreviewText != CaptionValue,
+        OnTrue=WriteDynamicObjectVariable<string>(Logic,"FlexTable/PointerPreviewText",CaptionValue));
+    SetCue = If(Condition=Cue.X != CueKind or Cue.Y != CueEdge or Cue.Z != CueStart,
+        OnTrue=WriteDynamicValueVariable<float4>(Logic,"FlexTable/PointerPreview",pack(CueKind+0.0,CueEdge+0.0,CueStart+0.0,0.0)));
     SetResizeGuide = impulse {
         // Only the preceding siblings contribute to the position of this known edge.
         Start <- if Axis == 1 then FirstX else FirstY;

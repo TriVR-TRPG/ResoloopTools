@@ -1,13 +1,14 @@
 // Share conversion rules between presentation and totals. Bool cells expose
 // canonical text to Grab, retaining the original spelling until an edit.
 module TableTotals
+in Logic: Slot element
 in Columns: Slot element
 in Rows: Slot element
-in HasRowTotals: bool mutable
-in HasColumnTotals: bool mutable
 where {
     SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
     EditOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Edit").Value;
+    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasRowTotals").Value;
+    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasColumnTotals").Value;
     local Total: double;
     local Target: Slot;
     local ValueCell: Slot;
@@ -124,8 +125,8 @@ where {
     local Axis: Slot;
     local AnyEnabled: bool;
     PublishFlag = If(Condition=Axis == Rows,
-        OnTrue=impulse { HasRowTotals <- AnyEnabled; },
-        OnFalse=impulse { HasColumnTotals <- AnyEnabled; });
+        OnTrue=WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasRowTotals",AnyEnabled),
+        OnFalse=WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasColumnTotals",AnyEnabled));
     local SearchIndex: int;
     CheckAxis = impulse {
         AnyEnabled <- false;
@@ -144,8 +145,8 @@ where {
         CheckAxis;
     };
     DynamicImpulseReceiver(Tag="Table/CsvPublished",OnTriggered=impulse {
-        HasRowTotals <- false;
-        HasColumnTotals <- false;
+        WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasRowTotals",false);
+        WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasColumnTotals",false);
     });
 
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/TotalPressed")

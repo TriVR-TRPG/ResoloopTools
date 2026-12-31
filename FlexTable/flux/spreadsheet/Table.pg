@@ -7,15 +7,14 @@ in Templates: Slot element
 in ColumnTemplate: Slot element
 in RowTemplate: Slot element
 in CellTemplate: Slot element
-in Stage: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
-in CsvOpen: bool mutable
-in StructureRevision: int mutable
-in HasRowTotals: bool
-in HasColumnTotals: bool
 where {
     SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
+    CsvOpen = DynamicVariableValueInput<bool>(VariableName="FlexTable/CsvOpen").Value;
+    StructureRevision = DynamicVariableValueInput<int>(VariableName="FlexTable/StructureRevision").Value;
+    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasRowTotals").Value;
+    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasColumnTotals").Value;
     local Axis: Slot;
     local AddingColumn: bool;
     local Boundary: int;
@@ -186,7 +185,7 @@ where {
         DestroySlot(SourceItem,true,true);
     };
     // The other clients' drag caches must see changes even when the axis length is unchanged.
-    StructureChanged = impulse { StructureRevision <- StructureRevision+1; };
+    StructureChanged = WriteDynamicValueVariable<int>(Logic,"FlexTable/StructureRevision",StructureRevision+1);
     ClearStage = impulse {
         DestroySlotChildren(StageRows,true,true);
         DestroySlotChildren(StageColumns,true,true);
@@ -227,7 +226,7 @@ where {
             switch For(Count=ChildrenCount(StageRows))
             | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
             StructureChanged;
-            CsvOpen <- false;
+            WriteDynamicValueVariable<bool>(Logic,"FlexTable/CsvOpen",false);
             DynamicImpulseTrigger("Table/CsvPublished",Logic,true);
         });
     });
@@ -302,7 +301,6 @@ where {
         SetSlotOrderOffset(FindChildByName(RowTemplate,"Heading",false,false,1),Cast_int_To_long(-2));
         SetSlotOrderOffset(FindChildByName(RowTemplate,"Cells",false,false,1),Cast_int_To_long(-1));
         SetSlotActiveSelf(Templates,false);
-        SetSlotActiveSelf(Stage,false);
         Axis <- Columns;
         AddingColumn <- true;
         If(Condition=ChildrenCount(Columns) == 0,OnTrue=impulse {

@@ -218,6 +218,165 @@
             }
           ],
           "children": []
+        },
+        {
+          "slot": {
+            "key": "csv-open-dv-slot",
+            "name": "CsvOpen"
+          },
+          "components": [
+            {
+              "key": "csv-open-dv",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/CsvOpen"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "csv-use-header-slot",
+            "name": "CsvUseHeader"
+          },
+          "components": [
+            {
+              "key": "csv-use-header",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/CsvUseHeader"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "has-row-totals-slot",
+            "name": "HasRowTotals"
+          },
+          "components": [
+            {
+              "key": "has-row-totals",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/HasRowTotals"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "has-column-totals-slot",
+            "name": "HasColumnTotals"
+          },
+          "components": [
+            {
+              "key": "has-column-totals",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/HasColumnTotals"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "structure-revision-dv-slot",
+            "name": "StructureRevision"
+          },
+          "components": [
+            {
+              "key": "structure-revision-dv",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+              "fields": {
+                "VariableName": "FlexTable/StructureRevision"
+              },
+              "initialFields": {
+                "Value": 0
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pointer-preview-slot",
+            "name": "PointerPreview"
+          },
+          "components": [
+            {
+              "key": "pointer-preview",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float4>",
+              "fields": {
+                "VariableName": "FlexTable/PointerPreview"
+              },
+              "initialFields": {
+                "Value": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pointer-preview-text-slot",
+            "name": "PointerPreviewText"
+          },
+          "components": [
+            {
+              "key": "pointer-preview-text",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "FlexTable/PointerPreviewText"
+              },
+              "initialFields": {
+                "Value": ""
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
         }
       ]
     },
@@ -571,143 +730,6 @@
       },
       "components": [],
       "children": []
-    },
-    {
-      "slot": {
-        "key": "state",
-        "name": "State"
-      },
-      "components": [],
-      "children": [
-        {
-          "slot": {
-            "key": "row-totals-state",
-            "name": "Has row totals"
-          },
-          "components": [
-            {
-              "key": "row-totals",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>"
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "column-totals-state",
-            "name": "Has column totals"
-          },
-          "components": [
-            {
-              "key": "column-totals",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>"
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "csv-state",
-            "name": "CSV state"
-          },
-          "components": [
-            {
-              "key": "csv-open-state",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-              "initialFields": {
-                "Value": false
-              }
-            }
-          ],
-          "children": [
-            {
-              "slot": {
-                "key": "csv-skip-state",
-                "name": "Use first record as header"
-              },
-              "components": [
-                {
-                  "key": "csv-skip",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "structure-revision-state",
-            "name": "Structure revision"
-          },
-          "components": [
-            {
-              "key": "structure-revision",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-              "initialFields": {
-                "Value": 0
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "preview-state",
-            "name": "Pointer preview"
-          },
-          "components": [
-            {
-              "key": "preview",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<float4>",
-              "initialFields": {
-                "Value": [
-                  0,
-                  0,
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "preview-text",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-              "initialFields": {
-                "Value": ""
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "csv-stage",
-            "name": "CSV staging"
-          },
-          "components": [],
-          "children": [
-            {
-              "slot": {
-                "key": "stage-columns",
-                "name": "Columns"
-              },
-              "components": [],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "stage-rows",
-                "name": "Rows"
-              },
-              "components": [],
-              "children": []
-            }
-          ]
-        }
-      ]
     },
     {
       "slot": {
@@ -3485,7 +3507,7 @@
                       "key": "csv-open-checkbox",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                       "fields": {
-                        "TargetState": "$member:csv-open-state.Value",
+                        "TargetState": "$member:csv-open-dv.Value",
                         "CheckVisual": "$member:csv-open-base-color.State"
                       }
                     },
@@ -3887,7 +3909,7 @@
                               "key": "csv-header-checkbox",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
-                                "TargetState": "$member:csv-skip.Value",
+                                "TargetState": "$member:csv-use-header.Value",
                                 "CheckVisual": "$member:csv-header-mark.State"
                               }
                             },
@@ -10364,6 +10386,31 @@
                   "children": []
                 }
               ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "csv-staging",
+            "name": "CSV staging"
+          },
+          "components": [],
+          "children": [
+            {
+              "slot": {
+                "key": "csv-staging-columns",
+                "name": "Columns"
+              },
+              "components": [],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "csv-staging-rows",
+                "name": "Rows"
+              },
+              "components": [],
+              "children": []
             }
           ]
         }
