@@ -330,7 +330,7 @@ function verifyCheckboxBindings(root,types) {
   const snap=checks.find(c=>c.name==='ToggleSnap');
   const direct={
     camera:native.ButtonCamera,grab:native.ToggleGrab,receivable:'/Grabbable.Receivable',
-    placement:'/Astra/System/Placement/ValueField<bool>.Value'
+    placement:'/DV/ResetPlacement/DynamicValueVariable<bool>.Value'
   };
   for (const {name,path,state,visual} of checks) {
     const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
@@ -338,12 +338,12 @@ function verifyCheckboxBindings(root,types) {
     let setting=sidebar?direct[sidebar]:native[name];
     if (pc) {
       const control='/DV/WorldDVControl/'+pc;
-      setting=control+'/ValueField<bool>.Value';
+      setting='/DV/Audience.PL.'+pc+'/DynamicValueVariable<bool>.Value';
       const role=roles.get(control),gate=gates.get(control);
       assert(role && gate,name+' missing visibility controls');
       const member=target(role.Target);
       assert.notEqual(state,member,name+' must not modify player membership');
-      assert.equal(fields.get(member),setting,name+' membership field');
+      assert.equal(fields.get(member),control+'/ValueField<bool>.Value',name+' membership field');
       assert.equal(value(role.VariableName),'World/TRPG.IsPL.'+pc,name+' membership variable');
       assert.equal(value(gate.Mode),'All',name+' visibility mode');
       const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);

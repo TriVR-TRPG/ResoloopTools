@@ -140,8 +140,6 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  }
  visuals.children.push(node('pe-style-body','Text contrast',[comp('pe-style-body-ink','ValueMultiDriver<colorX>',{Drives:bodyTargets})]));
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
- visuals.children.push(node('pe-style-dark','Dark text',[comp('pe-style-dark-ink','ValueField<colorX>',{Value:dark})]));
- visuals.children.push(node('pe-style-light','Light text',[comp('pe-style-light-ink','ValueField<colorX>',{Value:light})]));
  // Only restricted mode shows the stored PC selection.
  for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
  astra.children.find(n=>key(n)==='pe-state').children.push(node('pe-public-display-state','Public audience display',[
@@ -154,10 +152,10 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
 };
 module.exports.bindings=function(manifest,src,drive){
  manifest.modules.find(m=>m.name==='ui').bindings.EditVisible=drive('$member:pe-edit-visible.Value');
- const bindings={DarkInk:src('$member:pe-style-dark-ink.Value'),LightInk:src('$member:pe-style-light-ink.Value'),OffFace:drive('$member:pe-theme-off-color.Value'),OnFace:drive('$member:pe-theme-on-color.Value'),BodyInk:drive('$member:pe-style-body-ink.Value'),LineInk:drive('$member:pe-style-line-ink.Value'),PublicAll:drive('$member:pe-public-all-visual-state.Value'),PublicGM:drive('$member:pe-public-editable.Value')};
+ const bindings={OffFace:drive('$member:pe-theme-off-color.Value'),OnFace:drive('$member:pe-theme-on-color.Value'),BodyInk:drive('$member:pe-style-body-ink.Value'),LineInk:drive('$member:pe-style-line-ink.Value'),PublicAll:drive('$member:pe-public-all-visual-state.Value'),PublicGM:drive('$member:pe-public-editable.Value')};
  bindings.PublicSize=drive('$member:pe-public-canvas.Size');
  bindings.PublicPosition=drive('$member:pe-public-position.Value');
  manifest.modules.push({name:'ui-style',source:'PackerUIStyle.pg',module:'PackerUIStyle',bindings});
- manifest.modules.push({name:'color-layout',source:'PackerColorLayout.pg',module:'PackerColorLayout',bindings:{Size:src('$member:pe-color-layout-size.Value'),NativePosition:drive('$member:pe-color-layout-native-position.Value'),BackgroundPosition:drive('$member:pe-color-layout-background-position.Value')}});
+ manifest.modules.push({name:'color-layout',source:'PackerColorLayout.pg',module:'PackerColorLayout',bindings:{NativePosition:drive('$member:pe-color-layout-native-position.Value'),BackgroundPosition:drive('$member:pe-color-layout-background-position.Value')}});
  require('./subpanel-responsive.cjs').bindings(manifest);
 };

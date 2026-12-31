@@ -157,8 +157,10 @@ async function check(link,id,urls,checkpoint,operations) {
   const grid=find(find(publicControls,'Audience'),'PC grid');
   for(let i=1;i<=8;i++) {
     const pc=part(find(grid,'uix-button--pe-pl'+i),'UIX.Checkbox');
-    const port=find(find(system,'PackerUI'),'Input:PL'+i);
-    assert.equal(port.components[1].members.Reference.targetId,pc.members.TargetState.targetId,'PC '+i+' setting and UI input');
+    const input=find(find(system,'PackerUI'),'PL'+i);
+    const setting=part(find(dv,'Audience.PL.'+i),'DynamicValueVariable<bool>').members;
+    assert.equal(setting.Value.id,pc.members.TargetState.targetId,'PC '+i+' setting and UI input');
+    assert.equal(part(input,'GlobalValue<string>').members.Value.value,setting.VariableName.value);
   }
   const sidebar=await section(find(system,'Driver.Sidebar'),3);
   const activeTheme=part(find(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').members;
@@ -229,6 +231,10 @@ async function check(link,id,urls,checkpoint,operations) {
   const authored=operations?root:{...root,children:[colors,await section(dv,4),
     {...panel,children:[{...open,children:[find(open,'Surface')]}]},
     {...astra,children:[ui,{...system,children:[sidebar,find(system,'Placement')]}]}]};
+  for(const slot of worldSlots(authored)){
+    const canvas=slot.components?.find(c=>c.componentType.endsWith('.UIX.Canvas'));
+    if(canvas)assert(Object.values(canvas.members.Size.value).every(Number.isInteger),slot.name.value+' canvas size');
+  }
   const checked=verifyControls(authored);
   assert.deepEqual(checked,{buttons:41,checkboxes:23},'Missing controls on deployed packer');
   console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');

@@ -300,21 +300,64 @@ public sealed class PackerRecord {
         DropChild(sidebar,"normal for native color panel");
         Include("Normal button theme",Child(state,"Public audience display"));
         Include("Text contrast",Child(rear,"Color setting help"));
-        var dark=Child(sidebar,"Dark text");
         var title=Child(sidebar,"title for native color panel");
-        var driver=Components(title).Single(c=>TypeOf(c,types).EndsWith(".ValueMultiDriver<colorX>"));
-        Field(driver,"Data").Children["Value"]=Field(TakePart(dark,".ValueField<colorX>"),"Value");
-        Entries(dark,"Components").Add(driver);
-        DropChild(sidebar,"title for native color panel");
+        var color=Entries(Component(title,".ValueMultiDriver<colorX>"),"Drives").Cast<D>().Single();
+        AddPart(title,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/UI.DarkInk"),("Target",Text(color["Data"])));
+        TakePart(title,".ValueMultiDriver<colorX>");
+        TakePart(title,".ValueCopy<colorX>");
         // Only the native color Canvas keeps the unscaled output. The other
         // two canvas sizes are bound directly when compiling PackerColorLayout.
         var layout=Child(state,"Color panel layout");
         TakePart(layout,".ValueMultiDriver<float2>");
-        var edit=Child(Child(state,"Subpanel layout"),"Edit panel size");
-        var size=TakePart(edit,".ValueMultiDriver<float2>");
-        AddPart(edit,"ValueField<float2>").Children["Value"]=Field(size,"Value");
+    }
+    void PublishEditorSettings() {
+        var dv=Child(item,"DV");
+        var prototype=Child(Child(Child(astra,"Assets"),"Sidebar icons"),"pipette");
+        // Preserve field IDs for checkboxes and visibility conditions. Flux
+        // reads the qualified variables, so no input port targets these IDs.
+        void Publish(string name,string type,D source) {
+            var dest=Leaf(dv,prototype,name,false);
+            var variable=AddPart(dest,"DynamicValueVariable<"+type+">",("VariableName","TRPGItemPacker/"+name));
+            variable.Children["Value"]=Field(source,"Value");
+        }
+        void Move(D parent,string slotName,string name,string type,string provider="ValueField") {
+            var source=Child(parent,slotName);
+            Publish(name,type,TakePart(source,"."+provider+"<"+type+">"));
+            if(Components(source).Any() || Slots(source).Any()) throw new InvalidDataException(slotName);
+            DropChild(parent,slotName);
+        }
+        Publish("RecordNativeUndo","bool",TakePart(system,".ValueField<bool>"));
+        var placement=Child(system,"Placement");
+        Publish("ResetPlacement","bool",TakePart(placement,".ValueField<bool>"));
+        var sidebar=Child(system,"Driver.Sidebar");
+        Move(sidebar,"Dark text","UI.DarkInk","colorX");
+        Move(sidebar,"Light text","UI.LightInk","colorX");
+        var state=Child(astra,"State");
+        var layout=Child(state,"Color panel layout");
+        Move(layout,"Requested size","UI.ColorSize","float2");
+        Move(layout,"Minimum heights","UI.ColorMinimumHeights","float3");
+        var sub=Child(state,"Subpanel layout");
+        Move(sub,"Public panel width","UI.PublicWidth","float");
+        Move(sub,"Edit panel size","UI.EditSize","float2","ValueMultiDriver");
+        for(int i=1;i<=8;i++) {
+            var control=Child(Child(dv,"WorldDVControl"),i.ToString());
+            var member=Text(Field(Component(control,".DynamicValueVariableDriver<bool>"),"Target")["Data"]);
+            var value=Components(control).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>") &&
+                Id(Field(c,"Data"),"Value")!=member);
+            Entries(control,"Components").Remove(value);
+            Publish("Audience.PL."+i,"bool",Field(value,"Data"));
+        }
+        // The native save-time renderer computes this flag continuously.
+        // Publish its driven field like the existing computed color variables.
+        var render=Components(item).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>"));
+        var camera=Leaf(dv,prototype,"Camera.RenderAllowed",false);
+        Entries(item,"Components").Remove(render);
+        Entries(camera,"Components").Add(render);
+        AddPart(camera,"DynamicField<bool>",("VariableName","TRPGItemPacker/Camera.RenderAllowed"),
+            ("TargetField",Id(Field(render,"Data"),"Value")));
     }
     public void Save(string path) {
+        PublishEditorSettings();
         BindDynamicVariables();
         // The original record and the SDK both add editor metadata to Slot.Tag.
         // Keep component fields such as DynamicImpulseReceiver.Tag intact.
@@ -404,8 +447,6 @@ public sealed class PackerRecord {
                         Entries(setting,"Components").Remove(stored);
                         Entries(control,"Components").Insert(0,stored);
                     }
-                    var port=Child(Child(system,"PackerUI"),"Input:"+key.ToUpperInvariant());
-                    Set(Field(Field(Components(port).ElementAt(1),"Data"),"Reference"),"Data",target);
                 }
                 foreach(var c in copies) Entries(setting,"Components").Remove(c);
                 if(!Components(setting).Any() && !Slots(setting).Any()) DropChild(settings,key);
@@ -538,12 +579,31 @@ public sealed class PackerRecord {
             for(int i=0;i<values.Length;i++) list.Children[i]=new V(values[i]);
         }
     }
-    public void Canvas(string name,double[] scale,double[] size) {
+    public void Canvas(string name,double[] scale,double[] size,double[] position) {
         var slot=Child(Child(astra,"UI"),name);
+        if(position!=null && position.Length==3) {
+            var offset=(L)Field(slot,"Position")["Data"];
+            for(int i=0;i<3;i++) offset.Children[i]=new V(position[i]);
+        }
         var local=(L)Field(slot,"Scale")["Data"];
         var dimensions=(L)Field(Component(slot,".UIX.Canvas"),"Size")["Data"];
         for(int i=0;i<3;i++) local.Children[i]=new V(scale[i]);
         for(int i=0;i<2;i++) dimensions.Children[i]=new V(size[i]);
+    }
+    public void NormalizeNativeCanvases() {
+        var active=Child(Child(item,"SettingUI"),"ActiveControlSlot");
+        foreach(var name in new[]{"MainSettingUI","PLSettingUI"}) {
+            var slot=Child(active,name);
+            var canvas=Component(slot,".UIX.Canvas");
+            var unit=Field(canvas,"UnitScale");
+            double factor=Convert.ToDouble(((V)unit["Data"]).Value);
+            if(factor!=1000) throw new InvalidDataException(name+" unit scale");
+            var size=(L)Field(canvas,"Size")["Data"];
+            var scale=(L)Field(slot,"Scale")["Data"];
+            for(int i=0;i<2;i++)size.Children[i]=new V(Math.Round(Convert.ToDouble(((V)size[i]).Value)*factor));
+            for(int i=0;i<3;i++)scale.Children[i]=new V(Convert.ToDouble(((V)scale[i]).Value)/factor);
+            Set(unit,"Data",1.0);
+        }
     }
     public void RoundSprites(double size) {
         var icons=Child(Child(astra,"Assets"),"Sidebar icons");
@@ -701,6 +761,14 @@ public sealed class PackerRecord {
         var compiled=Slots(Child(Field(sdk,"Object"),"Flux")).Single();
         var nodes=Slots(compiled).Where(Body).ToList();
         var ports=old.Where(IsPort).ToDictionary(Name);
+        foreach(var key in name switch {
+            "PackerEditor"=>new[]{"RecordNativeUndo"},
+            "PackerPlacementScale"=>new[]{"ResetScale"},
+            "PackerUI"=>new[]{"ResetPlacement","PL1","PL2","PL3","PL4","PL5","PL6","PL7","PL8"},
+            "PackerUIStyle"=>new[]{"DarkInk","LightInk","PublicWidth"},
+            "PackerColorLayout"=>new[]{"Size","MinimumHeightRules","EditSize"},
+            _=>Array.Empty<string>()
+        })ports.Remove("Input:"+key);
         if(modified && (name=="PackerUI" || name=="PackerUIStyle")) ports.Remove("Input:GM");
         if(name=="PackerEditor" && modified) {
             // No separate hit plane is needed on the receiver mesh.

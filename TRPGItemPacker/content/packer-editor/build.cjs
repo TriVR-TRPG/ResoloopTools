@@ -29,7 +29,7 @@ const assets=node('pe-assets','Assets',[],[
  node('pe-rear-material','Toolbar back',[comp('pe-rear','UI_UnlitMaterial',{ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,Sidedness:'Back'})]),
  node('pe-line-material','Selection outline',[comp('pe-line','UnlitMaterial',{TintColor:[0.25,0.85,1,1],Sidedness:'Double'})])]);
 const toolbar=node('pe-toolbar','操作パネル',[comp('pe-canvas','UIX.Canvas',{Size:[320,856]})],[],
- {position:[-0.125,0.3052,-0.03]});
+ {position:[-0.125,0.3054,-0.03]});
 // Match the inspected fixed ContextMenu visuals: ArcLayout + OutlinedArc.
 // No live summoner/owner ContextMenu controller, and no reference-source actions.
 const radialOptions=[['horizontal','横整列','Horizontal',[0.25,0.8,1,1]],['grid','Grid','Grid',[0.75,0.45,1,1]],['vertical','縦整列','Vertical',[0.25,0.95,0.65,1]]];
@@ -73,10 +73,9 @@ const movePositions=list('pe-undo-positions','val');movePositions.slot.name='Pos
 workspace.slot.name='UI'; // This existing transform is the Nodes coordinate adapter.
 const state=node('pe-state','State',[],[selected,node('pe-move-snapshot','MoveSnapshot',[],[moveItems,movePositions])]);
 const placement=node('pe-placement-settings','Placement',[
- {key:'pe-placement-enabled',type:F+'ValueField<bool>',initialFields:{Value:false}},
  comp('pe-placement-source','ReferenceField<'+F+'GrabbableReceiverSurface>')
 ]);
-const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[{key:'pe-native-undo',type:F+'ValueField<bool>',initialFields:{Value:true}}],[placement,node('pe-input','Receiver input',[touch])]),assets]);
+const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[],[placement,node('pe-input','Receiver input',[touch])]),assets]);
 // Each temporary proxy has its own scope and follows its OverrideParent.
 const follow=node('pe-follow-template','Follow template',[
  comp('pe-follow-space','DynamicVariableSpace',{SpaceName:'PackerFollow',OnlyDirectBinding:true}),
@@ -130,13 +129,15 @@ const fixture={schemaVersion:'1',ownership:{key:'packer-editor-fixture-v1'},asse
  structuredClone(astra),node('pe-test-input','Test inputs',[comp('pe-test-request','ValueField<int>',{Value:0}),comp('pe-test-tag','ValueField<string>',{Value:''}),comp('pe-test-point','ValueField<float3>',{Value:[0,0,0]})],[node('pe-test-ack-slot','Acknowledgement',[comp('pe-test-ack','ValueField<int>',{Value:0})])])
  ],{parent:'Root',position:[0,-10,0]})};
 for(const n of [fixture.children[2],...fixture.children[2].children])for(const c of n.components){c.initialFields=c.fields;delete c.fields;}
-fixture.children[1].children.find(n=>n.slot.key==='pe-logic').components.find(c=>c.key==='pe-native-undo').initialFields.Value=false;
 function fixtureAdapters(n){
  for(const c of n.components||[]){
   if(c.key==='pe-grab-action')c.fields.TargetState='$member:pe-test-grab.Enabled';
   if(c.key==='pe-receivable-action')c.fields.TargetState='$member:pe-test-grab.Receivable';
   if(c.key==='pe-camera-action')c.fields.TargetState='$member:pe-test-camera.Enabled';
   if(c.key==='pe-snap-action')c.fields.TargetState='$member:pe-test-receiver.Enabled';
+  if(c.key==='pe-placement-action')c.fields.TargetState='$member:pe-placement-enabled.Value';
+  const pc=/^pe-pl([1-8])-action$/.exec(c.key);
+  if(pc)c.fields.TargetState='$member:pe-pl'+pc[1]+'-state.Value';
   if(c.key==='pe-placement-source')c.fields.Reference=ref('pe-test-receiver');
   if(c.type===F+'UIX.Checkbox'&&!c.fields.TargetState)throw Error('Unbound fixture checkbox '+c.key);
  }
@@ -149,9 +150,24 @@ fixture.components.push({...comp('pe-test-camera','RenderTransformOverride',{
  Context:'RenderToAsset',PositionOverride:[0,-1000,0]
 }),initialFields:{Enabled:false}});
 fixture.components.push(comp('pe-test-space','DynamicVariableSpace',{SpaceName:'TRPGItemPacker',OnlyDirectBinding:true}));
-fixture.children.push(node('pe-test-dv','DV',[],[node('pe-test-gm-slot','canViewOnlyGM',[
- {key:'pe-test-gm',type:F+'DynamicValueVariable<bool>',fields:{VariableName:'TRPGItemPacker/canViewOnlyGM'},initialFields:{Value:false}}
-])]));
+const sidebar=require('./subpanel-layout.json'),color=require('./color-layout.json');
+function setting(key,name,type,value){
+ return node(key+'-slot',name,[{key,type:F+'DynamicValueVariable<'+type+'>',
+  fields:{VariableName:'TRPGItemPacker/'+name},initialFields:{Value:value}}]);
+}
+// Standalone probe uses its own undo snapshots. Production enables native undo.
+fixture.children.push(node('pe-test-dv','DV',[],[
+ setting('pe-test-gm','canViewOnlyGM','bool',false),
+ setting('pe-native-undo','RecordNativeUndo','bool',false),
+ setting('pe-placement-enabled','ResetPlacement','bool',false),
+ setting('pe-style-dark-ink','UI.DarkInk','colorX',[0.045,0.045,0.045,1]),
+ setting('pe-style-light-ink','UI.LightInk','colorX',[0.98,0.98,0.98,1]),
+ setting('pe-public-width','UI.PublicWidth','float',sidebar.publicWidth),
+ setting('pe-edit-size','UI.EditSize','float2',sidebar.editSize),
+ setting('pe-color-request-size','UI.ColorSize','float2',color.size),
+ setting('pe-color-minimum-heights','UI.ColorMinimumHeights','float3',color.minimumHeightRules),
+ ...Array.from({length:8},(_,i)=>setting('pe-pl'+(i+1)+'-state','Audience.PL.'+(i+1),'bool',false))
+]));
 fixtureSystem.components.find(c=>c.key==='pe-body-grab').fields.Reference=ref('pe-test-grab');
 fixtureSystem.children=fixtureSystem.children.filter(n=>n.slot.key!=='pe-input');
 fixture.children[0].children[1].children.push(node('pe-test-surface','Surface',[],[
@@ -168,7 +184,7 @@ fixture.children[2].children.push(node('pe-test-resize-probe','Panel resize prob
 fs.writeFileSync(path.join(__dirname,'fixture.json'),JSON.stringify(fixture,null,2));
 const src=target=>({mode:'source',target});const drive=target=>({mode:'drive',target});
 const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),EditText:drive('$member:pe-edit-open-label-text.Content')};
-Object.assign(bindings,{MenuRoot:src('$slot:pe-radial'),RecordNativeUndo:src('$member:pe-native-undo.Value'),HandleEnabled:drive('$member:pe-slider.Enabled'),SliderOrigin:drive('$member:pe-slider.Origin')});
+Object.assign(bindings,{MenuRoot:src('$slot:pe-radial'),HandleEnabled:drive('$member:pe-slider.Enabled'),SliderOrigin:drive('$member:pe-slider.Origin')});
 Object.assign(bindings,{SelectedMinOffsets:src('$member:pe-selected-min-offsets-source.Reference'),SelectedMaxOffsets:src('$member:pe-selected-max-offsets-source.Reference')});
 for(const k of Object.keys(slotOutputs))bindings[k]=drive('$member:pe-out-'+k+'.Value');
 bindings.Active=drive('$member:pe-edit-open-visual-state.Value');
@@ -178,7 +194,7 @@ for(const mode of ['live','fixture']){
  {name:'pointer',source:'PackerPointer.pg',module:'PackerPointer',dependsOn:['core'],bindings:{Root:src('$slot:pe-root'),Surface:src('$component:pe-touch')}},
  {name:'handle',source:'PackerHandle.pg',module:'PackerHandle',dependsOn:['core'],bindings:{Root:src('$slot:pe-root'),Handle:src('$slot:pe-radial'),Slider:src('$component:pe-slider'),Allowed:src('$member:pe-slider.Enabled')}},
  {name:'initialize',source:'PackerInitialize.pg',module:'PackerInitialize',dependsOn:['core'],bindings:{Root:src('$slot:pe-root')}},
- {name:'placement',source:'PackerPlacementScale.pg',module:'PackerPlacementScale',bindings:{Root:src('$slot:pe-root'),Surface:src('$member:pe-placement-source.Reference'),ResetScale:src('$member:pe-placement-enabled.Value'),Label:drive('$member:pe-placement-label-text.Content')}}]};
+ {name:'placement',source:'PackerPlacementScale.pg',module:'PackerPlacementScale',bindings:{Root:src('$slot:pe-root'),Surface:src('$member:pe-placement-source.Reference'),Label:drive('$member:pe-placement-label-text.Content')}}]};
  require('./ui.cjs').bindings(manifest,src,drive);
  require('./refine-ui.cjs').bindings(manifest,src,drive);
  manifest.modules.push({name:'panel-refresh',source:'PackerPanelRefresh.pg',module:'PackerPanelRefresh',bindings:{}});

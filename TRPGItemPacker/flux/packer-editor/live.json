@@ -34,10 +34,6 @@
           "mode": "source",
           "target": "$slot:pe-radial"
         },
-        "RecordNativeUndo": {
-          "mode": "source",
-          "target": "$member:pe-native-undo.Value"
-        },
         "HandleEnabled": {
           "mode": "drive",
           "target": "$member:pe-slider.Enabled"
@@ -163,10 +159,6 @@
           "mode": "source",
           "target": "$member:pe-placement-source.Reference"
         },
-        "ResetScale": {
-          "mode": "source",
-          "target": "$member:pe-placement-enabled.Value"
-        },
         "Label": {
           "mode": "drive",
           "target": "$member:pe-placement-label-text.Content"
@@ -218,10 +210,6 @@
           "mode": "drive",
           "target": "$member:pe-placement-help-text.Content"
         },
-        "ResetPlacement": {
-          "mode": "source",
-          "target": "$member:pe-placement-enabled.Value"
-        },
         "FollowCleanup": {
           "mode": "drive",
           "target": "$member:pe-follow-cleanup.DestroyTarget"
@@ -229,38 +217,6 @@
         "BodyGrab": {
           "mode": "source",
           "target": "$member:pe-body-grab.Reference"
-        },
-        "PL1": {
-          "mode": "source",
-          "target": "$member:pe-pl1-state.Value"
-        },
-        "PL2": {
-          "mode": "source",
-          "target": "$member:pe-pl2-state.Value"
-        },
-        "PL3": {
-          "mode": "source",
-          "target": "$member:pe-pl3-state.Value"
-        },
-        "PL4": {
-          "mode": "source",
-          "target": "$member:pe-pl4-state.Value"
-        },
-        "PL5": {
-          "mode": "source",
-          "target": "$member:pe-pl5-state.Value"
-        },
-        "PL6": {
-          "mode": "source",
-          "target": "$member:pe-pl6-state.Value"
-        },
-        "PL7": {
-          "mode": "source",
-          "target": "$member:pe-pl7-state.Value"
-        },
-        "PL8": {
-          "mode": "source",
-          "target": "$member:pe-pl8-state.Value"
         },
         "EditVisible": {
           "mode": "drive",
@@ -273,14 +229,6 @@
       "source": "PackerUIStyle.pg",
       "module": "PackerUIStyle",
       "bindings": {
-        "DarkInk": {
-          "mode": "source",
-          "target": "$member:pe-style-dark-ink.Value"
-        },
-        "LightInk": {
-          "mode": "source",
-          "target": "$member:pe-style-light-ink.Value"
-        },
         "OffFace": {
           "mode": "drive",
           "target": "$member:pe-theme-off-color.Value"
@@ -312,10 +260,6 @@
         "PublicPosition": {
           "mode": "drive",
           "target": "$member:pe-public-position.Value"
-        },
-        "PublicWidth": {
-          "mode": "source",
-          "target": "$member:pe-public-width.Value"
         }
       }
     },
@@ -324,10 +268,6 @@
       "source": "PackerColorLayout.pg",
       "module": "PackerColorLayout",
       "bindings": {
-        "Size": {
-          "mode": "source",
-          "target": "$member:pe-color-request-size.Value"
-        },
         "NativePosition": {
           "mode": "drive",
           "target": "$member:pe-color-layout-native-position.Value"
@@ -336,10 +276,6 @@
           "mode": "drive",
           "target": "$member:pe-color-layout-background-position.Value"
         },
-        "MinimumHeightRules": {
-          "mode": "source",
-          "target": "$member:pe-color-minimum-heights.Value"
-        },
         "EffectiveSize": {
           "mode": "drive",
           "target": "$member:pe-color-layout-size.Value"
@@ -347,10 +283,6 @@
         "BackgroundSize": {
           "mode": "drive",
           "target": "$member:pe-color-rear-canvas.Size"
-        },
-        "EditSize": {
-          "mode": "source",
-          "target": "$member:pe-edit-size.Value"
         },
         "EditPosition": {
           "mode": "drive",

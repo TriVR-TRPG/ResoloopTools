@@ -34,8 +34,9 @@ $record.SetLayout('Subpanel layout','Edit panel size',$side.editSize)
 $record.SetHelp($plan.help,$color.helpLineHeight)
 $record.RoundSprites($plan.roundSize)
 foreach ($canvas in $plan.canvases) {
-    $record.Canvas($canvas.name,$canvas.scale,$canvas.size)
+    $record.Canvas($canvas.name,$canvas.scale,$canvas.size,$canvas.position)
 }
+$record.NormalizeNativeCanvases()
 $record.ColorRows($color.padding,$color.gap,$color.colorButtonHeight,$color.actionRowHeight)
 foreach ($row in $plan.rows) {
     $layout = $row.layout

@@ -1,9 +1,6 @@
 // Shared theme outputs for the compact two-action edit panel.
 // Pure local presentation; no user settings or item transforms are written here.
 module PackerUIStyle
-in DarkInk: colorX
-in LightInk: colorX
-in PublicWidth: float
 out OffFace: colorX
 out OnFace: colorX
 out BodyInk: colorX
@@ -13,6 +10,9 @@ out PublicGM: bool
 out PublicSize: float2
 out PublicPosition: float3
 where {
+ DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/UI.DarkInk").Value;
+ LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/UI.LightInk").Value;
+ PublicWidth = DynamicVariableValueInput<float>(VariableName="TRPGItemPacker/UI.PublicWidth").Value;
  Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/PanelColor.BG");
  OffFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,LightInk,0.88),1.0);
  OnFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,DarkInk,0.80),1.0);
@@ -23,8 +23,7 @@ where {
  PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
  PublicAll = PublicGM == false;
  // A narrower grid wraps to eight rows. Keep the top and right edges fixed.
- EffectiveWidth = ValueMax<float>(PublicWidth,280.0);
- // Layout settings stay in design units. Only Canvas dimensions use the new scale.
- PublicSize = pack(EffectiveWidth,if PublicGM then 640.0 else 220.0)*0.65;
- PublicPosition = pack(-0.35-(EffectiveWidth-320.0)*0.00065*0.5,if PublicGM then 0.28245 else 0.41895,-0.03);
+ EffectiveWidth = Round_Float(ValueMax<float>(PublicWidth,280.0)*0.65);
+ PublicSize = pack(EffectiveWidth,if PublicGM then 416.0 else 143.0);
+ PublicPosition = pack(-0.35-(EffectiveWidth-208.0)*0.001*0.5,if PublicGM then 0.28245 else 0.41895,-0.03);
 }

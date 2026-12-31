@@ -1,27 +1,20 @@
 // Shared sidebar. Keep label drivers with their text.
 const {checkbox}=require('./controls.cjs');
 module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
- const state=astra.children.find(n=>n.slot.key==='pe-state');
  const label=(id,value,size=23)=>text('pe-'+id,value,size);
  const action=(id,value,tag)=>button([id,value,tag]);
  function toggle(id,labelText){
   const prefix=labelText+(['camera','receivable'].includes(id)?'\n':' ');
-  // Standalone PC inputs live here. Pack.cs binds all eight to the item's
-  // DV/WorldDVControl/<number> fields when assembling the complete item.
-  const pc=/^pl[1-8]$/.test(id);
-  if(pc)state.children.push(node('pe-ui-'+id,id,[
-   {key:'pe-'+id+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}
-  ]));
   const n=action(id,prefix+'OFF','');
   n.children[0].components.push(comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{
    TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'
   }));
-  n.components[1]=checkbox(comp,'pe-'+id,pc?'$member:pe-'+id+'-state.Value':undefined);
+  n.components[1]=checkbox(comp,'pe-'+id);
   return n;
  }
  function backdrop(prefix){return node(prefix,'Backdrop',[comp(prefix+'-rect','UIX.RectTransform'),comp(prefix+'-image','UIX.Image',{Material:ref('pe-front'),InteractionTarget:false}),comp(prefix+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})],[node(prefix+'-rear','Rear cover',[comp(prefix+'-rear-rect','UIX.RectTransform'),comp(prefix+'-rear-image','UIX.Image',{Material:ref('pe-rear'),InteractionTarget:false}),comp(prefix+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-rear-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})])]);}
  const placement=action('placement','配置時等倍 OFF','');
- placement.components[1]=checkbox(comp,'pe-placement','$member:pe-placement-enabled.Value');
+ placement.components[1]=checkbox(comp,'pe-placement');
  toolbar.children=[backdrop('pe-backdrop'),
   label('appearance-heading','見た目'),action('color','色設定','Color'),toggle('camera','撮影除外'),
   label('visibility-heading','公開'),action('public','公開範囲：全員','Public'),
@@ -48,9 +41,8 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  decorate(toolbar);decorate(publicPanel);
 };
 module.exports.bindings=function(manifest,src,drive){
- const b={EditingActive:src('$member:pe-edit-open-visual-state.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content'),ResetPlacement:src('$member:pe-placement-enabled.Value')};
+ const b={EditingActive:src('$member:pe-edit-open-visual-state.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content')};
  b.FollowCleanup=drive('$member:pe-follow-cleanup.DestroyTarget');
  b.BodyGrab=src('$member:pe-body-grab.Reference');
- for(let i=1;i<=8;i++)b['PL'+i]=src('$member:pe-pl'+i+'-state.Value');
  manifest.modules.push({name:'ui',dependsOn:['ui-style','core'],source:'PackerUI.pg',module:'PackerUI',bindings:b});
 };

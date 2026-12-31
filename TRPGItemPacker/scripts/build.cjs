@@ -66,7 +66,7 @@ if (!process.argv.includes('--validate-only')) {
   for(const n of ui.children){
     const canvas=n.components.find(c=>c.type.endsWith('.UIX.Canvas'));
     if(!canvas)continue;
-    canvases.push({name:n.slot.name,scale:n.slot.scale,size:canvas.fields.Size||canvas.initialFields.Size});
+    canvases.push({name:n.slot.name,scale:n.slot.scale,size:canvas.fields.Size||canvas.initialFields.Size,position:n.slot.position});
     capture(n,[]);
   }
   const icons=live.children.find(n=>n.slot.key==='pe-assets').children.find(n=>n.slot.key==='pe-ui-icons');

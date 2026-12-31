@@ -45,11 +45,13 @@
 
 ## 操作パネルのレイアウト
 
-`Astra/System/PackerEditor` の `WorkPosition`、`WorkRotation`、`WorkScale` が `Panel/Nodes` の座標系を `Astra` 基準に変換し、`Astra/UI` のTransformを直接駆動します。選択枠や整列メニューはアイテムと同じ座標で配置されます。本体をまとめて移動しても相対位置は変わりません。
+`Astra/System/PackerEditor` の `WorkPosition`、`WorkRotation`、`WorkScale` が `Panel/Nodes` の座標系を `Astra` 基準に変換し、`Astra/UI` のTransformを直接駆動します。選択枠や整列メニューはアイテムと同じ座標で配置されます。ツール内に `Panel/Nodes` 自体のTransformを変更する操作はありません。移動・整列はその子のアイテムを動かし、本体をまとめて移動しても相対位置は変わりません。
 
 完成品では `Visible`、`FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` も対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `State/Slot outputs` の `ValueMultiDriver` を使います。
 
-操作パネル、公開範囲、配置編集、色設定の背景は `Scale = (0.001, 0.001, 0.001)` です。サイズ設定とレイアウト定義は従来の単位を使い、Canvas内の長さを0.65倍に換算します。操作パネルの `Canvas.Size` は `[208, 556.4]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。円形メニューと `SettingUI` の色選択画面は別の倍率を維持します。色選択画面の `EffectiveSize` と背景の `BackgroundSize` は `PackerColorLayout` で別々に駆動します。
+全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定の背景は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
+
+`SettingUI` の旧設定画面2枚は `UnitScale = 1`、SlotのScaleを0.001に揃えます。円形メニューと色選択画面は別の倍率を維持します。色選択画面の `EffectiveSize` と背景の `BackgroundSize` は `PackerColorLayout` で別々に駆動します。
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
@@ -69,11 +71,11 @@
 
 操作パネル全体の表示は `SettingUI/ActiveDrive/Driver` のFlux出力を `SettingUI/ActiveDrive` の `ValueMultiDriver<bool>.Value` に直接接続して制御します。`Drives` の接続先は `SettingUI/ActiveControlSlot.Active` と `Astra/UI/操作パネル.Active` です。両方が非表示の間もドライバーは動作し、公開制限中にGMが不在になると操作パネルを再表示できます。
 
-撮影除外と Snap は既存の設定画面と同じ値を直接操作します。PC1〜8 は `DV/WorldDVControl/<番号>` に公開設定と閲覧者の所属を別々の `ValueField<bool>` で保持します。公開ボタンの `TargetState`、`PackerUI` の `Input:PL<番号>`、`MultiBoolConditionDriver` の第1条件が同じ公開設定を参照します。第2条件は `World/TRPG.IsPL.<番号>` から読み取った所属です。両方が有効なときに `Handout/Show.PL.<番号>` が有効になります。
+撮影除外と Snap は既存の設定画面と同じ値を直接操作します。PC1〜8 の公開設定は `DV/Audience.PL.<番号>` で保持します。公開ボタンの `TargetState` と `DV/WorldDVControl/<番号>` の `MultiBoolConditionDriver` の第1条件はこの値を参照します。`PackerUI` は `DynamicVariableValueInput<bool>` で同じ設定を読みます。第2条件は `World/TRPG.IsPL.<番号>` から読み取った閲覧者の所属です。両方が有効なときに `Handout/Show.PL.<番号>` が有効になります。
 
 公開範囲は `PackerUI` が `WriteDynamicValueVariable<bool>` で `TRPGItemPacker/canViewOnlyGM` に書き込みます。`PackerUI` と `PackerUIStyle` がこの値を `DynamicVariableValueInput<bool>` で読みます。`PackerUIStyle.PublicGM` から `Public audience display` を駆動し、公開制限ボタンの配色、各PCボタンの有効状態、グループの表示を切り替えます。
 
-公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。幅280と320では2列4行で、セルの高さは64に保ち、横幅は `ExpandWidthToFit` で調整します。`Public panel width` が280未満でも、`PackerUIStyle` は幅280で表示し、右端の位置を維持します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
+公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。設定幅280と320では2列4行で、セルの高さは設計値64、横幅は `ExpandWidthToFit` で調整します。`UI.PublicWidth` が280未満でも、`PackerUIStyle` は幅280相当で表示します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
 
 色設定では `ColorSubMenu/Layout/Panel` がタイトルと読込・保存行の高さを決めます。ボタンが下の説明文まで伸びないよう、ボタンの `FlexibleHeight` は `-1` にします。
 
@@ -86,6 +88,11 @@ ResoLoop 版のルートにある26定義を以下に示します。表では `T
 | 変数 | 利用箇所 |
 | --- | --- |
 | `ToolName`、`Version`、`NameFullText`、`Title` | `NameDriver` が最初の2つから既定名を組み立て、`TitleDrive` が入力済みタイトルと既定名を切り替える |
+| `RecordNativeUndo`、`ResetPlacement` | 標準Undoへの記録、受け取ったアイテムの等倍化 |
+| `UI.DarkInk`、`UI.LightInk` | 背景色に応じて選択する濃い文字色と明るい文字色 |
+| `UI.ColorSize`、`UI.ColorMinimumHeights`、`UI.PublicWidth`、`UI.EditSize` | 色設定の要求寸法・最低高さの条件、公開範囲の幅、配置編集の寸法 |
+| `Audience.PL.1` ～ `Audience.PL.8` | 閲覧者の所属に依存しない各PCの公開設定 |
+| `Camera.RenderAllowed` | 保存時の撮影除外判定に使う計算結果を `DynamicField<bool>` で公開する |
 | `NodesSlot`、`RootSlot` | GripSnap の境界計算、配置時の処理、サムネイル用カメラ |
 | `PanelSize`、`PanelCenterPosition` | スライダーの位置を寸法として公開し、盤面、枠、カメラの位置や大きさを決める |
 | `isPanelOpen`、`isHiddenFromCamera`、`canViewOnlyGM` | 開閉、撮影除外、公開範囲の判定と設定 UI |

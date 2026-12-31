@@ -5,15 +5,6 @@ in Root: Slot element
 in BodyGrab: FrooxEngine.Grabbable
 in Sidebar: Slot element
 in EditingActive: bool
-in ResetPlacement: bool
-in PL1: bool mutable
-in PL2: bool mutable
-in PL3: bool mutable
-in PL4: bool mutable
-in PL5: bool mutable
-in PL6: bool mutable
-in PL7: bool mutable
-in PL8: bool mutable
 out ColorVisible: bool
 out PublicVisible: bool
 out EditVisible: bool
@@ -36,6 +27,15 @@ where {
  OpenPanel = FindChildByName(Panel,"OpenPanel",false,false,1);
  // The native sidebar also permits recovery when no GM is registered.
  GM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
+ ResetPlacement = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/ResetPlacement").Value;
+ PL1 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.1").Value;
+ PL2 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.2").Value;
+ PL3 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.3").Value;
+ PL4 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.4").Value;
+ PL5 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.5").Value;
+ PL6 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.6").Value;
+ PL7 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.7").Value;
+ PL8 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.8").Value;
  Recovery = AND_Bool(GM,DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any").Value == false);
  Valid = AND_Bool(GetSlotActive(Sidebar),OR_Bool(Recovery,AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel))));
  ColorVisible = AND_Bool(Valid,SubMenu == 1);

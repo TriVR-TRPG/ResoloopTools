@@ -4,7 +4,6 @@
 module PackerEditor
 in Root: Slot element
 in MenuRoot: Slot element
-in RecordNativeUndo: bool
 in Selected: FrooxEngine.SyncRefList<FrooxEngine.Slot>
 in SelectedMinOffsets: FrooxEngine.SyncFieldList<float3>
 in SelectedMaxOffsets: FrooxEngine.SyncFieldList<float3>
@@ -23,6 +22,7 @@ out MenuVisible: bool
 out HandleEnabled: bool
 out SliderOrigin: float3
 where {
+    RecordNativeUndo = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/RecordNativeUndo").Value;
     sync GestureUser: User;
     sync Editing: bool;
     sync Moving: bool;

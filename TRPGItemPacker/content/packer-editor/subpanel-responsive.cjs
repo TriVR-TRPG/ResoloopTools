@@ -9,8 +9,9 @@ const canvasUnits=v=>Array.isArray(v)?v.map(canvasUnits):Number((v*0.65).toFixed
 function sizeCanvas(panel,initialSize) {
  panel.slot.scale=[0.001,0.001,0.001];
  const canvas=panel.components.find(c=>c.type===F+'UIX.Canvas');
- if(initialSize)canvas.initialFields={Size:canvasUnits(initialSize)};
- else canvas.fields.Size=canvasUnits(canvas.fields.Size);
+ const size=canvasUnits(initialSize||canvas.fields.Size).map(Math.round);
+ if(initialSize)canvas.initialFields={Size:size};
+ else canvas.fields.Size=size;
  function convert(n) {
   for(const c of n.components||[]){
    if(!c.type.startsWith(F+'UIX.'))continue;
@@ -141,9 +142,12 @@ function configure({astra,node,comp}) {
   button(editor,'all'),button(editor,'clear'),gap,padding)];
 
  const state=get(astra,'pe-state');
- state.children.push(stateNode());
- get(state,'pe-color-layout-state').children.push(...colorStateNodes());
+ state.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
+  node('pe-edit-position-state','Edit panel anchor',[comp('pe-edit-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-edit-panel.Position']})])
+ ]));
  sizeCanvas(toolbar);
+ // Absorb the 0.4 unit rounding difference below the last control.
+ get(toolbar,'pe-controls').components.find(c=>c.type===F+'UIX.VerticalLayout').fields.PaddingBottom=15.2;
  sizeCanvas(panel,[cfg.publicWidth,220]);
  sizeCanvas(editor,cfg.editSize);
  sizeCanvas(get(ui,'pe-color-rear-cover'),require('./color-layout.json').size);
@@ -153,24 +157,11 @@ function configure({astra,node,comp}) {
   sprite.fields.FixedSize=canvasUnits(sprite.fields.FixedSize);
  }
 }
-function colorStateNodes(){return [
- {slot:{key:'pe-color-request-state',name:'Requested size'},components:[{key:'pe-color-request-size',type:F+'ValueField<float2>',initialFields:{Value:require('./color-layout.json').size}}]},
- {slot:{key:'pe-color-minimum-state',name:'Minimum heights'},components:[{key:'pe-color-minimum-heights',type:F+'ValueField<float3>',initialFields:{Value:require('./color-layout.json').minimumHeightRules}}]}
- ];}
-function stateNode(){return {slot:{key:'pe-subpanel-layout',name:'Subpanel layout'},children:[
- {slot:{key:'pe-public-width-state',name:'Public panel width'},components:[{key:'pe-public-width',type:F+'ValueField<float>',initialFields:{Value:cfg.publicWidth}}]},
- {slot:{key:'pe-edit-size-state',name:'Edit panel size'},components:[{key:'pe-edit-size',type:F+'ValueField<float2>',initialFields:{Value:cfg.editSize}}]},
- {slot:{key:'pe-edit-position-state',name:'Edit panel anchor'},components:[{key:'pe-edit-position',type:F+'ValueMultiDriver<float3>',fields:{Drives:['$slot-member:pe-edit-panel.Position']}}]}
- ]};}
 function bindings(manifest){
- const style=manifest.modules.find(m=>m.name==='ui-style');if(style)style.bindings.PublicWidth={mode:'source',target:'$member:pe-public-width.Value'};
  const layout=manifest.modules.find(m=>m.name==='color-layout');
  Object.assign(layout.bindings,{
-  Size:{mode:'source',target:'$member:pe-color-request-size.Value'},
-  MinimumHeightRules:{mode:'source',target:'$member:pe-color-minimum-heights.Value'},
   EffectiveSize:{mode:'drive',target:'$member:pe-color-layout-size.Value'},
   BackgroundSize:{mode:'drive',target:'$member:pe-color-rear-canvas.Size'},
-  EditSize:{mode:'source',target:'$member:pe-edit-size.Value'},
   EditPosition:{mode:'drive',target:'$member:pe-edit-position.Value'},
   EditCanvasSize:{mode:'drive',target:'$member:pe-edit-canvas.Size'}
  });

@@ -42,7 +42,7 @@ test('each canvas has just one root rect and one bound collider',()=>{
 
 const sameLength=(actual,expected)=>assert.equal(Math.fround(actual),Math.fround(expected));
 
-test('sidebar canvas sizes preserve their physical footprint at 0.001 scale',()=>{
+test('sidebar canvas sizes round to the nearest whole unit at 0.001 scale',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   for(const [key,width,height] of [
     ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72],['pe-color-rear-cover',320,200]
@@ -51,8 +51,7 @@ test('sidebar canvas sizes preserve their physical footprint at 0.001 scale',()=
     assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
     const canvas=panel.components.find(c=>c.type.endsWith('.UIX.Canvas'));
     const [w,h]=canvas.fields.Size||canvas.initialFields.Size;
-    sameLength(w*panel.slot.scale[0],width*0.00065);
-    sameLength(h*panel.slot.scale[1],height*0.00065);
+    assert.deepEqual([w,h],[Math.round(width*0.65),Math.round(height*0.65)]);
   }
 });
 
@@ -76,9 +75,10 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
   const toolbar=get(ui,'pe-toolbar'),layout=get(toolbar,'pe-controls');
   const {height,centers}=measure(layout);
   sameLength(height,fields(toolbar,'Canvas').Size[1]);
-  sameLength(height-centers['pe-appearance-row'],750*0.65);
-  sameLength(height-centers['uix-button--pe-public'],603*0.65);
-  sameLength(height-centers['uix-button--pe-edit-open'],59*0.65);
+  const centerY=key=>toolbar.slot.position[1]+(height/2-centers[key])*toolbar.slot.scale[1];
+  sameLength(centerY('pe-appearance-row'),0.5145);
+  sameLength(centerY('uix-button--pe-public'),0.41895);
+  sameLength(centerY('uix-button--pe-edit-open'),0.06535);
   const actions=get(layout,'pe-panel-row'),grid=fields(actions,'GridLayout');
   assert.deepEqual(actions.children.map(c=>c.slot.key),
     ['grab','receivable','follow','reset-scale'].map(id=>'uix-button--pe-'+id));
@@ -228,7 +228,6 @@ function sidebarFixture() {
   });
   const system=slot('System',[slot('Driver.Sidebar',visuals)]);
   const pcs=numbers.map(i=>slot(String(i),[],[
-    part('ValueField<bool>',{Value:{id:'pl'+i}}),
     part('ValueField<bool>',{Value:{id:'member'+i}}),
     part('DynamicValueVariableDriver<bool>',{Target:{targetId:'member'+i},VariableName:{value:'World/TRPG.IsPL.'+i}}),
     part('MultiBoolConditionDriver',{Mode:{value:'All'},Target:{targetId:'show'+i},Conditions:{
@@ -236,7 +235,8 @@ function sidebarFixture() {
     }})
   ]));
   const outputs=numbers.map(i=>slot('Show.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'show'+i}})]));
-  const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs),...outputs])],[
+  const settings=numbers.map(i=>slot('Audience.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'pl'+i}})]));
+  const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs),...settings,...outputs])],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
   return {root,checks,drives,labels,pcs};

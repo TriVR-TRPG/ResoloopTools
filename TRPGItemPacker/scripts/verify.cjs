@@ -173,22 +173,35 @@ directDisplay('PackerUIStyle','PublicGM',display,[...visualStates('public-gm'),a
   ...child(audience,'PC grid').Children.flatMap(s=>['UIX.Button','UIX.Checkbox'].map(t=>component(s,t).Enabled.ID))]);
 // Size and right-edge anchoring must use the same width even below the two-column threshold.
 const styleGraph=child(system,'PackerUIStyle');
-const styleNodes=styleGraph.Children.flatMap(s=>s.Components.Data.map(c=>c.Data));
-const requestedWidth=component(child(styleGraph,'Input:PublicWidth'),'ValueSource<float>');
-const effectiveWidth=component(child(styleGraph,'EffectiveWidth'),'ValueMax<float>');
-assert.equal(effectiveWidth.A.Data,requestedWidth.ID);
-assert.equal(styleNodes.find(n=>n.ID===effectiveWidth.B.Data).Value.Data,
-  require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PC grid minimum width');
-function scaledInput(graph,key){
-  const mul=component(child(graph,key),'Mul_Float2_Float');
-  const nodes=graph.Children.flatMap(s=>s.Components.Data.map(c=>c.Data));
-  assert.equal(nodes.find(n=>n.ID===mul.B.Data).Value.Data,Math.fround(0.65),key);
-  return nodes.find(n=>n.ID===mul.A.Data);
+function settingInput(graph,slot,key,type){
+  const input=child(graph,slot),path=component(input,'GlobalValue<string>');
+  const variable=component(child(dv,key),'DynamicValueVariable<'+type+'>');
+  const node=component(input,'DynamicVariableValueInput<'+type+'>');
+  assert.equal(node.VariableName.Data,path.ID,slot);
+  assert.equal(path.Value.Data,'TRPGItemPacker/'+key,slot);
+  assert.equal(variable.VariableName.Data,path.Value.Data,key);
+  return node.Value.ID;
 }
-assert.equal(scaledInput(styleGraph,'PublicSize').X.Data,effectiveWidth.ID);
+function scaledInput(graph,round){
+  const nodes=graph.Children.flatMap(s=>s.Components.Data.map(c=>c.Data));
+  const mul=nodes.find(n=>n.ID===round.N.Data);
+  assert.equal(nodes.find(n=>n.ID===mul.B.Data).Value.Data,Math.fround(0.65),'Canvas unit conversion');
+  return mul.A.Data;
+}
+const requestedWidth=settingInput(styleGraph,'PublicWidth','UI.PublicWidth','float');
+const effectiveWidth=component(child(styleGraph,'EffectiveWidth'),'Round_Float');
+const clamp=component(child(styleGraph,'ValueMax'),'ValueMax<float>');
+assert.equal(clamp.A.Data,requestedWidth);
+assert.equal(scaledInput(styleGraph,effectiveWidth),clamp.ID);
+assert.equal(styleGraph.Children.flatMap(s=>s.Components.Data).find(c=>c.Data.ID===clamp.B.Data).Data.Value.Data,
+  require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PC grid minimum width');
+assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
+for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'UI.'+key,'colorX');
 const colorLayout=child(system,'PackerColorLayout');
-assert.equal(scaledInput(colorLayout,'BackgroundSize').ID,component(child(colorLayout,'EffectiveSize'),'Pack_Float2').ID);
-assert.equal(scaledInput(colorLayout,'EditCanvasSize').ID,component(child(colorLayout,'Input:EditSize'),'ValueSource<float2>').ID);
+settingInput(colorLayout,'MinimumHeightRules','UI.ColorMinimumHeights','float3');
+assert.equal(component(child(colorLayout,'Round_Float2'),'Round_Float2').N.Data,settingInput(colorLayout,'Size','UI.ColorSize','float2'));
+assert.equal(scaledInput(colorLayout,component(child(colorLayout,'BackgroundSize'),'Round_Float2')),component(child(colorLayout,'EffectiveSize'),'Pack_Float2').ID);
+assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','UI.EditSize','float2'));
 for(const [key,canvas] of [['BackgroundSize',child(ui,'Color panel rear cover')],['EditCanvasSize',child(ui,'配置編集')],['EffectiveSize',nativeColor]]){
   assert.equal(child(colorLayout,'Output:'+key).Components.Data[1].Data.Drive.Data,component(canvas,'UIX.Canvas').Size.ID);
 }
@@ -203,9 +216,12 @@ assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
 for(const button of child(audience,'PC grid').Children) {
   const pc=button.Name.Data.slice(-1);
   const value=component(button,'UIX.Checkbox').TargetState.Data;
-  const input=child(child(system,'PackerUI'),'Input:PL'+pc);
-  assert.equal(input.Components.Data[1].Data.Reference.Data,value,'PC '+pc+' setting and UI input');
+  settingInput(child(system,'PackerUI'),'PL'+pc,'Audience.PL.'+pc,'bool');
+  assert.equal(component(child(dv,'Audience.PL.'+pc),'DynamicValueVariable<bool>').Value.ID,value);
 }
+settingInput(child(system,'PackerPlacementScale'),'ResetScale','ResetPlacement','bool');
+settingInput(child(system,'PackerUI'),'ResetPlacement','ResetPlacement','bool');
+settingInput(child(system,'PackerEditor'),'RecordNativeUndo','RecordNativeUndo','bool');
 const grab=component(item,'Grabbable');
 for(const [button,field] of [[grabButton,grab.Enabled],[receiveButton,grab.Receivable]]) {
   assert.equal(component(button,'UIX.Checkbox').TargetState.Data,field.ID);
@@ -381,11 +397,13 @@ check(tree);
 for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
 const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
 const backgrounds=new Set(),values=new Set(),fluxTargets=new Set();
+const storedFields=new Map(),publishedFields=new Set(),drivenFields=new Set();
 let buttons=0,checks=0,logos=0,definitions=0;
 function inspect(s,space,spaceName) {
   assert.equal(s.Tag.Data,null,'Unexpected slot tag: '+s.Name.Data);
   const parts=s.Components.Data;
   const get=name=>parts.find(c=>type(c)===name)?.Data;
+  if(get('UIX.Canvas'))assert(get('UIX.Canvas').Size.Data.every(Number.isInteger),s.Name.Data+' canvas size');
   const binding=get('DynamicVariableSpace');
   if (binding) {
     space=child(s,'DV');
@@ -402,6 +420,9 @@ function inspect(s,space,spaceName) {
       assert(['PackerFollow/Owner','PackerFollow/Cleanup'].includes(path?.Value.Data));
     }
     assert.notEqual(name,'ButtonToggle');
+    if(name.startsWith('ValueField<'))storedFields.set(c.Data.Value.ID,s.Name.Data);
+    if(name.startsWith('DynamicField<'))publishedFields.add(c.Data.TargetField.Data);
+    if(name.includes('.FieldDriveBase<'))drivenFields.add(c.Data.Drive.Data);
     if (variable.test(name)) {
       const [prefix,key]=c.Data.VariableName.Data.split('/');
       // The playerConfig integration keeps its existing Handout keys.
@@ -429,6 +450,10 @@ function inspect(s,space,spaceName) {
 }
 inspect(item);
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
+for(const [field,slot] of storedFields) {
+  if(!fluxTargets.has(field))continue;
+  assert(drivenFields.has(field) && publishedFields.has(field),'Unpublished Flux ValueField in '+slot);
+}
 function inspectControls(s) {
   const get=name=>s.Components.Data.find(c=>type(c)===name)?.Data;
   const b=get('UIX.Button'),check=get('UIX.Checkbox');
