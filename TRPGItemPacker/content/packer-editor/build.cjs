@@ -128,7 +128,6 @@ function fixtureAdapters(n){
  for(const c of n.components||[]){
   if(c.key==='pe-grab-action')c.fields.TargetState='$member:pe-test-grab.Enabled';
   if(c.key==='pe-receivable-action')c.fields.TargetState='$member:pe-test-grab.Receivable';
-  if(c.key==='pe-ui-visible-copy')c.fields.Source='$member:pe-out-Visible.Value';
  }
  for(const child of n.children||[])fixtureAdapters(child);
 }

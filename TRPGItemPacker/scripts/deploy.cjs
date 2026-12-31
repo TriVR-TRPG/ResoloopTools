@@ -197,14 +197,21 @@ async function check(link,id,urls,checkpoint,operations) {
   const receiver = find(find(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
   assert(receiver.components[0].members.OnTriggered.targetId,'Missing panel resize connection');
   const colors = await section(find(root,'SettingUI'),12);
+  assert(!system.children.some(s=>s.name.value==='UI settings'));
+  const activeDrive=find(colors,'ActiveDrive');
+  const sidebarDisplay=part(activeDrive,'ValueMultiDriver<bool>').members;
+  const sidebarOutput=find(find(activeDrive,'Driver'),'ValueFieldDrive`1');
+  assert.equal(part(sidebarOutput,'FieldDriveBase<bool>+Proxy').members.Drive.targetId,sidebarDisplay.Value.id);
+  assert.deepEqual(sidebarDisplay.Drives.elements.map(e=>e.targetId).sort(),[
+    find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
+  ].sort());
   if (!operations) {
     // Ignore user items under Panel/Nodes when rechecking the authored UI.
-    const settings=await section(find(system,'UI settings'),2);
     const placement=find(system,'Placement');
     const open=find(panel,'OpenPanel');
     const count=verifyCheckboxBindings({...root,children:[colors,await section(dv,4),
       {...panel,children:[{...open,children:[find(open,'Surface')]}]},
-      {...astra,children:[ui,{...system,children:[settings,sidebar,placement]}]}]});
+      {...astra,children:[ui,{...system,children:[sidebar,placement]}]}]});
     assert.equal(count,23,'Missing checkbox on deployed packer');
   }
   const all = [...worldSlots(colors)].flatMap(s=>s.components || []);

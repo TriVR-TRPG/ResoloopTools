@@ -59,7 +59,9 @@
 | `PublicVisible` | `uix-button--pe-public` | 公開範囲、接続線、ボタンの配色 |
 | `EditVisible` | `uix-button--pe-edit-open` | 配置編集、接続線 |
 
-色設定の `SettingUI/ActiveControlSlot/ColorSubMenu.Active` は既存の `MainSettingUI/Layout/ButtonRGB` の `Checkbox.TargetState` と共通です。公開範囲の開閉は公開設定を変更しません。配置編集ボタンの配色は、他のメニューを開いても編集状態を示せるように共有の編集状態に連動します。`Astra/System/UI settings/Sidebar visibility` の `ValueCopy<bool>` は、既存の `SettingUI/ActiveControlSlot` の表示状態を操作パネルに反映します。
+色設定の `SettingUI/ActiveControlSlot/ColorSubMenu.Active` は既存の `MainSettingUI/Layout/ButtonRGB` の `Checkbox.TargetState` と共通です。公開範囲の開閉は公開設定を変更しません。配置編集ボタンの配色は、他のメニューを開いても編集状態を示せるように共有の編集状態に連動します。
+
+操作パネル全体の表示は `SettingUI/ActiveDrive/Driver` のFlux出力を `SettingUI/ActiveDrive` の `ValueMultiDriver<bool>.Value` に直接接続して制御します。`Drives` の接続先は `SettingUI/ActiveControlSlot.Active` と `Astra/UI/操作パネル.Active` です。両方が非表示の間もドライバーは動作し、公開制限中にGMが不在になると操作パネルを再表示できます。
 
 撮影除外と Snap は既存の設定画面と同じ値を直接操作します。PC1〜8 は `DV/WorldDVControl/<番号>` に公開設定と閲覧者の所属を別々の `ValueField<bool>` で保持します。公開ボタンの `TargetState`、`PackerUI` の `Input:PL<番号>`、`MultiBoolConditionDriver` の第1条件が同じ公開設定を参照します。第2条件は `World/TRPG.IsPL.<番号>` から読み取った所属です。両方が有効なときに `Handout/Show.PL.<番号>` が有効になります。
 

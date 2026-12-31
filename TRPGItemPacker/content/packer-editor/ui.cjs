@@ -1,8 +1,7 @@
 // Shared sidebar. Keep label drivers with their text.
 const {checkbox}=require('./controls.cjs');
 module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
- const system=astra.children.find(n=>n.slot.key==='pe-logic');
- const state=node('pe-ui-state','UI settings',[],[]);system.children.push(state);
+ const state=astra.children.find(n=>n.slot.key==='pe-state');
  const label=(id,value,size=23)=>text('pe-'+id,value,size);
  const action=(id,value,tag)=>button([id,value,tag]);
  function toggle(id,labelText){
@@ -42,7 +41,6 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  ],{scale:[0.00065,0.00065,0.00065]});
  for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PC '+i));
  astra.children[0].children.push(publicPanel);
- state.children.push(node('pe-ui-visible','Sidebar visibility',[comp('pe-ui-visible-copy','ValueCopy<bool>',{Target:'$slot-member:pe-toolbar.IsActive',WriteBack:false})]));
  function decorate(n){for(const c of n.components||[]){if(c.type===F+'UIX.Text'){c.fields.Materials=[ref('pe-radial-text-material')];c.fields.Color=[1,1,1,1];c.fields.ParseRichText=true;if(c.key!=='pe-public-fixed-label-text'&&c.fields.Content&&!c.fields.Content.includes('<b>'))c.fields.Content='<b>'+c.fields.Content+'</b>';}
   if(c.type===F+'UIX.Image'&&c.key.endsWith('-face'))c.fields.Tint=[0.13,0.17,0.16,1];
   if(c.type===F+'UIX.Text'&&(/(camera|grab|receivable|snap|pl[1-8]|follow|public)-label-text$/.test(c.key)||c.key==='pe-placement-help-text')){c.initialFields={Content:c.fields.Content};delete c.fields.Content;}

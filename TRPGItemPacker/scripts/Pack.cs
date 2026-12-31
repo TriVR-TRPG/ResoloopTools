@@ -43,6 +43,7 @@ public sealed class PackerRecord {
         SimplifyPanel();
         AddFollowTemplate();
         ConfigureSidebarButtons();
+        BindSidebarVisibility();
         AddReceivable();
     }
     static List<N> Entries(D data,string key) => ((L)Field(data,key)["Data"]).Children;
@@ -135,6 +136,30 @@ public sealed class PackerRecord {
             display.Children["Value"]=Field(Component(Child(sidebar,key),".ValueField<bool>"),"Value");
             DropChild(sidebar,key);
         }
+    }
+    void BindSidebarVisibility() {
+        var settings=Child(system,"UI settings");
+        var slot=Child(settings,"Sidebar visibility");
+        var copy=TakePart(slot,".ValueCopy<bool>");
+        var native=Child(item,"SettingUI");
+        var active=Child(native,"ActiveDrive");
+        var output=Child(Child(active,"Driver"),"ValueFieldDrive`1");
+        var drive=Field(Component(output,".FieldDriveBase<bool>+Proxy"),"Drive");
+        var source=Field(copy,"Source");
+        var target=Field(copy,"Target");
+        if(Text(source["Data"])!=Id(Child(native,"ActiveControlSlot"),"Active") ||
+           Text(target["Data"])!=Id(Child(Child(astra,"UI"),"操作パネル"),"Active") ||
+           Text(drive["Data"])!=Text(source["Data"]))
+            throw new InvalidDataException("Unexpected sidebar visibility wiring");
+        // Both controls can be hidden. Keep their shared driver with the native graph.
+        var display=AddPart(active,"ValueMultiDriver<bool>",("Value",false),("Drives",null));
+        Field(display,"Drives").Children["Data"]=new L();
+        Entries(display,"Drives").Add(source);
+        Entries(display,"Drives").Add(target);
+        Set(drive,"Data",Id(display,"Value"));
+        if(Components(slot).Any() || Slots(slot).Any() || Components(settings).Any() || Slots(settings).Count()!=1)
+            throw new InvalidDataException("Unexpected content in UI settings");
+        DropChild(system,"UI settings");
     }
     void SimplifyPanel() {
         var panel=Child(item,"Panel");

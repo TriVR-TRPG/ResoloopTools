@@ -124,14 +124,16 @@ const receiveButton=child(child(controls,'Panel actions'),'uix-button--pe-receiv
 assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,component(receive,'SpriteProvider').ID);
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
-const settings=child(system,'UI settings');
 const ui=child(astra,'UI');
-const sidebarCopy=component(child(settings,'Sidebar visibility'),'ValueCopy<bool>');
-assert.equal(sidebarCopy.Source.Data,child(child(item,'SettingUI'),'ActiveControlSlot').Active.ID);
-assert.equal(sidebarCopy.Target.Data,child(ui,'操作パネル').Active.ID);
-assert.equal(sidebarCopy.WriteBack.Data,false);
-assert.equal(settings.Children.length,1);
-assert.equal(child(settings,'Sidebar visibility').Components.Data.length,1);
+assert(!system.Children.some(s=>s.Name.Data==='UI settings'));
+const nativeUI=child(item,'SettingUI');
+const activeDrive=child(nativeUI,'ActiveDrive');
+const sidebarDisplay=component(activeDrive,'ValueMultiDriver<bool>');
+const sidebarOutput=child(child(activeDrive,'Driver'),'ValueFieldDrive`1');
+assert.equal(component(sidebarOutput,'FieldDriveBase<bool>+Proxy').Drive.Data,sidebarDisplay.Value.ID);
+assert.deepEqual(sidebarDisplay.Drives.Data.map(e=>e.Data).sort(),[
+  child(nativeUI,'ActiveControlSlot').Active.ID,child(ui,'操作パネル').Active.ID
+].sort());
 function visualStates(key) {
   const visual=child(sidebar,key+' visual');
   return ['Face','Ink'].map(n=>component(child(visual,n),'BooleanValueDriver<colorX>').State.ID);

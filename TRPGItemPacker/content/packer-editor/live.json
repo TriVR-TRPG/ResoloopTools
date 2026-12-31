@@ -7870,6 +7870,134 @@
         },
         {
           "slot": {
+            "key": "pe-ui-pl1",
+            "name": "pl1"
+          },
+          "components": [
+            {
+              "key": "pe-pl1-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-ui-pl2",
+            "name": "pl2"
+          },
+          "components": [
+            {
+              "key": "pe-pl2-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-ui-pl3",
+            "name": "pl3"
+          },
+          "components": [
+            {
+              "key": "pe-pl3-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-ui-pl4",
+            "name": "pl4"
+          },
+          "components": [
+            {
+              "key": "pe-pl4-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-ui-pl5",
+            "name": "pl5"
+          },
+          "components": [
+            {
+              "key": "pe-pl5-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-ui-pl6",
+            "name": "pl6"
+          },
+          "components": [
+            {
+              "key": "pe-pl6-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-ui-pl7",
+            "name": "pl7"
+          },
+          "components": [
+            {
+              "key": "pe-pl7-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-ui-pl8",
+            "name": "pl8"
+          },
+          "components": [
+            {
+              "key": "pe-pl8-state",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+              "initialFields": {
+                "Value": false
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "pe-color-layout-state",
             "name": "Color panel layout"
           },
@@ -8525,160 +8653,6 @@
                   "children": []
                 }
               ]
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "pe-ui-state",
-            "name": "UI settings"
-          },
-          "components": [],
-          "children": [
-            {
-              "slot": {
-                "key": "pe-ui-pl1",
-                "name": "pl1"
-              },
-              "components": [
-                {
-                  "key": "pe-pl1-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-pl2",
-                "name": "pl2"
-              },
-              "components": [
-                {
-                  "key": "pe-pl2-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-pl3",
-                "name": "pl3"
-              },
-              "components": [
-                {
-                  "key": "pe-pl3-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-pl4",
-                "name": "pl4"
-              },
-              "components": [
-                {
-                  "key": "pe-pl4-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-pl5",
-                "name": "pl5"
-              },
-              "components": [
-                {
-                  "key": "pe-pl5-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-pl6",
-                "name": "pl6"
-              },
-              "components": [
-                {
-                  "key": "pe-pl6-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-pl7",
-                "name": "pl7"
-              },
-              "components": [
-                {
-                  "key": "pe-pl7-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-pl8",
-                "name": "pl8"
-              },
-              "components": [
-                {
-                  "key": "pe-pl8-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-visible",
-                "name": "Sidebar visibility"
-              },
-              "components": [
-                {
-                  "key": "pe-ui-visible-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Target": "$slot-member:pe-toolbar.IsActive",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
             }
           ]
         },
