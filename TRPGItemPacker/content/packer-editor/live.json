@@ -903,6 +903,15 @@
                               "initialFields": {
                                 "Content": "<b>撮影除外\nOFF</b>"
                               }
+                            },
+                            {
+                              "key": "pe-camera-label-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                              "fields": {
+                                "TargetField": "$member:pe-camera-label-text.Content",
+                                "FalseValue": "撮影除外\nOFF",
+                                "TrueValue": "撮影除外\nON"
+                              }
                             }
                           ],
                           "children": []
@@ -1710,6 +1719,15 @@
                               "initialFields": {
                                 "Content": "<b>Grab OFF</b>"
                               }
+                            },
+                            {
+                              "key": "pe-grab-label-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                              "fields": {
+                                "TargetField": "$member:pe-grab-label-text.Content",
+                                "FalseValue": "Grab OFF",
+                                "TrueValue": "Grab ON"
+                              }
                             }
                           ],
                           "children": []
@@ -1917,6 +1935,15 @@
                               },
                               "initialFields": {
                                 "Content": "<b>Receivable\nOFF</b>"
+                              }
+                            },
+                            {
+                              "key": "pe-receivable-label-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                              "fields": {
+                                "TargetField": "$member:pe-receivable-label-text.Content",
+                                "FalseValue": "Receivable\nOFF",
+                                "TrueValue": "Receivable\nON"
                               }
                             }
                           ],
@@ -2682,6 +2709,15 @@
                           },
                           "initialFields": {
                             "Content": "<b>Snap OFF</b>"
+                          }
+                        },
+                        {
+                          "key": "pe-snap-label-driver",
+                          "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                          "fields": {
+                            "TargetField": "$member:pe-snap-label-text.Content",
+                            "FalseValue": "Snap OFF",
+                            "TrueValue": "Snap ON"
                           }
                         }
                       ],
@@ -5568,6 +5604,15 @@
                                   "initialFields": {
                                     "Content": "<b>PC 1 OFF</b>"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl1-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl1-label-text.Content",
+                                    "FalseValue": "PC 1 OFF",
+                                    "TrueValue": "PC 1 ON"
+                                  }
                                 }
                               ],
                               "children": []
@@ -5735,6 +5780,15 @@
                                   },
                                   "initialFields": {
                                     "Content": "<b>PC 2 OFF</b>"
+                                  }
+                                },
+                                {
+                                  "key": "pe-pl2-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl2-label-text.Content",
+                                    "FalseValue": "PC 2 OFF",
+                                    "TrueValue": "PC 2 ON"
                                   }
                                 }
                               ],
@@ -5904,6 +5958,15 @@
                                   "initialFields": {
                                     "Content": "<b>PC 3 OFF</b>"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl3-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl3-label-text.Content",
+                                    "FalseValue": "PC 3 OFF",
+                                    "TrueValue": "PC 3 ON"
+                                  }
                                 }
                               ],
                               "children": []
@@ -6071,6 +6134,15 @@
                                   },
                                   "initialFields": {
                                     "Content": "<b>PC 4 OFF</b>"
+                                  }
+                                },
+                                {
+                                  "key": "pe-pl4-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl4-label-text.Content",
+                                    "FalseValue": "PC 4 OFF",
+                                    "TrueValue": "PC 4 ON"
                                   }
                                 }
                               ],
@@ -6240,6 +6312,15 @@
                                   "initialFields": {
                                     "Content": "<b>PC 5 OFF</b>"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl5-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl5-label-text.Content",
+                                    "FalseValue": "PC 5 OFF",
+                                    "TrueValue": "PC 5 ON"
+                                  }
                                 }
                               ],
                               "children": []
@@ -6407,6 +6488,15 @@
                                   },
                                   "initialFields": {
                                     "Content": "<b>PC 6 OFF</b>"
+                                  }
+                                },
+                                {
+                                  "key": "pe-pl6-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl6-label-text.Content",
+                                    "FalseValue": "PC 6 OFF",
+                                    "TrueValue": "PC 6 ON"
                                   }
                                 }
                               ],
@@ -6576,6 +6666,15 @@
                                   "initialFields": {
                                     "Content": "<b>PC 7 OFF</b>"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl7-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl7-label-text.Content",
+                                    "FalseValue": "PC 7 OFF",
+                                    "TrueValue": "PC 7 ON"
+                                  }
                                 }
                               ],
                               "children": []
@@ -6743,6 +6842,15 @@
                                   },
                                   "initialFields": {
                                     "Content": "<b>PC 8 OFF</b>"
+                                  }
+                                },
+                                {
+                                  "key": "pe-pl8-label-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-pl8-label-text.Content",
+                                    "FalseValue": "PC 8 OFF",
+                                    "TrueValue": "PC 8 ON"
                                   }
                                 }
                               ],
@@ -8438,78 +8546,6 @@
           "children": [
             {
               "slot": {
-                "key": "pe-ui-camera",
-                "name": "camera"
-              },
-              "components": [
-                {
-                  "key": "pe-camera-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-camera-label-text.Content",
-                    "FalseValue": "撮影除外\nOFF",
-                    "TrueValue": "撮影除外\nON"
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-grab",
-                "name": "grab"
-              },
-              "components": [
-                {
-                  "key": "pe-grab-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-grab-label-text.Content",
-                    "FalseValue": "Grab OFF",
-                    "TrueValue": "Grab ON"
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-receivable",
-                "name": "receivable"
-              },
-              "components": [
-                {
-                  "key": "pe-receivable-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-receivable-label-text.Content",
-                    "FalseValue": "Receivable\nOFF",
-                    "TrueValue": "Receivable\nON"
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-snap",
-                "name": "snap"
-              },
-              "components": [
-                {
-                  "key": "pe-snap-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-snap-label-text.Content",
-                    "FalseValue": "Snap OFF",
-                    "TrueValue": "Snap ON"
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "pe-ui-pl1",
                 "name": "pl1"
               },
@@ -8519,15 +8555,6 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
                   "initialFields": {
                     "Value": false
-                  }
-                },
-                {
-                  "key": "pe-pl1-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl1-label-text.Content",
-                    "FalseValue": "PC 1 OFF",
-                    "TrueValue": "PC 1 ON"
                   }
                 }
               ],
@@ -8545,15 +8572,6 @@
                   "initialFields": {
                     "Value": false
                   }
-                },
-                {
-                  "key": "pe-pl2-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl2-label-text.Content",
-                    "FalseValue": "PC 2 OFF",
-                    "TrueValue": "PC 2 ON"
-                  }
                 }
               ],
               "children": []
@@ -8569,15 +8587,6 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
                   "initialFields": {
                     "Value": false
-                  }
-                },
-                {
-                  "key": "pe-pl3-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl3-label-text.Content",
-                    "FalseValue": "PC 3 OFF",
-                    "TrueValue": "PC 3 ON"
                   }
                 }
               ],
@@ -8595,15 +8604,6 @@
                   "initialFields": {
                     "Value": false
                   }
-                },
-                {
-                  "key": "pe-pl4-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl4-label-text.Content",
-                    "FalseValue": "PC 4 OFF",
-                    "TrueValue": "PC 4 ON"
-                  }
                 }
               ],
               "children": []
@@ -8619,15 +8619,6 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
                   "initialFields": {
                     "Value": false
-                  }
-                },
-                {
-                  "key": "pe-pl5-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl5-label-text.Content",
-                    "FalseValue": "PC 5 OFF",
-                    "TrueValue": "PC 5 ON"
                   }
                 }
               ],
@@ -8645,15 +8636,6 @@
                   "initialFields": {
                     "Value": false
                   }
-                },
-                {
-                  "key": "pe-pl6-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl6-label-text.Content",
-                    "FalseValue": "PC 6 OFF",
-                    "TrueValue": "PC 6 ON"
-                  }
                 }
               ],
               "children": []
@@ -8670,15 +8652,6 @@
                   "initialFields": {
                     "Value": false
                   }
-                },
-                {
-                  "key": "pe-pl7-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl7-label-text.Content",
-                    "FalseValue": "PC 7 OFF",
-                    "TrueValue": "PC 7 ON"
-                  }
                 }
               ],
               "children": []
@@ -8694,15 +8667,6 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
                   "initialFields": {
                     "Value": false
-                  }
-                },
-                {
-                  "key": "pe-pl8-label-driver",
-                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
-                  "fields": {
-                    "TargetField": "$member:pe-pl8-label-text.Content",
-                    "FalseValue": "PC 8 OFF",
-                    "TrueValue": "PC 8 ON"
                   }
                 }
               ],

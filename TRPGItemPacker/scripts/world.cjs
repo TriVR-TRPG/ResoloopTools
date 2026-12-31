@@ -284,7 +284,7 @@ function verifyCanvases(root) {
 function verifyCheckboxBindings(root,types) {
   const fields=new Map(), checks=[], membership=new Set();
   const target=v=>types?v.Data:v.targetId;
-  const displays=new Map(), copies=new Set();
+  const displays=new Map(), labels=new Map(), copies=new Set();
   let receiver,snapGate;
   function visit(s,path) {
     const name=types?s.Name.Data:s.name?.value;
@@ -297,13 +297,14 @@ function verifyCheckboxBindings(root,types) {
         if (type==='MultiBoolConditionDriver') snapGate=members;
       }
       if (type==='ValueCopy<bool>') copies.add(target(members.Target));
+      if (type==='BooleanValueDriver<string>') labels.set(path,target(members.TargetField));
       if (type==='ValueMultiDriver<bool>') {
         const drives=types?members.Drives.Data:members.Drives.elements;
         displays.set(types?members.Value.ID:members.Value.id,drives.map(target));
       }
       if (type==='DynamicValueVariableDriver<bool>') membership.add(target(members.Target));
       if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','BooleanValueDriver<string>',
-        'ValueMultiDriver<bool>','Grabbable','UIX.Checkbox'].includes(type)) continue;
+        'ValueMultiDriver<bool>','Grabbable','UIX.Checkbox','UIX.Text'].includes(type)) continue;
       for (const [k,v] of Object.entries(members)) {
         const id=types?v?.ID:v?.id;
         if (id) fields.set(id,path+'/'+type+'.'+k);
@@ -356,7 +357,11 @@ function verifyCheckboxBindings(root,types) {
     const group='/Astra/System/Driver.Sidebar/'+sidebar+' visual';
     assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
     const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');
-    if (sidebar!=='placement') expected.push('/Astra/System/UI settings/'+sidebar+'/BooleanValueDriver<string>.State');
+    if (sidebar!=='placement') {
+      const label=path+'/pe-'+sidebar+'-label';
+      assert.equal(fields.get(labels.get(label)),label+'/UIX.Text.Content',name+' label TargetField');
+      expected.push(label+'/BooleanValueDriver<string>.State');
+    }
     const outputs=displays.get(visual);
     assert.deepEqual(outputs.map(id=>fields.get(id)).sort(),expected.sort(),name+' visual targets');
     assert(![visual,...outputs].some(id=>copies.has(id)),name+' competing visual drive');

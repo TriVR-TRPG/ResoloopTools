@@ -127,10 +127,11 @@ assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,comp
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 const settings=child(system,'UI settings');
-const receiveSetting=child(settings,'receivable');
-const receiveLabel=component(child(receiveButton,'pe-receivable-label'),'UIX.Text');
-const receiveDriver=component(receiveSetting,'BooleanValueDriver<string>');
-assert.equal(receiveDriver.TargetField.Data,receiveLabel.Content.ID);
+for(const slot of settings.Children) {
+  assert(slot.Components.Data.length || slot.Children.length,'Empty UI setting '+slot.Name.Data);
+  assert(!slot.Components.Data.some(c=>tree.Types[c.Type].endsWith('.BooleanValueDriver<string>')),
+    'Label driver in UI settings/'+slot.Name.Data);
+}
 const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
 const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));

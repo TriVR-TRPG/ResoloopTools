@@ -1,4 +1,4 @@
-// Shared sidebar. Runtime inputs and native setting adapters live in System/UI.
+// Shared sidebar. Keep label drivers with their text and stored values in UI settings.
 const {checkbox}=require('./controls.cjs');
 module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  const system=astra.children.find(n=>n.slot.key==='pe-logic');
@@ -10,11 +10,13 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
   // The standalone sidebar provides the PC inputs. Pack.cs binds native fields
   // outside Astra when assembling the complete item (including PC 1–4).
   const pc=/^pl[1-8]$/.test(id);
-  state.children.push(node('pe-ui-'+id,id,[
-   ...(pc?[{key:'pe-'+id+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}]:[]),
-   comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'})
+  if(pc)state.children.push(node('pe-ui-'+id,id,[
+   {key:'pe-'+id+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}
   ]));
   const n=action(id,prefix+'OFF','');
+  n.children[0].components.push(comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{
+   TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'
+  }));
   n.components[1]=checkbox(comp,'pe-'+id,pc?'$member:pe-'+id+'-state.Value':undefined);
   return n;
  }

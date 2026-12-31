@@ -183,12 +183,15 @@ function sidebarFixture() {
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   const slot=(value,children=[],components=[])=>({name:{value},children,components});
   const keys=['grab','receivable','pl1','pl2'];
-  const checks={},drives={};
+  const checks={},drives={},labels={};
   const buttons=keys.map(k=>{
     checks[k]={TargetState:{targetId:k},CheckVisual:{targetId:k+'-display'}};
-    return slot('uix-button--pe-'+k,[],[part('UIX.Checkbox',checks[k])]);
+    labels[k]=slot('pe-'+k+'-label',[],[
+      part('UIX.Text',{Content:{id:k+'-text'}}),
+      part('BooleanValueDriver<string>',{State:{id:k+'-label'},TargetField:{targetId:k+'-text'}})
+    ]);
+    return slot('uix-button--pe-'+k,[labels[k]],[part('UIX.Checkbox',checks[k])]);
   });
-  const labels=keys.map(k=>slot(k,[],[part('BooleanValueDriver<string>',{State:{id:k+'-label'}})]));
   const visuals=keys.map(k=>{
     drives[k]=['Face','Ink','label'].map(field=>({targetId:k+'-'+field}));
     const colors=['Face','Ink'].map(name=>slot(name,[],[
@@ -198,13 +201,23 @@ function sidebarFixture() {
       part('ValueMultiDriver<bool>',{Value:{id:k+'-display'},Drives:{elements:drives[k]}})
     ]);
   });
-  const system=slot('System',[slot('UI settings',labels),slot('Driver.Sidebar',visuals)]);
+  const system=slot('System',[slot('Driver.Sidebar',visuals)]);
   const pcs=[1,2].map(i=>slot(String(i),[],[part('ValueField<bool>',{Value:{id:'pl'+i}})]));
   const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs)])],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
-  return {root,checks,drives};
+  return {root,checks,drives,labels};
 }
+
+test('each label driver lives with the UIX.Text whose content it changes',()=>{
+  const {root,labels}=sidebarFixture();
+  const driver=labels.receivable.components[1];
+  driver.members.TargetField.targetId='grab-text';
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable label TargetField/);
+  driver.members.TargetField.targetId='receivable-text';
+  root.components.push(labels.receivable.components.pop());
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable label TargetField/);
+});
 
 test('Grab and Receivable target the local Grabbable and share no display fields',()=>{
   const {root,checks,drives}=sidebarFixture();

@@ -246,10 +246,14 @@ public sealed class PackerRecord {
             var target=Text(Field(Field(toggle,"Data"),"TargetValue")["Data"]);
             if(key!="placement") {
                 var setting=Child(settings,key);
-                var label=Component(setting,".BooleanValueDriver<string>");
+                // Move the original driver intact so its state and text references stay local.
+                var label=Child(button,"pe-"+key+"-label");
+                var driver=Components(setting).Single(c=>TypeOf(c,types).EndsWith(".BooleanValueDriver<string>"));
+                Entries(setting,"Components").Remove(driver);
+                Entries(label,"Components").Add(driver);
                 var entry=new D();
                 Set(entry,"ID",NewId());
-                Set(entry,"Data",Id(label,"State"));
+                Set(entry,"Data",Id(Field(driver,"Data"),"State"));
                 Entries(display,"Drives").Add(entry);
                 // PC5–8 own their setting. Other toggles share the native writable field.
                 var copies=Components(setting).Where(c=>TypeOf(c,types).EndsWith(".ValueCopy<bool>")).ToList();
@@ -264,6 +268,7 @@ public sealed class PackerRecord {
                     Entries(setting,"Components").RemoveAll(n=>TypeOf((D)n,types).EndsWith(".ValueField<bool>"));
                 }
                 foreach(var c in copies) Entries(setting,"Components").Remove(c);
+                if(!Components(setting).Any() && !Slots(setting).Any()) DropChild(settings,key);
             }
             // Preserve Enabled's ID, which is driven by the audience visibility controls.
             var check=AddPart(button,"UIX.Checkbox",("State",false),("TargetState",target),("CheckVisual",Id(display,"Value")));
@@ -274,19 +279,16 @@ public sealed class PackerRecord {
     }
     void AddReceivable() {
         var panel=Child(Child(astra,"UI"),"操作パネル");
-        var settings=Child(system,"UI settings");
         var sidebar=Child(system,"Driver.Sidebar");
         var icons=Child(Child(astra,"Assets"),"Sidebar icons");
         var button=Child(panel,"uix-button--pe-grab");
-        var setting=Child(settings,"grab");
         var visual=Child(sidebar,"grab visual");
         var icon=Child(icons,"hand");
-        // Remap the four linked branches together, including the direct checkbox target.
-        var ids=new[]{button,setting,visual,icon}.SelectMany(Definitions).ToDictionary(id=>id,id=>NewId());
+        // Remap the button (including its label driver), visuals and icon together.
+        var ids=new[]{button,visual,icon}.SelectMany(Definitions).ToDictionary(id=>id,id=>NewId());
         var grab=Component(item,".Grabbable");
         ids.Add(Id(grab,"Enabled"),Id(grab,"Receivable"));
         var receive=CopySlot(panel,button,"uix-button--pe-receivable",true,ids);
-        var state=CopySlot(settings,setting,"receivable",true,ids);
         var style=CopySlot(sidebar,visual,"receivable visual",true,ids);
         CopySlot(icons,icon,"receive",true,ids);
 
@@ -295,7 +297,7 @@ public sealed class PackerRecord {
         var text=Component(label,".UIX.Text");
         Set(Field(text,"Size"),"Data",19.0);
         Set(Field(text,"Content"),"Data","Receivable\nON");
-        var driver=Component(state,".BooleanValueDriver<string>");
+        var driver=Component(label,".BooleanValueDriver<string>");
         Set(Field(driver,"TrueValue"),"Data","Receivable\nON");
         Set(Field(driver,"FalseValue"),"Data","Receivable\nOFF");
         var follow=Child(Child(panel,"uix-button--pe-follow"),"pe-follow-label");

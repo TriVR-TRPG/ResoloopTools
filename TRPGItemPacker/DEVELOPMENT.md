@@ -49,7 +49,7 @@
 
 `Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receivable、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。
 
-`Checkbox.CheckVisual` は `Astra/System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
+`Checkbox.CheckVisual` は `Astra/System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
 
 撮影除外、Snap、PC1〜4 は既存の設定画面と同じ値を直接操作します。PC5〜8 は `UI settings/pl5` 〜 `pl8` に設定を保持します。各 PC の `PackerUI` 入力は対応するボタンの `TargetState` と同じフィールドを参照します。
 
