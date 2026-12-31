@@ -7897,9 +7897,9 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
                   "initialFields": {
                     "Value": [
-                      -0.43929350375,
-                      0.64313885808,
-                      -0.038534736625
+                      -0.4375,
+                      0.643125,
+                      -0.0375
                     ]
                   },
                   "fields": {}

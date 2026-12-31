@@ -369,7 +369,15 @@ for(const m of manifest.modules){
   assert.deepEqual(bound.sort(),Object.keys(m.bindings).sort(),m.module);
 }
 const bridge=child(child(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
-assert(ids.has(bridge.Components.Data[0].Data.OnTriggered.Data),'Missing panel resize action');
+const grip=child(item,'Flux').Children.find(s=>s.Name.Data.includes('>GripSnap<'));
+const resize=component(child(grip,'If'),'If');
+const guard=component(child(grip,'Skip empty bounds'),'If');
+assert.equal(bridge.Components.Data[0].Data.OnTriggered.Data,resize.ID);
+assert.equal(component(child(grip,'Sequence'),'Sequence').Calls.Data[0].Data,resize.ID);
+assert.equal(resize.OnTrue.Data,guard.ID);
+assert.equal(guard.Condition.Data,component(child(grip,'BoundingBoxProperties'),'BoundingBoxProperties').Empty.ID);
+assert.equal(guard.OnTrue.Data,null);
+assert.equal(guard.OnFalse.Data,child(grip,'WriteDynamicValueVariable`1').Components.Data[0].Data.ID);
 console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.size,'ports,',icons.size,'icons');
 
 // The package record is only the input to the ResoLoop build. Check the
@@ -396,6 +404,15 @@ references.length=0;
 check(tree);
 for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
 const panel=child(item,'Panel');
+for (const s of [...item.Children,open,child(open,'Surface'),child(open,'CollapseToggle'),ui,child(activeDrive,'Driver')]) {
+  assert.deepEqual(s.Position.Data,[0,0,0],s.Name.Data+' origin');
+}
+assert.deepEqual(quad.Position.Data,child(open,'Border').Position.Data,'Receiver and border centers');
+const rearPosition=child(ui,'Color panel rear cover').Position.Data;
+const colorPosition=nativeColor.Position.Data.map((v,i)=>v*nativeUI.Scale.Data[i]);
+for (let i=0;i<3;i++) {
+  assert(Math.abs(colorPosition[i]-rearPosition[i]+(i===2?0.002:0))<1e-6,'Color panel alignment');
+}
 for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1],Scale:[1,1,1]})) {
   assert.deepEqual(astra[key].Data,identity,'Astra.'+key);
   assert.deepEqual(child(panel,'Nodes')[key].Data,identity,'Panel/Nodes.'+key);

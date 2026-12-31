@@ -61,7 +61,7 @@ const frame=node('pe-frame','Selection rectangle',[],[
 // standalone test fixture provides its own receiver in the same position.
 const touch=comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemoteTouch:true,AcceptOutOfSightTouch:false,EditModeOnly:false});
 touch.initialFields={Enabled:false};
-// The fixture's Panel is at the origin. Pack.cs copies the full item's panel offset.
+// Panel, Nodes and UI share the item origin in both the fixture and the full item.
 const workspace=node('pe-work','UI',[],[toolbar,frame,radial]);
 // Keep the existing state-bearing components and provider identities intact.
 // Same-type value providers retain distinct Slots for stable reconnection identity.

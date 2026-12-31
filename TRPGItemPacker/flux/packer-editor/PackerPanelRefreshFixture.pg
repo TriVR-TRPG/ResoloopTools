@@ -16,7 +16,7 @@ where {
     OnStart(OnlyHost=true,Trigger=impulse { Current <- pack(0.87,1.0,0.0001); });
     CallInput(Target=impulse {
         bind _count = (Count <- Count+1).OnWritten;
-        If(Condition=OR_Bool(W < X+0.2,OR_Bool(H < 1.0,D < 0.0001)),
+        If(Condition=AND_Bool(B.Empty == false,OR_Bool(W < X+0.2,OR_Bool(H < 1.0,D < 0.0001))),
             OnTrue=impulse { Current <- pack(X+0.2,1.0,0.0001); });
     });
 }

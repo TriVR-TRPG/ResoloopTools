@@ -115,7 +115,9 @@ async function check(link,id,urls,checkpoint,operations) {
   const label=part(find(fixed,'pe-public-fixed-label'),'UIX.Text').members;
   for (const element of [face,shield,label]) assert.equal(element.InteractionTarget.value,false);
   assert.deepEqual(shield.Tint.value,label.Color.value);
-  const quad = find(find(find(panel,'OpenPanel'),'Surface'),'Quad');
+  const open=find(panel,'OpenPanel');
+  const surface=find(open,'Surface');
+  const quad=find(surface,'Quad');
   const touch = part(quad,'TouchButton');
   part(quad,'MeshCollider');
   part(quad,'GrabbableReceiverSurface');
@@ -196,6 +198,10 @@ async function check(link,id,urls,checkpoint,operations) {
   assert.equal(find(find(system,'PackerUI'),'Input:EditingActive').components[1].members.Reference.targetId,active.Value.id);
   const frame=find(ui,'Selection rectangle');
   if (operations) {
+    for (const s of [...root.children,open,surface,find(open,'CollapseToggle'),find(panel,'Nodes')]) {
+      assert.deepEqual(s.position.value,{x:0,y:0,z:0},s.name.value+' origin');
+    }
+    assert.deepEqual(quad.position.value,find(open,'Border').position.value,'Receiver and border centers');
     for (const key of ['position','rotation','scale']) {
       assert.deepEqual(ui[key].value,panel[key].value,'Astra/UI.'+key);
     }
@@ -232,9 +238,8 @@ async function check(link,id,urls,checkpoint,operations) {
     find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
   ].sort());
   // Check button events and backgrounds on reinspection too. Exclude user items under Panel/Nodes.
-  const open=find(panel,'OpenPanel');
   const authored=operations?root:{...root,children:[colors,await section(dv,4),
-    {...panel,children:[{...open,children:[find(open,'Surface')]}]},
+    {...panel,children:[{...open,children:[surface]}]},
     {...astra,children:[ui,{...system,children:[sidebar,find(system,'Placement')]}]}]};
   for(const slot of worldSlots(authored)){
     const canvas=slot.components?.find(c=>c.componentType.endsWith('.UIX.Canvas'));

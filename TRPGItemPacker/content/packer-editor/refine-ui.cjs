@@ -130,7 +130,7 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  astra.children.find(n=>key(n)==='pe-state').children.push(node('pe-color-layout-state','Color panel layout',[
   {key:'pe-color-layout-size',type:F+'ValueField<float2>',initialFields:{Value:require('./color-layout.json').size}}
  ],[
-  node('pe-color-layout-native-anchor','Native color anchor',[{key:'pe-color-layout-native-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:[-0.43929350375,0.64313885808,-0.038534736625]},fields:{}}]),
+  node('pe-color-layout-native-anchor','Native color anchor',[{key:'pe-color-layout-native-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:require('./color-layout.json').nativePosition},fields:{}}]),
   node('pe-color-layout-background-anchor','Background anchor',[{key:'pe-color-layout-background-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:[-0.35,0.5145,-0.028]},fields:{Drives:['$slot-member:pe-color-rear-cover.Position']}}])
  ]));
  for(const [id,value] of [['hover',[1.07,1.07,1.07,1]],['press',[0.88,0.88,0.88,1]]]){

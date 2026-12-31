@@ -1,5 +1,6 @@
 {
   "size": [320, 200],
+  "nativePosition": [-0.4375, 0.643125, -0.0375],
   "minimumHeightRules": [304, 200, 220],
   "padding": 12,
   "gap": 12,

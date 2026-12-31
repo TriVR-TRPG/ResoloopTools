@@ -38,6 +38,8 @@ public sealed class PackerRecord {
             throw new InvalidDataException("Unexpected content in legacy child");
         ((L)item["Children"]).Children.Remove(obsolete);
         UseReceiverInput();
+        AlignPanel();
+        GuardPanelExpansion();
         BindEditorOutputs();
         SimplifyAudience();
         BindPanelVisibility();
@@ -258,6 +260,55 @@ public sealed class PackerRecord {
         ((L)Field(quad,"Components")["Data"]).Children.Add(touch);
         ((L)ui["Children"]).Children.Remove(old);
     }
+    static void SetPosition(D slot,double x=0,double y=0,double z=0) {
+        var position=Entries(slot,"Position");
+        position[0]=new V(x);
+        position[1]=new V(y);
+        position[2]=new V(z);
+    }
+    void AlignPanel() {
+        var panel=Child(item,"Panel");
+        var open=Child(panel,"OpenPanel");
+        var ui=Child(astra,"UI");
+        // The receiver quad and the border both read PanelCenterPosition.
+        // Their parent transforms and the corner button share the item origin.
+        SetPosition(panel);
+        SetPosition(Child(open,"Surface"));
+        SetPosition(Child(open,"CollapseToggle"));
+        SetPosition(ui);
+        foreach(var field in new[]{"Rotation","Scale"})
+            Field(ui,field).Children["Data"]=Field(panel,field)["Data"];
+
+        // Discard positions saved during a selection or grab in the base record.
+        SetPosition(Child(ui,"Selection rectangle"));
+        SetPosition(Child(ui,"Selection radial menu"));
+        var guides=Child(Child(item,"GRSSystem"),"Visual");
+        SetPosition(Child(guides,"GrabbingObjectGuideSphere"));
+        SetPosition(Child(guides,"GuideShpereOnQuad"));
+
+        // The warning text belongs below the handle. Keep its offset off the logic slots.
+        var alerts=Child(item,"NoGMAlert - Parent");
+        SetPosition(alerts);
+        foreach(var name in new[]{"NoGMAlert","NoConfigAlert"})
+            SetPosition(Child(alerts,name),y:-0.0765);
+        SetPosition(Child(Child(Child(item,"SettingUI"),"ActiveDrive"),"Driver"));
+    }
+    void GuardPanelExpansion() {
+        // Both placement and selection release can request a resize. Empty bounds
+        // have Max.X = float.MinValue, which must never reach ScaleSlider.Position.
+        var grip=Slots(Child(item,"Flux")).Single(s=>Name(s).Contains(">GripSnap<"));
+        var bounds=Component(Child(grip,"BoundingBoxProperties"),".BoundingBoxProperties");
+        var resize=Child(grip,"If");
+        var write=Field(Component(resize,".If"),"OnTrue");
+        var guard=Leaf(grip,resize,"Skip empty bounds",true);
+        SetPosition(guard,1.98,1.14,-0.002);
+        var branch=Component(guard,".If");
+        Set(Field(branch,"Condition"),"Data",Id(bounds,"Empty"));
+        Set(Field(branch,"OnTrue"),"Data",null);
+        Set(Field(branch,"OnFalse"),"Data",Text(write["Data"]));
+        Set(write,"Data",Text(branch["ID"]));
+        Set(Field(grip,"Name"),"Data",Name(grip).Replace("(36 Nodes)","(37 Nodes)"));
+    }
     void BindEditorOutputs() {
         var editor=Child(system,"PackerEditor");
         var drivers=Child(system,"Driver.UI");
@@ -268,10 +319,6 @@ public sealed class PackerRecord {
             Set(Field(proxy,"Drive"),"Data",Id(target,key));
         }
         Bind("Visible",ui,"Active");
-        // Astra and Panel/Nodes have identity transforms. Keep UI aligned at build time.
-        var panel=Child(item,"Panel");
-        foreach(var field in new[]{"Position","Rotation","Scale"})
-            Field(ui,field).Children["Data"]=Field(panel,field)["Data"];
         Bind("FrameVisible",frame,"Active");
         Bind("FramePosition",frame,"Position");
         Bind("FrameScale",frame,"Scale");
@@ -584,17 +631,18 @@ public sealed class PackerRecord {
     }
     public void Canvas(string name,double[] scale,double[] size,double[] position) {
         var slot=Child(Child(astra,"UI"),name);
-        if(position!=null && position.Length==3) {
-            var offset=(L)Field(slot,"Position")["Data"];
-            for(int i=0;i<3;i++) offset.Children[i]=new V(position[i]);
-        }
+        if(position!=null && position.Length==3) SetPosition(slot,position[0],position[1],position[2]);
         var local=(L)Field(slot,"Scale")["Data"];
         var dimensions=(L)Field(Component(slot,".UIX.Canvas"),"Size")["Data"];
         for(int i=0;i<3;i++) local.Children[i]=new V(scale[i]);
         for(int i=0;i<2;i++) dimensions.Children[i]=new V(size[i]);
     }
-    public void NormalizeNativeCanvases() {
+    public void NormalizeNativeCanvases(double[] colorPosition) {
         var active=Child(Child(item,"SettingUI"),"ActiveControlSlot");
+        SetLayout("Color panel layout","Native color anchor",colorPosition);
+        SetPosition(Child(active,"ColorSubMenu"),colorPosition[0],colorPosition[1],colorPosition[2]);
+        SetPosition(Child(active,"MainSettingUI"),-0.0574,0.2617);
+        SetPosition(Child(active,"PLSettingUI"),-0.14,0.1965);
         foreach(var name in new[]{"MainSettingUI","PLSettingUI"}) {
             var slot=Child(active,name);
             var canvas=Component(slot,".UIX.Canvas");

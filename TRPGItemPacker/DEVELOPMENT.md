@@ -45,13 +45,13 @@
 
 ## 操作パネルのレイアウト
 
-`Astra/UI` の位置・回転・スケールは生成時に `Panel` のローカル値をコピーして固定します。`Astra` と `Panel/Nodes` は位置・回転がゼロ、スケールが等倍なので、選択枠や整列メニューはアイテムと同じ座標系に置けます。本体を動かすと UI も一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても UI は追従しません。
+本体直下の各Slotと `Astra/UI` のローカル位置は原点です。`Panel/Nodes`、`Panel/OpenPanel/Surface`、`Panel/OpenPanel/CollapseToggle` も同じ原点を使います。受け取り面の `Quad` と枠の `Border` は `PanelCenterPosition` で中央に配置します。`Astra/UI` のTransformは固定で、本体と一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても UI は追従しません。
 
 完成品では `PackerEditor` の `Visible`、`FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `State/Slot outputs` の `ValueMultiDriver` を使います。
 
 全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定の背景は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
 
-`SettingUI` の旧設定画面2枚は `UnitScale = 1`、SlotのScaleを0.001に揃えます。円形メニューと色選択画面は別の倍率を維持します。色選択画面の `EffectiveSize` と背景の `BackgroundSize` は `PackerColorLayout` で別々に駆動します。
+`SettingUI` の旧設定画面2枚は `UnitScale = 1`、SlotのScaleを0.001に揃えます。円形メニューと色選択画面は別の倍率を維持します。色選択画面の `EffectiveSize` と背景の `BackgroundSize` は `PackerColorLayout` で別々に駆動します。色選択画面は親の `SettingUI` の倍率0.8を考慮し、標準幅で背景とXY中心を合わせ、背景の2 mm手前に配置します。
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
@@ -121,7 +121,7 @@ ResoLoop 版のルートにある26定義を以下に示します。表では `T
 - ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。幅280と320で公開範囲を切り替え、PCが2列で表示されること、配置編集の2ボタンが等幅になること、色設定で説明文とボタンが重ならないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
 - 操作パネルの背面にロゴが正しい向きで表示され、表側の操作に干渉しないことを確認する。タイトルを変更し、開閉しても保持されることを確認する。
 - 1点目の後にレーザーが一度アイテムに当たっても最後の選択枠が残り、2点目に円形メニューが出る。余白のクリックで選択が解除される。
-- 中央の移動、横・縦・Grid 整列、Undo、解除後のパネル拡張を確認する。19個の Grid は 5 列で下段に空きを残す。
+- 中央の移動、横・縦・Grid 整列、Undo、解除後のパネル拡張を確認する。19個の Grid は 5 列で下段に空きを残す。形状のないSlotだけを選択して解除した場合は、`GripSnap` が空の境界を検出し、`ScaleSlider.Position` を変更しないことも確認する。
 - 幅 10 cm のカードを2枚選択し、片方だけ横幅を3倍にして横整列する。再選択せずに中心間隔が 32.5 cm になることを確認する。移動・整列の開始時に境界を再取得し、ホストのタイマーやドラッグ中はキャッシュを使う。
 - GM が選択したカードの一部を指定 PC で非表示にする。PC の移動・整列で非表示のカードが動かず、表示中のカードだけが選択に残ることを確認する。全件非表示なら移動を開始せず、ドラッグ中に非表示になったカードは再表示されてもその操作には復帰しない。
 - 2枚を移動中にハンドルを止め、片方だけを非表示にするか、いったん盤外へ出す。同じ座標の `Packer/Drag` を受けた後に再表示または置き直しを行い、移動を再開しても残りの1枚だけが動くことを確認する。
