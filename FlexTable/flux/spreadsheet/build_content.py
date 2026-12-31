@@ -43,6 +43,11 @@ def comp(key, type_name, fields=None, initial=None):
 def node(key, name, components=(), children=(), **slot):
     return {"slot": {"key": key, "name": name, **slot}, "components": list(components), "children": list(children)}
 
+def dv_slot(part, *drivers, slot_key=None):
+    # Display the full variable name (including its prefix) within the owning space.
+    name = part["fields"]["VariableName"].split("/", 1)[1]
+    return node(slot_key or part["key"] + "-slot", name, [part, *drivers])
+
 def table_scope(owner, space="Table"):
     # Bind after all fields have been added. Drivers stay with their active UI.
     key = owner["slot"]["key"]
@@ -55,8 +60,7 @@ def table_scope(owner, space="Table"):
     owner["children"].append(dv)
     for part in definitions:
         parts.remove(part)
-        name = part["fields"]["VariableName"].removeprefix(space + "/")
-        dv["children"].append(node(part["key"] + "-slot", name, [part]))
+        dv["children"].append(dv_slot(part))
     return owner
 
 def rect_fields(left, bottom, right, top, anch_min=(0, 1), anch_max=(0, 1)):
@@ -70,20 +74,20 @@ def rect(key, fields, dynamic=False):
 
 def dynamic_field(key, type_name, field, target, *, space="Table"):
     result = comp(key + "-binding-" + field.lower(), "DynamicField<" + type_name + ">",
-                  {"VariableName": space + "/" + field, "TargetField": "$member:" + target,
+                  {"VariableName": space + "/State." + field, "TargetField": "$member:" + target,
                    "OverrideOnLink": False})
     result["identityFields"] = ["VariableName"]
     return result
 
 def variable(key, field, type_name, initial):
     return comp(key + "-" + field.lower(), "DynamicValueVariable<" + type_name + ">",
-                {"VariableName": "Table/" + field}, {"Value": initial})
+                {"VariableName": "Table/State." + field}, {"Value": initial})
 
-def root_variable(key, name, type_name, initial, *drivers):
+def root_state(key, name, type_name, initial, *drivers):
     part = comp(key, "DynamicValueVariable<" + type_name + ">",
-                {"VariableName": "FlexTable/" + name}, {"Value": initial})
+                {"VariableName": "FlexTable/State." + name}, {"Value": initial})
     part["identityFields"] = ["VariableName"]
-    return node(key + "-slot", name, [part, *drivers])
+    return dv_slot(part, *drivers)
 
 def mode_drivers(key, mode, *targets):
     # Keep the driver on an active ancestor, outside any slot it switches off.
@@ -94,7 +98,7 @@ def mode_drivers(key, mode, *targets):
     else:
         target, = targets
     drivers.append(comp(key + "-driver", "DynamicValueVariableDriver<bool>", {
-        "VariableName": "FlexTable/" + mode, "Target": target, "DefaultValue": mode == "Viewing",
+        "VariableName": "FlexTable/State." + mode, "Target": target, "DefaultValue": mode == "Viewing",
     }))
     drivers[-1]["identityFields"] = ["VariableName"]
     return drivers
@@ -453,7 +457,7 @@ def axis_template(axis):
                 "Target": "$member:" + key + "-layout.PreferredWidth", "WriteBack": False,
             }),
             comp(key + "-size-field", "DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IField<float>>", {
-                "VariableName": "Table/SizeField", "Reference": "$member:" + key + "-size.Value",
+                "VariableName": "Table/Static.SizeField", "Reference": "$member:" + key + "-size.Value",
             }),
         ]
     else:
@@ -730,9 +734,9 @@ def cell_presentation(cell):
     face = next(child for child in cell["children"] if child["slot"]["key"] == "cell-template-input-face")
     face["children"].append(box)
     cell["components"].extend([
-        comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/Editing"}, {"Value": False}),
-        comp("cell-bool-source", "DynamicValueVariable<string>", {"VariableName": "Cell/BoolSource"}),
-        comp("cell-accepted", "DynamicValueVariable<string>", {"VariableName": "Cell/Accepted"}),
+        comp("cell-editing", "DynamicValueVariable<bool>", {"VariableName": "Cell/State.Editing"}, {"Value": False}),
+        comp("cell-bool-source", "DynamicValueVariable<string>", {"VariableName": "Cell/State.BoolSource"}),
+        comp("cell-accepted", "DynamicValueVariable<string>", {"VariableName": "Cell/State.Accepted"}),
         dynamic_field("cell", "bool", "RawVisible", "cell-template-label-text.Enabled", space="Cell"),
         dynamic_field("cell", "bool", "Checked", "check-state.Value", space="Cell"),
     ])
@@ -745,7 +749,7 @@ CELL_TEMPLATE["components"] += [
         "Target": "$member:cell-template-layout.PreferredWidth", "WriteBack": False,
     }),
     comp("cell-template-width-source", "DynamicReference<[FrooxEngine]FrooxEngine.IField<float>>", {
-        "VariableName": "Cell/WidthSource", "TargetReference": "$member:cell-template-width.Source",
+        "VariableName": "Cell/State.WidthSource", "TargetReference": "$member:cell-template-width.Source",
         "OverrideOnLink": False,
     }),
 ]
@@ -791,35 +795,29 @@ def main():
                            comp("grab", "Grabbable", {"Scalable": True}),
                        ],
                        [node("dv", "DV", children=[
-                            node("tool-name-slot", "ToolName", [
-                                comp("tool-name", "DynamicValueVariable<string>",
-                                     {"VariableName": "FlexTable/ToolName", "Value": TOOL_NAME}),
-                            ]),
-                            node("version-slot", "Version", [
-                                comp("version", "DynamicValueVariable<string>",
-                                     {"VariableName": "FlexTable/Version", "Value": VERSION}),
-                            ]),
-                            node("title-slot", "Title", [
-                                dynamic_field("title", "string", "Title", "title-label-text.Content", space="FlexTable"),
-                            ]),
-                            node("csv-source-slot", "CsvSource", [
-                                dynamic_field("csv-value", "string", "CsvSource", "csv-value-label-text.Content", space="FlexTable"),
-                            ]),
-                            root_variable("edit-mode", "Edit", "bool", False),
-                            root_variable("setup-mode", "Settings", "bool", False),
-                            root_variable("view-mode", "Viewing", "bool", True,
+                            dv_slot(comp("tool-name", "DynamicValueVariable<string>",
+                                         {"VariableName": "FlexTable/Static.ToolName", "Value": TOOL_NAME})),
+                            dv_slot(comp("version", "DynamicValueVariable<string>",
+                                         {"VariableName": "FlexTable/Static.Version", "Value": VERSION})),
+                            dv_slot(dynamic_field("title", "string", "Title", "title-label-text.Content",
+                                                  space="FlexTable"), slot_key="title-slot"),
+                            dv_slot(dynamic_field("csv-value", "string", "CsvSource", "csv-value-label-text.Content",
+                                                  space="FlexTable"), slot_key="csv-source-slot"),
+                            root_state("edit-mode", "Edit", "bool", False),
+                            root_state("setup-mode", "Settings", "bool", False),
+                            root_state("view-mode", "Viewing", "bool", True,
                                 comp("view-inverse", "ValueEqualityDriver<bool>", {
                                     "TargetValue": "$member:edit-mode.Value", "Reference": False,
                                     "Target": "$member:view-mode.Value",
                                 }),
                             ),
-                            root_variable("csv-open-dv", "CsvOpen", "bool", False),
-                            root_variable("csv-use-header", "CsvUseHeader", "bool", False),
-                            root_variable("has-row-totals", "HasRowTotals", "bool", False),
-                            root_variable("has-column-totals", "HasColumnTotals", "bool", False),
-                            root_variable("structure-revision-dv", "StructureRevision", "int", 0),
-                            root_variable("pointer-preview", "PointerPreview", "float4", [0, 0, 0, 0]),
-                            root_variable("pointer-preview-text", "PointerPreviewText", "string", ""),
+                            root_state("csv-open-dv", "CsvOpen", "bool", False),
+                            root_state("csv-use-header", "CsvUseHeader", "bool", False),
+                            root_state("has-row-totals", "HasRowTotals", "bool", False),
+                            root_state("has-column-totals", "HasColumnTotals", "bool", False),
+                            root_state("structure-revision-dv", "StructureRevision", "int", 0),
+                            root_state("pointer-preview", "PointerPreview", "float4", [0, 0, 0, 0]),
+                            root_state("pointer-preview-text", "PointerPreviewText", "string", ""),
                         ]),
                         node("assets", "Assets", children=[
                             material("front-material", "Front"), material("rear-material", "Back"),

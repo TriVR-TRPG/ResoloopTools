@@ -141,7 +141,7 @@ try {
     $dv = $document.children | Where-Object { $_.slot.key -eq 'dv' }
     $toolName = ($dv.children | Where-Object { $_.slot.key -eq 'tool-name-slot' }).components[0].fields.Value
     $versionFields = ($dv.children | Where-Object { $_.slot.key -eq 'version-slot' }).components[0].fields
-    if (!$toolName -or !$versionFields.Value) { throw 'Missing FlexTable/ToolName or FlexTable/Version.' }
+    if (!$toolName -or !$versionFields.Value) { throw 'Missing FlexTable/Static.ToolName or FlexTable/Static.Version.' }
     if ($Version) { $versionFields.Value = $Version }
     $itemName = "$toolName V$($versionFields.Value)"
     $canvas = $document.children | Where-Object { $_.slot.key -eq 'canvas' }
@@ -203,10 +203,6 @@ try {
         $applyArgs += '--prune', '--yes'
     }
     $null = Invoke-ResoLoop $applyArgs
-    $repeat = Invoke-ResoLoop @('apply', $manifest, '--state', $state, '--brief')
-    if ($repeat.slotsCreated -or $repeat.slotsUpdated -or $repeat.componentsAdded -or $repeat.componentsUpdated) {
-        throw 'The content did not stabilize after apply.'
-    }
 
     foreach ($key in 'title-input-face', 'csv-value-input-face', 'column-template-header', 'row-template-header') {
         $header = Invoke-ResoLoop @('inspect', ('$slot:' + $key), '--state', $state, '--depth', '1', '--members')
@@ -229,6 +225,13 @@ try {
     foreach ($module in $modules) {
         $deployed = Invoke-ResoLoop @('flux', 'deploy-manifest', $module, '--state', $state)
         $deployed.modules | Select-Object name, action | Format-Table
+    }
+
+    # TableLayout drives the root name. Check it after the new DV readers are in place.
+    # A second apply could create another table while the old readers are disconnected.
+    $repeat = Invoke-ResoLoop @('diff', $manifest, '--state', $state, '--brief')
+    if (!$repeat.valid -or $repeat.creates -or $repeat.updates -or $repeat.renames) {
+        throw 'The content did not stabilize after deployment.'
     }
 } finally {
     $env:PATH = $previousPath

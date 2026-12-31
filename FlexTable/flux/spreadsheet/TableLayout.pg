@@ -18,13 +18,13 @@ out InputHeight: float
 out HandleMin: float2
 out HandleMax: float2
 where {
-    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
-    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasRowTotals").Value;
-    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasColumnTotals").Value;
-    CsvOpen = DynamicVariableValueInput<bool>(VariableName="FlexTable/CsvOpen").Value;
-    ToolName = DynamicVariableObjectInput<string>(VariableName="FlexTable/ToolName").Value;
-    Version = DynamicVariableObjectInput<string>(VariableName="FlexTable/Version").Value;
-    Title = DynamicVariableObjectInput<string>(VariableName="FlexTable/Title").Value;
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.Settings").Value;
+    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasRowTotals").Value;
+    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasColumnTotals").Value;
+    CsvOpen = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.CsvOpen").Value;
+    ToolName = DynamicVariableObjectInput<string>(VariableName="FlexTable/Static.ToolName").Value;
+    Version = DynamicVariableObjectInput<string>(VariableName="FlexTable/Static.Version").Value;
+    Title = DynamicVariableObjectInput<string>(VariableName="FlexTable/State.Title").Value;
     DefaultTitle = ConcatenateString(ConcatenateString(ToolName," V"),Version);
     TitlePlaceholder = ConcatenateString("<color=#91B2B8>",ConcatenateString(DefaultTitle,"</color>"));
     DisplayName = if StringLength(Title) > 0 then Title else DefaultTitle;
@@ -54,10 +54,10 @@ where {
         OnChanged=SetSlotActiveSelf(RowCaption,ShowBottom));
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Open,OnChanged=SetSlotActiveSelf(CsvPanel,Open));
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=SettingsOn,OnChanged=impulse {
-        If(Condition=SettingsOn == false,OnTrue=WriteDynamicValueVariable<bool>(Logic,"FlexTable/CsvOpen",false));
+        If(Condition=SettingsOn == false,OnTrue=WriteDynamicValueVariable<bool>(Logic,"FlexTable/State.CsvOpen",false));
     });
     OnStart(OnlyHost=true,Trigger=impulse {
-        If(Condition=Title == "",OnTrue=WriteDynamicObjectVariable<string>(Logic,"FlexTable/Title",NullString()));
+        If(Condition=Title == "",OnTrue=WriteDynamicObjectVariable<string>(Logic,"FlexTable/State.Title",NullString()));
         SetSlotActiveSelf(ColumnCaption,ShowRight);
         SetSlotActiveSelf(RowCaption,ShowBottom);
         SetSlotActiveSelf(CsvPanel,Open);

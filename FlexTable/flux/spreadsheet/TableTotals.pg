@@ -5,10 +5,10 @@ in Logic: Slot element
 in Columns: Slot element
 in Rows: Slot element
 where {
-    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
-    EditOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Edit").Value;
-    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasRowTotals").Value;
-    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasColumnTotals").Value;
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.Settings").Value;
+    EditOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.Edit").Value;
+    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasRowTotals").Value;
+    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasColumnTotals").Value;
     local Total: double;
     local Target: Slot;
     local ValueCell: Slot;
@@ -26,12 +26,12 @@ where {
     Parsed = Parse_Double(Str=Raw);
     Number = if Parsed.IsParsed and IsNaN_Double(Parsed.Value) == false
         and IsInfinity_Double(Parsed.Value) == false then Parsed.Value else Zero;
-    ShowTotal = ReadDynamicValueVariable<bool>(Target,"Table/Sum").Value;
+    ShowTotal = ReadDynamicValueVariable<bool>(Target,"Table/State.Sum").Value;
     ResultText = if IsInfinity_Double(Total) or IsNaN_Double(Total) then "範囲外" else ToString_Double(Total);
     AddCell = impulse {
-        Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Cell/Text").Value;
+        Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Cell/State.Text").Value;
         If(Condition=IsBool and BoolValid == false,OnTrue=impulse {
-            Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Cell/Accepted").Value;
+            Raw <- ReadDynamicObjectVariable<string>(ValueCell,"Cell/State.Accepted").Value;
         });
         Contribution = if IsBool then (if Checked then Cast_float_To_double(1.0) else Zero) else Number;
         Total <- Total+Contribution;
@@ -40,22 +40,22 @@ where {
     local Cell: Slot;
     Column = GetChild(Columns,IndexOfChild(Cell));
     Live = IsNull<Slot>(Cell) == false and GetParentSlot(GetParentSlot(GetParentSlot(Cell))) == Rows;
-    BoolColumn = ReadDynamicObjectVariable<string>(Column,"Table/ColumnType").Value == "Check";
-    Editing = ReadDynamicValueVariable<bool>(Cell,"Cell/Editing").Value;
+    BoolColumn = ReadDynamicObjectVariable<string>(Column,"Table/State.ColumnType").Value == "Check";
+    Editing = ReadDynamicValueVariable<bool>(Cell,"Cell/State.Editing").Value;
     Box = FindChildByName(Cell,"Checkbox",false,false,2);
     ReadCell = impulse {
         IsBool <- BoolColumn;
-        Raw <- ReadDynamicObjectVariable<string>(Cell,"Cell/Text").Value;
+        Raw <- ReadDynamicObjectVariable<string>(Cell,"Cell/State.Text").Value;
     };
     Present = impulse {
-        WriteDynamicValueVariable<bool>(Cell,"Cell/RawVisible",IsBool == false);
+        WriteDynamicValueVariable<bool>(Cell,"Cell/State.RawVisible",IsBool == false);
         SetSlotActiveSelf(Box,IsBool);
-        WriteDynamicValueVariable<bool>(Cell,"Cell/Checked",IsBool and Checked);
+        WriteDynamicValueVariable<bool>(Cell,"Cell/State.Checked",IsBool and Checked);
     };
-    ClearSource = WriteDynamicObjectVariable<string>(Cell,"Cell/BoolSource",NullString());
-    Accepted = ReadDynamicObjectVariable<string>(Cell,"Cell/Accepted").Value;
-    Remember = WriteDynamicObjectVariable<string>(Cell,"Cell/Accepted",Raw);
-    // A drop writes Cell/Text before validation. Restore the last committed
+    ClearSource = WriteDynamicObjectVariable<string>(Cell,"Cell/State.BoolSource",NullString());
+    Accepted = ReadDynamicObjectVariable<string>(Cell,"Cell/State.Accepted").Value;
+    Remember = WriteDynamicObjectVariable<string>(Cell,"Cell/State.Accepted",Raw);
+    // A drop writes Cell/State.Text before validation. Restore the last committed
     // boolean on an invalid drop, keeping any original spelling intact.
     CommitBool = impulse {
         ReadCell;
@@ -64,13 +64,13 @@ where {
                 ClearSource;
                 If(Condition=Empty == false,OnTrue=impulse {
                     Raw <- BoolText;
-                    WriteDynamicObjectVariable<string>(Cell,"Cell/Text",Raw);
+                    WriteDynamicObjectVariable<string>(Cell,"Cell/State.Text",Raw);
                 });
             });
             Remember;
         },OnFalse=impulse {
             Raw <- Accepted;
-            WriteDynamicObjectVariable<string>(Cell,"Cell/Text",Raw);
+            WriteDynamicObjectVariable<string>(Cell,"Cell/State.Text",Raw);
         });
         Present;
     };
@@ -80,20 +80,20 @@ where {
             // Unknown text displays as unchecked. Keep the exact input, including
             // whitespace, until the user toggles the checkbox or replaces it.
             If(Condition=Empty == false and Raw != BoolText,OnTrue=impulse {
-                WriteDynamicObjectVariable<string>(Cell,"Cell/BoolSource",Raw,OnSuccess=impulse {
+                WriteDynamicObjectVariable<string>(Cell,"Cell/State.BoolSource",Raw,OnSuccess=impulse {
                     Raw <- BoolText;
-                    WriteDynamicObjectVariable<string>(Cell,"Cell/Text",Raw);
+                    WriteDynamicObjectVariable<string>(Cell,"Cell/State.Text",Raw);
                 });
             });
         },OnFalse=impulse {
-            Source = ReadDynamicObjectVariable<string>(Cell,"Cell/BoolSource").Value;
+            Source = ReadDynamicObjectVariable<string>(Cell,"Cell/State.BoolSource").Value;
             If(Condition=StringLength(Source) > 0,OnTrue=impulse {
                 Raw <- Source;
-                WriteDynamicObjectVariable<string>(Cell,"Cell/Text",Raw);
+                WriteDynamicObjectVariable<string>(Cell,"Cell/State.Text",Raw);
                 ClearSource;
             });
         });
-        WriteDynamicObjectVariable<string>(Cell,"Cell/Accepted",if IsBool then Raw else NullString());
+        WriteDynamicObjectVariable<string>(Cell,"Cell/State.Accepted",if IsBool then Raw else NullString());
         Present;
     };
 
@@ -105,11 +105,11 @@ where {
             switch For(Count=ChildrenCount(Cells))
             | LoopIteration CellIndex |> impulse {
                 ValueCell <- GetChild(Cells,CellIndex.Iteration);
-                IsBool <- ReadDynamicObjectVariable<string>(GetChild(Columns,CellIndex.Iteration),"Table/ColumnType").Value == "Check";
+                IsBool <- ReadDynamicObjectVariable<string>(GetChild(Columns,CellIndex.Iteration),"Table/State.ColumnType").Value == "Check";
                 AddCell;
             };
         },OnFalse=impulse {
-            IsBool <- ReadDynamicObjectVariable<string>(Target,"Table/ColumnType").Value == "Check";
+            IsBool <- ReadDynamicObjectVariable<string>(Target,"Table/State.ColumnType").Value == "Check";
             switch For(Count=ChildrenCount(Rows))
             | LoopIteration RowIndex |> impulse {
                 Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
@@ -117,7 +117,7 @@ where {
                 AddCell;
             };
         });
-        WriteDynamicObjectVariable<string>(Target,"Table/Total",ResultText);
+        WriteDynamicObjectVariable<string>(Target,"Table/State.Total",ResultText);
     };
 
     // Shared flags keep mode switches independent of the number of rows and columns.
@@ -125,8 +125,8 @@ where {
     local Axis: Slot;
     local AnyEnabled: bool;
     PublishFlag = If(Condition=Axis == Rows,
-        OnTrue=WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasRowTotals",AnyEnabled),
-        OnFalse=WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasColumnTotals",AnyEnabled));
+        OnTrue=WriteDynamicValueVariable<bool>(Logic,"FlexTable/State.HasRowTotals",AnyEnabled),
+        OnFalse=WriteDynamicValueVariable<bool>(Logic,"FlexTable/State.HasColumnTotals",AnyEnabled));
     local SearchIndex: int;
     CheckAxis = impulse {
         AnyEnabled <- false;
@@ -145,8 +145,8 @@ where {
         CheckAxis;
     };
     DynamicImpulseReceiver(Tag="Table/CsvPublished",OnTriggered=impulse {
-        WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasRowTotals",false);
-        WriteDynamicValueVariable<bool>(Logic,"FlexTable/HasColumnTotals",false);
+        WriteDynamicValueVariable<bool>(Logic,"FlexTable/State.HasRowTotals",false);
+        WriteDynamicValueVariable<bool>(Logic,"FlexTable/State.HasColumnTotals",false);
     });
 
     switch DynamicImpulseReceiverWithObject<Slot>(Tag="Table/TotalPressed")
@@ -154,7 +154,7 @@ where {
         Target <- Press.Value;
         Axis <- GetParentSlot(Target);
         If(Condition=SettingsOn and (Axis == Rows or Axis == Columns),OnTrue=impulse {
-            WriteDynamicValueVariable<bool>(Target,"Table/Sum",ShowTotal == false);
+            WriteDynamicValueVariable<bool>(Target,"Table/State.Sum",ShowTotal == false);
             If(Condition=ShowTotal,OnTrue=impulse {
                 AnyEnabled <- true;
                 PublishFlag;
@@ -165,7 +165,7 @@ where {
     };
 
     // UIX sets Text.Content and raises EditingChanged before DynamicField
-    // publishes the new Cell/Text. Leave a full update between the event
+    // publishes the new Cell/State.Text. Leave a full update between the event
     // and the scan, even when the event arrives just before an update boundary.
     // Only reuse a completed scan in the same update. Keep the two axes
     // independent so a second paste in one row still refreshes its own column.
@@ -202,7 +202,7 @@ where {
         IsBool <- true;
         Raw <- if NewState then "True" else "False";
         ClearSource;
-        WriteDynamicObjectVariable<string>(Cell,"Cell/Text",Raw);
+        WriteDynamicObjectVariable<string>(Cell,"Cell/State.Text",Raw);
         Remember;
         Present;
         If(Condition=HasRowTotals or HasColumnTotals,OnTrue=impulse {
@@ -217,7 +217,7 @@ where {
         If(Condition=EditOn and Live and BoolColumn and GetSlotActiveSelf(Box),OnTrue=impulse {
             StartAsyncTask(TaskStart=DelayUpdates(Updates=2,Next=impulse {
                 If(Condition=Live and BoolColumn,OnTrue=impulse {
-                    NewState <- ReadDynamicValueVariable<bool>(Cell,"Cell/Checked").Value;
+                    NewState <- ReadDynamicValueVariable<bool>(Cell,"Cell/State.Checked").Value;
                     SetBool;
                 });
             }));
@@ -265,7 +265,7 @@ where {
         switch For(Count=ChildrenCount(Columns))
         | LoopIteration Index |> impulse {
             ChangedColumn <- GetChild(Columns,Index.Iteration);
-            If(Condition=ReadDynamicObjectVariable<string>(ChangedColumn,"Table/ColumnType").Value == "Check",
+            If(Condition=ReadDynamicObjectVariable<string>(ChangedColumn,"Table/State.ColumnType").Value == "Check",
                 OnTrue=PresentColumn);
         };
     });
@@ -273,9 +273,9 @@ where {
     | OnTriggered Select |> impulse {
         ChangedColumn <- Select.Value;
         If(Condition=SettingsOn and GetParentSlot(ChangedColumn) == Columns,OnTrue=impulse {
-            IsBool <- ReadDynamicObjectVariable<string>(ChangedColumn,"Table/ColumnType").Value == "Check";
+            IsBool <- ReadDynamicObjectVariable<string>(ChangedColumn,"Table/State.ColumnType").Value == "Check";
             NextKind = if IsBool then "Text" else "Check";
-            WriteDynamicObjectVariable<string>(ChangedColumn,"Table/ColumnType",NextKind);
+            WriteDynamicObjectVariable<string>(ChangedColumn,"Table/State.ColumnType",NextKind);
             PresentColumn;
         });
     };

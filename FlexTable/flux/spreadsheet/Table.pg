@@ -10,11 +10,11 @@ in CellTemplate: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
 where {
-    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
-    CsvOpen = DynamicVariableValueInput<bool>(VariableName="FlexTable/CsvOpen").Value;
-    StructureRevision = DynamicVariableValueInput<int>(VariableName="FlexTable/StructureRevision").Value;
-    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasRowTotals").Value;
-    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/HasColumnTotals").Value;
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.Settings").Value;
+    CsvOpen = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.CsvOpen").Value;
+    StructureRevision = DynamicVariableValueInput<int>(VariableName="FlexTable/State.StructureRevision").Value;
+    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasRowTotals").Value;
+    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasColumnTotals").Value;
     local Axis: Slot;
     local AddingColumn: bool;
     local Boundary: int;
@@ -98,7 +98,7 @@ where {
             BuildLabel;
             If(Condition=GetSlotName(Item) != Label,OnTrue=impulse {
                 SetSlotName(Item,Label);
-                WriteDynamicObjectVariable<string>(Item,"Table/HeaderPlaceholder",Placeholder);
+                WriteDynamicObjectVariable<string>(Item,"Table/State.HeaderPlaceholder",Placeholder);
             });
         };
         // Resolve Cells once per row and reuse the labels of the changed columns.
@@ -123,16 +123,16 @@ where {
             SetSlotName(ConfiguredCell,GetSlotName(CellColumn));
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
             // New rows start empty. Only a bool column needs a non-text presentation.
-            If(Condition=CsvStaging == false and ReadDynamicObjectVariable<string>(CellColumn,"Table/ColumnType").Value == "Check",
+            If(Condition=CsvStaging == false and ReadDynamicObjectVariable<string>(CellColumn,"Table/State.ColumnType").Value == "Check",
                 OnTrue=impulse {
-                    WriteDynamicValueVariable<bool>(ConfiguredCell,"Cell/RawVisible",false);
+                    WriteDynamicValueVariable<bool>(ConfiguredCell,"Cell/State.RawVisible",false);
                     SetSlotActiveSelf(FindChildByName(ConfiguredCell,"Checkbox",false,false,2),true);
                 });
             // Bind once. ValueCopy follows this column's Size field through moves and resizes.
-            Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/SizeField").Value;
+            Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/Static.SizeField").Value;
             Failed = impulse { StageFailed <- true; };
             If(Condition=IsNull<FrooxEngine.IField<float>>(Width),OnTrue=Failed,
-                OnFalse=WriteDynamicObjectVariable<FrooxEngine.IField<float>>(ConfiguredCell,"Cell/WidthSource",Width,
+                OnFalse=WriteDynamicObjectVariable<FrooxEngine.IField<float>>(ConfiguredCell,"Cell/State.WidthSource",Width,
                     OnNotFound=Failed,OnFailed=Failed));
         },OnFalse=impulse { StageFailed <- true; });
     };
@@ -147,8 +147,8 @@ where {
             SetLocalTransform(Instance=NewItem);
             SetSlotName(NewItem,Label);
             SetSlotOrderOffset(NewItem,TargetOrder);
-            WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Placeholder);
-            WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
+            WriteDynamicObjectVariable<string>(NewItem,"Table/State.HeaderPlaceholder",Placeholder);
+            WriteDynamicObjectVariable<string>(NewItem,"Table/State.Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
                 CellColumn <- NewItem;
                 RowList = if CsvStaging then StageRows else Rows;
@@ -177,15 +177,15 @@ where {
                 If(Condition=IsNull<Slot>(Cell) == false,OnTrue=DestroySlot(Cell,true,true));
             };
         });
-        If(Condition=ReadDynamicValueVariable<bool>(SourceItem,"Table/Sum").Value,OnTrue=impulse {
+        If(Condition=ReadDynamicValueVariable<bool>(SourceItem,"Table/State.Sum").Value,OnTrue=impulse {
             // Exclude the removed item before checking whether any sums remain.
-            WriteDynamicValueVariable<bool>(SourceItem,"Table/Sum",false);
+            WriteDynamicValueVariable<bool>(SourceItem,"Table/State.Sum",false);
             DynamicImpulseTriggerWithObject<Slot>("Table/CheckTotals",Logic,true,Axis);
         });
         DestroySlot(SourceItem,true,true);
     };
     // The other clients' drag caches must see changes even when the axis length is unchanged.
-    StructureChanged = WriteDynamicValueVariable<int>(Logic,"FlexTable/StructureRevision",StructureRevision+1);
+    StructureChanged = WriteDynamicValueVariable<int>(Logic,"FlexTable/State.StructureRevision",StructureRevision+1);
     ClearStage = impulse {
         DestroySlotChildren(StageRows,true,true);
         DestroySlotChildren(StageColumns,true,true);
@@ -226,7 +226,7 @@ where {
             switch For(Count=ChildrenCount(StageRows))
             | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
             StructureChanged;
-            WriteDynamicValueVariable<bool>(Logic,"FlexTable/CsvOpen",false);
+            WriteDynamicValueVariable<bool>(Logic,"FlexTable/State.CsvOpen",false);
             DynamicImpulseTrigger("Table/CsvPublished",Logic,true);
         });
     });
@@ -290,7 +290,7 @@ where {
 
     // Saved instances already have children. Bootstrap only newly placed items.
     OnStart(OnlyHost=true,Trigger=impulse {
-        WriteDynamicObjectVariable<string>(CellTemplate,"Cell/Text",NullString());
+        WriteDynamicObjectVariable<string>(CellTemplate,"Cell/State.Text",NullString());
         // Child order is copied with the template. The read-only button intercepts drops above Input.
         Input = FindChildByName(CellTemplate,"Input",false,false,1);
         SetSlotOrderOffset(FindChildByName(Input,"Edit hover",false,false,1),Cast_int_To_long(-1));

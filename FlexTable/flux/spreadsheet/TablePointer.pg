@@ -29,10 +29,10 @@ out CaptionText: string
 out CaptionBackground: colorX
 out CaptionForeground: colorX
 where {
-    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
-    StructureRevision = DynamicVariableValueInput<int>(VariableName="FlexTable/StructureRevision").Value;
-    Preview = DynamicVariableValueInput<float4>(VariableName="FlexTable/PointerPreview").Value;
-    PreviewText = DynamicVariableObjectInput<string>(VariableName="FlexTable/PointerPreviewText").Value;
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.Settings").Value;
+    StructureRevision = DynamicVariableValueInput<int>(VariableName="FlexTable/State.StructureRevision").Value;
+    Preview = DynamicVariableValueInput<float4>(VariableName="FlexTable/State.PointerPreview").Value;
+    PreviewText = DynamicVariableObjectInput<string>(VariableName="FlexTable/State.PointerPreviewText").Value;
     // Read the rectangles produced by UIX. These coordinates only serve hit tests and guides.
     FirstY = ToolbarHeight+TopPadding;
     TopY = FirstY-42.0;
@@ -130,7 +130,7 @@ where {
         switch While(Condition=ScanIndex < ScanCount and Found == false)
         | LoopIteration |> impulse {
             Candidate = GetChild(CurrentList,ScanIndex);
-            Size <- ReadDynamicValueVariable<float>(Candidate,"Table/Size").Value;
+            Size <- ReadDynamicValueVariable<float>(Candidate,"Table/State.Size").Value;
             GapMax <- GapEdge+Size*0.5;
             If(Condition=At < GapMax,OnTrue=impulse { Found <- true; },OnFalse=impulse {
                 GapMin <- GapMax;
@@ -147,23 +147,23 @@ where {
     local ItemSlot: Slot;
     ParentAxis = GetParentSlot(ItemSlot);
     AxisId = if ParentAxis == Columns then 1 else if ParentAxis == Rows then 2 else 0;
-    Label = ReadDynamicObjectVariable<string>(ItemSlot,"Table/Header").Value;
+    Label = ReadDynamicObjectVariable<string>(ItemSlot,"Table/State.Header").Value;
     Header = if StringLength(Label) > 0 then Label else GetSlotName(ItemSlot);
     Hide = If(Condition=Cue.X != 0.0,
-        OnTrue=WriteDynamicValueVariable<float4>(Logic,"FlexTable/PointerPreview",pack(0.0,0.0,0.0,0.0)));
+        OnTrue=WriteDynamicValueVariable<float4>(Logic,"FlexTable/State.PointerPreview",pack(0.0,0.0,0.0,0.0)));
     WriteCaption = If(Condition=PreviewText != CaptionValue,
-        OnTrue=WriteDynamicObjectVariable<string>(Logic,"FlexTable/PointerPreviewText",CaptionValue));
+        OnTrue=WriteDynamicObjectVariable<string>(Logic,"FlexTable/State.PointerPreviewText",CaptionValue));
     SetCue = If(Condition=Cue.X != CueKind or Cue.Y != CueEdge or Cue.Z != CueStart,
-        OnTrue=WriteDynamicValueVariable<float4>(Logic,"FlexTable/PointerPreview",pack(CueKind+0.0,CueEdge+0.0,CueStart+0.0,0.0)));
+        OnTrue=WriteDynamicValueVariable<float4>(Logic,"FlexTable/State.PointerPreview",pack(CueKind+0.0,CueEdge+0.0,CueStart+0.0,0.0)));
     SetResizeGuide = impulse {
         // Only the preceding siblings contribute to the position of this known edge.
         Start <- if Axis == 1 then FirstX else FirstY;
         switch For(Count=Index)
         | LoopIteration Prior |> impulse {
             Previous = GetChild(ParentAxis,Prior.Iteration);
-            Start <- Start+ReadDynamicValueVariable<float>(Previous,"Table/Size").Value;
+            Start <- Start+ReadDynamicValueVariable<float>(Previous,"Table/State.Size").Value;
         };
-        Size <- ReadDynamicValueVariable<float>(ItemSlot,"Table/Size").Value;
+        Size <- ReadDynamicValueVariable<float>(ItemSlot,"Table/State.Size").Value;
         CaptionValue <- ConcatenateString(Header,if Axis == 1 then "列の幅" else "行目の高さ");
         WriteCaption;
         CueKind <- if Axis == 1 then 3.0 else 4.0;
@@ -252,7 +252,7 @@ where {
             If(Condition=Resizing,OnTrue=impulse {
                 // Solve size - panelSize/2 = cursor - resizeOffset. A centered edge
                 // travels half the size change, except at the panel's minimum width.
-                Old = ReadDynamicValueVariable<float>(DragSlot,"Table/Size").Value;
+                Old = ReadDynamicValueVariable<float>(DragSlot,"Table/State.Size").Value;
                 Relative = (if Axis == 1 then Point.X else -Point.Y)-ResizeOffset;
                 Unclamped = 2.0*Relative+ResizeRemainder;
                 Desired = if Axis == 1 then ValueMax<float>(Unclamped,Relative+PanelMinWidth*0.5) else Unclamped;
@@ -261,7 +261,7 @@ where {
                 Proposed = ValueMax<float>(Minimum,Rounded);
                 If(Condition=Proposed != Old,OnTrue=impulse {
                     CueEdge <- TrailStart+Proposed;
-                    WriteDynamicValueVariable<float>(DragSlot,"Table/Size",Proposed);
+                    WriteDynamicValueVariable<float>(DragSlot,"Table/State.Size",Proposed);
                     CueKind <- if Axis == 1 then 3.0 else 4.0;
                     CueStart <- TrailStart;
                     SetCue;
