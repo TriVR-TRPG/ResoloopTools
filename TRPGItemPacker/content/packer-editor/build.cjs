@@ -126,8 +126,9 @@ for(const n of [fixture.children[2],...fixture.children[2].children])for(const c
 fixture.children[1].children.find(n=>n.slot.key==='pe-logic').components.find(c=>c.key==='pe-native-undo').initialFields.Value=false;
 function fixtureAdapters(n){
  for(const c of n.components||[]){
-  if(c.key==='pe-receivable-adapter')c.fields.Source='$member:pe-test-grab.Receivable';
-  else if(c.key?.endsWith('-adapter')){c.fields.Enabled=false;c.fields.Target=null;}
+  if(c.key==='pe-grab-action')c.fields.TargetState='$member:pe-test-grab.Enabled';
+  if(c.key==='pe-receivable-action')c.fields.TargetState='$member:pe-test-grab.Receivable';
+  if(c.key==='pe-gm-adapter'){c.fields.Enabled=false;c.fields.Target=null;}
   if(c.key==='pe-ui-visible-copy')c.fields.Source='$member:pe-out-Visible.Value';
  }
  for(const child of n.children||[])fixtureAdapters(child);

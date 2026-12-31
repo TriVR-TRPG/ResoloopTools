@@ -108,6 +108,13 @@ async function check(link,id,urls,checkpoint,operations) {
   part(quad,'MeshCollider');
   part(quad,'GrabbableReceiverSurface');
   const assets = await section(find(astra,'Assets'),2);
+  const iconMaterial=part(find(assets,'Button faces'),'UI_UnlitMaterial');
+  for(const title of ['操作パネル','公開範囲','配置編集']) {
+    for(const slot of worldSlots(find(ui,title))) {
+      if(['Icon','Submenu arrow'].includes(slot.name.value))
+        assert.equal(part(slot,'UIX.Image').members.Material.targetId,iconMaterial.id,title+' icon material');
+    }
+  }
   const hand=find(find(assets,'Sidebar icons'),'hand');
   const grabTexture=part(hand,'StaticTexture2D');
   const grabSprite=part(hand,'SpriteProvider');
@@ -127,6 +134,12 @@ async function check(link,id,urls,checkpoint,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(astra,'System'),2);
+  const grid=find(find(publicControls,'Audience'),'PC grid');
+  for(let i=1;i<=8;i++) {
+    const pc=part(find(grid,'uix-button--pe-pl'+i),'UIX.Checkbox');
+    const port=find(find(system,'PackerUI'),'Input:PL'+i);
+    assert.equal(port.components[1].members.Reference.targetId,pc.members.TargetState.targetId,'PC '+i+' setting and UI input');
+  }
   const sidebar=await section(find(system,'Driver.Sidebar'),3);
   const activeTheme=part(find(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').members;
   const restricted=find(sidebar,'public-gm visual');

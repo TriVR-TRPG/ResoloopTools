@@ -5,22 +5,17 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  const state=node('pe-ui-state','UI settings',[],[]);system.children.push(state);
  const label=(id,value,size=23)=>text('pe-'+id,value,size);
  const action=(id,value,tag)=>button([id,value,tag]);
- function input(id,labelText,external=true){
-  const prefix=labelText+(['camera','receivable'].includes(id)?'\n':' ');
-  // Omit adapters for directly owned settings. Even a disabled ValueCopy
-  // retains its target drive and can pin a local toggle to false.
-  state.children.push(node('pe-ui-'+id,id,[
-   {key:'pe-'+id+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}},
-   comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'}),
-   {...comp('pe-'+id+'-label-copy','ValueCopy<bool>',{Source:'$member:pe-'+id+'-state.Value',Target:'$member:pe-'+id+'-label-driver.State',WriteBack:false}),identityFields:['WriteBack']}
-  ],external?[node('pe-ui-'+id+'-source','Native setting',[
-    comp('pe-'+id+'-adapter','ValueCopy<bool>',{Target:'$member:pe-'+id+'-state.Value',WriteBack:true})
-  ])]:[]));
- }
  function toggle(id,labelText){
-  input(id,labelText,!/^pl[5-8]$/.test(id));
-  const n=action(id,labelText+' OFF','');
-  n.components[1]=checkbox(comp,'pe-'+id,'$member:pe-'+id+'-state.Value');
+  const prefix=labelText+(['camera','receivable'].includes(id)?'\n':' ');
+  // The standalone sidebar provides the PC inputs. Pack.cs binds native fields
+  // outside Astra when assembling the complete item (including PC 1–4).
+  const pc=/^pl[1-8]$/.test(id);
+  state.children.push(node('pe-ui-'+id,id,[
+   ...(pc?[{key:'pe-'+id+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}]:[]),
+   comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'})
+  ]));
+  const n=action(id,prefix+'OFF','');
+  n.components[1]=checkbox(comp,'pe-'+id,pc?'$member:pe-'+id+'-state.Value':undefined);
   return n;
  }
  function backdrop(prefix){return node(prefix,'Backdrop',[comp(prefix+'-rect','UIX.RectTransform'),comp(prefix+'-image','UIX.Image',{Material:ref('pe-front'),InteractionTarget:false}),comp(prefix+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})],[node(prefix+'-rear','Rear cover',[comp(prefix+'-rear-rect','UIX.RectTransform'),comp(prefix+'-rear-image','UIX.Image',{Material:ref('pe-rear'),InteractionTarget:false}),comp(prefix+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-rear-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})])]);}

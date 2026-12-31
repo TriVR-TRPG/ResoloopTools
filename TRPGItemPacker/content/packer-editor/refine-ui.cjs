@@ -17,7 +17,7 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  const get=(p,k)=>p.children.find(n=>key(n)===k);
  const spriteFields={Sprite:ref('pe-ui-icon-round-fill-sprite'),PreserveAspect:false,NineSliceSizing:'FixedSize'};
  const bodyTargets=[],lineTargets=[];
- function icon(k,id,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:null,PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
+ function icon(k,id,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:ref('pe-face-material'),PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
  function line(parent,k,y){parent.children.push(node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{InteractionTarget:false,Tint:[0.1,0.15,0.12,0.2],Material:null})]));lineTargets.push('$member:'+k+'-image.Tint');}
  function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
  // All sidebar text has its own plain material; radial labels retain their outline.
@@ -37,13 +37,14 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
   if(iconId){const ico=icon(k+'-glyph',iconId);n.children.push(ico);inkTargets.push('$member:'+k+'-glyph-image.Tint');}
   if(['color','public','edit-open'].includes(id)){n.children.push(icon(k+'-chevron','chevron-left'));inkTargets.push('$member:'+k+'-chevron-image.Tint');}
   if(id==='placement')inkTargets.push('$member:pe-placement-help-text.Color');
-  if(source){
+  const check=n.components.some(c=>c.type===F+'UIX.Checkbox');
+  if(check||source){
    offTargets.push('$member:'+k+'-visual-face.FalseValue');onTargets.push('$member:'+k+'-visual-face.TrueValue');
    visuals.children.push(node(k+'-visual',id+' visual',[
     comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:[
-     ...(n.components.some(c=>c.type===F+'UIX.Checkbox')?[]:['$member:'+k+'-visual-face.State']),
-     '$member:'+k+'-visual-ink-driver.State']}),
-    comp(k+'-visual-source','ValueCopy<bool>',{Source:source,Target:'$member:'+k+'-visual-state.Value',WriteBack:false})
+     '$member:'+k+'-visual-face.State','$member:'+k+'-visual-ink-driver.State',
+     ...(check&&id!=='placement'?['$member:'+k+'-label-driver.State']:[])]}),
+    ...(check?[]:[comp(k+'-visual-source','ValueCopy<bool>',{Source:source,Target:'$member:'+k+'-visual-state.Value',WriteBack:false})])
    ],[
     node(k+'-visual-face-slot','Face',[comp(k+'-visual-face','BooleanValueDriver<colorX>',{TargetField:'$member:uix-button--'+k+'-button.BaseColor'})]),
     node(k+'-visual-ink-slot','Ink',[comp(k+'-visual-ink','ValueMultiDriver<colorX>',{Drives:inkTargets}),comp(k+'-visual-ink-driver','BooleanValueDriver<colorX>',{TargetField:'$member:'+k+'-visual-ink.Value',FalseValue:dark,TrueValue:light})])
@@ -51,7 +52,7 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
    delete face.fields.Tint;
    for(const child of n.children||[])for(const c of child.components||[])if(inkTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;else if(inkTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;
   }
-  if(!source){offTargets.push('$member:uix-button--'+k+'-button.BaseColor');delete face.fields.Tint;}
+  else {offTargets.push('$member:uix-button--'+k+'-button.BaseColor');delete face.fields.Tint;}
   n.children.unshift(node(k+'-border','Border',[comp(k+'-border-rect','UIX.RectTransform'),comp(k+'-border-image','UIX.Image',{Sprite:ref('pe-ui-icon-round-border-sprite'),NineSliceSizing:'FixedSize',PreserveAspect:false,Material:null,InteractionTarget:false,Tint:[0.05,0.05,0.05,0.26]})]));
  }
  const all=get(toolbar,'pe-all'),clear=get(toolbar,'pe-clear');
@@ -83,21 +84,21 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  for(const y of [685,558,312])line(toolbar,'pe-divider-'+y,y);
  const controls=[
   [get(toolbar,'pe-color'),'color',{tile:true,iconId:'pipette',source:'$member:pe-color-visible.Value'}],
-  [get(toolbar,'pe-camera'),'camera',{tile:true,iconId:'camera-off',source:'$member:pe-camera-state.Value',labelSize:20}],
-  [get(toolbar,'pe-grab'),'grab',{tile:true,iconId:'hand',source:'$member:pe-grab-state.Value'}],
-  [get(toolbar,'pe-receivable'),'receivable',{tile:true,iconId:'receive',source:'$member:pe-receivable-state.Value',labelSize:19}],
+  [get(toolbar,'pe-camera'),'camera',{tile:true,iconId:'camera-off',labelSize:20}],
+  [get(toolbar,'pe-grab'),'grab',{tile:true,iconId:'hand'}],
+  [get(toolbar,'pe-receivable'),'receivable',{tile:true,iconId:'receive',labelSize:19}],
   [get(toolbar,'pe-reset-scale'),'reset-scale',{tile:true,iconId:'reset',labelSize:20}],
   [get(toolbar,'pe-public'),'public',{iconId:'users',source:'$member:pe-public-visible.Value',labelSize:20}],
   [get(toolbar,'pe-follow'),'follow',{tile:true,iconId:'footsteps',source:'$member:pe-style-follow.Value'}],
-  [get(toolbar,'pe-snap'),'snap',{iconId:'magnet',source:'$member:pe-snap-state.Value'}],
-  [get(toolbar,'pe-placement'),'placement',{iconId:'scale',source:'$member:pe-placement-enabled.Value'}],
+  [get(toolbar,'pe-snap'),'snap',{iconId:'magnet'}],
+  [get(toolbar,'pe-placement'),'placement',{iconId:'scale'}],
   [editOpen,'edit-open',{iconId:'select',source:'$member:pe-out-Active.Value'}],
   [all,'all',{iconId:'check-all',labelSize:20}],[clear,'clear',{iconId:'close',labelSize:20}],
   [get(publicPanel,'pe-public-close'),'public-close',{}],
   [get(publicPanel,'pe-public-all'),'public-all',{iconId:'globe',source:'$member:pe-style-public-all.Value'}],
   [get(publicPanel,'pe-public-gm'),'public-gm',{iconId:'shield',source:'$member:pe-gm-state.Value'}]
  ];
- for(let i=1;i<=8;i++)controls.push([get(publicPanel,'pe-pl'+i),'pl'+i,{source:'$member:pe-pl'+i+'-state.Value',labelSize:21}]);
+ for(let i=1;i<=8;i++)controls.push([get(publicPanel,'pe-pl'+i),'pl'+i,{labelSize:21}]);
  for(const [n,id,config]of controls)styleButton(n,id,config);
  // Short links meet the source button and the centered submenu across the gap.
  for(const [id,source] of [['color','pe-color-visible'],['public','pe-public-visible'],['edit','pe-edit-visible']]){

@@ -141,16 +141,12 @@ test('Snap conversion rewrites the receiver condition inside its SyncObject list
     part('GrabbableReceiverSurface',{Enabled:{ID:'receiver'}}),
     part('MultiBoolConditionDriver',{Target:{Data:'receiver'},Conditions:{Data:[receiver]}})
   ]);
-  const copy={WriteBack:{Data:true},Source:{Data:'internal'},Target:{Data:'sidebar'}};
-  const snap=slot('snap',[],[part('ValueField<bool>',{Value:{ID:'sidebar'}}),part('ValueCopy<bool>',copy)]);
-  const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
-    slot('Astra',[slot('System',[slot('UI settings',[snap])])])],[
+  const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])],[
     part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'},OnlyDirectBinding:{Data:true}}),
     part('DynamicValueVariable<colorX>',{VariableName:{Data:'TRPGItemPacker/PanelColor.Main'},Value:{ID:'main'}})
   ]);
   prepare({Types,Object:{Children:[item]}},{});
   assert.notEqual(check.TargetState.Data,'internal');
-  assert.equal(copy.Source.Data,check.TargetState.Data);
   assert.equal(receiver.Field.Data,check.TargetState.Data);
   assert.equal(verifyCheckboxBindings(item,Types),1);
 });
@@ -171,12 +167,7 @@ test('button and checkbox references must stay local after duplication',()=>{
     part('GrabbableReceiverSurface',{Enabled:{id:'receiver'}}),
     part('MultiBoolConditionDriver',{Target:{targetId:'receiver'},Conditions:{elements:[{members:{Field:condition}}]}})
   ]);
-  const snap=slot('snap',[],[
-    part('ValueField<bool>',{Value:{id:'sidebar'}}),
-    part('ValueCopy<bool>',{WriteBack:{value:true},Source:{targetId:'value'},Target:{targetId:'sidebar'}})
-  ]);
-  const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
-    slot('Astra',[slot('System',[slot('UI settings',[snap])])])]};
+  const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])]};
   assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
   condition.targetId='old-checkbox-state';
   assert.throws(()=>verifyControls(root),/Snap condition/);
@@ -188,55 +179,63 @@ test('button and checkbox references must stay local after duplication',()=>{
   assert.throws(()=>verifyControls(root),/CheckVisual/);
 });
 
-test('Receivable writes back only to the local body Grabbable.Receivable',()=>{
+function sidebarFixture() {
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   const slot=(value,children=[],components=[])=>({name:{value},children,components});
-  const adapter={WriteBack:{value:true},Source:{targetId:'receive'},Target:{targetId:'state'}};
-  const setting=slot('receivable',[],[
-    part('ValueField<bool>',{Value:{id:'state'}}),part('ValueCopy<bool>',adapter)
+  const keys=['grab','receivable','pl1','pl2'];
+  const checks={},drives={};
+  const buttons=keys.map(k=>{
+    checks[k]={TargetState:{targetId:k},CheckVisual:{targetId:k+'-display'}};
+    return slot('uix-button--pe-'+k,[],[part('UIX.Checkbox',checks[k])]);
+  });
+  const labels=keys.map(k=>slot(k,[],[part('BooleanValueDriver<string>',{State:{id:k+'-label'}})]));
+  const visuals=keys.map(k=>{
+    drives[k]=['Face','Ink','label'].map(field=>({targetId:k+'-'+field}));
+    const colors=['Face','Ink'].map(name=>slot(name,[],[
+      part('BooleanValueDriver<colorX>',{State:{id:k+'-'+name}})
+    ]));
+    return slot(k+' visual',colors,[
+      part('ValueMultiDriver<bool>',{Value:{id:k+'-display'},Drives:{elements:drives[k]}})
+    ]);
+  });
+  const system=slot('System',[slot('UI settings',labels),slot('Driver.Sidebar',visuals)]);
+  const pcs=[1,2].map(i=>slot(String(i),[],[part('ValueField<bool>',{Value:{id:'pl'+i}})]));
+  const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs)])],[
+    part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
-  const face=slot('Face',[],[part('BooleanValueDriver<colorX>',{State:{id:'face'}})]);
-  const system=slot('System',[slot('UI settings',[setting]),
-    slot('Driver.Sidebar',[slot('receivable visual',[face])])]);
-  const button=slot('uix-button--pe-receivable',[],[
-    part('UIX.Checkbox',{TargetState:{targetId:'state'},CheckVisual:{targetId:'face'}})
-  ]);
-  const root=slot('Packer',[slot('Astra',[system,button])],[
-    part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receive'}})
-  ]);
-  assert.equal(verifyCheckboxBindings(root),1);
-  for(const other of ['grab','original-receivable']) {
-    adapter.Source.targetId=other;
-    assert.throws(()=>verifyCheckboxBindings(root),/Receivable source/);
-  }
-  adapter.Source.targetId='receive';
-  adapter.Target.targetId='snap';
-  assert.throws(()=>verifyCheckboxBindings(root),/Receivable write-back/);
-  adapter.WriteBack.value=false;
-  assert.throws(()=>verifyCheckboxBindings(root),/Missing Receivable write-back/);
+  return {root,checks,drives};
+}
+
+test('Grab and Receivable target the local Grabbable and share no display fields',()=>{
+  const {root,checks,drives}=sidebarFixture();
+  assert.equal(verifyCheckboxBindings(root),4);
+  checks.receivable.TargetState.targetId='grab';
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable TargetState/);
+  checks.receivable.TargetState.targetId='receivable';
+  checks.grab.TargetState.targetId='intermediate';
+  assert.throws(()=>verifyCheckboxBindings(root),/grab TargetState/);
+  checks.grab.TargetState.targetId='grab';
+  drives.receivable[2].targetId='grab-label';
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
+  drives.receivable.pop();
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
 });
 
 test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
-  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
-  const slot=(value,children=[],components=[])=>({name:{value},children,components});
-  const pcs=[1,2];
-  const system=slot('System',[
-    slot('UI settings',pcs.map(i=>slot('pl'+i,[],[part('ValueField<bool>',{Value:{id:'pc'+i}})]))),
-    slot('Driver.Sidebar',pcs.map(i=>slot('pl'+i+' visual',[
-      slot('Face',[],[part('BooleanValueDriver<colorX>',{State:{id:'face'+i}})])
-    ])))
-  ]);
-  const buttons=pcs.map(i=>slot('uix-button--pe-pl'+i,[],[
-    part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:{targetId:'tint'+i}}}]}}),
-    part('UIX.Image',{Tint:{id:'tint'+i}}),
-    part('UIX.Checkbox',{TargetState:{targetId:'pc'+i},CheckVisual:{targetId:'face'+i}})
-  ]));
-  const root=slot('Packer',[slot('Astra',[system,...buttons])]);
-  assert.equal(verifyControls(root).checkboxes,2);
-  const check=buttons[0].components[2].members;
-  check.TargetState.targetId='pc2';
-  assert.throws(()=>verifyControls(root),/pl1 TargetState/);
-  check.TargetState.targetId='pc1';
-  check.CheckVisual.targetId='face2';
-  assert.throws(()=>verifyControls(root),/pl1 CheckVisual/);
+  const {root,checks}=sidebarFixture();
+  checks.pl1.TargetState.targetId='pl2';
+  assert.throws(()=>verifyCheckboxBindings(root),/pl1 TargetState/);
+  checks.pl1.TargetState.targetId='pl1';
+  checks.pl1.CheckVisual.targetId='pl2-display';
+  assert.throws(()=>verifyCheckboxBindings(root),/pl1 CheckVisual/);
+});
+
+test('CheckVisual owns the display driver and its outputs without competing copies',()=>{
+  const {root}=sidebarFixture();
+  const target={targetId:'grab-display'};
+  root.components.push({componentType:'[FrooxEngine]FrooxEngine.ValueCopy<bool>',members:{Target:target}});
+  for(const id of ['grab-display','grab-Face','grab-Ink','grab-label']) {
+    target.targetId=id;
+    assert.throws(()=>verifyCheckboxBindings(root),/grab competing visual drive/);
+  }
 });

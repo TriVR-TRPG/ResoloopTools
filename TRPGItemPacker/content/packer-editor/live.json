@@ -630,7 +630,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-pipette-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false
                               }
@@ -671,7 +671,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-chevron-left-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false
                               }
@@ -809,8 +809,7 @@
                           "key": "pe-camera-action",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                           "fields": {
-                            "TargetState": "$member:pe-camera-state.Value",
-                            "CheckVisual": "$member:pe-camera-visual-face.State"
+                            "CheckVisual": "$member:pe-camera-visual-state.Value"
                           }
                         },
                         {
@@ -902,7 +901,7 @@
                                 "Font": "$component:pe-font-chain"
                               },
                               "initialFields": {
-                                "Content": "<b>撮影除外 OFF</b>"
+                                "Content": "<b>撮影除外\nOFF</b>"
                               }
                             }
                           ],
@@ -941,7 +940,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-camera-off-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false
                               }
@@ -1278,7 +1277,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-users-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -1319,7 +1318,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-chevron-left-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -1630,8 +1629,7 @@
                           "key": "pe-grab-action",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                           "fields": {
-                            "TargetState": "$member:pe-grab-state.Value",
-                            "CheckVisual": "$member:pe-grab-visual-face.State"
+                            "CheckVisual": "$member:pe-grab-visual-state.Value"
                           }
                         }
                       ],
@@ -1749,7 +1747,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-hand-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false
                               }
@@ -1839,8 +1837,7 @@
                           "key": "pe-receivable-action",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                           "fields": {
-                            "TargetState": "$member:pe-receivable-state.Value",
-                            "CheckVisual": "$member:pe-receivable-visual-face.State"
+                            "CheckVisual": "$member:pe-receivable-visual-state.Value"
                           }
                         }
                       ],
@@ -1919,7 +1916,7 @@
                                 "Font": "$component:pe-font-chain"
                               },
                               "initialFields": {
-                                "Content": "<b>Receivable OFF</b>"
+                                "Content": "<b>Receivable\nOFF</b>"
                               }
                             }
                           ],
@@ -1958,7 +1955,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-receive-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false
                               }
@@ -2168,7 +2165,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-footsteps-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false
                               }
@@ -2382,7 +2379,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-reset-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false,
                                 "Tint": [
@@ -2592,8 +2589,7 @@
                       "key": "pe-snap-action",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                       "fields": {
-                        "TargetState": "$member:pe-snap-state.Value",
-                        "CheckVisual": "$member:pe-snap-visual-face.State"
+                        "CheckVisual": "$member:pe-snap-visual-state.Value"
                       }
                     },
                     {
@@ -2724,7 +2720,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-magnet-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -2815,7 +2811,7 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                       "fields": {
                         "TargetState": "$member:pe-placement-enabled.Value",
-                        "CheckVisual": "$member:pe-placement-visual-face.State"
+                        "CheckVisual": "$member:pe-placement-visual-state.Value"
                       }
                     },
                     {
@@ -2995,7 +2991,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-scale-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -3218,7 +3214,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-select-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -3259,7 +3255,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-chevron-left-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -4844,7 +4840,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-globe-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -5065,7 +5061,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-shield-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false
                           }
@@ -5337,7 +5333,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
                                 "Sprite": "$component:pe-ui-icon-shield-sprite",
-                                "Material": null,
+                                "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false,
                                 "Tint": [
@@ -5491,7 +5487,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl1-state.Value",
-                                "CheckVisual": "$member:pe-pl1-visual-face.State"
+                                "CheckVisual": "$member:pe-pl1-visual-state.Value"
                               }
                             }
                           ],
@@ -5659,7 +5655,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl2-state.Value",
-                                "CheckVisual": "$member:pe-pl2-visual-face.State"
+                                "CheckVisual": "$member:pe-pl2-visual-state.Value"
                               }
                             }
                           ],
@@ -5827,7 +5823,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl3-state.Value",
-                                "CheckVisual": "$member:pe-pl3-visual-face.State"
+                                "CheckVisual": "$member:pe-pl3-visual-state.Value"
                               }
                             }
                           ],
@@ -5995,7 +5991,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl4-state.Value",
-                                "CheckVisual": "$member:pe-pl4-visual-face.State"
+                                "CheckVisual": "$member:pe-pl4-visual-state.Value"
                               }
                             }
                           ],
@@ -6163,7 +6159,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl5-state.Value",
-                                "CheckVisual": "$member:pe-pl5-visual-face.State"
+                                "CheckVisual": "$member:pe-pl5-visual-state.Value"
                               }
                             }
                           ],
@@ -6331,7 +6327,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl6-state.Value",
-                                "CheckVisual": "$member:pe-pl6-visual-face.State"
+                                "CheckVisual": "$member:pe-pl6-visual-state.Value"
                               }
                             }
                           ],
@@ -6499,7 +6495,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl7-state.Value",
-                                "CheckVisual": "$member:pe-pl7-visual-face.State"
+                                "CheckVisual": "$member:pe-pl7-visual-state.Value"
                               }
                             }
                           ],
@@ -6667,7 +6663,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
                                 "TargetState": "$member:pe-pl8-state.Value",
-                                "CheckVisual": "$member:pe-pl8-visual-face.State"
+                                "CheckVisual": "$member:pe-pl8-visual-state.Value"
                               }
                             }
                           ],
@@ -7174,7 +7170,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-check-all-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false,
                             "Tint": [
@@ -7423,7 +7419,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                           "fields": {
                             "Sprite": "$component:pe-ui-icon-close-sprite",
-                            "Material": null,
+                            "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
                             "InteractionTarget": false,
                             "Tint": [
@@ -8447,13 +8443,6 @@
               },
               "components": [
                 {
-                  "key": "pe-camera-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
                   "key": "pe-camera-label-driver",
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
@@ -8461,39 +8450,9 @@
                     "FalseValue": "撮影除外\nOFF",
                     "TrueValue": "撮影除外\nON"
                   }
-                },
-                {
-                  "key": "pe-camera-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-camera-state.Value",
-                    "Target": "$member:pe-camera-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-camera-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-camera-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-camera-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8502,13 +8461,6 @@
               },
               "components": [
                 {
-                  "key": "pe-grab-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
                   "key": "pe-grab-label-driver",
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
@@ -8516,39 +8468,9 @@
                     "FalseValue": "Grab OFF",
                     "TrueValue": "Grab ON"
                   }
-                },
-                {
-                  "key": "pe-grab-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-grab-state.Value",
-                    "Target": "$member:pe-grab-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-grab-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-grab-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-grab-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8557,13 +8479,6 @@
               },
               "components": [
                 {
-                  "key": "pe-receivable-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
                   "key": "pe-receivable-label-driver",
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
@@ -8571,39 +8486,9 @@
                     "FalseValue": "Receivable\nOFF",
                     "TrueValue": "Receivable\nON"
                   }
-                },
-                {
-                  "key": "pe-receivable-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-receivable-state.Value",
-                    "Target": "$member:pe-receivable-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-receivable-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-receivable-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-receivable-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8612,13 +8497,6 @@
               },
               "components": [
                 {
-                  "key": "pe-snap-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
                   "key": "pe-snap-label-driver",
                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                   "fields": {
@@ -8626,39 +8504,9 @@
                     "FalseValue": "Snap OFF",
                     "TrueValue": "Snap ON"
                   }
-                },
-                {
-                  "key": "pe-snap-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-snap-state.Value",
-                    "Target": "$member:pe-snap-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-snap-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-snap-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-snap-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8681,39 +8529,9 @@
                     "FalseValue": "PC 1 OFF",
                     "TrueValue": "PC 1 ON"
                   }
-                },
-                {
-                  "key": "pe-pl1-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl1-state.Value",
-                    "Target": "$member:pe-pl1-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-pl1-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl1-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-pl1-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8736,39 +8554,9 @@
                     "FalseValue": "PC 2 OFF",
                     "TrueValue": "PC 2 ON"
                   }
-                },
-                {
-                  "key": "pe-pl2-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl2-state.Value",
-                    "Target": "$member:pe-pl2-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-pl2-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl2-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-pl2-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8791,39 +8579,9 @@
                     "FalseValue": "PC 3 OFF",
                     "TrueValue": "PC 3 ON"
                   }
-                },
-                {
-                  "key": "pe-pl3-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl3-state.Value",
-                    "Target": "$member:pe-pl3-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-pl3-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl3-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-pl3-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8846,39 +8604,9 @@
                     "FalseValue": "PC 4 OFF",
                     "TrueValue": "PC 4 ON"
                   }
-                },
-                {
-                  "key": "pe-pl4-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl4-state.Value",
-                    "Target": "$member:pe-pl4-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-ui-pl4-source",
-                    "name": "Native setting"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl4-adapter",
-                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                      "fields": {
-                        "Target": "$member:pe-pl4-state.Value",
-                        "WriteBack": true
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -8901,18 +8629,6 @@
                     "FalseValue": "PC 5 OFF",
                     "TrueValue": "PC 5 ON"
                   }
-                },
-                {
-                  "key": "pe-pl5-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl5-state.Value",
-                    "Target": "$member:pe-pl5-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
               "children": []
@@ -8938,18 +8654,6 @@
                     "FalseValue": "PC 6 OFF",
                     "TrueValue": "PC 6 ON"
                   }
-                },
-                {
-                  "key": "pe-pl6-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl6-state.Value",
-                    "Target": "$member:pe-pl6-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
               "children": []
@@ -8975,18 +8679,6 @@
                     "FalseValue": "PC 7 OFF",
                     "TrueValue": "PC 7 ON"
                   }
-                },
-                {
-                  "key": "pe-pl7-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl7-state.Value",
-                    "Target": "$member:pe-pl7-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
               "children": []
@@ -9012,18 +8704,6 @@
                     "FalseValue": "PC 8 OFF",
                     "TrueValue": "PC 8 ON"
                   }
-                },
-                {
-                  "key": "pe-pl8-label-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl8-state.Value",
-                    "Target": "$member:pe-pl8-label-driver.State",
-                    "WriteBack": false
-                  },
-                  "identityFields": [
-                    "WriteBack"
-                  ]
                 }
               ],
               "children": []
@@ -9247,17 +8927,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-camera-visual-ink-driver.State"
+                      "$member:pe-camera-visual-face.State",
+                      "$member:pe-camera-visual-ink-driver.State",
+                      "$member:pe-camera-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-camera-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-camera-state.Value",
-                    "Target": "$member:pe-camera-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -9329,17 +9002,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-grab-visual-ink-driver.State"
+                      "$member:pe-grab-visual-face.State",
+                      "$member:pe-grab-visual-ink-driver.State",
+                      "$member:pe-grab-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-grab-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-grab-state.Value",
-                    "Target": "$member:pe-grab-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -9411,17 +9077,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-receivable-visual-ink-driver.State"
+                      "$member:pe-receivable-visual-face.State",
+                      "$member:pe-receivable-visual-ink-driver.State",
+                      "$member:pe-receivable-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-receivable-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-receivable-state.Value",
-                    "Target": "$member:pe-receivable-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -9660,17 +9319,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-snap-visual-ink-driver.State"
+                      "$member:pe-snap-visual-face.State",
+                      "$member:pe-snap-visual-ink-driver.State",
+                      "$member:pe-snap-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-snap-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-snap-state.Value",
-                    "Target": "$member:pe-snap-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -9742,17 +9394,9 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
+                      "$member:pe-placement-visual-face.State",
                       "$member:pe-placement-visual-ink-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-placement-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-placement-enabled.Value",
-                    "Target": "$member:pe-placement-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10075,17 +9719,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl1-visual-ink-driver.State"
+                      "$member:pe-pl1-visual-face.State",
+                      "$member:pe-pl1-visual-ink-driver.State",
+                      "$member:pe-pl1-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl1-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl1-state.Value",
-                    "Target": "$member:pe-pl1-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10156,17 +9793,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl2-visual-ink-driver.State"
+                      "$member:pe-pl2-visual-face.State",
+                      "$member:pe-pl2-visual-ink-driver.State",
+                      "$member:pe-pl2-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl2-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl2-state.Value",
-                    "Target": "$member:pe-pl2-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10237,17 +9867,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl3-visual-ink-driver.State"
+                      "$member:pe-pl3-visual-face.State",
+                      "$member:pe-pl3-visual-ink-driver.State",
+                      "$member:pe-pl3-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl3-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl3-state.Value",
-                    "Target": "$member:pe-pl3-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10318,17 +9941,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl4-visual-ink-driver.State"
+                      "$member:pe-pl4-visual-face.State",
+                      "$member:pe-pl4-visual-ink-driver.State",
+                      "$member:pe-pl4-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl4-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl4-state.Value",
-                    "Target": "$member:pe-pl4-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10399,17 +10015,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl5-visual-ink-driver.State"
+                      "$member:pe-pl5-visual-face.State",
+                      "$member:pe-pl5-visual-ink-driver.State",
+                      "$member:pe-pl5-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl5-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl5-state.Value",
-                    "Target": "$member:pe-pl5-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10480,17 +10089,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl6-visual-ink-driver.State"
+                      "$member:pe-pl6-visual-face.State",
+                      "$member:pe-pl6-visual-ink-driver.State",
+                      "$member:pe-pl6-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl6-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl6-state.Value",
-                    "Target": "$member:pe-pl6-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10561,17 +10163,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl7-visual-ink-driver.State"
+                      "$member:pe-pl7-visual-face.State",
+                      "$member:pe-pl7-visual-ink-driver.State",
+                      "$member:pe-pl7-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl7-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl7-state.Value",
-                    "Target": "$member:pe-pl7-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10642,17 +10237,10 @@
                   "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
                     "Drives": [
-                      "$member:pe-pl8-visual-ink-driver.State"
+                      "$member:pe-pl8-visual-face.State",
+                      "$member:pe-pl8-visual-ink-driver.State",
+                      "$member:pe-pl8-label-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-pl8-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-pl8-state.Value",
-                    "Target": "$member:pe-pl8-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],

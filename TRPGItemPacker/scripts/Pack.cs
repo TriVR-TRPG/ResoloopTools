@@ -41,6 +41,7 @@ public sealed class PackerRecord {
         SimplifyAudience();
         SimplifyPanel();
         AddFollowTemplate();
+        ConfigureSidebarButtons();
         AddReceivable();
     }
     static List<N> Entries(D data,string key) => ((L)Field(data,key)["Data"]).Children;
@@ -77,20 +78,11 @@ public sealed class PackerRecord {
         DropChild(sidebar,"public-pl visual");
         DropChild(sidebar,"public-pl");
 
-        // These rows are only visible while restricted, so their labels and ink
-        // can follow the selected PC bits directly, including after reopening.
-        void UseSetting(D parent,string oldName,string setting,int expected) {
-            var oldId=Id(Component(Child(parent,oldName),".ValueField<bool>"),"Value");
-            var newId=Id(Component(Child(settings,setting),".ValueField<bool>"),"Value");
-            var copies=Slots(settings).Concat(Slots(sidebar)).SelectMany(Components)
-                .Where(c=>TypeOf(c,types).EndsWith(".ValueCopy<bool>"))
-                .Select(c=>Field(Field(c,"Data"),"Source")).Where(f=>Text(f["Data"])==oldId).ToList();
-            if(copies.Count!=expected) throw new InvalidDataException("Unexpected display wiring: "+oldName);
-            foreach(var f in copies) Set(f,"Data",newId);
-            DropChild(parent,oldName);
-        }
-        UseSetting(sidebar,"public-gm","GM restriction",1);
-        for(int i=1;i<=8;i++) UseSetting(audience,"PL "+i,"pl"+i,2);
+        var gm=Component(Child(settings,"GM restriction"),".ValueField<bool>");
+        var mode=Component(Child(sidebar,"public-gm visual"),".ValueCopy<bool>");
+        Set(Field(mode,"Source"),"Data",Id(gm,"Value"));
+        DropChild(sidebar,"public-gm");
+        for(int i=1;i<=8;i++) DropChild(audience,"PL "+i);
     }
     void SimplifyPanel() {
         var panel=Child(item,"Panel");
@@ -234,6 +226,52 @@ public sealed class PackerRecord {
         Set(Field(slot,"Tag"),"Data",null);
         foreach(var child in Slots(slot)) ClearSlotTags(child);
     }
+    void ConfigureSidebarButtons() {
+        var settings=Child(system,"UI settings");
+        var sidebar=Child(system,"Driver.Sidebar");
+        var ui=Child(astra,"UI");
+        var material=Component(Child(Child(astra,"Assets"),"Button faces"),".UI_UnlitMaterial");
+        var panels=new[]{Child(ui,"操作パネル"),Child(ui,"公開範囲"),Child(ui,"配置編集")};
+        foreach(var button in panels.SelectMany(Slots)) {
+            // Keep icon rendering on the same material as the button after a live update.
+            foreach(var icon in Slots(button).Where(n=>Name(n)=="Icon" || Name(n)=="Submenu arrow"))
+                Set(Field(Component(icon,".UIX.Image"),"Material"),"Data",Text(material["ID"]));
+            var toggle=Components(button).SingleOrDefault(c=>TypeOf(c,types).EndsWith(".ButtonToggle"));
+            if(toggle==null) continue;
+            var key=Name(button).Substring("uix-button--pe-".Length);
+            var visual=Child(sidebar,key+" visual");
+            var display=Component(visual,".ValueMultiDriver<bool>");
+            // The template already drives Face and Ink. Let CheckVisual own this driver.
+            Entries(visual,"Components").RemoveAll(n=>TypeOf((D)n,types).EndsWith(".ValueCopy<bool>"));
+            var target=Text(Field(Field(toggle,"Data"),"TargetValue")["Data"]);
+            if(key!="placement") {
+                var setting=Child(settings,key);
+                var label=Component(setting,".BooleanValueDriver<string>");
+                var entry=new D();
+                Set(entry,"ID",NewId());
+                Set(entry,"Data",Id(label,"State"));
+                Entries(display,"Drives").Add(entry);
+                // PC5–8 own their setting. Other toggles share the native writable field.
+                var copies=Components(setting).Where(c=>TypeOf(c,types).EndsWith(".ValueCopy<bool>")).ToList();
+                var adapter=copies.Select(c=>Field(c,"Data")).SingleOrDefault(d=>(bool)((V)Field(d,"WriteBack")["Data"]).Value);
+                if(adapter!=null) {
+                    if(Text(Field(adapter,"Target")["Data"])!=target) throw new InvalidDataException(key);
+                    target=Text(Field(adapter,"Source")["Data"]);
+                    if(key.StartsWith("pl")) {
+                        var port=Child(Child(system,"PackerUI"),"Input:"+key.ToUpperInvariant());
+                        Set(Field(Field(Components(port).ElementAt(1),"Data"),"Reference"),"Data",target);
+                    }
+                    Entries(setting,"Components").RemoveAll(n=>TypeOf((D)n,types).EndsWith(".ValueField<bool>"));
+                }
+                foreach(var c in copies) Entries(setting,"Components").Remove(c);
+            }
+            // Preserve Enabled's ID, which is driven by the audience visibility controls.
+            var check=AddPart(button,"UIX.Checkbox",("State",false),("TargetState",target),("CheckVisual",Id(display,"Value")));
+            check.Children["Enabled"]=Field(Field(toggle,"Data"),"Enabled");
+            Entries(button,"Components").Remove(toggle);
+            Set(Field(Component(button,".UIX.Button"),"SendSlotEvents"),"Data",true);
+        }
+    }
     void AddReceivable() {
         var panel=Child(Child(astra,"UI"),"操作パネル");
         var settings=Child(system,"UI settings");
@@ -243,7 +281,7 @@ public sealed class PackerRecord {
         var setting=Child(settings,"grab");
         var visual=Child(sidebar,"grab visual");
         var icon=Child(icons,"hand");
-        // Remap the four linked branches together, including the write-back to the body.
+        // Remap the four linked branches together, including the direct checkbox target.
         var ids=new[]{button,setting,visual,icon}.SelectMany(Definitions).ToDictionary(id=>id,id=>NewId());
         var grab=Component(item,".Grabbable");
         ids.Add(Id(grab,"Enabled"),Id(grab,"Receivable"));

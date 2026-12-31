@@ -284,7 +284,8 @@ function verifyCanvases(root) {
 function verifyCheckboxBindings(root,types) {
   const fields=new Map(), checks=[], membership=new Set();
   const target=v=>types?v.Data:v.targetId;
-  let receiver,snapGate,snapCopy,receivableCopy;
+  const displays=new Map(), copies=new Set();
+  let receiver,snapGate;
   function visit(s,path) {
     const name=types?s.Name.Data:s.name?.value;
     fields.set(types?s.Active.ID:s.isActive?.id,path+'.Active');
@@ -295,12 +296,14 @@ function verifyCheckboxBindings(root,types) {
         if (type==='GrabbableReceiverSurface') receiver=members.Enabled;
         if (type==='MultiBoolConditionDriver') snapGate=members;
       }
-      if (type==='ValueCopy<bool>' && (types?members.WriteBack.Data:members.WriteBack.value)) {
-        if (path==='/Astra/System/UI settings/snap') snapCopy=members;
-        if (path==='/Astra/System/UI settings/receivable') receivableCopy=members;
+      if (type==='ValueCopy<bool>') copies.add(target(members.Target));
+      if (type==='ValueMultiDriver<bool>') {
+        const drives=types?members.Drives.Data:members.Drives.elements;
+        displays.set(types?members.Value.ID:members.Value.id,drives.map(target));
       }
       if (type==='DynamicValueVariableDriver<bool>') membership.add(target(members.Target));
-      if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','Grabbable','UIX.Checkbox'].includes(type)) continue;
+      if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','BooleanValueDriver<string>',
+        'ValueMultiDriver<bool>','Grabbable','UIX.Checkbox'].includes(type)) continue;
       for (const [k,v] of Object.entries(members)) {
         const id=types?v?.ID:v?.id;
         if (id) fields.set(id,path+'/'+type+'.'+k);
@@ -319,36 +322,44 @@ function verifyCheckboxBindings(root,types) {
     ToggleOnlyGM:'/DV/canViewOnlyGM/DynamicValueVariable<bool>.Value',
     ToggleOpenPL:'/SettingUI/ActiveControlSlot/PLSettingUI.Active'
   };
+  const snap=checks.find(c=>c.name==='ToggleSnap');
+  const direct={
+    camera:native.ButtonCamera,grab:native.ToggleGrab,receivable:'/Grabbable.Receivable',
+    placement:'/Astra/System/Placement/ValueField<bool>.Value'
+  };
   for (const {name,path,state,visual} of checks) {
     const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
-    const pc=/^ToggleOpenPL([1-4])$/.exec(name)?.[1];
-    let setting=native[name], face=path;
-    if (sidebar) {
-      const source=sidebar==='placement'?'Placement':'UI settings/'+sidebar;
-      setting='/Astra/System/'+source+'/ValueField<bool>.Value';
-      face='/Astra/System/Driver.Sidebar/'+sidebar+' visual/Face';
-      if (sidebar==='receivable') {
-        assert(receivableCopy,'Missing Receivable write-back');
-        assert.equal(fields.get(target(receivableCopy.Source)),'/Grabbable.Receivable','Receivable source');
-        assert.equal(target(receivableCopy.Target),state,'Receivable write-back');
-      }
-    } else if (pc) {
+    const pc=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-4])$/.exec(name)?.[1];
+    let setting=sidebar?direct[sidebar]:native[name];
+    if (pc) {
       // Each WorldDVControl slot also has a field driven by the viewer's role.
       assert(!membership.has(state),name+' must not modify player membership');
       setting='/DV/WorldDVControl/'+pc+'/ValueField<bool>.Value';
+    } else if (/^pl[5-8]$/.test(sidebar)) {
+      setting='/Astra/System/UI settings/'+sidebar+'/ValueField<bool>.Value';
+    } else if (sidebar==='snap') {
+      assert(snap && state===snap.state,'Snap must share the receiver setting');
+      setting=snap.path+'/ValueField<bool>.Value';
     } else if (name==='ToggleSnap') {
       setting=path+'/ValueField<bool>.Value';
-      // Both the sidebar write-back and the receiver must use the stored bit.
-      assert(receiver && snapGate && snapCopy,'Missing Snap wiring');
+      assert(receiver && snapGate,'Missing Snap wiring');
       assert.equal(target(snapGate.Target),types?receiver.ID:receiver.id,'Snap receiver');
       const first=types?snapGate.Conditions.Data[0]:snapGate.Conditions.elements[0].members;
       assert.equal(target(first.Field),state,'Snap condition');
-      assert.equal(target(snapCopy.Source),state,'Snap source');
-      assert.equal(fields.get(target(snapCopy.Target)),'/Astra/System/UI settings/snap/ValueField<bool>.Value','Snap write-back');
     }
     assert(setting,'Unknown Checkbox '+name);
     assert.equal(fields.get(state),setting,name+' TargetState');
-    assert.equal(fields.get(visual),face+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
+    if (!sidebar) {
+      assert.equal(fields.get(visual),path+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
+      continue;
+    }
+    const group='/Astra/System/Driver.Sidebar/'+sidebar+' visual';
+    assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
+    const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');
+    if (sidebar!=='placement') expected.push('/Astra/System/UI settings/'+sidebar+'/BooleanValueDriver<string>.State');
+    const outputs=displays.get(visual);
+    assert.deepEqual(outputs.map(id=>fields.get(id)).sort(),expected.sort(),name+' visual targets');
+    assert(![visual,...outputs].some(id=>copies.has(id)),name+' competing visual drive');
   }
   return checks.length;
 }

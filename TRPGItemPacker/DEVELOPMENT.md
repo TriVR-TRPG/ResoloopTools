@@ -47,7 +47,11 @@
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
-`Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receivable、下段が追従と Reset Scale です。Receivable は `Astra/System/UI settings/receivable` の `ValueCopy<bool>` で本体の `Grabbable.Receivable` と双方向に同期します。
+`Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receivable、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。
+
+`Checkbox.CheckVisual` は `Astra/System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
+
+撮影除外、Snap、PC1〜4 は既存の設定画面と同じ値を直接操作します。PC5〜8 は `UI settings/pl5` 〜 `pl8` に設定を保持します。各 PC の `PackerUI` 入力は対応するボタンの `TargetState` と同じフィールドを参照します。
 
 公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。幅280と320では2列4行で、セルの高さは64に保ち、横幅は `ExpandWidthToFit` で調整します。各PCボタンの有効状態とグループの表示は `Public audience display` で切り替えます。
 

@@ -135,15 +135,16 @@ const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'Bo
 const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
 assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
-for(let i=1;i<=8;i++) {
-  const pc=child(settings,'pl'+i);
-  const value=component(pc,'ValueField<bool>').Value.ID;
-  for(const s of [pc,child(sidebar,'pl'+i+' visual')]) {
-    assert(s.Components.Data.some(c=>c.Data.Source?.Data===value),'PC '+i+' must reflect its stored setting');
-  }
+for(const button of child(audience,'PC grid').Children) {
+  const pc=button.Name.Data.slice(-1);
+  const value=component(button,'UIX.Checkbox').TargetState.Data;
+  const input=child(child(system,'PackerUI'),'Input:PL'+pc);
+  assert.equal(input.Components.Data[1].Data.Reference.Data,value,'PC '+pc+' setting and UI input');
 }
 const grab=component(item,'Grabbable');
-assert.equal(component(receiveSetting,'ValueField<bool>').Value.Data,grab.Receivable.Data);
+for(const [button,field] of [[grabButton,grab.Enabled],[receiveButton,grab.Receivable]]) {
+  assert.equal(component(button,'UIX.Checkbox').TargetState.Data,field.ID);
+}
 assert.equal(grab.ReparentOnRelease.Data,true);
 const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
 assert.equal(bodyGrab.Data,grab.ID);
@@ -290,7 +291,7 @@ references.length=0;
 check(tree);
 for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
 const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
-const backgrounds=new Set(),visuals=new Set(),values=new Set(),fluxTargets=new Set();
+const backgrounds=new Set(),values=new Set(),fluxTargets=new Set();
 let buttons=0,checks=0,logos=0,definitions=0;
 function inspect(s,space,spaceName) {
   assert.equal(s.Tag.Data,null,'Unexpected slot tag: '+s.Name.Data);
@@ -305,7 +306,6 @@ function inspect(s,space,spaceName) {
   if (get('Grabbable')) assert.equal(get('Grabbable').Scalable.Data,true);
   if (get('UIX.Image')) backgrounds.add(get('UIX.Image').Tint.ID);
   if (get('UIX.OutlinedArc')) backgrounds.add(get('UIX.OutlinedArc').FillColor.ID);
-  if (get('BooleanValueDriver<colorX>')) visuals.add(get('BooleanValueDriver<colorX>').State.ID);
   for (const c of parts) {
     const name=type(c);
     if (name.includes('.ReadDynamic')) {
@@ -350,7 +350,7 @@ function inspectControls(s) {
     buttons++;
   }
   if (check) {
-    assert(b.SendSlotEvents.Data && check.TargetState.Data && visuals.has(check.CheckVisual.Data),s.Name.Data);
+    assert(b.SendSlotEvents.Data && check.TargetState.Data && check.CheckVisual.Data,s.Name.Data);
     checks++;
   }
   for (const n of s.Children) inspectControls(n);

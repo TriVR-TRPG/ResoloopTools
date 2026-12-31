@@ -193,14 +193,10 @@ function prepare(tree,definition) {
           if (type(c)==='ValueMultiDriver<colorX>') v.Data=visual.TrueValue.ID;
         });
       }
-      // Only the checkbox writes the face state. Ink and label follow the stored bit.
-      for (const c of components) {
-        if (type(c)==='ValueMultiDriver<bool>') {
-          const list=c.Data.Drives;
-          list.Data=list.Data.filter(e=>e.Data!==visual.State.ID);
-        }
-        if (type(c)==='ValueCopy<bool>'&&c.Data.Target.Data===visual.State.ID) remove(c);
-      }
+      // The native camera button only drives its own face. Sidebar checkboxes
+      // already own their multi-output display drivers in the typed record.
+      const copy=s.Components.Data.find(c=>type(c)==='ValueCopy<bool>'&&c.Data.Target.Data===visual.State.ID);
+      if (copy) remove(copy);
       toggle.Type=index('UIX.Checkbox');
       toggle.Data.TargetState=toggle.Data.TargetValue;
       delete toggle.Data.TargetValue;
