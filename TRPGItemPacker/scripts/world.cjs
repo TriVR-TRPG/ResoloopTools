@@ -282,8 +282,9 @@ function verifyCanvases(root) {
 // Use the same expected bindings for the prepared record and the live item.
 // Dynamic IDs differ, so identify each field by its slot, component and name.
 function verifyCheckboxBindings(root,types) {
-  const fields=new Map(), checks=[], membership=new Set();
+  const fields=new Map(), checks=[], roles=new Map(), gates=new Map();
   const target=v=>types?v.Data:v.targetId;
+  const value=v=>types?v.Data:v.value;
   const displays=new Map(), labels=new Map(), copies=new Set();
   let receiver,snapGate;
   function visit(s,path) {
@@ -302,7 +303,10 @@ function verifyCheckboxBindings(root,types) {
         const drives=types?members.Drives.Data:members.Drives.elements;
         displays.set(types?members.Value.ID:members.Value.id,drives.map(target));
       }
-      if (type==='DynamicValueVariableDriver<bool>') membership.add(target(members.Target));
+      if (/^\/DV\/WorldDVControl\/[1-8]$/.test(path)) {
+        if (type==='DynamicValueVariableDriver<bool>') roles.set(path,members);
+        if (type==='MultiBoolConditionDriver') gates.set(path,members);
+      }
       if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','BooleanValueDriver<string>',
         'ValueMultiDriver<bool>','Grabbable','UIX.Checkbox','UIX.Text'].includes(type)) continue;
       for (const [k,v] of Object.entries(members)) {
@@ -330,14 +334,22 @@ function verifyCheckboxBindings(root,types) {
   };
   for (const {name,path,state,visual} of checks) {
     const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
-    const pc=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-4])$/.exec(name)?.[1];
+    const pc=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-8])$/.exec(name)?.[1];
     let setting=sidebar?direct[sidebar]:native[name];
     if (pc) {
-      // Each WorldDVControl slot also has a field driven by the viewer's role.
-      assert(!membership.has(state),name+' must not modify player membership');
-      setting='/DV/WorldDVControl/'+pc+'/ValueField<bool>.Value';
-    } else if (/^pl[5-8]$/.test(sidebar)) {
-      setting='/Astra/System/UI settings/'+sidebar+'/ValueField<bool>.Value';
+      const control='/DV/WorldDVControl/'+pc;
+      setting=control+'/ValueField<bool>.Value';
+      const role=roles.get(control),gate=gates.get(control);
+      assert(role && gate,name+' missing visibility controls');
+      const member=target(role.Target);
+      assert.notEqual(state,member,name+' must not modify player membership');
+      assert.equal(fields.get(member),setting,name+' membership field');
+      assert.equal(value(role.VariableName),'World/TRPG.IsPL.'+pc,name+' membership variable');
+      assert.equal(value(gate.Mode),'All',name+' visibility mode');
+      const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);
+      assert.deepEqual(conditions.map(c=>[target(c.Field),value(c.Invert)]),
+        [[state,false],[member,false]],name+' TargetState and membership conditions');
+      assert.equal(fields.get(target(gate.Target)),'/DV/Show.PL.'+pc+'/DynamicValueVariable<bool>.Value',name+' visibility output');
     } else if (sidebar==='snap') {
       assert(snap && state===snap.state,'Snap must share the receiver setting');
       setting=snap.path+'/ValueField<bool>.Value';

@@ -255,17 +255,25 @@ public sealed class PackerRecord {
                 Set(entry,"ID",NewId());
                 Set(entry,"Data",Id(Field(driver,"Data"),"State"));
                 Entries(display,"Drives").Add(entry);
-                // PC5–8 own their setting. Other toggles share the native writable field.
                 var copies=Components(setting).Where(c=>TypeOf(c,types).EndsWith(".ValueCopy<bool>")).ToList();
                 var adapter=copies.Select(c=>Field(c,"Data")).SingleOrDefault(d=>(bool)((V)Field(d,"WriteBack")["Data"]).Value);
                 if(adapter!=null) {
                     if(Text(Field(adapter,"Target")["Data"])!=target) throw new InvalidDataException(key);
                     target=Text(Field(adapter,"Source")["Data"]);
-                    if(key.StartsWith("pl")) {
-                        var port=Child(Child(system,"PackerUI"),"Input:"+key.ToUpperInvariant());
-                        Set(Field(Field(Components(port).ElementAt(1),"Data"),"Reference"),"Data",target);
-                    }
                     Entries(setting,"Components").RemoveAll(n=>TypeOf((D)n,types).EndsWith(".ValueField<bool>"));
+                }
+                if(key.StartsWith("pl")) {
+                    var control=Child(Child(Child(item,"DV"),"WorldDVControl"),key.Substring(2));
+                    // The template stores PC5–8 in UI settings. Move the field with its
+                    // original ID so the visibility condition keeps the same input.
+                    if(adapter==null) {
+                        var stored=Components(setting).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>"));
+                        if(Id(Field(stored,"Data"),"Value")!=target) throw new InvalidDataException(key);
+                        Entries(setting,"Components").Remove(stored);
+                        Entries(control,"Components").Insert(0,stored);
+                    }
+                    var port=Child(Child(system,"PackerUI"),"Input:"+key.ToUpperInvariant());
+                    Set(Field(Field(Components(port).ElementAt(1),"Data"),"Reference"),"Data",target);
                 }
                 foreach(var c in copies) Entries(setting,"Components").Remove(c);
                 if(!Components(setting).Any() && !Slots(setting).Any()) DropChild(settings,key);

@@ -51,7 +51,7 @@
 
 `Checkbox.CheckVisual` は `Astra/System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
 
-撮影除外、Snap、PC1〜4 は既存の設定画面と同じ値を直接操作します。PC5〜8 は `UI settings/pl5` 〜 `pl8` に設定を保持します。各 PC の `PackerUI` 入力は対応するボタンの `TargetState` と同じフィールドを参照します。
+撮影除外と Snap は既存の設定画面と同じ値を直接操作します。PC1〜8 は `DV/WorldDVControl/<番号>` に公開設定と閲覧者の所属を別々の `ValueField<bool>` で保持します。公開ボタンの `TargetState`、`PackerUI` の `Input:PL<番号>`、`MultiBoolConditionDriver` の第1条件が同じ公開設定を参照します。第2条件は `World/TRPG.IsPL.<番号>` から読み取った所属です。両方が有効なときに `Handout/Show.PL.<番号>` が有効になります。
 
 公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。幅280と320では2列4行で、セルの高さは64に保ち、横幅は `ExpandWidthToFit` で調整します。各PCボタンの有効状態とグループの表示は `Public audience display` で切り替えます。
 

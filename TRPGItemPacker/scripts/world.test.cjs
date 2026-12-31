@@ -182,7 +182,8 @@ test('button and checkbox references must stay local after duplication',()=>{
 function sidebarFixture() {
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   const slot=(value,children=[],components=[])=>({name:{value},children,components});
-  const keys=['grab','receivable','pl1','pl2'];
+  const numbers=Array.from({length:8},(_,i)=>i+1);
+  const keys=['grab','receivable',...numbers.map(i=>'pl'+i)];
   const checks={},drives={},labels={};
   const buttons=keys.map(k=>{
     checks[k]={TargetState:{targetId:k},CheckVisual:{targetId:k+'-display'}};
@@ -202,11 +203,19 @@ function sidebarFixture() {
     ]);
   });
   const system=slot('System',[slot('Driver.Sidebar',visuals)]);
-  const pcs=[1,2].map(i=>slot(String(i),[],[part('ValueField<bool>',{Value:{id:'pl'+i}})]));
-  const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs)])],[
+  const pcs=numbers.map(i=>slot(String(i),[],[
+    part('ValueField<bool>',{Value:{id:'pl'+i}}),
+    part('ValueField<bool>',{Value:{id:'member'+i}}),
+    part('DynamicValueVariableDriver<bool>',{Target:{targetId:'member'+i},VariableName:{value:'World/TRPG.IsPL.'+i}}),
+    part('MultiBoolConditionDriver',{Mode:{value:'All'},Target:{targetId:'show'+i},Conditions:{
+      elements:['pl'+i,'member'+i].map(targetId=>({members:{Field:{targetId},Invert:{value:false}}}))
+    }})
+  ]));
+  const outputs=numbers.map(i=>slot('Show.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'show'+i}})]));
+  const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs),...outputs])],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
-  return {root,checks,drives,labels};
+  return {root,checks,drives,labels,pcs};
 }
 
 test('each label driver lives with the UIX.Text whose content it changes',()=>{
@@ -221,7 +230,7 @@ test('each label driver lives with the UIX.Text whose content it changes',()=>{
 
 test('Grab and Receivable target the local Grabbable and share no display fields',()=>{
   const {root,checks,drives}=sidebarFixture();
-  assert.equal(verifyCheckboxBindings(root),4);
+  assert.equal(verifyCheckboxBindings(root),10);
   checks.receivable.TargetState.targetId='grab';
   assert.throws(()=>verifyCheckboxBindings(root),/receivable TargetState/);
   checks.receivable.TargetState.targetId='receivable';
@@ -241,6 +250,19 @@ test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
   checks.pl1.TargetState.targetId='pl1';
   checks.pl1.CheckVisual.targetId='pl2-display';
   assert.throws(()=>verifyCheckboxBindings(root),/pl1 CheckVisual/);
+});
+
+test('all eight PC controls distinguish the stored setting from viewer membership',()=>{
+  for(let i=1;i<=8;i++) {
+    const {root,checks,pcs}=sidebarFixture();
+    const state=checks['pl'+i].TargetState;
+    state.targetId='member'+i;
+    assert.throws(()=>verifyCheckboxBindings(root),/must not modify player membership/);
+    state.targetId='pl'+i;
+    const gate=pcs[i-1].components.find(c=>c.members.Conditions).members;
+    gate.Conditions.elements[0].members.Field.targetId='pl'+(i%8+1);
+    assert.throws(()=>verifyCheckboxBindings(root),/TargetState and membership/);
+  }
 });
 
 test('CheckVisual owns the display driver and its outputs without competing copies',()=>{

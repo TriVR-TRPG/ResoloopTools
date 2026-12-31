@@ -128,6 +128,7 @@ const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').D
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 const settings=child(system,'UI settings');
 for(const slot of settings.Children) {
+  assert(!/^pl[1-8]$/.test(slot.Name.Data),'Unexpected PC setting in UI settings/'+slot.Name.Data);
   assert(slot.Components.Data.length || slot.Children.length,'Empty UI setting '+slot.Name.Data);
   assert(!slot.Components.Data.some(c=>tree.Types[c.Type].endsWith('.BooleanValueDriver<string>')),
     'Label driver in UI settings/'+slot.Name.Data);

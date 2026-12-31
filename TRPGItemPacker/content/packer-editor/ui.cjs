@@ -7,8 +7,8 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  const action=(id,value,tag)=>button([id,value,tag]);
  function toggle(id,labelText){
   const prefix=labelText+(['camera','receivable'].includes(id)?'\n':' ');
-  // The standalone sidebar provides the PC inputs. Pack.cs binds native fields
-  // outside Astra when assembling the complete item (including PC 1–4).
+  // Standalone PC inputs live here. Pack.cs binds all eight to the item's
+  // DV/WorldDVControl/<number> fields when assembling the complete item.
   const pc=/^pl[1-8]$/.test(id);
   if(pc)state.children.push(node('pe-ui-'+id,id,[
    {key:'pe-'+id+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}
