@@ -56,10 +56,18 @@
 2. 参照を付け替えるときは、`SyncList` の各要素に含まれる `SyncObject` のフィールドまで再帰的に調べる。TRPGItemPackerでは、Snapをオフにしても `MultiBoolConditionDriver.Conditions[0].Field` が旧 `Checkbox.State` を参照し、受け取り面が有効なままだった。[変換処理](../../../../TRPGItemPacker/scripts/prepare.cjs)と[読み戻し検査](../../../../TRPGItemPacker/scripts/world.cjs)を参照する。
 3. 検証用個体でオン・オフを往復させ、機能側の値を読み戻す。Snapなら `GrabbableReceiverSurface.Enabled` を確認する。[回帰テスト](../../../../TRPGItemPacker/scripts/world.test.cjs)では、テストデータの参照先を旧フィールドに戻すと検査が失敗することも確かめている。
 
+ラベル専用の `BooleanValueDriver<string>` は、その `UIX.Text` と同じSlotに置くと複製後の接続を追いやすい。`CheckVisual` から複数の表示を駆動するときは、`ValueMultiDriver<bool>.Drives` にラベル用Driverの `State` が含まれ、そのDriverの `TargetField` が同じボタンの `UIX.Text.Content` を指すことを確認する。
+
+### ボタンを押すと別の処理が動く
+
+- `ButtonDynamicImpulseTrigger` を使う場合は、ボタンごとに `PressedTag` と `Target` の組を受信側と照合する。同じSlotへ複数のイベントを送る構成では、送信先のIDが正しくてもタグの取り違えで別の処理が走る。反応しない場合は同じSlotの `Button.SendSlotEvents`、トリガーの `Enabled`、`ExcludeDisabled` と送信先の有効状態を確認する。
+- 生成時とワールドの再検査時に、各個体の中で期待する送信先を特定する。受信側へ直接Impulseを送るテストではボタンの配線を通らない。[TRPGItemPackerの回帰テスト](../../../../TRPGItemPacker/scripts/world.test.cjs)では「全員に公開」のタグだけを公開制限用に替えるケースと、送信先だけを別個体に替えるケースを分け、両方を検出できることを確認する。
+
 ### ボタンが見えない、または押せない
 
 - モードを往復させ、親とボタン自身の有効状態、描画順、`InteractionTarget`、矩形とポインターの判定範囲を順に確認する。親を有効に戻しても子の無効状態は残る。
 - 別のボタンまで色が変わる場合は、複製先の `Button.ColorDrivers` の各 `ColorDrive` が同じ複製内の背景を指すかIDで照合する。入力・ドラッグ・リサイズの領域が重ならないことも確かめる。
+- テーマ色とホバー色が競合する場合は、テーマから `Button.BaseColor`、そのボタンの `ColorDrivers` から背景の `Image.Tint` までをたどる。旧Driverが同じ背景に書き込んでいないか確認する。[TRPGItemPacker](../../../../TRPGItemPacker/scripts/Pack.cs)では、パッケージ保存とResoLoop用の変換に分かれる前にこの配線を作る。
 
 ### 行やカードと内側の操作が同時に反応する
 
