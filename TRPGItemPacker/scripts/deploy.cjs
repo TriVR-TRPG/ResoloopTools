@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyDynamicBindings} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -53,8 +53,6 @@ async function check(link,id,urls,checkpoint,operations) {
     const canvases = verifyCanvases(root);
     assert.equal(canvases,operations.filter(op=>op.data.componentType?.endsWith('.UIX.Canvas')).length);
     console.log('Verified',verifyReferences(operations,root),'internal references,',canvases,'canvases');
-    const controls=verifyControls(root);
-    console.log('Verified',controls.buttons,'button backgrounds,',controls.checkboxes,'checkboxes');
     assert.deepEqual(root.scale.value,{x:1,y:1,z:1});
   }
   assert(part(root,'Grabbable').members.Scalable.value);
@@ -205,15 +203,14 @@ async function check(link,id,urls,checkpoint,operations) {
   assert.deepEqual(sidebarDisplay.Drives.elements.map(e=>e.targetId).sort(),[
     find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
   ].sort());
-  if (!operations) {
-    // Ignore user items under Panel/Nodes when rechecking the authored UI.
-    const placement=find(system,'Placement');
-    const open=find(panel,'OpenPanel');
-    const count=verifyCheckboxBindings({...root,children:[colors,await section(dv,4),
-      {...panel,children:[{...open,children:[find(open,'Surface')]}]},
-      {...astra,children:[ui,{...system,children:[sidebar,placement]}]}]});
-    assert.equal(count,23,'Missing checkbox on deployed packer');
-  }
+  // Check button events and backgrounds on reinspection too. Exclude user items under Panel/Nodes.
+  const open=find(panel,'OpenPanel');
+  const authored=operations?root:{...root,children:[colors,await section(dv,4),
+    {...panel,children:[{...open,children:[find(open,'Surface')]}]},
+    {...astra,children:[ui,{...system,children:[sidebar,find(system,'Placement')]}]}]};
+  const checked=verifyControls(authored);
+  assert.deepEqual(checked,{buttons:41,checkboxes:23},'Missing controls on deployed packer');
+  console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');
   const all = [...worldSlots(colors)].flatMap(s=>s.components || []);
   const target = one(all.filter(c=>c.componentType.endsWith('.ColorXMemberEditor')),'color editor').members._target.targetId;
   const buttons = all.filter(c=>c.componentType.endsWith('.ButtonEditColorX'));

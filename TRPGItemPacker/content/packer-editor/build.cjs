@@ -128,12 +128,19 @@ function fixtureAdapters(n){
  for(const c of n.components||[]){
   if(c.key==='pe-grab-action')c.fields.TargetState='$member:pe-test-grab.Enabled';
   if(c.key==='pe-receivable-action')c.fields.TargetState='$member:pe-test-grab.Receivable';
+  if(c.key==='pe-camera-action')c.fields.TargetState='$member:pe-test-camera.Enabled';
+  if(c.key==='pe-snap-action')c.fields.TargetState='$member:pe-test-receiver.Enabled';
+  if(c.key==='pe-placement-source')c.fields.Reference=ref('pe-test-receiver');
+  if(c.type===F+'UIX.Checkbox'&&!c.fields.TargetState)throw Error('Unbound fixture checkbox '+c.key);
  }
  for(const child of n.children||[])fixtureAdapters(child);
 }
 fixtureAdapters(fixture.children[1]);
 const fixtureSystem=fixture.children[1].children.find(n=>n.slot.key==='pe-logic');
 fixture.components.push(comp('pe-test-grab','Grabbable',{ReparentOnRelease:true,Scalable:true}));
+fixture.components.push({...comp('pe-test-camera','RenderTransformOverride',{
+ Context:'RenderToAsset',PositionOverride:[0,-1000,0]
+}),initialFields:{Enabled:false}});
 fixture.components.push(comp('pe-test-space','DynamicVariableSpace',{SpaceName:'TRPGItemPacker',OnlyDirectBinding:true}));
 fixture.children.push(node('pe-test-dv','DV',[],[node('pe-test-gm-slot','canViewOnlyGM',[
  {key:'pe-test-gm',type:F+'DynamicValueVariable<bool>',fields:{VariableName:'TRPGItemPacker/canViewOnlyGM'},initialFields:{Value:false}}

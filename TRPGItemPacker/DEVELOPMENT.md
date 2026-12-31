@@ -67,7 +67,7 @@
 
 公開範囲は `PackerUI` が `WriteDynamicValueVariable<bool>` で `TRPGItemPacker/canViewOnlyGM` に書き込みます。`PackerUI` と `PackerUIStyle` がこの値を `DynamicVariableValueInput<bool>` で読みます。`PackerUIStyle.PublicGM` から `Public audience display` を駆動し、公開制限ボタンの配色、各PCボタンの有効状態、グループの表示を切り替えます。
 
-公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。幅280と320では2列4行で、セルの高さは64に保ち、横幅は `ExpandWidthToFit` で調整します。
+公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。幅280と320では2列4行で、セルの高さは64に保ち、横幅は `ExpandWidthToFit` で調整します。`Public panel width` が280未満でも、`PackerUIStyle` は幅280で表示し、右端の位置を維持します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
 
 色設定では `ColorSubMenu/Layout/Panel` がタイトルと読込・保存行の高さを決めます。ボタンが下の説明文まで伸びないよう、ボタンの `FlexibleHeight` は `-1` にします。
 

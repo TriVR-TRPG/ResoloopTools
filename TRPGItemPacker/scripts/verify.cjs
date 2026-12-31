@@ -156,6 +156,17 @@ directDisplay('PackerUI','FollowActive',child(sidebar,'follow visual'),visualSta
 directDisplay('PackerUIStyle','PublicAll',child(sidebar,'public-all visual'),visualStates('public-all'));
 directDisplay('PackerUIStyle','PublicGM',display,[...visualStates('public-gm'),audience.Active.ID,
   ...child(audience,'PC grid').Children.flatMap(s=>['UIX.Button','UIX.Checkbox'].map(t=>component(s,t).Enabled.ID))]);
+// Size and right-edge anchoring must use the same width even below the two-column threshold.
+const styleGraph=child(system,'PackerUIStyle');
+const styleNodes=styleGraph.Children.flatMap(s=>s.Components.Data.map(c=>c.Data));
+const requestedWidth=component(child(styleGraph,'Input:PublicWidth'),'ValueSource<float>');
+const effectiveWidth=component(child(styleGraph,'EffectiveWidth'),'ValueMax<float>');
+assert.equal(effectiveWidth.A.Data,requestedWidth.ID);
+assert.equal(styleNodes.find(n=>n.ID===effectiveWidth.B.Data).Value.Data,
+  require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PC grid minimum width');
+assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
+assert(styleGraph.Children.some(s=>s.Components.Data.some(c=>
+  tree.Types[c.Type].endsWith('.ValueSub<float>') && c.Data.A.Data===effectiveWidth.ID)),'Public panel anchor width');
 const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
 const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));

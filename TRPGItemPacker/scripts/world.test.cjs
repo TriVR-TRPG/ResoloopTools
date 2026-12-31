@@ -169,6 +169,10 @@ test('button and checkbox references must stay local after duplication',()=>{
   ]);
   const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])]};
   assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
+  const events=s.components[0].members.SendSlotEvents;
+  events.value=false;
+  assert.throws(()=>verifyControls(root),/Invalid Checkbox ToggleSnap/);
+  events.value=true;
   condition.targetId='old-checkbox-state';
   assert.throws(()=>verifyControls(root),/Snap condition/);
   condition.targetId='value';

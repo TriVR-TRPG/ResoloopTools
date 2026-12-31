@@ -22,7 +22,8 @@ where {
  LineInk = ColorXSetAlpha(BodyInk,0.22);
  PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
  PublicAll = PublicGM == false;
- // Keep the top edge fixed; the audience rows expand down below the modes.
- PublicSize = pack(PublicWidth,if PublicGM then 640.0 else 220.0);
- PublicPosition = pack(-0.35-(PublicWidth-320.0)*0.00065*0.5,if PublicGM then 0.28245 else 0.41895,-0.03);
+ // A narrower grid wraps to eight rows. Keep the top and right edges fixed.
+ EffectiveWidth = ValueMax<float>(PublicWidth,280.0);
+ PublicSize = pack(EffectiveWidth,if PublicGM then 640.0 else 220.0);
+ PublicPosition = pack(-0.35-(EffectiveWidth-320.0)*0.00065*0.5,if PublicGM then 0.28245 else 0.41895,-0.03);
 }
