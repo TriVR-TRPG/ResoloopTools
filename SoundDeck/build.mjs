@@ -201,7 +201,7 @@ title.children.push(ui('rename', 'Rename', fill, [
       PressColor: [0.34,0.7,0.96,0.32]
     }]
   }),
-  comp('rename-editor', 'TextEditor', { Text: ref('title-text'), FinishHandling: 'NullOnWhitespace' }),
+  comp('rename-editor', 'TextEditor', { Text: ref('title-text'), Undo: true, FinishHandling: 'NullOnWhitespace' }),
   comp('rename-field', 'UIX.TextField', { Editor: ref('rename-editor') })
 ]))
 

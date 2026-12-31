@@ -41,6 +41,7 @@
 - 表示中のUIXを退避するときは、Canvas配下のSlotをCanvas外の非アクティブな親へ移さない。元の階層を保ち、必要な範囲を複製する。[Canvasが消えた場合の確認と復旧](.agents/skills/resonite-item-architecture/references/ui-reuse.md#slotの移動後にcanvasが消える)も参照する。
 - `LayoutElement` の未指定の寸法は `-1` にする。通常の寸法には `PreferredWidth` / `PreferredHeight`、下限には `MinWidth` / `MinHeight` を使う。明示的に0で上書きする項目がある場合だけ `UseZeroMetrics = true` にする。
 - 個別の指定がない限り、`TextEditor.Text` が参照する `UIX.Text` は `ParseRichText = true` で生成する。
+- `TextEditor` など、`Undo` フィールドを持つEditor系コンポーネントは `Undo = true` にする。テンプレートや元レコードから引き継ぐ場合も、入力欄が実際に参照するEditorで確認する。
 - 状態を表示するだけの行には押下処理を付けず、表示専用の画像と文字は `InteractionTarget = false` にする。ボタンの選択時と同じ配色にする場合は、同じテーマ色を参照する。
 - 通常のボタンを追加するときは、必ず `Button.ColorDrivers` の `ColorDrive` をそのボタンの背景に接続し、通常・ホバー・押下で色を変える。複製後も操作したボタンだけが反応することを確認する。状態に応じて別の処理が背景色を制御する場合も、ホバーと押下を色で区別する。
 - 真偽値とオン・オフの表示を連動させるトグルには `UIX.Checkbox` を使う。同じSlotの `Button.SendSlotEvents` を有効にし、`TargetState` は切り替えたい書き込み可能な設定フィールドに直接接続する。

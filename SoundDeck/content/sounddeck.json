@@ -10730,6 +10730,7 @@
                               "type": "[FrooxEngine]FrooxEngine.TextEditor",
                               "fields": {
                                 "Text": "$component:title-text",
+                                "Undo": true,
                                 "FinishHandling": "NullOnWhitespace"
                               }
                             },

@@ -35,6 +35,14 @@ function child(slot,name) {
 const item=child(tree.Object,plan.itemName), astra=child(item,'Astra');
 verifyDynamicBindings(item,tree.Types);
 const component=(slot,type)=>slot.Components.Data.find(c=>tree.Types[c.Type].endsWith('.'+type)).Data;
+function verifyTitleEditor() {
+  const title=child(child(child(item,'Panel'),'OpenPanel'),'Title');
+  const editor=component(title,'TextEditor');
+  assert.equal(component(title,'TouchableTextField').TextEditor.Data,editor.ID);
+  assert.equal(editor.Text.Data,component(title,'TextRenderer').ID);
+  assert.equal(editor.Undo.Data,true);
+}
+verifyTitleEditor();
 const dv=child(item,'DV');
 for(const [key,value] of Object.entries({ToolName:'TRPGItemPacker',Version:plan.version})){
   const field=component(child(dv,key),'DynamicValueVariable<string>');
@@ -401,6 +409,7 @@ console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.si
 // The package record is only the input to the ResoLoop build. Check the
 // actual graph again after replacing the native controls and variable nodes.
 prepare(tree,require('../content/packer-editor/live.json'));
+verifyTitleEditor();
 verifyButtonImpulses(ui,astra.ID,tree.Types);
 verifyDynamicBindings(item,tree.Types);
 const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');

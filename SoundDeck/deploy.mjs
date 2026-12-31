@@ -38,6 +38,7 @@ function checkTitleEditor() {
       active.members.Text.targetId !== components['title-text'].id) {
     throw Error('Unexpected title input binding')
   }
+  if (active.members.Undo.value !== true) throw Error('Title editor undo is disabled')
   const unused = editors.filter(c => c !== active)
   if (unused.length === 0) return
   if (unused.length !== 1 || Object.values(unused[0].members).some(m => m.targetId)) {

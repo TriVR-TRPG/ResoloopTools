@@ -458,9 +458,7 @@ public sealed class PackerRecord {
     public void Save(string path) {
         PublishEditorSettings();
         BindDynamicVariables();
-        // The original record and the SDK both add editor metadata to Slot.Tag.
-        // Keep component fields such as DynamicImpulseReceiver.Tag intact.
-        ClearSlotTags(Field(tree,"Object"));
+        ConfigureSlotDefaults(Field(tree,"Object"));
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
         Load(path);
     }
@@ -496,9 +494,15 @@ public sealed class PackerRecord {
             }
         }
     }
-    static void ClearSlotTags(D slot) {
+    void ConfigureSlotDefaults(D slot) {
+        // Clear only Slot.Tag, preserving component tags such as DynamicImpulseReceiver.Tag.
         Set(Field(slot,"Tag"),"Data",null);
-        foreach(var child in Slots(slot)) ClearSlotTags(child);
+        foreach(var part in Components(slot)) {
+            if(TypeOf(part,types).EndsWith("Editor",StringComparison.Ordinal) &&
+               Field(part,"Data").TryGetDictionary("Undo") is D undo)
+                Set(undo,"Data",true);
+        }
+        foreach(var child in Slots(slot)) ConfigureSlotDefaults(child);
     }
     void ConfigureSidebarButtons() {
         var settings=Child(system,"UI settings");

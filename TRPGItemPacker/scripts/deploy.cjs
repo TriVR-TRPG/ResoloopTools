@@ -116,6 +116,11 @@ async function check(link,id,urls,checkpoint,operations) {
   for (const element of [face,shield,label]) assert.equal(element.InteractionTarget.value,false);
   assert.deepEqual(shield.Tint.value,label.Color.value);
   const open=find(panel,'OpenPanel');
+  const title=find(open,'Title');
+  const titleEditor=part(title,'TextEditor');
+  assert.equal(part(title,'TouchableTextField').members.TextEditor.targetId,titleEditor.id);
+  assert.equal(titleEditor.members.Text.targetId,part(title,'TextRenderer').id);
+  assert.equal(titleEditor.members.Undo.value,true);
   const surface=find(open,'Surface');
   const quad=find(surface,'Quad');
   const touch = part(quad,'TouchButton');
