@@ -1,4 +1,4 @@
-// Shared sidebar. Keep label drivers with their text and stored values in UI settings.
+// Shared sidebar. Keep label drivers with their text.
 const {checkbox}=require('./controls.cjs');
 module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  const system=astra.children.find(n=>n.slot.key==='pe-logic');
@@ -42,11 +42,7 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  ],{scale:[0.00065,0.00065,0.00065]});
  for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PC '+i));
  astra.children[0].children.push(publicPanel);
- // GM state is driven by the original variable; UI mode actions write through its adapter.
- state.children.push(node('pe-ui-gm','GM restriction',[{key:'pe-gm-state',type:F+'ValueField<bool>',initialFields:{Value:false}},comp('pe-gm-adapter','ValueCopy<bool>',{Target:'$member:pe-gm-state.Value',WriteBack:true})]));
- state.children.push(node('pe-ui-color','Original color panel',[{key:'pe-color-visible',type:F+'ValueField<bool>',initialFields:{Value:false}},comp('pe-color-visible-copy','ValueCopy<bool>',{Source:'$member:pe-color-visible.Value',WriteBack:false})]));
  state.children.push(node('pe-ui-visible','Sidebar visibility',[comp('pe-ui-visible-copy','ValueCopy<bool>',{Target:'$slot-member:pe-toolbar.IsActive',WriteBack:false})]));
- state.children.push(node('pe-ui-public-visible','Public panel visibility',[{key:'pe-public-visible',type:F+'ValueField<bool>',initialFields:{Value:false}},comp('pe-public-visible-copy','ValueCopy<bool>',{Source:'$member:pe-public-visible.Value',Target:'$slot-member:pe-public-panel.IsActive',WriteBack:false})]));
  function decorate(n){for(const c of n.components||[]){if(c.type===F+'UIX.Text'){c.fields.Materials=[ref('pe-radial-text-material')];c.fields.Color=[1,1,1,1];c.fields.ParseRichText=true;if(c.key!=='pe-public-fixed-label-text'&&c.fields.Content&&!c.fields.Content.includes('<b>'))c.fields.Content='<b>'+c.fields.Content+'</b>';}
   if(c.type===F+'UIX.Image'&&c.key.endsWith('-face'))c.fields.Tint=[0.13,0.17,0.16,1];
   if(c.type===F+'UIX.Text'&&(/(camera|grab|receivable|snap|pl[1-8]|follow|public)-label-text$/.test(c.key)||c.key==='pe-placement-help-text')){c.initialFields={Content:c.fields.Content};delete c.fields.Content;}
@@ -54,7 +50,7 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  decorate(toolbar);decorate(publicPanel);
 };
 module.exports.bindings=function(manifest,src,drive){
- const b={EditingActive:src('$member:pe-out-Active.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-style-follow.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content'),ResetPlacement:src('$member:pe-placement-enabled.Value'),GM:src('$member:pe-gm-state.Value')};
+ const b={EditingActive:src('$member:pe-out-Active.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content'),ResetPlacement:src('$member:pe-placement-enabled.Value')};
  b.FollowCleanup=drive('$member:pe-follow-cleanup.DestroyTarget');
  b.BodyGrab=src('$member:pe-body-grab.Reference');
  for(let i=1;i<=8;i++)b['PL'+i]=src('$member:pe-pl'+i+'-state.Value');

@@ -208,7 +208,7 @@
         },
         "FollowActive": {
           "mode": "drive",
-          "target": "$member:pe-style-follow.Value"
+          "target": "$member:pe-follow-visual-state.Value"
         },
         "PublicLabel": {
           "mode": "drive",
@@ -221,10 +221,6 @@
         "ResetPlacement": {
           "mode": "source",
           "target": "$member:pe-placement-enabled.Value"
-        },
-        "GM": {
-          "mode": "source",
-          "target": "$member:pe-gm-state.Value"
         },
         "FollowCleanup": {
           "mode": "drive",
@@ -285,10 +281,6 @@
           "mode": "source",
           "target": "$member:pe-style-light-ink.Value"
         },
-        "GM": {
-          "mode": "source",
-          "target": "$member:pe-gm-state.Value"
-        },
         "OffFace": {
           "mode": "drive",
           "target": "$member:pe-theme-off-color.Value"
@@ -307,7 +299,11 @@
         },
         "PublicAll": {
           "mode": "drive",
-          "target": "$member:pe-style-public-all.Value"
+          "target": "$member:pe-public-all-visual-state.Value"
+        },
+        "PublicGM": {
+          "mode": "drive",
+          "target": "$member:pe-public-editable.Value"
         },
         "PublicSize": {
           "mode": "drive",

@@ -128,7 +128,6 @@ function fixtureAdapters(n){
  for(const c of n.components||[]){
   if(c.key==='pe-grab-action')c.fields.TargetState='$member:pe-test-grab.Enabled';
   if(c.key==='pe-receivable-action')c.fields.TargetState='$member:pe-test-grab.Receivable';
-  if(c.key==='pe-gm-adapter'){c.fields.Enabled=false;c.fields.Target=null;}
   if(c.key==='pe-ui-visible-copy')c.fields.Source='$member:pe-out-Visible.Value';
  }
  for(const child of n.children||[])fixtureAdapters(child);
@@ -136,6 +135,10 @@ function fixtureAdapters(n){
 fixtureAdapters(fixture.children[1]);
 const fixtureSystem=fixture.children[1].children.find(n=>n.slot.key==='pe-logic');
 fixture.components.push(comp('pe-test-grab','Grabbable',{ReparentOnRelease:true,Scalable:true}));
+fixture.components.push(comp('pe-test-space','DynamicVariableSpace',{SpaceName:'TRPGItemPacker',OnlyDirectBinding:true}));
+fixture.children.push(node('pe-test-dv','DV',[],[node('pe-test-gm-slot','canViewOnlyGM',[
+ {key:'pe-test-gm',type:F+'DynamicValueVariable<bool>',fields:{VariableName:'TRPGItemPacker/canViewOnlyGM'},initialFields:{Value:false}}
+])]));
 fixtureSystem.components.find(c=>c.key==='pe-body-grab').fields.Reference=ref('pe-test-grab');
 fixtureSystem.children=fixtureSystem.children.filter(n=>n.slot.key!=='pe-input');
 fixture.children[0].children[1].children.push(node('pe-test-surface','Surface',[],[

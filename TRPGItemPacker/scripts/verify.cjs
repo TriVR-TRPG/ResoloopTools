@@ -68,8 +68,6 @@ const system=child(astra,'System');
 const publicControls=child(child(child(astra,'UI'),'公開範囲'),'Controls');
 const audience=child(publicControls,'Audience');
 const display=child(child(astra,'State'),'Public audience display');
-const audienceTargets=component(display,'ValueMultiDriver<bool>').Drives.Data;
-assert(audienceTargets.some(e=>e.Data===audience.Active.ID),'Restricted rows must collapse together');
 for(const row of plan.rows) {
   const slot=row.location.reduce(child,child(astra,'UI'));
   const expected='UIX.'+row.layoutType;
@@ -127,12 +125,33 @@ assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,comp
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 const settings=child(system,'UI settings');
-for(const slot of settings.Children) {
-  assert(!/^pl[1-8]$/.test(slot.Name.Data),'Unexpected PC setting in UI settings/'+slot.Name.Data);
-  assert(slot.Components.Data.length || slot.Children.length,'Empty UI setting '+slot.Name.Data);
-  assert(!slot.Components.Data.some(c=>tree.Types[c.Type].endsWith('.BooleanValueDriver<string>')),
-    'Label driver in UI settings/'+slot.Name.Data);
+const ui=child(astra,'UI');
+const sidebarCopy=component(child(settings,'Sidebar visibility'),'ValueCopy<bool>');
+assert.equal(sidebarCopy.Source.Data,child(child(item,'SettingUI'),'ActiveControlSlot').Active.ID);
+assert.equal(sidebarCopy.Target.Data,child(ui,'操作パネル').Active.ID);
+assert.equal(sidebarCopy.WriteBack.Data,false);
+assert.equal(settings.Children.length,4);
+for(const slot of settings.Children) assert.equal(slot.Components.Data.length,1,slot.Name.Data);
+function visualStates(key) {
+  const visual=child(sidebar,key+' visual');
+  return ['Face','Ink'].map(n=>component(child(visual,n),'BooleanValueDriver<colorX>').State.ID);
 }
+function directDisplay(module,port,slot,targets) {
+  const driver=component(slot,'ValueMultiDriver<bool>');
+  const output=child(child(system,module),'Output:'+port);
+  assert.equal(output.Components.Data[1].Data.Drive.Data,driver.Value.ID,port);
+  assert.deepEqual(driver.Drives.Data.map(e=>e.Data).sort(),targets.sort(),port);
+}
+const link=(row,key)=>child(child(row,'uix-button--pe-'+(key==='edit'?'edit-open':key)),'Link to '+key).Active.ID;
+directDisplay('PackerUI','ColorVisible',child(settings,'Original color panel'),[
+  nativeColor.Active.ID,child(ui,'Color panel rear cover').Active.ID,link(child(controls,'Appearance'),'color'),...visualStates('color')]);
+directDisplay('PackerUI','PublicVisible',child(settings,'Public panel visibility'),[
+  child(ui,'公開範囲').Active.ID,link(controls,'public'),...visualStates('public')]);
+directDisplay('PackerUI','EditVisible',child(settings,'Edit panel visibility'),[child(ui,'配置編集').Active.ID,link(controls,'edit')]);
+directDisplay('PackerUI','FollowActive',child(sidebar,'follow visual'),visualStates('follow'));
+directDisplay('PackerUIStyle','PublicAll',child(sidebar,'public-all visual'),visualStates('public-all'));
+directDisplay('PackerUIStyle','PublicGM',display,[...visualStates('public-gm'),audience.Active.ID,
+  ...child(audience,'PC grid').Children.flatMap(s=>['UIX.Button','UIX.Checkbox'].map(t=>component(s,t).Enabled.ID))]);
 const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
 const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
@@ -248,7 +267,20 @@ const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND
 const menuChoice=uiNodes.get(editMenu.B.Data);
 assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,0,'Default submenu must expose shared editing');
 const state=child(child(item,'DV'),'State');
-const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/canViewOnlyGM').Data.Value.ID;
+const gmKey='TRPGItemPacker/canViewOnlyGM';
+const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data===gmKey).Data.Value.ID;
+for(const input of [child(uiGraph,'GM'),child(child(system,'PackerUIStyle'),'PublicGM')]) {
+  const name=component(input,'GlobalValue<string>');
+  assert.equal(component(input,'DynamicVariableValueInput<bool>').VariableName.Data,name.ID);
+  assert.equal(name.Value.Data,gmKey);
+}
+for(const [tag,value] of [['Packer/PublicAll',false],['Packer/PublicRestricted',true]]) {
+  const trigger=[...uiNodes.values()].find(n=>uiNodes.get(n.Tag?.Data)?.Value?.Data===tag);
+  const write=uiNodes.get(trigger.OnTriggered.Data);
+  assert.equal(write.Target.Data,component(child(uiGraph,'Item'),'GetParentSlot').ID);
+  assert.equal(uiNodes.get(write.Path.Data).Value.Data,gmKey);
+  assert.equal(uiNodes.get(write.Value.Data).Value.Data,value,tag);
+}
 const gate=child(child(state,'canView'),'OnlyPLn').Components.Data.find(c=>tree.Types[c.Type].endsWith('ValueCopy<bool>'));
 assert.equal(gate.Data.Source.Data,gm,'Visibility must follow the GM restriction flag');
 const inputs=new Set();

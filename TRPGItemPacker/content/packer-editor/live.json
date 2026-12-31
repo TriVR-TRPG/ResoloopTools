@@ -714,15 +714,6 @@
                                 "Material": null,
                                 "InteractionTarget": false
                               }
-                            },
-                            {
-                              "key": "pe-submenu-link-color-visible",
-                              "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                              "fields": {
-                                "Source": "$member:pe-color-visible.Value",
-                                "Target": "$slot-member:pe-submenu-link-color.IsActive",
-                                "WriteBack": false
-                              }
                             }
                           ],
                           "children": []
@@ -1369,15 +1360,6 @@
                           "fields": {
                             "Material": null,
                             "InteractionTarget": false
-                          }
-                        },
-                        {
-                          "key": "pe-submenu-link-public-visible",
-                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                          "fields": {
-                            "Source": "$member:pe-public-visible.Value",
-                            "Target": "$slot-member:pe-submenu-link-public.IsActive",
-                            "WriteBack": false
                           }
                         }
                       ],
@@ -3333,15 +3315,6 @@
                           "fields": {
                             "Material": null,
                             "InteractionTarget": false
-                          }
-                        },
-                        {
-                          "key": "pe-submenu-link-edit-visible",
-                          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                          "fields": {
-                            "Source": "$member:pe-edit-visible.Value",
-                            "Target": "$slot-member:pe-submenu-link-edit.IsActive",
-                            "WriteBack": false
                           }
                         }
                       ],
@@ -7601,15 +7574,6 @@
                 "VariableName": "TRPGItemPacker/PanelColor.BG",
                 "Target": "$member:pe-color-rear-image.Tint"
               }
-            },
-            {
-              "key": "pe-color-rear-visible",
-              "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-              "fields": {
-                "Source": "$member:pe-color-visible.Value",
-                "Target": "$slot-member:pe-color-rear-cover.IsActive",
-                "WriteBack": false
-              }
             }
           ],
           "children": [
@@ -7998,6 +7962,9 @@
               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
               "fields": {
                 "Drives": [
+                  "$slot-member:pe-audience.IsActive",
+                  "$member:pe-public-gm-visual-face.State",
+                  "$member:pe-public-gm-visual-ink-driver.State",
                   "$member:uix-button--pe-pl1-button.Enabled",
                   "$member:pe-pl1-action.Enabled",
                   "$member:uix-button--pe-pl2-button.Enabled",
@@ -8013,18 +7980,8 @@
                   "$member:uix-button--pe-pl7-button.Enabled",
                   "$member:pe-pl7-action.Enabled",
                   "$member:uix-button--pe-pl8-button.Enabled",
-                  "$member:pe-pl8-action.Enabled",
-                  "$slot-member:pe-audience.IsActive"
+                  "$member:pe-pl8-action.Enabled"
                 ]
-              }
-            },
-            {
-              "key": "pe-public-editable-source",
-              "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-              "fields": {
-                "Source": "$member:pe-gm-state.Value",
-                "Target": "$member:pe-public-editable.Value",
-                "WriteBack": false
               }
             },
             {
@@ -8674,54 +8631,6 @@
             },
             {
               "slot": {
-                "key": "pe-ui-gm",
-                "name": "GM restriction"
-              },
-              "components": [
-                {
-                  "key": "pe-gm-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "pe-gm-adapter",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Target": "$member:pe-gm-state.Value",
-                    "WriteBack": true
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-ui-color",
-                "name": "Original color panel"
-              },
-              "components": [
-                {
-                  "key": "pe-color-visible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "pe-color-visible-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-color-visible.Value",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "pe-ui-visible",
                 "name": "Sidebar visibility"
               },
@@ -8739,24 +8648,41 @@
             },
             {
               "slot": {
+                "key": "pe-ui-color-visible",
+                "name": "Original color panel"
+              },
+              "components": [
+                {
+                  "key": "pe-color-visible",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-color-rear-cover.IsActive",
+                      "$member:pe-color-visual-face.State",
+                      "$member:pe-color-visual-ink-driver.State",
+                      "$slot-member:pe-submenu-link-color.IsActive"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
                 "key": "pe-ui-public-visible",
                 "name": "Public panel visibility"
               },
               "components": [
                 {
                   "key": "pe-public-visible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "pe-public-visible-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
-                    "Source": "$member:pe-public-visible.Value",
-                    "Target": "$slot-member:pe-public-panel.IsActive",
-                    "WriteBack": false
+                    "Drives": [
+                      "$slot-member:pe-public-panel.IsActive",
+                      "$member:pe-public-visual-face.State",
+                      "$member:pe-public-visual-ink-driver.State",
+                      "$slot-member:pe-submenu-link-public.IsActive"
+                    ]
                   }
                 }
               ],
@@ -8770,18 +8696,12 @@
               "components": [
                 {
                   "key": "pe-edit-visible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "pe-edit-visible-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                   "fields": {
-                    "Source": "$member:pe-edit-visible.Value",
-                    "Target": "$slot-member:pe-edit-panel.IsActive",
-                    "WriteBack": false
+                    "Drives": [
+                      "$slot-member:pe-edit-panel.IsActive",
+                      "$slot-member:pe-submenu-link-edit.IsActive"
+                    ]
                   }
                 }
               ],
@@ -8801,27 +8721,7 @@
                 "key": "pe-color-visual",
                 "name": "color visual"
               },
-              "components": [
-                {
-                  "key": "pe-color-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-color-visual-face.State",
-                      "$member:pe-color-visual-ink-driver.State"
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-color-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-color-visible.Value",
-                    "Target": "$member:pe-color-visual-state.Value",
-                    "WriteBack": false
-                  }
-                }
-              ],
+              "components": [],
               "children": [
                 {
                   "slot": {
@@ -9110,27 +9010,7 @@
                 "key": "pe-public-visual",
                 "name": "public visual"
               },
-              "components": [
-                {
-                  "key": "pe-public-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-public-visual-face.State",
-                      "$member:pe-public-visual-ink-driver.State"
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-public-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-public-visible.Value",
-                    "Target": "$member:pe-public-visual-state.Value",
-                    "WriteBack": false
-                  }
-                }
-              ],
+              "components": [],
               "children": [
                 {
                   "slot": {
@@ -9203,15 +9083,6 @@
                       "$member:pe-follow-visual-face.State",
                       "$member:pe-follow-visual-ink-driver.State"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-follow-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-style-follow.Value",
-                    "Target": "$member:pe-follow-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -9521,15 +9392,6 @@
                       "$member:pe-public-all-visual-ink-driver.State"
                     ]
                   }
-                },
-                {
-                  "key": "pe-public-all-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-style-public-all.Value",
-                    "Target": "$member:pe-public-all-visual-state.Value",
-                    "WriteBack": false
-                  }
                 }
               ],
               "children": [
@@ -9594,27 +9456,7 @@
                 "key": "pe-public-gm-visual",
                 "name": "public-gm visual"
               },
-              "components": [
-                {
-                  "key": "pe-public-gm-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-public-gm-visual-face.State",
-                      "$member:pe-public-gm-visual-ink-driver.State"
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-public-gm-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-gm-state.Value",
-                    "Target": "$member:pe-public-gm-visual-state.Value",
-                    "WriteBack": false
-                  }
-                }
-              ],
+              "components": [],
               "children": [
                 {
                   "slot": {
@@ -10512,38 +10354,6 @@
                       0.98,
                       1
                     ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-style-follow-slot",
-                "name": "follow"
-              },
-              "components": [
-                {
-                  "key": "pe-style-follow",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-style-public-all-slot",
-                "name": "public-all"
-              },
-              "components": [
-                {
-                  "key": "pe-style-public-all",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
                   }
                 }
               ],

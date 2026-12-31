@@ -39,6 +39,7 @@ public sealed class PackerRecord {
         ((L)item["Children"]).Children.Remove(obsolete);
         UseReceiverInput();
         SimplifyAudience();
+        BindPanelVisibility();
         SimplifyPanel();
         AddFollowTemplate();
         ConfigureSidebarButtons();
@@ -78,11 +79,58 @@ public sealed class PackerRecord {
         DropChild(sidebar,"public-pl visual");
         DropChild(sidebar,"public-pl");
 
-        var gm=Component(Child(settings,"GM restriction"),".ValueField<bool>");
-        var mode=Component(Child(sidebar,"public-gm visual"),".ValueCopy<bool>");
-        Set(Field(mode,"Source"),"Data",Id(gm,"Value"));
+        var display=Component(audience,".ValueMultiDriver<bool>");
+        TakePart(audience,".ValueCopy<bool>");
+        MergeVisual(display,"public-gm");
+        var port=Child(Child(system,"PackerUIStyle"),"Output:PublicGM");
+        Set(Field(Field(Components(port).ElementAt(1),"Data"),"Drive"),"Data",Id(display,"Value"));
+        DropChild(settings,"GM restriction");
         DropChild(sidebar,"public-gm");
         for(int i=1;i<=8;i++) DropChild(audience,"PL "+i);
+    }
+    D TakePart(D slot,string suffix) {
+        var part=Components(slot).Single(c=>TypeOf(c,types).EndsWith(suffix));
+        Entries(slot,"Components").Remove(part);
+        return Field(part,"Data");
+    }
+    void MergeVisual(D display,string key) {
+        var visual=Child(Child(system,"Driver.Sidebar"),key+" visual");
+        TakePart(visual,".ValueCopy<bool>");
+        Entries(display,"Drives").AddRange(Entries(TakePart(visual,".ValueMultiDriver<bool>"),"Drives"));
+    }
+    void BindPanelVisibility() {
+        var settings=Child(system,"UI settings");
+        var sidebar=Child(system,"Driver.Sidebar");
+        var ui=Child(astra,"UI");
+        var toolbar=Child(ui,"操作パネル");
+        void Bind(string key,string name) {
+            var slot=Child(settings,name);
+            var display=AddPart(slot,"ValueMultiDriver<bool>",("Drives",null));
+            Field(display,"Drives").Children["Data"]=new L();
+            // Keep the Value ID already targeted by the PackerUI output proxy.
+            display.Children["Value"]=Field(TakePart(slot,".ValueField<bool>"),"Value");
+            void Include(D source) {
+                var copy=TakePart(source,".ValueCopy<bool>");
+                if(Text(Field(copy,"Source")["Data"])!=Id(display,"Value"))
+                    throw new InvalidDataException("Unexpected visibility source: "+Name(source));
+                Entries(display,"Drives").Add(Field(copy,"Target"));
+            }
+            Include(slot);
+            Include(Child(toolbar,"Link to "+key));
+            if(key=="color") Include(Child(ui,"Color panel rear cover"));
+            // Edit highlights the shared edit mode even while a submenu covers it.
+            if(key!="edit") MergeVisual(display,key);
+        }
+        Bind("color","Original color panel");
+        Bind("public","Public panel visibility");
+        Bind("edit","Edit panel visibility");
+        foreach(var key in new[]{"follow","public-all"}) {
+            var visual=Child(sidebar,key+" visual");
+            TakePart(visual,".ValueCopy<bool>");
+            var display=Component(visual,".ValueMultiDriver<bool>");
+            display.Children["Value"]=Field(Component(Child(sidebar,key),".ValueField<bool>"),"Value");
+            DropChild(sidebar,key);
+        }
     }
     void SimplifyPanel() {
         var panel=Child(item,"Panel");
@@ -544,6 +592,7 @@ public sealed class PackerRecord {
         var compiled=Slots(Child(Field(sdk,"Object"),"Flux")).Single();
         var nodes=Slots(compiled).Where(Body).ToList();
         var ports=old.Where(IsPort).ToDictionary(Name);
+        if(modified && (name=="PackerUI" || name=="PackerUIStyle")) ports.Remove("Input:GM");
         if(name=="PackerEditor" && modified) {
             // No separate hit plane is needed on the receiver mesh.
             ports.Remove("Output:HitPosition");
@@ -553,7 +602,6 @@ public sealed class PackerRecord {
         }
         if(name=="PackerUIStyle" && modified) {
             ports.Remove("Input:[Elem]Root");
-            ports.Remove("Output:PublicGM");
             ports.Remove("Output:PublicPL");
             for(int i=1;i<=8;i++) {
                 ports.Remove("Input:PL"+i);
