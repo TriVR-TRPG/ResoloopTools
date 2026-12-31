@@ -7,12 +7,16 @@ const setRect=(n,fields)=>n.components.find(c=>c.type===F+'UIX.RectTransform').f
 // of the parent's layout so they never take space away from adjacent buttons.
 function decorate(n,compact) {
  const id=n.slot.key.replace(/^uix-button--pe-/,'');
- const tile=['color','camera','grab','reset-scale'].includes(id);
  const icon=n.children.find(c=>c.slot.name==='Icon');
  const arrow=n.children.find(c=>c.slot.name==='Submenu arrow');
  const label=n.children.find(c=>c.slot.name.endsWith('-label'));
  if (!label) return;
- if (tile) {
+ if (['grab','receivable','follow','reset-scale'].includes(id)) {
+  setRect(icon,rect([.5,1],[.5,1],[-16,-39],[16,-7]));
+  setRect(label,rect([0,0],[1,1],[8,4],[-8,-43]));
+  return;
+ }
+ if (['color','camera'].includes(id)) {
   setRect(icon,rect([.5,1],[.5,1],[-22,-55],[22,-11]));
   setRect(label,rect([0,0],[1,1],[8,7],[-8,-61]));
   if (arrow) setRect(arrow,rect([0,1],[0,1],[8,-24],[22,-8]));
@@ -54,6 +58,16 @@ function configure({astra,node,comp}) {
  }
  const pair=(id,name,a,b,spacing=gap,pad=0)=>group(id,name,false,
   [a,b].map(n=>metrics(n,{FlexibleWidth:1})),spacing,pad,pad);
+ function grid(id,name,children,cellSize,spacing) {
+  const key='pe-'+id;
+  return node(key,name,[
+   comp(key+'-rect','UIX.RectTransform',fill),
+   comp(key+'-layout','UIX.GridLayout',{
+    CellSize:cellSize,Spacing:spacing,HorizontalAlign:'Center',VerticalAlign:'Top',
+    ExpandWidthToFit:true,PreserveAspectOnExpand:false
+   })
+  ],children);
+ }
  for(const p of [toolbar,panel,editor])for(const n of p.children){
   if(n.slot.name==='Backdrop')continue;
   if(!n.slot.name.startsWith('Link to '))setRect(n,fill);
@@ -69,8 +83,9 @@ function configure({astra,node,comp}) {
  toolbar.children=[get(toolbar,'pe-backdrop'),group('controls','Controls',true,[
   heading('appearance'),height(pair('appearance-row','Appearance',main('color'),main('camera'),8),112),
   rule(685),heading('visibility'),height(main('public'),66),
-  rule(558),heading('panel'),height(pair('panel-row','Panel actions',main('grab'),main('reset-scale'),8),112),
-  height(main('follow'),60),rule(312),heading('items'),height(main('snap'),60),
+  rule(558),heading('panel'),
+  height(grid('panel-row','Panel actions',['grab','receivable','follow','reset-scale'].map(main),[140,87],[8,9]),183),
+  rule(312),heading('items'),height(main('snap'),60),
   height(main('placement'),95),height(main('edit-open'),70)
  ],11,16,15,24)];
 
@@ -82,16 +97,9 @@ function configure({astra,node,comp}) {
  const players=Array.from({length:8},(_,i)=>button(panel,'pl'+(i+1)));
  const cellWidth=(cfg.minimumWidth-2*padding-gap)/2, cellHeight=64;
  const gridHeight=4*cellHeight+3*gap;
- const grid=node('pe-pc-grid','PC grid',[
-  comp('pe-pc-grid-rect','UIX.RectTransform',fill),
-  comp('pe-pc-grid-layout','UIX.GridLayout',{
-   CellSize:[cellWidth,cellHeight],Spacing:[gap,gap],
-   HorizontalAlign:'Center',VerticalAlign:'Top',
-   ExpandWidthToFit:true,PreserveAspectOnExpand:false
-  })
- ],players);
+ const pcGrid=grid('pc-grid','PC grid',players,[cellWidth,cellHeight],[gap,gap]);
  const audience=group('audience','Audience',true,[
-  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(grid,gridHeight)
+  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(pcGrid,gridHeight)
  ],gap);
  panel.children=[get(panel,'pe-public-backdrop'),group('public-controls','Controls',true,[
   height(title,52),height(button(panel,'public-all'),54),height(button(panel,'public-gm'),54),

@@ -28,6 +28,10 @@
       "kind": "texture",
       "source": "../../../shared/images/packer/ui-camera-off.png"
     },
+    "pe-ui-icon-receive": {
+      "kind": "texture",
+      "source": "../../../shared/images/receive-icon.png"
+    },
     "pe-ui-icon-reset": {
       "kind": "texture",
       "source": "../../../shared/images/packer/ui-reset.png"
@@ -1519,17 +1523,20 @@
                     },
                     {
                       "key": "pe-panel-row-layout",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.GridLayout",
                       "fields": {
-                        "PaddingLeft": 0,
-                        "PaddingRight": 0,
-                        "PaddingTop": 0,
-                        "PaddingBottom": 0,
-                        "Spacing": 8,
+                        "CellSize": [
+                          140,
+                          87
+                        ],
+                        "Spacing": [
+                          8,
+                          9
+                        ],
                         "HorizontalAlign": "Center",
-                        "VerticalAlign": "Middle",
-                        "ForceExpandWidth": false,
-                        "ForceExpandHeight": true
+                        "VerticalAlign": "Top",
+                        "ExpandWidthToFit": true,
+                        "PreserveAspectOnExpand": false
                       }
                     },
                     {
@@ -1539,8 +1546,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 112,
-                        "PreferredHeight": 112,
+                        "MinHeight": 183,
+                        "PreferredHeight": 183,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -1626,19 +1633,6 @@
                             "TargetState": "$member:pe-grab-state.Value",
                             "CheckVisual": "$member:pe-grab-visual-face.State"
                           }
-                        },
-                        {
-                          "key": "uix-button--pe-grab-metrics",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": -1,
-                            "PreferredWidth": -1,
-                            "FlexibleWidth": 1,
-                            "MinHeight": -1,
-                            "PreferredHeight": -1,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": false
-                          }
                         }
                       ],
                       "children": [
@@ -1693,11 +1687,11 @@
                                 ],
                                 "OffsetMin": [
                                   8,
-                                  7
+                                  4
                                 ],
                                 "OffsetMax": [
                                   -8,
-                                  -61
+                                  -43
                                 ]
                               }
                             },
@@ -1741,12 +1735,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -22,
-                                  -55
+                                  -16,
+                                  -39
                                 ],
                                 "OffsetMax": [
-                                  22,
-                                  -11
+                                  16,
+                                  -7
                                 ]
                               }
                             },
@@ -1767,6 +1761,425 @@
                       "slot": {
                         "key": "uix-button--pe-grab",
                         "name": "uix-button--pe-grab"
+                      }
+                    },
+                    {
+                      "components": [
+                        {
+                          "key": "uix-button--pe-receivable-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "uix-button--pe-receivable-button",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                          "fields": {
+                            "SendSlotEvents": true,
+                            "ColorDrivers": [
+                              {
+                                "ColorDrive": "$member:pe-receivable-face.Tint",
+                                "TintColorMode": "Additive",
+                                "NormalColor": [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "HighlightColor": [
+                                  -0.08,
+                                  0.08,
+                                  0.22,
+                                  0
+                                ],
+                                "PressColor": [
+                                  -0.24,
+                                  0.01,
+                                  0.12,
+                                  0
+                                ],
+                                "DisabledColor": [
+                                  0.45,
+                                  0.45,
+                                  0.45,
+                                  0.65
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pe-receivable-face",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Material": "$component:pe-face-material",
+                            "InteractionTarget": true,
+                            "Sprite": "$component:pe-ui-icon-round-fill-sprite",
+                            "PreserveAspect": false,
+                            "NineSliceSizing": "FixedSize"
+                          }
+                        },
+                        {
+                          "key": "pe-receivable-action",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+                          "fields": {
+                            "TargetState": "$member:pe-receivable-state.Value",
+                            "CheckVisual": "$member:pe-receivable-visual-face.State"
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-receivable-border",
+                            "name": "Border"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-receivable-border-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {}
+                            },
+                            {
+                              "key": "pe-receivable-border-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Sprite": "$component:pe-ui-icon-round-border-sprite",
+                                "NineSliceSizing": "FixedSize",
+                                "PreserveAspect": false,
+                                "Material": null,
+                                "InteractionTarget": false,
+                                "Tint": [
+                                  0.05,
+                                  0.05,
+                                  0.05,
+                                  0.26
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-receivable-label",
+                            "name": "pe-receivable-label"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-receivable-label-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  8,
+                                  4
+                                ],
+                                "OffsetMax": [
+                                  -8,
+                                  -43
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-receivable-label-text",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                              "fields": {
+                                "Size": 19,
+                                "HorizontalAlign": "Center",
+                                "VerticalAlign": "Middle",
+                                "InteractionTarget": false,
+                                "Materials": [
+                                  "$component:pe-ui-text-material"
+                                ],
+                                "ParseRichText": true,
+                                "Font": "$component:pe-font-chain"
+                              },
+                              "initialFields": {
+                                "Content": "<b>Receivable OFF</b>"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-receivable-glyph",
+                            "name": "Icon"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-receivable-glyph-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0.5,
+                                  1
+                                ],
+                                "AnchorMax": [
+                                  0.5,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  -16,
+                                  -39
+                                ],
+                                "OffsetMax": [
+                                  16,
+                                  -7
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-receivable-glyph-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Sprite": "$component:pe-ui-icon-receive-sprite",
+                                "Material": null,
+                                "PreserveAspect": true,
+                                "InteractionTarget": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ],
+                      "slot": {
+                        "key": "uix-button--pe-receivable",
+                        "name": "uix-button--pe-receivable"
+                      }
+                    },
+                    {
+                      "components": [
+                        {
+                          "key": "uix-button--pe-follow-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "uix-button--pe-follow-button",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                          "fields": {
+                            "SendSlotEvents": true,
+                            "ColorDrivers": [
+                              {
+                                "ColorDrive": "$member:pe-follow-face.Tint",
+                                "TintColorMode": "Additive",
+                                "NormalColor": [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "HighlightColor": [
+                                  -0.08,
+                                  0.08,
+                                  0.22,
+                                  0
+                                ],
+                                "PressColor": [
+                                  -0.24,
+                                  0.01,
+                                  0.12,
+                                  0
+                                ],
+                                "DisabledColor": [
+                                  0.45,
+                                  0.45,
+                                  0.45,
+                                  0.65
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pe-follow-face",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Material": "$component:pe-face-material",
+                            "InteractionTarget": true,
+                            "Sprite": "$component:pe-ui-icon-round-fill-sprite",
+                            "PreserveAspect": false,
+                            "NineSliceSizing": "FixedSize"
+                          }
+                        },
+                        {
+                          "key": "pe-follow-action",
+                          "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+                          "fields": {
+                            "Target": "$slot:pe-root",
+                            "PressedTag": "Packer/Follow",
+                            "ExcludeDisabled": true
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-follow-border",
+                            "name": "Border"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-follow-border-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {}
+                            },
+                            {
+                              "key": "pe-follow-border-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Sprite": "$component:pe-ui-icon-round-border-sprite",
+                                "NineSliceSizing": "FixedSize",
+                                "PreserveAspect": false,
+                                "Material": null,
+                                "InteractionTarget": false,
+                                "Tint": [
+                                  0.05,
+                                  0.05,
+                                  0.05,
+                                  0.26
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-follow-label",
+                            "name": "pe-follow-label"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-follow-label-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  8,
+                                  4
+                                ],
+                                "OffsetMax": [
+                                  -8,
+                                  -43
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-follow-label-text",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                              "fields": {
+                                "Size": 22,
+                                "HorizontalAlign": "Center",
+                                "VerticalAlign": "Middle",
+                                "InteractionTarget": false,
+                                "Materials": [
+                                  "$component:pe-ui-text-material"
+                                ],
+                                "ParseRichText": true,
+                                "Font": "$component:pe-font-chain"
+                              },
+                              "initialFields": {
+                                "Content": "<b>追従 OFF</b>"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-follow-glyph",
+                            "name": "Icon"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-follow-glyph-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0.5,
+                                  1
+                                ],
+                                "AnchorMax": [
+                                  0.5,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  -16,
+                                  -39
+                                ],
+                                "OffsetMax": [
+                                  16,
+                                  -7
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-follow-glyph-image",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                              "fields": {
+                                "Sprite": "$component:pe-ui-icon-footsteps-sprite",
+                                "Material": null,
+                                "PreserveAspect": true,
+                                "InteractionTarget": false
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ],
+                      "slot": {
+                        "key": "uix-button--pe-follow",
+                        "name": "uix-button--pe-follow"
                       }
                     },
                     {
@@ -1849,19 +2262,6 @@
                             "PressedTag": "Packer/ResetScale",
                             "ExcludeDisabled": true
                           }
-                        },
-                        {
-                          "key": "uix-button--pe-reset-scale-metrics",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": -1,
-                            "PreferredWidth": -1,
-                            "FlexibleWidth": 1,
-                            "MinHeight": -1,
-                            "PreferredHeight": -1,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": false
-                          }
                         }
                       ],
                       "children": [
@@ -1916,11 +2316,11 @@
                                 ],
                                 "OffsetMin": [
                                   8,
-                                  7
+                                  4
                                 ],
                                 "OffsetMax": [
                                   -8,
-                                  -61
+                                  -43
                                 ]
                               }
                             },
@@ -1968,12 +2368,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -22,
-                                  -55
+                                  -16,
+                                  -39
                                 ],
                                 "OffsetMax": [
-                                  22,
-                                  -11
+                                  16,
+                                  -7
                                 ]
                               }
                             },
@@ -2003,229 +2403,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "components": [
-                    {
-                      "key": "uix-button--pe-follow-rect",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                      "fields": {
-                        "AnchorMin": [
-                          0,
-                          0
-                        ],
-                        "AnchorMax": [
-                          1,
-                          1
-                        ],
-                        "OffsetMin": [
-                          0,
-                          0
-                        ],
-                        "OffsetMax": [
-                          0,
-                          0
-                        ]
-                      }
-                    },
-                    {
-                      "key": "uix-button--pe-follow-button",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-                      "fields": {
-                        "SendSlotEvents": true,
-                        "ColorDrivers": [
-                          {
-                            "ColorDrive": "$member:pe-follow-face.Tint",
-                            "TintColorMode": "Additive",
-                            "NormalColor": [
-                              0,
-                              0,
-                              0,
-                              0
-                            ],
-                            "HighlightColor": [
-                              -0.08,
-                              0.08,
-                              0.22,
-                              0
-                            ],
-                            "PressColor": [
-                              -0.24,
-                              0.01,
-                              0.12,
-                              0
-                            ],
-                            "DisabledColor": [
-                              0.45,
-                              0.45,
-                              0.45,
-                              0.65
-                            ]
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-follow-face",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                      "fields": {
-                        "Material": "$component:pe-face-material",
-                        "InteractionTarget": true,
-                        "Sprite": "$component:pe-ui-icon-round-fill-sprite",
-                        "PreserveAspect": false,
-                        "NineSliceSizing": "FixedSize"
-                      }
-                    },
-                    {
-                      "key": "pe-follow-action",
-                      "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
-                      "fields": {
-                        "Target": "$slot:pe-root",
-                        "PressedTag": "Packer/Follow",
-                        "ExcludeDisabled": true
-                      }
-                    },
-                    {
-                      "key": "uix-button--pe-follow-metrics",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                      "fields": {
-                        "MinWidth": -1,
-                        "PreferredWidth": -1,
-                        "FlexibleWidth": -1,
-                        "MinHeight": 60,
-                        "PreferredHeight": 60,
-                        "FlexibleHeight": -1,
-                        "UseZeroMetrics": false
-                      }
-                    }
-                  ],
-                  "children": [
-                    {
-                      "slot": {
-                        "key": "pe-follow-border",
-                        "name": "Border"
-                      },
-                      "components": [
-                        {
-                          "key": "pe-follow-border-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {}
-                        },
-                        {
-                          "key": "pe-follow-border-image",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                          "fields": {
-                            "Sprite": "$component:pe-ui-icon-round-border-sprite",
-                            "NineSliceSizing": "FixedSize",
-                            "PreserveAspect": false,
-                            "Material": null,
-                            "InteractionTarget": false,
-                            "Tint": [
-                              0.05,
-                              0.05,
-                              0.05,
-                              0.26
-                            ]
-                          }
-                        }
-                      ],
-                      "children": []
-                    },
-                    {
-                      "slot": {
-                        "key": "pe-follow-label",
-                        "name": "pe-follow-label"
-                      },
-                      "components": [
-                        {
-                          "key": "pe-follow-label-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              54,
-                              4
-                            ],
-                            "OffsetMax": [
-                              -12,
-                              -4
-                            ]
-                          }
-                        },
-                        {
-                          "key": "pe-follow-label-text",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                          "fields": {
-                            "Size": 22,
-                            "HorizontalAlign": "Left",
-                            "VerticalAlign": "Middle",
-                            "InteractionTarget": false,
-                            "Materials": [
-                              "$component:pe-ui-text-material"
-                            ],
-                            "ParseRichText": true,
-                            "Font": "$component:pe-font-chain"
-                          },
-                          "initialFields": {
-                            "Content": "<b>追従 OFF</b>"
-                          }
-                        }
-                      ],
-                      "children": []
-                    },
-                    {
-                      "slot": {
-                        "key": "pe-follow-glyph",
-                        "name": "Icon"
-                      },
-                      "components": [
-                        {
-                          "key": "pe-follow-glyph-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0.5
-                            ],
-                            "AnchorMax": [
-                              0,
-                              0.5
-                            ],
-                            "OffsetMin": [
-                              14,
-                              -15
-                            ],
-                            "OffsetMax": [
-                              44,
-                              15
-                            ]
-                          }
-                        },
-                        {
-                          "key": "pe-follow-glyph-image",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                          "fields": {
-                            "Sprite": "$component:pe-ui-icon-footsteps-sprite",
-                            "Material": null,
-                            "PreserveAspect": true,
-                            "InteractionTarget": false
-                          }
-                        }
-                      ],
-                      "children": []
-                    }
-                  ],
-                  "slot": {
-                    "key": "uix-button--pe-follow",
-                    "name": "uix-button--pe-follow"
-                  }
                 },
                 {
                   "slot": {
@@ -8375,6 +8552,61 @@
             },
             {
               "slot": {
+                "key": "pe-ui-receivable",
+                "name": "receivable"
+              },
+              "components": [
+                {
+                  "key": "pe-receivable-state",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+                  "initialFields": {
+                    "Value": false
+                  }
+                },
+                {
+                  "key": "pe-receivable-label-driver",
+                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
+                  "fields": {
+                    "TargetField": "$member:pe-receivable-label-text.Content",
+                    "FalseValue": "Receivable\nOFF",
+                    "TrueValue": "Receivable\nON"
+                  }
+                },
+                {
+                  "key": "pe-receivable-label-copy",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:pe-receivable-state.Value",
+                    "Target": "$member:pe-receivable-label-driver.State",
+                    "WriteBack": false
+                  },
+                  "identityFields": [
+                    "WriteBack"
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-ui-receivable-source",
+                    "name": "Native setting"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-receivable-adapter",
+                      "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                      "fields": {
+                        "Target": "$member:pe-receivable-state.Value",
+                        "WriteBack": true
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
                 "key": "pe-ui-snap",
                 "name": "snap"
               },
@@ -9149,6 +9381,88 @@
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                       "fields": {
                         "TargetField": "$member:pe-grab-visual-ink.Value",
+                        "FalseValue": [
+                          0.045,
+                          0.045,
+                          0.045,
+                          1
+                        ],
+                        "TrueValue": [
+                          0.98,
+                          0.98,
+                          0.98,
+                          1
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "pe-receivable-visual",
+                "name": "receivable visual"
+              },
+              "components": [
+                {
+                  "key": "pe-receivable-visual-state",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$member:pe-receivable-visual-ink-driver.State"
+                    ]
+                  }
+                },
+                {
+                  "key": "pe-receivable-visual-source",
+                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+                  "fields": {
+                    "Source": "$member:pe-receivable-state.Value",
+                    "Target": "$member:pe-receivable-visual-state.Value",
+                    "WriteBack": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-receivable-visual-face-slot",
+                    "name": "Face"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-receivable-visual-face",
+                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                      "fields": {
+                        "TargetField": "$member:uix-button--pe-receivable-button.BaseColor"
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-receivable-visual-ink-slot",
+                    "name": "Ink"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-receivable-visual-ink",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                      "fields": {
+                        "Drives": [
+                          "$member:pe-receivable-label-text.Color",
+                          "$member:pe-receivable-glyph-image.Tint"
+                        ]
+                      }
+                    },
+                    {
+                      "key": "pe-receivable-visual-ink-driver",
+                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                      "fields": {
+                        "TargetField": "$member:pe-receivable-visual-ink.Value",
                         "FalseValue": [
                           0.045,
                           0.045,
@@ -10412,6 +10726,7 @@
                       "$member:pe-color-visual-face.FalseValue",
                       "$member:pe-camera-visual-face.FalseValue",
                       "$member:pe-grab-visual-face.FalseValue",
+                      "$member:pe-receivable-visual-face.FalseValue",
                       "$member:uix-button--pe-reset-scale-button.BaseColor",
                       "$member:pe-public-visual-face.FalseValue",
                       "$member:pe-follow-visual-face.FalseValue",
@@ -10452,6 +10767,7 @@
                       "$member:pe-color-visual-face.TrueValue",
                       "$member:pe-camera-visual-face.TrueValue",
                       "$member:pe-grab-visual-face.TrueValue",
+                      "$member:pe-receivable-visual-face.TrueValue",
                       "$member:pe-public-visual-face.TrueValue",
                       "$member:pe-follow-visual-face.TrueValue",
                       "$member:pe-snap-visual-face.TrueValue",
@@ -11025,6 +11341,30 @@
                   "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
                   "fields": {
                     "Texture": "$component:pe-ui-icon-hand-texture",
+                    "FixedSize": 8
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-ui-icon-receive",
+                "name": "receive"
+              },
+              "components": [
+                {
+                  "key": "pe-ui-icon-receive-texture",
+                  "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:pe-ui-icon-receive"
+                  }
+                },
+                {
+                  "key": "pe-ui-icon-receive-sprite",
+                  "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
+                  "fields": {
+                    "Texture": "$component:pe-ui-icon-receive-texture",
                     "FixedSize": 8
                   }
                 }

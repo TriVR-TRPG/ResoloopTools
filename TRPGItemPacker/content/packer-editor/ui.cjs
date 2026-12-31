@@ -6,11 +6,12 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  const label=(id,value,size=23)=>text('pe-'+id,value,size);
  const action=(id,value,tag)=>button([id,value,tag]);
  function input(id,labelText,external=true){
+  const prefix=labelText+(['camera','receivable'].includes(id)?'\n':' ');
   // Omit adapters for directly owned settings. Even a disabled ValueCopy
   // retains its target drive and can pin a local toggle to false.
   state.children.push(node('pe-ui-'+id,id,[
    {key:'pe-'+id+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}},
-   comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:labelText+(id==='camera'?'\n':' ')+'OFF',TrueValue:labelText+(id==='camera'?'\n':' ')+'ON'}),
+   comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'}),
    {...comp('pe-'+id+'-label-copy','ValueCopy<bool>',{Source:'$member:pe-'+id+'-state.Value',Target:'$member:pe-'+id+'-label-driver.State',WriteBack:false}),identityFields:['WriteBack']}
   ],external?[node('pe-ui-'+id+'-source','Native setting',[
     comp('pe-'+id+'-adapter','ValueCopy<bool>',{Target:'$member:pe-'+id+'-state.Value',WriteBack:true})
@@ -28,7 +29,8 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  toolbar.children=[backdrop('pe-backdrop'),
   label('appearance-heading','見た目'),action('color','色設定','Color'),toggle('camera','撮影除外'),
   label('visibility-heading','公開'),action('public','公開範囲：全員','Public'),
-  label('panel-heading','パネル操作'),toggle('grab','Grab'),action('reset-scale','ResetScale','ResetScale'),action('follow','追従 OFF','Follow'),
+  label('panel-heading','パネル操作'),toggle('grab','Grab'),toggle('receivable','Receivable'),
+  action('follow','追従 OFF','Follow'),action('reset-scale','ResetScale','ResetScale'),
   label('items-heading','アイテム操作'),toggle('snap','Snap'),placement,
   label('placement-help','置いたサイズを維持',18),
   action('all','全選択','All'),action('clear','解除','Clear')
@@ -50,7 +52,7 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  state.children.push(node('pe-ui-public-visible','Public panel visibility',[{key:'pe-public-visible',type:F+'ValueField<bool>',initialFields:{Value:false}},comp('pe-public-visible-copy','ValueCopy<bool>',{Source:'$member:pe-public-visible.Value',Target:'$slot-member:pe-public-panel.IsActive',WriteBack:false})]));
  function decorate(n){for(const c of n.components||[]){if(c.type===F+'UIX.Text'){c.fields.Materials=[ref('pe-radial-text-material')];c.fields.Color=[1,1,1,1];c.fields.ParseRichText=true;if(c.key!=='pe-public-fixed-label-text'&&c.fields.Content&&!c.fields.Content.includes('<b>'))c.fields.Content='<b>'+c.fields.Content+'</b>';}
   if(c.type===F+'UIX.Image'&&c.key.endsWith('-face'))c.fields.Tint=[0.13,0.17,0.16,1];
-  if(c.type===F+'UIX.Text'&&(/(camera|grab|snap|pl[1-8]|follow|public)-label-text$/.test(c.key)||c.key==='pe-placement-help-text')){c.initialFields={Content:c.fields.Content};delete c.fields.Content;}
+  if(c.type===F+'UIX.Text'&&(/(camera|grab|receivable|snap|pl[1-8]|follow|public)-label-text$/.test(c.key)||c.key==='pe-placement-help-text')){c.initialFields={Content:c.fields.Content};delete c.fields.Content;}
  }for(const child of n.children||[])decorate(child);}
  decorate(toolbar);decorate(publicPanel);
 };

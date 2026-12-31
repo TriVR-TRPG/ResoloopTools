@@ -63,6 +63,12 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
   assert.equal(height-centers['pe-appearance-row'],750);
   assert.equal(height-centers['uix-button--pe-public'],603);
   assert.equal(height-centers['uix-button--pe-edit-open'],59);
+  const actions=get(layout,'pe-panel-row'),grid=fields(actions,'GridLayout');
+  assert.deepEqual(actions.children.map(c=>c.slot.key),
+    ['grab','receivable','follow','reset-scale'].map(id=>'uix-button--pe-'+id));
+  const {PaddingLeft,PaddingRight}=fields(layout,'VerticalLayout');
+  assert.equal(2*grid.CellSize[0]+grid.Spacing[0],fields(toolbar,'Canvas').Size[0]-PaddingLeft-PaddingRight);
+  assert.equal(2*grid.CellSize[1]+grid.Spacing[1],fields(actions,'LayoutElement').PreferredHeight);
   const modes=get(get(ui,'pe-public-panel'),'pe-public-controls');
   const audience=get(modes,'pe-audience');
   assert.equal(measure(modes,modes.children.filter(c=>c!==audience)).height,220);
@@ -180,6 +186,34 @@ test('button and checkbox references must stay local after duplication',()=>{
   drive.targetId='tint';
   visual.targetId='other-state';
   assert.throws(()=>verifyControls(root),/CheckVisual/);
+});
+
+test('Receivable writes back only to the local body Grabbable.Receivable',()=>{
+  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
+  const slot=(value,children=[],components=[])=>({name:{value},children,components});
+  const adapter={WriteBack:{value:true},Source:{targetId:'receive'},Target:{targetId:'state'}};
+  const setting=slot('receivable',[],[
+    part('ValueField<bool>',{Value:{id:'state'}}),part('ValueCopy<bool>',adapter)
+  ]);
+  const face=slot('Face',[],[part('BooleanValueDriver<colorX>',{State:{id:'face'}})]);
+  const system=slot('System',[slot('UI settings',[setting]),
+    slot('Driver.Sidebar',[slot('receivable visual',[face])])]);
+  const button=slot('uix-button--pe-receivable',[],[
+    part('UIX.Checkbox',{TargetState:{targetId:'state'},CheckVisual:{targetId:'face'}})
+  ]);
+  const root=slot('Packer',[slot('Astra',[system,button])],[
+    part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receive'}})
+  ]);
+  assert.equal(verifyCheckboxBindings(root),1);
+  for(const other of ['grab','original-receivable']) {
+    adapter.Source.targetId=other;
+    assert.throws(()=>verifyCheckboxBindings(root),/Receivable source/);
+  }
+  adapter.Source.targetId='receive';
+  adapter.Target.targetId='snap';
+  assert.throws(()=>verifyCheckboxBindings(root),/Receivable write-back/);
+  adapter.WriteBack.value=false;
+  assert.throws(()=>verifyCheckboxBindings(root),/Missing Receivable write-back/);
 });
 
 test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{

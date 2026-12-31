@@ -41,6 +41,7 @@ public sealed class PackerRecord {
         SimplifyAudience();
         SimplifyPanel();
         AddFollowTemplate();
+        AddReceivable();
     }
     static List<N> Entries(D data,string key) => ((L)Field(data,key)["Data"]).Children;
     static void DropChild(D parent,string name) => ((L)parent["Children"]).Children.Remove(Child(parent,name));
@@ -233,20 +234,62 @@ public sealed class PackerRecord {
         Set(Field(slot,"Tag"),"Data",null);
         foreach(var child in Slots(slot)) ClearSlotTags(child);
     }
+    void AddReceivable() {
+        var panel=Child(Child(astra,"UI"),"操作パネル");
+        var settings=Child(system,"UI settings");
+        var sidebar=Child(system,"Driver.Sidebar");
+        var icons=Child(Child(astra,"Assets"),"Sidebar icons");
+        var button=Child(panel,"uix-button--pe-grab");
+        var setting=Child(settings,"grab");
+        var visual=Child(sidebar,"grab visual");
+        var icon=Child(icons,"hand");
+        // Remap the four linked branches together, including the write-back to the body.
+        var ids=new[]{button,setting,visual,icon}.SelectMany(Definitions).ToDictionary(id=>id,id=>NewId());
+        var grab=Component(item,".Grabbable");
+        ids.Add(Id(grab,"Enabled"),Id(grab,"Receivable"));
+        var receive=CopySlot(panel,button,"uix-button--pe-receivable",true,ids);
+        var state=CopySlot(settings,setting,"receivable",true,ids);
+        var style=CopySlot(sidebar,visual,"receivable visual",true,ids);
+        CopySlot(icons,icon,"receive",true,ids);
+
+        var label=Child(receive,"pe-grab-label");
+        Set(Field(label,"Name"),"Data","pe-receivable-label");
+        var text=Component(label,".UIX.Text");
+        Set(Field(text,"Size"),"Data",19.0);
+        Set(Field(text,"Content"),"Data","Receivable\nON");
+        var driver=Component(state,".BooleanValueDriver<string>");
+        Set(Field(driver,"TrueValue"),"Data","Receivable\nON");
+        Set(Field(driver,"FalseValue"),"Data","Receivable\nOFF");
+        var follow=Child(Child(panel,"uix-button--pe-follow"),"pe-follow-label");
+        Set(Field(Component(follow,".UIX.Text"),"HorizontalAlign"),"Data","Center");
+
+        var face=Component(Child(style,"Face"),".BooleanValueDriver<colorX>");
+        foreach(var (name,key) in new[]{("Normal button theme","FalseValue"),("Active button theme","TrueValue")}) {
+            var entry=new D();
+            Set(entry,"ID",NewId());
+            Set(entry,"Data",Id(face,key));
+            Entries(Component(Child(sidebar,name),".ValueMultiDriver<colorX>"),"Drives").Add(entry);
+        }
+    }
     // Keep the engine's serialized component defaults. Each new leaf owns fresh IDs.
     D Leaf(D parent,D prototype,string name,bool keepComponents) {
-        if(Slots(prototype).Any() || Slots(parent).Any(s=>Name(s)==name))
+        if(Slots(prototype).Any()) throw new InvalidDataException("Expected a leaf: "+name);
+        return CopySlot(parent,prototype,name,keepComponents,null);
+    }
+    D CopySlot(D parent,D prototype,string name,bool keepComponents,Dictionary<string,string> ids) {
+        if(Slots(parent).Any(s=>Name(s)==name))
             throw new InvalidDataException("Unexpected slot layout: "+name);
         using var buffer=new MemoryStream();
         DataTreeConverter.ToBRSON(prototype,buffer,1);
         buffer.Position=0;
         var slot=DataTreeConverter.LoadAuto(buffer);
         if(!keepComponents) ((L)Field(slot,"Components")["Data"]).Children.Clear();
-        var ids=Definitions(slot).ToDictionary(id=>id,id=>NewId());
-        foreach(var d in Dicts(slot))
+        ids??=Definitions(slot).ToDictionary(id=>id,id=>NewId());
+        foreach(var d in Dicts(slot)) {
             foreach(var key in d.Children.Keys.ToArray())
                 if(d[key] is V v && v.Value is string s && ids.TryGetValue(s,out var id)) Set(d,key,id);
-        Set(slot,"ParentReference",NewId());
+            if(d.ContainsKey("ParentReference")) Set(d,"ParentReference",NewId());
+        }
         Set(Field(slot,"Name"),"Data",name);
         var rotation=((L)Field(slot,"Rotation")["Data"]).Children;
         for(int i=0;i<4;i++) rotation[i]=new V(i==3?1.0:0.0);

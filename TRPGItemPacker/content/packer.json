@@ -28,6 +28,10 @@
       "kind": "texture",
       "source": "../../shared/images/packer/ui-camera-off.png"
     },
+    "e70c5479b97cdba6dc43467780dd25db7c294d66d2a9afeaf897cec28ad161f4": {
+      "kind": "texture",
+      "source": "../../shared/images/receive-icon.png"
+    },
     "3aed5c65bbb81b297225d6b67039a59cdf0482239832de8be99bdde5841f8ebe": {
       "kind": "texture",
       "source": "../../shared/images/packer/ui-reset.png"

@@ -284,7 +284,7 @@ function verifyCanvases(root) {
 function verifyCheckboxBindings(root,types) {
   const fields=new Map(), checks=[], membership=new Set();
   const target=v=>types?v.Data:v.targetId;
-  let receiver,snapGate,snapCopy;
+  let receiver,snapGate,snapCopy,receivableCopy;
   function visit(s,path) {
     const name=types?s.Name.Data:s.name?.value;
     fields.set(types?s.Active.ID:s.isActive?.id,path+'.Active');
@@ -295,8 +295,10 @@ function verifyCheckboxBindings(root,types) {
         if (type==='GrabbableReceiverSurface') receiver=members.Enabled;
         if (type==='MultiBoolConditionDriver') snapGate=members;
       }
-      if (path==='/Astra/System/UI settings/snap' && type==='ValueCopy<bool>' &&
-          (types?members.WriteBack.Data:members.WriteBack.value)) snapCopy=members;
+      if (type==='ValueCopy<bool>' && (types?members.WriteBack.Data:members.WriteBack.value)) {
+        if (path==='/Astra/System/UI settings/snap') snapCopy=members;
+        if (path==='/Astra/System/UI settings/receivable') receivableCopy=members;
+      }
       if (type==='DynamicValueVariableDriver<bool>') membership.add(target(members.Target));
       if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','Grabbable','UIX.Checkbox'].includes(type)) continue;
       for (const [k,v] of Object.entries(members)) {
@@ -318,13 +320,18 @@ function verifyCheckboxBindings(root,types) {
     ToggleOpenPL:'/SettingUI/ActiveControlSlot/PLSettingUI.Active'
   };
   for (const {name,path,state,visual} of checks) {
-    const sidebar=/^uix-button--pe-(camera|grab|snap|placement|pl[1-8])$/.exec(name)?.[1];
+    const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
     const pc=/^ToggleOpenPL([1-4])$/.exec(name)?.[1];
     let setting=native[name], face=path;
     if (sidebar) {
       const source=sidebar==='placement'?'Placement':'UI settings/'+sidebar;
       setting='/Astra/System/'+source+'/ValueField<bool>.Value';
       face='/Astra/System/Driver.Sidebar/'+sidebar+' visual/Face';
+      if (sidebar==='receivable') {
+        assert(receivableCopy,'Missing Receivable write-back');
+        assert.equal(fields.get(target(receivableCopy.Source)),'/Grabbable.Receivable','Receivable source');
+        assert.equal(target(receivableCopy.Target),state,'Receivable write-back');
+      }
     } else if (pc) {
       // Each WorldDVControl slot also has a field driven by the viewer's role.
       assert(!membership.has(state),name+' must not modify player membership');

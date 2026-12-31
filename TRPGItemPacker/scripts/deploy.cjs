@@ -116,6 +116,8 @@ async function check(link,id,urls,checkpoint,operations) {
   const controls=find(find(ui,'操作パネル'),'Controls');
   const grabIcon=find(find(find(controls,'Panel actions'),'uix-button--pe-grab'),'Icon');
   assert.equal(part(grabIcon,'UIX.Image').members.Sprite.targetId,grabSprite.id);
+  const receiveIcon=find(find(find(controls,'Panel actions'),'uix-button--pe-receivable'),'Icon');
+  assert.equal(part(receiveIcon,'UIX.Image').members.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'receive'),'SpriteProvider').id);
   assert.equal(face.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'round-fill'),'SpriteProvider').id);
   for (const {group,name,file} of plan.images) {
     const icon = find(find(assets,group),name);
@@ -182,7 +184,7 @@ async function check(link,id,urls,checkpoint,operations) {
     const count=verifyCheckboxBindings({...root,children:[colors,await section(dv,4),
       {...panel,children:[{...open,children:[find(open,'Surface')]}]},
       {...astra,children:[ui,{...system,children:[settings,sidebar,placement]}]}]});
-    assert.equal(count,22,'Missing checkbox on deployed packer');
+    assert.equal(count,23,'Missing checkbox on deployed packer');
   }
   const all = [...worldSlots(colors)].flatMap(s=>s.components || []);
   const target = one(all.filter(c=>c.componentType.endsWith('.ColorXMemberEditor')),'color editor').members._target.targetId;

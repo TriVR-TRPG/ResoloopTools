@@ -13,7 +13,7 @@
 3. `scripts/Record.ps1` が UI の調整値を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
 4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。変数を各スコープの `DV/<変数名>` に集め、固定パスの読み取りを動的変数入力に統一します。連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
 5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。`-RecordOnly` の場合はここで終了します。
-6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と19枚の PNG をまとめてハッシュを検査します。Grab は共通画像定義の `icons.grab` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
+6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と20枚の PNG をまとめてハッシュを検査します。Receivable の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
 
 ## ResoLoop での新規生成
 
@@ -46,6 +46,8 @@
 ## 操作パネルのレイアウト
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
+
+`Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receivable、下段が追従と Reset Scale です。Receivable は `Astra/System/UI settings/receivable` の `ValueCopy<bool>` で本体の `Grabbable.Receivable` と双方向に同期します。
 
 公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。幅280と320では2列4行で、セルの高さは64に保ち、横幅は `ExpandWidthToFit` で調整します。各PCボタンの有効状態とグループの表示は `Public audience display` で切り替えます。
 
@@ -95,6 +97,7 @@ ResoLoop 版のルートにある26定義を以下に示します。表では `T
 - A が配置編集を開始し、B が全選択・解除・範囲選択・移動・横整列・縦整列・Grid 整列・終了を操作する。B が色設定や公開範囲を閉じると、編集中のメニューに戻ることを確認する。設定サイドバーの表示条件と GM・PC の公開判定は維持する。
 - `PackerEditor` の `GestureUser` は範囲選択中のプレビューと移動中の連続入力を区別する。操作終了後に参照が消え、他の利用者の操作が可能なことを確認する。途中で操作者が退出した場合はホストが操作中の状態を解除し、編集モードと確定済みの選択を残す。標準の Undo は操作した利用者の履歴を使う。
 - `Panel/OpenPanel/Surface/Quad` の `MeshCollider` を受け取りと範囲選択で共有する。配置編集で `TouchButton.Enabled` だけが切り替わり、余白からは範囲選択、カード上からは直接掴む操作ができることを確認する。
+- Receivable を OFF、ON と切り替え、本体の `Grabbable.Receivable` と表示が連動し、Grab と Snap の状態が変わらないことを確認する。複製後は元の個体と別々に操作する。
 - Snap を OFF、ON と切り替え、同じ Quad の `GrabbableReceiverSurface.Enabled` が連動することを確認する。`MultiBoolConditionDriver` の最初の条件は `ToggleSnap` の `Checkbox.TargetState` と同じ値を参照する。複製でも元の個体と独立して切り替わることを確認する。
 - 配置時の等倍化と Snap を切り替える。追従開始時は `Astra/System/Follow template` の複製が元の親の下にあり、`VirtualParent` の3つの駆動先が複製自身の位置・回転・スケールになっていることを確認する。ユーザーが移動しても本体がユーザー階層に入らず、追従停止・切断後は本体が残り、一時スロットが片付くことを確認する。
 - `PackerFollow/Anchor` は複製の `OverrideParent` を参照する。`PackerFollow/Owner` は本体内の Astra を指す。実行時に作った複製の所有者を確認してから、親の復元と一時スロットの削除を行う。追従中に本体を複製し、複製側の追従操作が元の個体に干渉しないことを確認する。

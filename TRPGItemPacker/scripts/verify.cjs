@@ -121,9 +121,20 @@ assert.equal(grabSprite.Texture.Data,grabTexture.ID);
 const controls=child(child(child(astra,'UI'),'操作パネル'),'Controls');
 const grabButton=child(child(controls,'Panel actions'),'uix-button--pe-grab');
 assert.equal(component(child(grabButton,'Icon'),'UIX.Image').Sprite.Data,grabSprite.ID);
+const receive=child(child(child(astra,'Assets'),'Sidebar icons'),'receive');
+const receiveButton=child(child(controls,'Panel actions'),'uix-button--pe-receivable');
+assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,component(receive,'SpriteProvider').ID);
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 const settings=child(system,'UI settings');
+const receiveSetting=child(settings,'receivable');
+const receiveLabel=component(child(receiveButton,'pe-receivable-label'),'UIX.Text');
+const receiveDriver=component(receiveSetting,'BooleanValueDriver<string>');
+assert.equal(receiveDriver.TargetField.Data,receiveLabel.Content.ID);
+const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
+const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
+assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
+assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
 for(let i=1;i<=8;i++) {
   const pc=child(settings,'pl'+i);
   const value=component(pc,'ValueField<bool>').Value.ID;
@@ -132,6 +143,7 @@ for(let i=1;i<=8;i++) {
   }
 }
 const grab=component(item,'Grabbable');
+assert.equal(component(receiveSetting,'ValueField<bool>').Value.Data,grab.Receivable.Data);
 assert.equal(grab.ReparentOnRelease.Data,true);
 const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
 assert.equal(bodyGrab.Data,grab.ID);
@@ -344,7 +356,7 @@ function inspectControls(s) {
   for (const n of s.Children) inspectControls(n);
 }
 inspectControls(item);
-assert.equal(verifyCheckboxBindings(item,tree.Types),22);
+assert.equal(verifyCheckboxBindings(item,tree.Types),23);
 assert.equal(logos,4);
 const assets={};
 for (const {file} of plan.images) {

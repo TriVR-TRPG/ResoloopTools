@@ -10,7 +10,7 @@ const node = (key,name,components=[],children=[],extra={})=>({slot:{key,name,...
 const ref = key=>`$component:${key}`;
 const text = (key,content,size=23)=>node(key,key,[comp(key+'-rect','UIX.RectTransform'),comp(key+'-text','UIX.Text',{Content:content,Size:size,HorizontalAlign:'Center',VerticalAlign:'Middle',Color:[0.94,0.97,1,1],InteractionTarget:false})]);
 const iconNames=['horizontal','vertical','grid','move'];
-const iconAssets=Object.fromEntries(iconNames.map(id=>['pe-icon-'+id,targetConfig.mask(id)]));
+const iconAssets=Object.fromEntries(iconNames.map(id=>['pe-icon-'+id,targetConfig.mask('packer-'+id)]));
 function icon(key,id,rectFields={}){return node(key,'Icon',[comp(key+'-rect','UIX.RectTransform',rectFields),comp(key+'-image','UIX.Image',{Sprite:ref('pe-icon-'+id+'-sprite'),Material:null,Tint:[0.94,0.97,1,1],PreserveAspect:true,InteractionTarget:false})]);}
 function button([id,label,tag]) {
  const k='pe-'+id;
@@ -124,7 +124,14 @@ const fixture={schemaVersion:'1',ownership:{key:'packer-editor-fixture-v1'},asse
  ],{parent:'Root',position:[0,-10,0]})};
 for(const n of [fixture.children[2],...fixture.children[2].children])for(const c of n.components){c.initialFields=c.fields;delete c.fields;}
 fixture.children[1].children.find(n=>n.slot.key==='pe-logic').components.find(c=>c.key==='pe-native-undo').initialFields.Value=false;
-function fixtureAdapters(n){for(const c of n.components||[]){if(c.key?.endsWith('-adapter')){c.fields.Enabled=false;c.fields.Target=null;}if(c.key==='pe-ui-visible-copy')c.fields.Source='$member:pe-out-Visible.Value';}for(const child of n.children||[])fixtureAdapters(child);}
+function fixtureAdapters(n){
+ for(const c of n.components||[]){
+  if(c.key==='pe-receivable-adapter')c.fields.Source='$member:pe-test-grab.Receivable';
+  else if(c.key?.endsWith('-adapter')){c.fields.Enabled=false;c.fields.Target=null;}
+  if(c.key==='pe-ui-visible-copy')c.fields.Source='$member:pe-out-Visible.Value';
+ }
+ for(const child of n.children||[])fixtureAdapters(child);
+}
 fixtureAdapters(fixture.children[1]);
 const fixtureSystem=fixture.children[1].children.find(n=>n.slot.key==='pe-logic');
 fixture.components.push(comp('pe-test-grab','Grabbable',{ReparentOnRelease:true,Scalable:true}));

@@ -1,10 +1,10 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
 module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}){
- const names=['pipette','camera-off','hand','reset','footsteps','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
+ const names=['pipette','camera-off','hand','receive','reset','footsteps','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
  const {mask,grabIcon}=require('./target.cjs');
  function texture(id){
   if(id==='hand')return grabIcon;
-  iconAssets['pe-ui-icon-'+id]=mask('ui-'+id);
+  iconAssets['pe-ui-icon-'+id]=mask(id==='receive'?'receive-icon':'packer-ui-'+id);
   return '$asset:pe-ui-icon-'+id;
  }
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
@@ -85,9 +85,10 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
   [get(toolbar,'pe-color'),'color',{tile:true,iconId:'pipette',source:'$member:pe-color-visible.Value'}],
   [get(toolbar,'pe-camera'),'camera',{tile:true,iconId:'camera-off',source:'$member:pe-camera-state.Value',labelSize:20}],
   [get(toolbar,'pe-grab'),'grab',{tile:true,iconId:'hand',source:'$member:pe-grab-state.Value'}],
+  [get(toolbar,'pe-receivable'),'receivable',{tile:true,iconId:'receive',source:'$member:pe-receivable-state.Value',labelSize:19}],
   [get(toolbar,'pe-reset-scale'),'reset-scale',{tile:true,iconId:'reset',labelSize:20}],
   [get(toolbar,'pe-public'),'public',{iconId:'users',source:'$member:pe-public-visible.Value',labelSize:20}],
-  [get(toolbar,'pe-follow'),'follow',{iconId:'footsteps',source:'$member:pe-style-follow.Value'}],
+  [get(toolbar,'pe-follow'),'follow',{tile:true,iconId:'footsteps',source:'$member:pe-style-follow.Value'}],
   [get(toolbar,'pe-snap'),'snap',{iconId:'magnet',source:'$member:pe-snap-state.Value'}],
   [get(toolbar,'pe-placement'),'placement',{iconId:'scale',source:'$member:pe-placement-enabled.Value'}],
   [editOpen,'edit-open',{iconId:'select',source:'$member:pe-out-Active.Value'}],
