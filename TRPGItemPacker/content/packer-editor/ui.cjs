@@ -38,7 +38,7 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
   backdrop('pe-public-backdrop'),label('public-title','<b>公開範囲</b>',26),action('public-close','×','CloseSub'),
   action('public-all','全員に公開','PublicAll'),action('public-gm','公開範囲を制限する','PublicRestricted'),
   fixedGM,label('public-help','公開範囲',21)
- ],{scale:[0.00065,0.00065,0.00065]});
+ ]);
  for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PC '+i));
  astra.children[0].children.push(publicPanel);
  function decorate(n){for(const c of n.components||[]){if(c.type===F+'UIX.Text'){c.fields.Materials=[ref('pe-radial-text-material')];c.fields.Color=[1,1,1,1];c.fields.ParseRichText=true;if(c.key!=='pe-public-fixed-label-text'&&c.fields.Content&&!c.fields.Content.includes('<b>'))c.fields.Content='<b>'+c.fields.Content+'</b>';}
@@ -48,7 +48,7 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  decorate(toolbar);decorate(publicPanel);
 };
 module.exports.bindings=function(manifest,src,drive){
- const b={EditingActive:src('$member:pe-out-Active.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content'),ResetPlacement:src('$member:pe-placement-enabled.Value')};
+ const b={EditingActive:src('$member:pe-edit-open-visual-state.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content'),ResetPlacement:src('$member:pe-placement-enabled.Value')};
  b.FollowCleanup=drive('$member:pe-follow-cleanup.DestroyTarget');
  b.BodyGrab=src('$member:pe-body-grab.Reference');
  for(let i=1;i<=8;i++)b['PL'+i]=src('$member:pe-pl'+i+'-state.Value');

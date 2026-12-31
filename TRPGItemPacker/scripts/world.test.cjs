@@ -40,6 +40,22 @@ test('each canvas has just one root rect and one bound collider',()=>{
   assert.throws(()=>verifyCanvases({components:[...components,component('extra','BoxCollider')]}),/BoxCollider/);
 });
 
+const sameLength=(actual,expected)=>assert.equal(Math.fround(actual),Math.fround(expected));
+
+test('sidebar canvas sizes preserve their physical footprint at 0.001 scale',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  for(const [key,width,height] of [
+    ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72],['pe-color-rear-cover',320,200]
+  ]){
+    const panel=ui.children.find(n=>n.slot.key===key);
+    assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
+    const canvas=panel.components.find(c=>c.type.endsWith('.UIX.Canvas'));
+    const [w,h]=canvas.fields.Size||canvas.initialFields.Size;
+    sameLength(w*panel.slot.scale[0],width*0.00065);
+    sameLength(h*panel.slot.scale[1],height*0.00065);
+  }
+});
+
 test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   const get=(s,k)=>s.children.find(c=>c.slot.key===k);
@@ -59,21 +75,21 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
   }
   const toolbar=get(ui,'pe-toolbar'),layout=get(toolbar,'pe-controls');
   const {height,centers}=measure(layout);
-  assert.equal(height,fields(toolbar,'Canvas').Size[1]);
-  assert.equal(height-centers['pe-appearance-row'],750);
-  assert.equal(height-centers['uix-button--pe-public'],603);
-  assert.equal(height-centers['uix-button--pe-edit-open'],59);
+  sameLength(height,fields(toolbar,'Canvas').Size[1]);
+  sameLength(height-centers['pe-appearance-row'],750*0.65);
+  sameLength(height-centers['uix-button--pe-public'],603*0.65);
+  sameLength(height-centers['uix-button--pe-edit-open'],59*0.65);
   const actions=get(layout,'pe-panel-row'),grid=fields(actions,'GridLayout');
   assert.deepEqual(actions.children.map(c=>c.slot.key),
     ['grab','receivable','follow','reset-scale'].map(id=>'uix-button--pe-'+id));
   const {PaddingLeft,PaddingRight}=fields(layout,'VerticalLayout');
-  assert.equal(2*grid.CellSize[0]+grid.Spacing[0],fields(toolbar,'Canvas').Size[0]-PaddingLeft-PaddingRight);
-  assert.equal(2*grid.CellSize[1]+grid.Spacing[1],fields(actions,'LayoutElement').PreferredHeight);
+  sameLength(2*grid.CellSize[0]+grid.Spacing[0],fields(toolbar,'Canvas').Size[0]-PaddingLeft-PaddingRight);
+  sameLength(2*grid.CellSize[1]+grid.Spacing[1],fields(actions,'LayoutElement').PreferredHeight);
   const modes=get(get(ui,'pe-public-panel'),'pe-public-controls');
   const audience=get(modes,'pe-audience');
-  assert.equal(measure(modes,modes.children.filter(c=>c!==audience)).height,220);
-  assert(measure(modes).height<=640);
-  assert.equal(measure(audience).height,fields(audience,'LayoutElement').PreferredHeight);
+  sameLength(measure(modes,modes.children.filter(c=>c!==audience)).height,143);
+  assert(measure(modes).height<=416);
+  sameLength(measure(audience).height,fields(audience,'LayoutElement').PreferredHeight);
   const row=get(get(ui,'pe-edit-panel'),'pe-edit-controls');
   assert.equal(fields(row,'HorizontalLayout').ForceExpandHeight,true);
   assert.deepEqual(row.children.map(c=>fields(c,'LayoutElement').FlexibleWidth),[1,1]);
@@ -90,10 +106,14 @@ test('one grid places PC 1 through 8 in reading order with four equal-height row
   assert(grid.children.every(s=>!s.components.some(c=>c.type.endsWith('.UIX.LayoutElement'))));
   assert.equal(layout.ExpandWidthToFit,true);
   assert.equal(layout.PreserveAspectOnExpand,false);
+  const panel=ui.children.find(n=>n.slot.key==='pe-public-panel');
+  const controls=panel.children.find(n=>n.slot.key==='pe-public-controls');
+  const {PaddingLeft,PaddingRight}=controls.components.find(c=>c.type.endsWith('.UIX.VerticalLayout')).fields;
   for(const width of [cfg.minimumWidth,cfg.publicWidth]) {
-    assert.equal(Math.floor((width-2*cfg.padding+dx)/(w+dx)),2);
+    const available=width*0.65-PaddingLeft-PaddingRight;
+    assert.equal(Math.floor(Math.fround((available+dx)/(w+dx))),2);
   }
-  assert.equal(fields('LayoutElement').PreferredHeight,4*h+3*dy);
+  sameLength(fields('LayoutElement').PreferredHeight,4*h+3*dy);
 });
 
 test('direct binding requires qualified DV names on drivers and connected Flux strings',()=>{

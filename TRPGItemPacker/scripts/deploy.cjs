@@ -72,14 +72,28 @@ async function check(link,id,urls,checkpoint,operations) {
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
   const ui=await section(find(astra,'UI'),8);
+  // ResoniteLink serializes single-precision layout values as short decimals.
+  const checkLayoutValue=(actual,expected,key)=>{
+    if (Array.isArray(expected)) {
+      assert.equal(Math.fround(actual.x),Math.fround(expected[0]),key+' X');
+      assert.equal(Math.fround(actual.y),Math.fround(expected[1]),key+' Y');
+    } else if(typeof expected==='number') assert.equal(Math.fround(actual),Math.fround(expected),key);
+    else assert.equal(actual,expected,key);
+  };
+  for(const {name,scale,size} of plan.canvases){
+    const canvas=find(ui,name);
+    assert.deepEqual(canvas.scale.value,{x:scale[0],y:scale[1],z:scale[2]},name);
+    if(name==='操作パネル')checkLayoutValue(part(canvas,'UIX.Canvas').members.Size.value,size,name);
+  }
   for (const row of plan.rows) {
+    if(row.textSize)checkLayoutValue(part(row.location.reduce(find,ui),'UIX.Text').members.Size.value,row.textSize,row.location.join('/'));
     if (!row.layout) continue;
     const group=row.location.reduce(find,ui);
     const layout=part(group,'UIX.'+row.layoutType);
     assert(layout.members.Enabled.value);
     if (row.layoutType==='GridLayout') {
       for (const [key,v] of Object.entries(row.layout)) {
-        assert.deepEqual(layout.members[key].value,Array.isArray(v)?{x:v[0],y:v[1]}:v,key);
+        checkLayoutValue(layout.members[key].value,v,key);
       }
     }
     const children=plan.rows.filter(r=>r.layoutChild && r.location.slice(0,-1).join('/')===row.location.join('/'));
@@ -87,7 +101,7 @@ async function check(link,id,urls,checkpoint,operations) {
     for (const [i,slot] of group.children.entries()) {
       if (!children[i].metrics) continue;
       const m=part(slot,'UIX.LayoutElement').members;
-      for (const [k,v] of Object.entries(children[i].metrics)) assert.equal(m[k].value,v,slot.name.value+' '+k);
+      for (const [k,v] of Object.entries(children[i].metrics)) checkLayoutValue(m[k].value,v,slot.name.value+' '+k);
     }
   }
   const publicControls=find(find(ui,'公開範囲'),'Controls');
@@ -174,8 +188,15 @@ async function check(link,id,urls,checkpoint,operations) {
   assert.equal(provider('Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
   assert.equal(provider('Owner').members.Reference.targetId,astra.id);
   assert.equal(provider('Cleanup').members.Reference.targetId,variables.id);
-  const active = find(find(system,'Driver.UI'),'Active');
-  assert.equal(part(active,'ValueCopy<bool>').members.Target.targetId,touch.members.Enabled.id);
+  assert(!system.children.some(n=>n.name.value==='Driver.UI'));
+  const active=part(find(sidebar,'edit-open visual'),'ValueMultiDriver<bool>').members;
+  assert(active.Drives.elements.some(e=>e.targetId===touch.members.Enabled.id));
+  assert.equal(find(find(system,'PackerUI'),'Input:EditingActive').components[1].members.Reference.targetId,active.Value.id);
+  const frame=find(ui,'Selection rectangle');
+  for(const [key,field] of Object.entries({
+    Active:active.Value,Visible:ui.isActive,WorkPosition:ui.position,WorkRotation:ui.rotation,WorkScale:ui.scale,
+    FrameVisible:frame.isActive,FramePosition:frame.position,FrameScale:frame.scale,MenuVisible:find(ui,'Selection radial menu').isActive
+  }))assert.equal(find(find(system,'PackerEditor'),'Output:'+key).components[1].members.Drive.targetId,field.id,key);
   const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);
   assert.equal(pointer.filter(c=>c.members.Reference?.targetId===touch.id).length,2);
   let ports = 0;

@@ -120,9 +120,9 @@
               -0.03
             ],
             "scale": [
-              0.00065,
-              0.00065,
-              0.00065
+              0.001,
+              0.001,
+              0.001
             ]
           },
           "components": [
@@ -131,8 +131,8 @@
               "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
               "fields": {
                 "Size": [
-                  320,
-                  856
+                  208,
+                  556.4
                 ]
               }
             }
@@ -292,11 +292,11 @@
                   "key": "pe-controls-layout",
                   "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
                   "fields": {
-                    "PaddingLeft": 16,
-                    "PaddingRight": 16,
-                    "PaddingTop": 15,
-                    "PaddingBottom": 24,
-                    "Spacing": 11,
+                    "PaddingLeft": 10.4,
+                    "PaddingRight": 10.4,
+                    "PaddingTop": 9.75,
+                    "PaddingBottom": 15.6,
+                    "Spacing": 7.15,
                     "HorizontalAlign": "Center",
                     "VerticalAlign": "Top",
                     "ForceExpandWidth": true,
@@ -338,7 +338,7 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Content": "<b>見た目</b>",
-                        "Size": 19,
+                        "Size": 12.35,
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
@@ -356,8 +356,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 24,
-                        "PreferredHeight": 24,
+                        "MinHeight": 15.6,
+                        "PreferredHeight": 15.6,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -401,7 +401,7 @@
                         "PaddingRight": 0,
                         "PaddingTop": 0,
                         "PaddingBottom": 0,
-                        "Spacing": 8,
+                        "Spacing": 5.2,
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "ForceExpandWidth": false,
@@ -415,8 +415,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 112,
-                        "PreferredHeight": 112,
+                        "MinHeight": 72.8,
+                        "PreferredHeight": 72.8,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -581,12 +581,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  8,
-                                  7
+                                  5.2,
+                                  4.55
                                 ],
                                 "OffsetMax": [
-                                  -8,
-                                  -61
+                                  -5.2,
+                                  -39.65
                                 ]
                               }
                             },
@@ -595,7 +595,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
                                 "Content": "<b>色設定</b>",
-                                "Size": 22,
+                                "Size": 14.3,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "InteractionTarget": false,
@@ -628,12 +628,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -22,
-                                  -55
+                                  -14.3,
+                                  -35.75
                                 ],
                                 "OffsetMax": [
-                                  22,
-                                  -11
+                                  14.3,
+                                  -7.15
                                 ]
                               }
                             },
@@ -669,12 +669,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  8,
-                                  -24
+                                  5.2,
+                                  -15.6
                                 ],
                                 "OffsetMax": [
-                                  22,
-                                  -8
+                                  14.3,
+                                  -5.2
                                 ]
                               }
                             },
@@ -710,12 +710,12 @@
                                   0.5
                                 ],
                                 "OffsetMin": [
-                                  -43,
-                                  -1.5
+                                  -27.95,
+                                  -0.975
                                 ],
                                 "OffsetMax": [
                                   0,
-                                  1.5
+                                  0.975
                                 ]
                               }
                             },
@@ -880,12 +880,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  8,
-                                  7
+                                  5.2,
+                                  4.55
                                 ],
                                 "OffsetMax": [
-                                  -8,
-                                  -61
+                                  -5.2,
+                                  -39.65
                                 ]
                               }
                             },
@@ -893,7 +893,7 @@
                               "key": "pe-camera-label-text",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
-                                "Size": 20,
+                                "Size": 13,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "InteractionTarget": false,
@@ -938,12 +938,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -22,
-                                  -55
+                                  -14.3,
+                                  -35.75
                                 ],
                                 "OffsetMax": [
-                                  22,
-                                  -11
+                                  14.3,
+                                  -7.15
                                 ]
                               }
                             },
@@ -1011,8 +1011,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 1,
-                        "PreferredHeight": 1,
+                        "MinHeight": 0.65,
+                        "PreferredHeight": 0.65,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -1053,7 +1053,7 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Content": "<b>公開</b>",
-                        "Size": 19,
+                        "Size": 12.35,
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
@@ -1071,8 +1071,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 24,
-                        "PreferredHeight": 24,
+                        "MinHeight": 15.6,
+                        "PreferredHeight": 15.6,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -1180,8 +1180,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 66,
-                        "PreferredHeight": 66,
+                        "MinHeight": 42.9,
+                        "PreferredHeight": 42.9,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -1238,12 +1238,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              54,
-                              4
+                              35.1,
+                              2.6
                             ],
                             "OffsetMax": [
-                              -30,
-                              -4
+                              -19.5,
+                              -2.6
                             ]
                           }
                         },
@@ -1251,7 +1251,7 @@
                           "key": "pe-public-label-text",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
-                            "Size": 20,
+                            "Size": 13,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -1287,12 +1287,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              14,
-                              -15
+                              9.1,
+                              -9.75
                             ],
                             "OffsetMax": [
-                              44,
-                              15
+                              28.6,
+                              9.75
                             ]
                           }
                         },
@@ -1328,12 +1328,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              -24,
-                              -8
+                              -15.6,
+                              -5.2
                             ],
                             "OffsetMax": [
-                              -10,
-                              8
+                              -6.5,
+                              5.2
                             ]
                           }
                         },
@@ -1369,12 +1369,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              -43,
-                              -1.5
+                              -27.95,
+                              -0.975
                             ],
                             "OffsetMax": [
                               0,
-                              1.5
+                              0.975
                             ]
                           }
                         },
@@ -1438,8 +1438,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 1,
-                        "PreferredHeight": 1,
+                        "MinHeight": 0.65,
+                        "PreferredHeight": 0.65,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -1480,7 +1480,7 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Content": "<b>パネル操作</b>",
-                        "Size": 19,
+                        "Size": 12.35,
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
@@ -1498,8 +1498,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 24,
-                        "PreferredHeight": 24,
+                        "MinHeight": 15.6,
+                        "PreferredHeight": 15.6,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -1540,12 +1540,12 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.GridLayout",
                       "fields": {
                         "CellSize": [
-                          140,
-                          87
+                          91,
+                          56.55
                         ],
                         "Spacing": [
-                          8,
-                          9
+                          5.2,
+                          5.85
                         ],
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Top",
@@ -1560,8 +1560,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 183,
-                        "PreferredHeight": 183,
+                        "MinHeight": 118.95,
+                        "PreferredHeight": 118.95,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -1699,12 +1699,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  8,
-                                  4
+                                  5.2,
+                                  2.6
                                 ],
                                 "OffsetMax": [
-                                  -8,
-                                  -43
+                                  -5.2,
+                                  -27.95
                                 ]
                               }
                             },
@@ -1712,7 +1712,7 @@
                               "key": "pe-grab-label-text",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
-                                "Size": 22,
+                                "Size": 14.3,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "InteractionTarget": false,
@@ -1757,12 +1757,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -16,
-                                  -39
+                                  -10.4,
+                                  -25.35
                                 ],
                                 "OffsetMax": [
-                                  16,
-                                  -7
+                                  10.4,
+                                  -4.55
                                 ]
                               }
                             },
@@ -1916,12 +1916,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  8,
-                                  4
+                                  5.2,
+                                  2.6
                                 ],
                                 "OffsetMax": [
-                                  -8,
-                                  -43
+                                  -5.2,
+                                  -27.95
                                 ]
                               }
                             },
@@ -1929,7 +1929,7 @@
                               "key": "pe-receivable-label-text",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
-                                "Size": 19,
+                                "Size": 12.35,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "InteractionTarget": false,
@@ -1974,12 +1974,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -16,
-                                  -39
+                                  -10.4,
+                                  -25.35
                                 ],
                                 "OffsetMax": [
-                                  16,
-                                  -7
+                                  10.4,
+                                  -4.55
                                 ]
                               }
                             },
@@ -2135,12 +2135,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  8,
-                                  4
+                                  5.2,
+                                  2.6
                                 ],
                                 "OffsetMax": [
-                                  -8,
-                                  -43
+                                  -5.2,
+                                  -27.95
                                 ]
                               }
                             },
@@ -2148,7 +2148,7 @@
                               "key": "pe-follow-label-text",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
-                                "Size": 22,
+                                "Size": 14.3,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "InteractionTarget": false,
@@ -2184,12 +2184,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -16,
-                                  -39
+                                  -10.4,
+                                  -25.35
                                 ],
                                 "OffsetMax": [
-                                  16,
-                                  -7
+                                  10.4,
+                                  -4.55
                                 ]
                               }
                             },
@@ -2345,12 +2345,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  8,
-                                  4
+                                  5.2,
+                                  2.6
                                 ],
                                 "OffsetMax": [
-                                  -8,
-                                  -43
+                                  -5.2,
+                                  -27.95
                                 ]
                               }
                             },
@@ -2359,7 +2359,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
                                 "Content": "Reset\nScale",
-                                "Size": 20,
+                                "Size": 13,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "Color": [
@@ -2398,12 +2398,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  -16,
-                                  -39
+                                  -10.4,
+                                  -25.35
                                 ],
                                 "OffsetMax": [
-                                  16,
-                                  -7
+                                  10.4,
+                                  -4.55
                                 ]
                               }
                             },
@@ -2477,8 +2477,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 1,
-                        "PreferredHeight": 1,
+                        "MinHeight": 0.65,
+                        "PreferredHeight": 0.65,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -2519,7 +2519,7 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                       "fields": {
                         "Content": "<b>アイテム操作</b>",
-                        "Size": 19,
+                        "Size": 12.35,
                         "HorizontalAlign": "Left",
                         "VerticalAlign": "Middle",
                         "InteractionTarget": false,
@@ -2537,8 +2537,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 24,
-                        "PreferredHeight": 24,
+                        "MinHeight": 15.6,
+                        "PreferredHeight": 15.6,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -2632,8 +2632,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 60,
-                        "PreferredHeight": 60,
+                        "MinHeight": 39,
+                        "PreferredHeight": 39,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -2690,12 +2690,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              54,
-                              4
+                              35.1,
+                              2.6
                             ],
                             "OffsetMax": [
-                              -12,
-                              -4
+                              -7.8,
+                              -2.6
                             ]
                           }
                         },
@@ -2703,7 +2703,7 @@
                           "key": "pe-snap-label-text",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
-                            "Size": 22,
+                            "Size": 14.3,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -2748,12 +2748,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              14,
-                              -15
+                              9.1,
+                              -9.75
                             ],
                             "OffsetMax": [
-                              44,
-                              15
+                              28.6,
+                              9.75
                             ]
                           }
                         },
@@ -2863,8 +2863,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 95,
-                        "PreferredHeight": 95,
+                        "MinHeight": 61.75,
+                        "PreferredHeight": 61.75,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -2921,12 +2921,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              54,
-                              40
+                              35.1,
+                              26
                             ],
                             "OffsetMax": [
-                              -12,
-                              -12
+                              -7.8,
+                              -7.8
                             ]
                           }
                         },
@@ -2934,7 +2934,7 @@
                           "key": "pe-placement-label-text",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
-                            "Size": 22,
+                            "Size": 14.3,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -2970,12 +2970,12 @@
                               0
                             ],
                             "OffsetMin": [
-                              14,
-                              8
+                              9.1,
+                              5.2
                             ],
                             "OffsetMax": [
-                              -14,
-                              36
+                              -9.1,
+                              23.4
                             ]
                           }
                         },
@@ -2983,7 +2983,7 @@
                           "key": "pe-placement-help-text",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
-                            "Size": 18,
+                            "Size": 11.7,
                             "HorizontalAlign": "Center",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -3019,12 +3019,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              14,
-                              -15
+                              9.1,
+                              -9.75
                             ],
                             "OffsetMax": [
-                              44,
-                              15
+                              28.6,
+                              9.75
                             ]
                           }
                         },
@@ -3145,8 +3145,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 70,
-                        "PreferredHeight": 70,
+                        "MinHeight": 45.5,
+                        "PreferredHeight": 45.5,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -3203,12 +3203,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              54,
-                              4
+                              35.1,
+                              2.6
                             ],
                             "OffsetMax": [
-                              -30,
-                              -4
+                              -19.5,
+                              -2.6
                             ]
                           }
                         },
@@ -3216,7 +3216,7 @@
                           "key": "pe-edit-open-label-text",
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
-                            "Size": 22,
+                            "Size": 14.3,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -3252,12 +3252,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              14,
-                              -15
+                              9.1,
+                              -9.75
                             ],
                             "OffsetMax": [
-                              44,
-                              15
+                              28.6,
+                              9.75
                             ]
                           }
                         },
@@ -3293,12 +3293,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              -24,
-                              -8
+                              -15.6,
+                              -5.2
                             ],
                             "OffsetMax": [
-                              -10,
-                              8
+                              -6.5,
+                              5.2
                             ]
                           }
                         },
@@ -3334,12 +3334,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              -43,
-                              -1.5
+                              -27.95,
+                              -0.975
                             ],
                             "OffsetMax": [
                               0,
-                              1.5
+                              0.975
                             ]
                           }
                         },
@@ -4190,16 +4190,22 @@
             "key": "pe-public-panel",
             "name": "公開範囲",
             "scale": [
-              0.00065,
-              0.00065,
-              0.00065
+              0.001,
+              0.001,
+              0.001
             ]
           },
           "components": [
             {
               "key": "pe-public-canvas",
               "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
-              "fields": {}
+              "fields": {},
+              "initialFields": {
+                "Size": [
+                  208,
+                  143
+                ]
+              }
             }
           ],
           "children": [
@@ -4357,11 +4363,11 @@
                   "key": "pe-public-controls-layout",
                   "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
                   "fields": {
-                    "PaddingLeft": 12,
-                    "PaddingRight": 12,
-                    "PaddingTop": 18,
-                    "PaddingBottom": 18,
-                    "Spacing": 12,
+                    "PaddingLeft": 7.8,
+                    "PaddingRight": 7.8,
+                    "PaddingTop": 11.7,
+                    "PaddingBottom": 11.7,
+                    "Spacing": 7.8,
                     "HorizontalAlign": "Center",
                     "VerticalAlign": "Top",
                     "ForceExpandWidth": true,
@@ -4406,7 +4412,7 @@
                         "PaddingRight": 0,
                         "PaddingTop": 0,
                         "PaddingBottom": 0,
-                        "Spacing": 12,
+                        "Spacing": 7.8,
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Middle",
                         "ForceExpandWidth": false,
@@ -4420,8 +4426,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 52,
-                        "PreferredHeight": 52,
+                        "MinHeight": 33.8,
+                        "PreferredHeight": 33.8,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -4461,7 +4467,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
                             "Content": "<b>公開範囲</b>",
-                            "Size": 26,
+                            "Size": 16.9,
                             "HorizontalAlign": "Center",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -4573,8 +4579,8 @@
                           "key": "uix-button--pe-public-close-metrics",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
-                            "MinWidth": 50,
-                            "PreferredWidth": 50,
+                            "MinWidth": 32.5,
+                            "PreferredWidth": 32.5,
                             "FlexibleWidth": -1,
                             "MinHeight": -1,
                             "PreferredHeight": -1,
@@ -4634,12 +4640,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  6,
-                                  4
+                                  3.9,
+                                  2.6
                                 ],
                                 "OffsetMax": [
-                                  -6,
-                                  -4
+                                  -3.9,
+                                  -2.6
                                 ]
                               }
                             },
@@ -4648,7 +4654,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
                                 "Content": "<b>×</b>",
-                                "Size": 22,
+                                "Size": 14.3,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
                                 "Color": [
@@ -4764,8 +4770,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 54,
-                        "PreferredHeight": 54,
+                        "MinHeight": 35.1,
+                        "PreferredHeight": 35.1,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -4822,12 +4828,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              44,
-                              4
+                              28.6,
+                              2.6
                             ],
                             "OffsetMax": [
-                              -8,
-                              -4
+                              -5.2,
+                              -2.6
                             ]
                           }
                         },
@@ -4836,7 +4842,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
                             "Content": "<b>全員に公開</b>",
-                            "Size": 22,
+                            "Size": 14.3,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -4869,12 +4875,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              12,
-                              -12
+                              7.8,
+                              -7.8
                             ],
                             "OffsetMax": [
-                              36,
-                              12
+                              23.4,
+                              7.8
                             ]
                           }
                         },
@@ -4985,8 +4991,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 54,
-                        "PreferredHeight": 54,
+                        "MinHeight": 35.1,
+                        "PreferredHeight": 35.1,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -5043,12 +5049,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              44,
-                              4
+                              28.6,
+                              2.6
                             ],
                             "OffsetMax": [
-                              -8,
-                              -4
+                              -5.2,
+                              -2.6
                             ]
                           }
                         },
@@ -5057,7 +5063,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
                             "Content": "<b>公開範囲を制限する</b>",
-                            "Size": 22,
+                            "Size": 13.65,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -5090,12 +5096,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              12,
-                              -12
+                              7.8,
+                              -7.8
                             ],
                             "OffsetMax": [
-                              36,
-                              12
+                              23.4,
+                              7.8
                             ]
                           }
                         },
@@ -5154,7 +5160,7 @@
                         "PaddingRight": 0,
                         "PaddingTop": 0,
                         "PaddingBottom": 0,
-                        "Spacing": 12,
+                        "Spacing": 7.8,
                         "HorizontalAlign": "Center",
                         "VerticalAlign": "Top",
                         "ForceExpandWidth": true,
@@ -5168,8 +5174,8 @@
                         "MinWidth": -1,
                         "PreferredWidth": -1,
                         "FlexibleWidth": -1,
-                        "MinHeight": 396,
-                        "PreferredHeight": 396,
+                        "MinHeight": 257.4,
+                        "PreferredHeight": 257.4,
                         "FlexibleHeight": -1,
                         "UseZeroMetrics": false
                       }
@@ -5209,7 +5215,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
                             "Content": "<b>公開範囲</b>",
-                            "Size": 21,
+                            "Size": 13.65,
                             "HorizontalAlign": "Center",
                             "VerticalAlign": "Middle",
                             "InteractionTarget": false,
@@ -5227,8 +5233,8 @@
                             "MinWidth": -1,
                             "PreferredWidth": -1,
                             "FlexibleWidth": -1,
-                            "MinHeight": 32,
-                            "PreferredHeight": 32,
+                            "MinHeight": 20.8,
+                            "PreferredHeight": 20.8,
                             "FlexibleHeight": -1,
                             "UseZeroMetrics": false
                           }
@@ -5282,8 +5288,8 @@
                             "MinWidth": -1,
                             "PreferredWidth": -1,
                             "FlexibleWidth": -1,
-                            "MinHeight": 48,
-                            "PreferredHeight": 48,
+                            "MinHeight": 31.2,
+                            "PreferredHeight": 31.2,
                             "FlexibleHeight": -1,
                             "UseZeroMetrics": false
                           }
@@ -5309,12 +5315,12 @@
                                   1
                                 ],
                                 "OffsetMin": [
-                                  44,
-                                  4
+                                  28.6,
+                                  2.6
                                 ],
                                 "OffsetMax": [
-                                  -8,
-                                  -4
+                                  -5.2,
+                                  -2.6
                                 ]
                               }
                             },
@@ -5323,7 +5329,7 @@
                               "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                               "fields": {
                                 "Content": "GM    ON（固定）",
-                                "Size": 21,
+                                "Size": 13.65,
                                 "HorizontalAlign": "Left",
                                 "VerticalAlign": "Middle",
                                 "Color": [
@@ -5362,12 +5368,12 @@
                                   0.5
                                 ],
                                 "OffsetMin": [
-                                  12,
-                                  -12
+                                  7.8,
+                                  -7.8
                                 ],
                                 "OffsetMax": [
-                                  36,
-                                  12
+                                  23.4,
+                                  7.8
                                 ]
                               }
                             },
@@ -5425,12 +5431,12 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.GridLayout",
                           "fields": {
                             "CellSize": [
-                              122,
-                              64
+                              79.3,
+                              41.6
                             ],
                             "Spacing": [
-                              12,
-                              12
+                              7.8,
+                              7.8
                             ],
                             "HorizontalAlign": "Center",
                             "VerticalAlign": "Top",
@@ -5445,8 +5451,8 @@
                             "MinWidth": -1,
                             "PreferredWidth": -1,
                             "FlexibleWidth": -1,
-                            "MinHeight": 292,
-                            "PreferredHeight": 292,
+                            "MinHeight": 189.8,
+                            "PreferredHeight": 189.8,
                             "FlexibleHeight": -1,
                             "UseZeroMetrics": false
                           }
@@ -5585,12 +5591,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -5598,7 +5604,7 @@
                                   "key": "pe-pl1-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -5762,12 +5768,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -5775,7 +5781,7 @@
                                   "key": "pe-pl2-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -5939,12 +5945,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -5952,7 +5958,7 @@
                                   "key": "pe-pl3-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -6116,12 +6122,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -6129,7 +6135,7 @@
                                   "key": "pe-pl4-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -6293,12 +6299,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -6306,7 +6312,7 @@
                                   "key": "pe-pl5-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -6470,12 +6476,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -6483,7 +6489,7 @@
                                   "key": "pe-pl6-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -6647,12 +6653,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -6660,7 +6666,7 @@
                                   "key": "pe-pl7-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -6824,12 +6830,12 @@
                                       1
                                     ],
                                     "OffsetMin": [
-                                      6,
-                                      4
+                                      3.9,
+                                      2.6
                                     ],
                                     "OffsetMax": [
-                                      -6,
-                                      -4
+                                      -3.9,
+                                      -2.6
                                     ]
                                   }
                                 },
@@ -6837,7 +6843,7 @@
                                   "key": "pe-pl8-label-text",
                                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                                   "fields": {
-                                    "Size": 21,
+                                    "Size": 13.65,
                                     "HorizontalAlign": "Center",
                                     "VerticalAlign": "Middle",
                                     "InteractionTarget": false,
@@ -6882,16 +6888,22 @@
             "key": "pe-edit-panel",
             "name": "配置編集",
             "scale": [
-              0.00065,
-              0.00065,
-              0.00065
+              0.001,
+              0.001,
+              0.001
             ]
           },
           "components": [
             {
               "key": "pe-edit-canvas",
               "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
-              "fields": {}
+              "fields": {},
+              "initialFields": {
+                "Size": [
+                  208,
+                  46.8
+                ]
+              }
             }
           ],
           "children": [
@@ -7059,11 +7071,11 @@
                   "key": "pe-edit-controls-layout",
                   "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
                   "fields": {
-                    "PaddingLeft": 12,
-                    "PaddingRight": 12,
-                    "PaddingTop": 12,
-                    "PaddingBottom": 12,
-                    "Spacing": 12,
+                    "PaddingLeft": 7.8,
+                    "PaddingRight": 7.8,
+                    "PaddingTop": 7.8,
+                    "PaddingBottom": 7.8,
+                    "Spacing": 7.8,
                     "HorizontalAlign": "Center",
                     "VerticalAlign": "Middle",
                     "ForceExpandWidth": false,
@@ -7218,12 +7230,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              44,
-                              4
+                              28.6,
+                              2.6
                             ],
                             "OffsetMax": [
-                              -8,
-                              -4
+                              -5.2,
+                              -2.6
                             ]
                           }
                         },
@@ -7232,7 +7244,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
                             "Content": "<b>全選択</b>",
-                            "Size": 20,
+                            "Size": 13,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "Color": [
@@ -7271,12 +7283,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              12,
-                              -12
+                              7.8,
+                              -7.8
                             ],
                             "OffsetMax": [
-                              36,
-                              12
+                              23.4,
+                              7.8
                             ]
                           }
                         },
@@ -7467,12 +7479,12 @@
                               1
                             ],
                             "OffsetMin": [
-                              44,
-                              4
+                              28.6,
+                              2.6
                             ],
                             "OffsetMax": [
-                              -8,
-                              -4
+                              -5.2,
+                              -2.6
                             ]
                           }
                         },
@@ -7481,7 +7493,7 @@
                           "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                           "fields": {
                             "Content": "<b>解除</b>",
-                            "Size": 20,
+                            "Size": 13,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
                             "Color": [
@@ -7520,12 +7532,12 @@
                               0.5
                             ],
                             "OffsetMin": [
-                              12,
-                              -12
+                              7.8,
+                              -7.8
                             ],
                             "OffsetMax": [
-                              36,
-                              12
+                              23.4,
+                              7.8
                             ]
                           }
                         },
@@ -7579,16 +7591,22 @@
             "key": "pe-color-rear-cover",
             "name": "Color panel rear cover",
             "scale": [
-              0.00065,
-              0.00065,
-              0.00065
+              0.001,
+              0.001,
+              0.001
             ]
           },
           "components": [
             {
               "key": "pe-color-rear-canvas",
               "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
-              "fields": {}
+              "fields": {},
+              "initialFields": {
+                "Size": [
+                  208,
+                  130
+                ]
+              }
             },
             {
               "key": "pe-color-rear-image",
@@ -7664,12 +7682,12 @@
                       1
                     ],
                     "OffsetMin": [
-                      12,
-                      12
+                      7.8,
+                      7.8
                     ],
                     "OffsetMax": [
-                      -12,
-                      -132
+                      -7.8,
+                      -85.8
                     ]
                   }
                 },
@@ -7678,7 +7696,7 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                   "fields": {
                     "Content": "保存すると、次に取り出したときに保存した色が自動で適用されます。\n読込を押すと、保存した色に変更できます。",
-                    "Size": 14,
+                    "Size": 9.1,
                     "LineHeight": 0.9,
                     "HorizontalAlign": "Left",
                     "VerticalAlign": "Top",
@@ -7687,15 +7705,6 @@
                     "Materials": [
                       "$component:pe-ui-text-material"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-color-help-color",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<colorX>",
-                  "fields": {
-                    "Source": "$member:pe-style-body-ink.Value",
-                    "Target": "$member:pe-color-help-text.Color",
-                    "WriteBack": false
                   }
                 }
               ]
@@ -8004,16 +8013,11 @@
           "components": [
             {
               "key": "pe-color-layout-size",
-              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
+              "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
               "initialFields": {
                 "Value": [
                   320,
                   200
-                ]
-              },
-              "fields": {
-                "Drives": [
-                  "$member:pe-color-rear-canvas.Size"
                 ]
               }
             }
@@ -8145,14 +8149,6 @@
                   "$member:pe-pl8-action.Enabled"
                 ]
               }
-            },
-            {
-              "key": "pe-color-button-theme",
-              "type": "[FrooxEngine]FrooxEngine.ValueCopy<colorX>",
-              "fields": {
-                "Source": "$member:pe-theme-off-color.Value",
-                "WriteBack": false
-              }
             }
           ],
           "children": []
@@ -8186,16 +8182,11 @@
               "components": [
                 {
                   "key": "pe-edit-size",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float2>",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
                   "initialFields": {
                     "Value": [
                       320,
                       72
-                    ]
-                  },
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-edit-canvas.Size"
                     ]
                   }
                 }
@@ -8217,6 +8208,159 @@
                   }
                 }
               ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "pe-slot-outputs",
+            "name": "Slot outputs"
+          },
+          "components": [],
+          "children": [
+            {
+              "slot": {
+                "key": "pe-out-Visible-slot",
+                "name": "Visible"
+              },
+              "components": [
+                {
+                  "key": "pe-out-Visible",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-work.IsActive"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-out-WorkPosition-slot",
+                "name": "WorkPosition"
+              },
+              "components": [
+                {
+                  "key": "pe-out-WorkPosition",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-work.Position"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-out-WorkRotation-slot",
+                "name": "WorkRotation"
+              },
+              "components": [
+                {
+                  "key": "pe-out-WorkRotation",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-work.Rotation"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-out-WorkScale-slot",
+                "name": "WorkScale"
+              },
+              "components": [
+                {
+                  "key": "pe-out-WorkScale",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-work.Scale"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-out-FrameVisible-slot",
+                "name": "FrameVisible"
+              },
+              "components": [
+                {
+                  "key": "pe-out-FrameVisible",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-frame.IsActive"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-out-FramePosition-slot",
+                "name": "FramePosition"
+              },
+              "components": [
+                {
+                  "key": "pe-out-FramePosition",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-frame.Position"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-out-FrameScale-slot",
+                "name": "FrameScale"
+              },
+              "components": [
+                {
+                  "key": "pe-out-FrameScale",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-frame.Scale"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-out-MenuVisible-slot",
+                "name": "MenuVisible"
+              },
+              "components": [
+                {
+                  "key": "pe-out-MenuVisible",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-radial.IsActive"
+                    ]
+                  }
+                }
+              ],
+              "children": []
             }
           ]
         }
@@ -8242,261 +8386,6 @@
         }
       ],
       "children": [
-        {
-          "slot": {
-            "key": "pe-drivers",
-            "name": "Driver.UI"
-          },
-          "components": [],
-          "children": [
-            {
-              "slot": {
-                "key": "pe-out-Visible-slot",
-                "name": "Visible"
-              },
-              "components": [
-                {
-                  "key": "pe-out-Visible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": true
-                  }
-                },
-                {
-                  "key": "pe-copy-Visible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-out-Visible.Value",
-                    "Target": "$slot-member:pe-work.IsActive",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-Active-slot",
-                "name": "Active"
-              },
-              "components": [
-                {
-                  "key": "pe-out-Active",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "pe-copy-Active",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-out-Active.Value",
-                    "Target": "$member:pe-touch.Enabled",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-WorkPosition-slot",
-                "name": "WorkPosition"
-              },
-              "components": [
-                {
-                  "key": "pe-out-WorkPosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<float3>",
-                  "initialFields": {
-                    "Value": [
-                      0,
-                      0,
-                      0
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-copy-WorkPosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<float3>",
-                  "fields": {
-                    "Source": "$member:pe-out-WorkPosition.Value",
-                    "Target": "$slot-member:pe-work.Position",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-WorkRotation-slot",
-                "name": "WorkRotation"
-              },
-              "components": [
-                {
-                  "key": "pe-out-WorkRotation",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<floatQ>",
-                  "initialFields": {
-                    "Value": [
-                      0,
-                      0,
-                      0,
-                      1
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-copy-WorkRotation",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<floatQ>",
-                  "fields": {
-                    "Source": "$member:pe-out-WorkRotation.Value",
-                    "Target": "$slot-member:pe-work.Rotation",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-WorkScale-slot",
-                "name": "WorkScale"
-              },
-              "components": [
-                {
-                  "key": "pe-out-WorkScale",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<float3>",
-                  "initialFields": {
-                    "Value": [
-                      1,
-                      1,
-                      1
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-copy-WorkScale",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<float3>",
-                  "fields": {
-                    "Source": "$member:pe-out-WorkScale.Value",
-                    "Target": "$slot-member:pe-work.Scale",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-FrameVisible-slot",
-                "name": "FrameVisible"
-              },
-              "components": [
-                {
-                  "key": "pe-out-FrameVisible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "pe-copy-FrameVisible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-out-FrameVisible.Value",
-                    "Target": "$slot-member:pe-frame.IsActive",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-FramePosition-slot",
-                "name": "FramePosition"
-              },
-              "components": [
-                {
-                  "key": "pe-out-FramePosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<float3>",
-                  "initialFields": {
-                    "Value": [
-                      0,
-                      0,
-                      0
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-copy-FramePosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<float3>",
-                  "fields": {
-                    "Source": "$member:pe-out-FramePosition.Value",
-                    "Target": "$slot-member:pe-frame.Position",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-FrameScale-slot",
-                "name": "FrameScale"
-              },
-              "components": [
-                {
-                  "key": "pe-out-FrameScale",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<float3>",
-                  "initialFields": {
-                    "Value": [
-                      1,
-                      1,
-                      1
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-copy-FrameScale",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<float3>",
-                  "fields": {
-                    "Source": "$member:pe-out-FrameScale.Value",
-                    "Target": "$slot-member:pe-frame.Scale",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-MenuVisible-slot",
-                "name": "MenuVisible"
-              },
-              "components": [
-                {
-                  "key": "pe-out-MenuVisible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                },
-                {
-                  "key": "pe-copy-MenuVisible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-out-MenuVisible.Value",
-                    "Target": "$slot-member:pe-radial.IsActive",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            }
-          ]
-        },
         {
           "slot": {
             "key": "pe-placement-settings",
@@ -9252,17 +9141,9 @@
                   "fields": {
                     "Drives": [
                       "$member:pe-edit-open-visual-face.State",
-                      "$member:pe-edit-open-visual-ink-driver.State"
+                      "$member:pe-edit-open-visual-ink-driver.State",
+                      "$member:pe-touch.Enabled"
                     ]
-                  }
-                },
-                {
-                  "key": "pe-edit-open-visual-source",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
-                  "fields": {
-                    "Source": "$member:pe-out-Active.Value",
-                    "Target": "$member:pe-edit-open-visual-state.Value",
-                    "WriteBack": false
                   }
                 }
               ],
@@ -10132,52 +10013,6 @@
             },
             {
               "slot": {
-                "key": "pe-color-skin-normal",
-                "name": "normal for native color panel"
-              },
-              "components": [
-                {
-                  "key": "pe-color-skin-normal-driver",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {}
-                },
-                {
-                  "key": "pe-color-skin-normal-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<colorX>",
-                  "fields": {
-                    "Source": "$member:pe-theme-off-color.Value",
-                    "Target": "$member:pe-color-skin-normal-driver.Value",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-color-skin-title",
-                "name": "title for native color panel"
-              },
-              "components": [
-                {
-                  "key": "pe-color-skin-title-driver",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {}
-                },
-                {
-                  "key": "pe-color-skin-title-copy",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<colorX>",
-                  "fields": {
-                    "Source": "$member:pe-style-body-ink.Value",
-                    "Target": "$member:pe-color-skin-title-driver.Value",
-                    "WriteBack": false
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "pe-color-skin-hover",
                 "name": "hover for native color panel"
               },
@@ -10237,7 +10072,8 @@
                       "$member:pe-public-help-text.Color",
                       "$member:pe-submenu-link-color-image.Tint",
                       "$member:pe-submenu-link-public-image.Tint",
-                      "$member:pe-submenu-link-edit-image.Tint"
+                      "$member:pe-submenu-link-edit-image.Tint",
+                      "$member:pe-color-help-text.Color"
                     ]
                   }
                 }
@@ -10962,7 +10798,7 @@
                   "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
                   "fields": {
                     "Texture": "$component:pe-ui-icon-round-fill-texture",
-                    "FixedSize": 24,
+                    "FixedSize": 15.6,
                     "Borders": [
                       0.25,
                       0.25,
@@ -10992,7 +10828,7 @@
                   "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
                   "fields": {
                     "Texture": "$component:pe-ui-icon-round-border-texture",
-                    "FixedSize": 24,
+                    "FixedSize": 15.6,
                     "Borders": [
                       0.25,
                       0.25,

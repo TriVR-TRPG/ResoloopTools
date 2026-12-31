@@ -7,11 +7,16 @@ out NativePosition: float3
 out BackgroundPosition: float3
 out EditPosition: float3
 out EffectiveSize: float2
+out BackgroundSize: float2
+out EditCanvasSize: float2
 where {
  Width = Unpack_Float2(Size);
  Rules = Unpack_Float3(MinimumHeightRules);
  MinimumHeight = if Width.X < Rules.X then Rules.Z else Rules.Y;
  EffectiveSize = pack(Width.X,if Width.Y < MinimumHeight then MinimumHeight else Width.Y);
+ // The native color picker retains its original Canvas and layout units.
+ BackgroundSize = EffectiveSize*0.65;
+ EditCanvasSize = EditSize*0.65;
  Delta = Width.X - 320.0;
  NativePosition = pack(-0.43929350375 - Delta*0.0008125*0.5,0.64313885808,-0.038534736625);
  BackgroundPosition = pack(-0.35 - Delta*0.00065*0.5,0.5145,-0.028);

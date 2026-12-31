@@ -47,24 +47,33 @@ if (!process.argv.includes('--validate-only')) {
     assert.ok(baseline[m.module],m.module);
     return {name:m.module,modified:crypto.createHash('sha256').update(pg).digest('hex')!==baseline[m.module]};
   });
-  const rows=[];
+  const rows=[],canvases=[];
   function capture(n,parents,index=0,layoutChild=false) {
     const name=n.slot.name;
     const location=[...parents,name];
     const fields=type=>n.components.find(c=>c.type.endsWith('.UIX.'+type))?.fields;
     const rect=fields('RectTransform');
     const layoutType=['VerticalLayout','HorizontalLayout','GridLayout'].find(type=>fields(type));
-    if(rect?.OffsetMin && name!=='trivrLogo') {
+    const textSize=fields('Text')?.Size;
+    if((rect?.OffsetMin || textSize) && name!=='trivrLogo') {
       const metrics=fields('LayoutElement');
-      rows.push({location,rect,metrics,index,layoutChild,layoutType,layout:layoutType&&fields(layoutType)});
+      rows.push({location,rect,textSize,metrics,index,layoutChild,layoutType,layout:layoutType&&fields(layoutType)});
     }
     n.children?.forEach((child,i)=>capture(child,location,i,!!layoutType));
   }
-  const ui=read(content+'/live.json').children.find(n=>n.slot.name==='UI');
-  for(const n of ui.children.filter(n=>['操作パネル','公開範囲','配置編集','Color panel rear cover'].includes(n.slot.name))) capture(n,[]);
+  const live=read(content+'/live.json');
+  const ui=live.children.find(n=>n.slot.name==='UI');
+  for(const n of ui.children){
+    const canvas=n.components.find(c=>c.type.endsWith('.UIX.Canvas'));
+    if(!canvas)continue;
+    canvases.push({name:n.slot.name,scale:n.slot.scale,size:canvas.fields.Size||canvas.initialFields.Size});
+    capture(n,[]);
+  }
+  const icons=live.children.find(n=>n.slot.key==='pe-assets').children.find(n=>n.slot.key==='pe-ui-icons');
+  const roundSize=icons.children.find(n=>n.slot.name==='round-fill').components.find(c=>c.type.endsWith('.SpriteProvider')).fields.FixedSize;
   const help=require('../content/packer-editor/color-help-node.cjs').components[1].fields.Content;
   const {itemName,templateName,version,logo,grabIcon}=require('../content/packer-editor/target.cjs');
   assert.match(grabIcon,/^resdb:\/\/\//,'Missing icons.grab in shared/images.json');
-  fs.writeFileSync('build/plan.json',JSON.stringify({production,rows,help,images,itemName,templateName,version,logo,grabIcon},null,2));
+  fs.writeFileSync('build/plan.json',JSON.stringify({production,rows,canvases,roundSize,help,images,itemName,templateName,version,logo,grabIcon},null,2));
 }
 console.log('OK',manifest,modules.length,'modules');

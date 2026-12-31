@@ -31,7 +31,11 @@ $record.SetLayout('Color panel layout','Requested size',$color.size)
 $record.SetLayout('Color panel layout','Minimum heights',$color.minimumHeightRules)
 $record.SetLayout('Subpanel layout','Public panel width',@($side.publicWidth))
 $record.SetLayout('Subpanel layout','Edit panel size',$side.editSize)
-$record.SetHelp($plan.help,$color.helpFontSize,$color.helpLineHeight)
+$record.SetHelp($plan.help,$color.helpLineHeight)
+$record.RoundSprites($plan.roundSize)
+foreach ($canvas in $plan.canvases) {
+    $record.Canvas($canvas.name,$canvas.scale,$canvas.size)
+}
 $record.ColorRows($color.padding,$color.gap,$color.colorButtonHeight,$color.actionRowHeight)
 foreach ($row in $plan.rows) {
     $layout = $row.layout
@@ -47,6 +51,7 @@ foreach ($row in $plan.rows) {
         $m = $row.metrics
         $record.Metrics($row.location,$m.MinWidth,$m.PreferredWidth,$m.FlexibleWidth,$m.MinHeight,$m.PreferredHeight)
     }
+    if ($row.textSize) { $record.TextSize($row.location,$row.textSize) }
     foreach ($key in 'OffsetMin','OffsetMax','AnchorMin','AnchorMax') {
         if ($row.rect.$key) { $record.Rect($row.location,$key,$row.rect.$key) }
     }

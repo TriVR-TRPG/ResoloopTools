@@ -45,6 +45,12 @@
 
 ## 操作パネルのレイアウト
 
+`Astra/System/PackerEditor` の `WorkPosition`、`WorkRotation`、`WorkScale` が `Panel/Nodes` の座標系を `Astra` 基準に変換し、`Astra/UI` のTransformを直接駆動します。選択枠や整列メニューはアイテムと同じ座標で配置されます。本体をまとめて移動しても相対位置は変わりません。
+
+完成品では `Visible`、`FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` も対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `State/Slot outputs` の `ValueMultiDriver` を使います。
+
+操作パネル、公開範囲、配置編集、色設定の背景は `Scale = (0.001, 0.001, 0.001)` です。サイズ設定とレイアウト定義は従来の単位を使い、Canvas内の長さを0.65倍に換算します。操作パネルの `Canvas.Size` は `[208, 556.4]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。円形メニューと `SettingUI` の色選択画面は別の倍率を維持します。色選択画面の `EffectiveSize` と背景の `BackgroundSize` は `PackerColorLayout` で別々に駆動します。
+
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
 `Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receivable、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。

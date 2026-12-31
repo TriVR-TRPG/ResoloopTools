@@ -29,7 +29,7 @@ const assets=node('pe-assets','Assets',[],[
  node('pe-rear-material','Toolbar back',[comp('pe-rear','UI_UnlitMaterial',{ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,Sidedness:'Back'})]),
  node('pe-line-material','Selection outline',[comp('pe-line','UnlitMaterial',{TintColor:[0.25,0.85,1,1],Sidedness:'Double'})])]);
 const toolbar=node('pe-toolbar','操作パネル',[comp('pe-canvas','UIX.Canvas',{Size:[320,856]})],[],
- {position:[-0.125,0.3052,-0.03],scale:[0.00065,0.00065,0.00065]});
+ {position:[-0.125,0.3052,-0.03]});
 // Match the inspected fixed ContextMenu visuals: ArcLayout + OutlinedArc.
 // No live summoner/owner ContextMenu controller, and no reference-source actions.
 const radialOptions=[['horizontal','横整列','Horizontal',[0.25,0.8,1,1]],['grid','Grid','Grid',[0.75,0.45,1,1]],['vertical','縦整列','Vertical',[0.25,0.95,0.65,1]]];
@@ -62,9 +62,6 @@ const frame=node('pe-frame','Selection rectangle',[],[
 const touch=comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemoteTouch:true,AcceptOutOfSightTouch:false,EditModeOnly:false});
 touch.initialFields={Enabled:false};
 const workspace=node('pe-work','Panel coordinates',[],[toolbar,frame,radial]);
-const slotOutputs={Visible:['bool','pe-work.IsActive',true],Active:['bool','pe-touch.Enabled',false],WorkPosition:['float3','pe-work.Position',[0,0,0]],WorkRotation:['floatQ','pe-work.Rotation',[0,0,0,1]],WorkScale:['float3','pe-work.Scale',[1,1,1]],FrameVisible:['bool','pe-frame.IsActive',false],FramePosition:['float3','pe-frame.Position',[0,0,0]],FrameScale:['float3','pe-frame.Scale',[1,1,1]]};
-slotOutputs.MenuVisible=['bool','pe-radial.IsActive',false];
-const drivers=Object.entries(slotOutputs).map(([k,[type,target,initial]])=>node('pe-out-'+k+'-slot',k,[{key:'pe-out-'+k,type:F+'ValueField<'+type+'>',initialFields:{Value:initial}},comp('pe-copy-'+k,'ValueCopy<'+type+'>',{Source:'$member:pe-out-'+k+'.Value',Target:(k==='Active'?'$member:':'$slot-member:')+target,WriteBack:false})]));
 // Keep the existing state-bearing components and provider identities intact.
 // Same-type value providers retain distinct Slots for stable reconnection identity.
 const selected=list('pe-selected','ref');selected.slot.name='Selection';
@@ -79,7 +76,7 @@ const placement=node('pe-placement-settings','Placement',[
  {key:'pe-placement-enabled',type:F+'ValueField<bool>',initialFields:{Value:false}},
  comp('pe-placement-source','ReferenceField<'+F+'GrabbableReceiverSurface>')
 ]);
-const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[{key:'pe-native-undo',type:F+'ValueField<bool>',initialFields:{Value:true}}],[node('pe-drivers','Driver.UI',[],drivers),placement,node('pe-input','Receiver input',[touch])]),assets]);
+const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[{key:'pe-native-undo',type:F+'ValueField<bool>',initialFields:{Value:true}}],[placement,node('pe-input','Receiver input',[touch])]),assets]);
 // Each temporary proxy has its own scope and follows its OverrideParent.
 const follow=node('pe-follow-template','Follow template',[
  comp('pe-follow-space','DynamicVariableSpace',{SpaceName:'PackerFollow',OnlyDirectBinding:true}),
@@ -107,6 +104,16 @@ require('./ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({astra,toolbar,node,comp,button,ref,F,assets,iconAssets});
 controls.configure({astra,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({astra,node,comp});
+// Manifest ports require $member: targets. Standalone scenes use one driver
+// per slot field. The full record binds the output proxies to the slots directly.
+const slotOutputs={
+ Visible:['bool','pe-work.IsActive'],WorkPosition:['float3','pe-work.Position'],
+ WorkRotation:['floatQ','pe-work.Rotation'],WorkScale:['float3','pe-work.Scale'],
+ FrameVisible:['bool','pe-frame.IsActive'],FramePosition:['float3','pe-frame.Position'],
+ FrameScale:['float3','pe-frame.Scale'],MenuVisible:['bool','pe-radial.IsActive']
+};
+state.children.push(node('pe-slot-outputs','Slot outputs',[],Object.entries(slotOutputs).map(([key,[type,target]])=>
+ node('pe-out-'+key+'-slot',key,[comp('pe-out-'+key,'ValueMultiDriver<'+type+'>',{Drives:['$slot-member:'+target]})]))));
 // Own the exact current font chain inside the saved item's asset boundary.
 const fonts=require('./fonts.json').fonts;
 assets.children.push(node('pe-fonts','Fonts',[],[
@@ -160,10 +167,11 @@ fixture.children[2].children.push(node('pe-test-resize-probe','Panel resize prob
 ]));
 fs.writeFileSync(path.join(__dirname,'fixture.json'),JSON.stringify(fixture,null,2));
 const src=target=>({mode:'source',target});const drive=target=>({mode:'drive',target});
-const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),EditText:drive('$member:pe-edit-open-label-text.Content'),WorkPosition:drive('$slot-member:pe-work.Position'),WorkRotation:drive('$slot-member:pe-work.Rotation'),WorkScale:drive('$slot-member:pe-work.Scale'),FrameVisible:drive('$slot-member:pe-frame.IsActive'),FramePosition:drive('$slot-member:pe-frame.Position'),FrameScale:drive('$slot-member:pe-frame.Scale')};
+const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),EditText:drive('$member:pe-edit-open-label-text.Content')};
 Object.assign(bindings,{MenuRoot:src('$slot:pe-radial'),RecordNativeUndo:src('$member:pe-native-undo.Value'),HandleEnabled:drive('$member:pe-slider.Enabled'),SliderOrigin:drive('$member:pe-slider.Origin')});
 Object.assign(bindings,{SelectedMinOffsets:src('$member:pe-selected-min-offsets-source.Reference'),SelectedMaxOffsets:src('$member:pe-selected-max-offsets-source.Reference')});
 for(const k of Object.keys(slotOutputs))bindings[k]=drive('$member:pe-out-'+k+'.Value');
+bindings.Active=drive('$member:pe-edit-open-visual-state.Value');
 for(const mode of ['live','fixture']){
  const manifest={schemaVersion:'1',projectDirectory:'.',worldState:`../../.resoloop/state/packer-editor-${mode}-${targetConfig.suffix}.json`,deployState:`../../.resoloop/flux-state/packer-editor-${mode}-${targetConfig.suffix}.json`,parent:'$slot:pe-logic',modules:[
  {name:'core',source:'PackerEditor.pg',module:'PackerEditor',bindings},

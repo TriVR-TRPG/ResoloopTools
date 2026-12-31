@@ -38,6 +38,7 @@ public sealed class PackerRecord {
             throw new InvalidDataException("Unexpected content in legacy child");
         ((L)item["Children"]).Children.Remove(obsolete);
         UseReceiverInput();
+        BindEditorOutputs();
         SimplifyAudience();
         BindPanelVisibility();
         SimplifyPanel();
@@ -45,6 +46,7 @@ public sealed class PackerRecord {
         ConfigureSidebarButtons();
         BindSidebarVisibility();
         AddReceivable();
+        BindColorOutputs();
     }
     static List<N> Entries(D data,string key) => ((L)Field(data,key)["Data"]).Children;
     static void DropChild(D parent,string name) => ((L)parent["Children"]).Children.Remove(Child(parent,name));
@@ -254,10 +256,63 @@ public sealed class PackerRecord {
         var enabled=Field(Field(touch,"Data"),"Enabled");
         Set(enabled,"Data",false);
         ((L)Field(quad,"Components")["Data"]).Children.Add(touch);
-        var drivers=Child(system,"Driver.UI");
-        Set(Field(Component(Child(drivers,"Active"),".ValueCopy<bool>"),"Target"),"Data",Text(enabled["ID"]));
-        ((L)drivers["Children"]).Children.Remove(Child(drivers,"HitPosition"));
         ((L)ui["Children"]).Children.Remove(old);
+    }
+    void BindEditorOutputs() {
+        var editor=Child(system,"PackerEditor");
+        var drivers=Child(system,"Driver.UI");
+        var ui=Child(astra,"UI");
+        var frame=Child(ui,"Selection rectangle");
+        void Bind(string port,D target,string key) {
+            var proxy=Field(Components(Child(editor,"Output:"+port)).ElementAt(1),"Data");
+            Set(Field(proxy,"Drive"),"Data",Id(target,key));
+        }
+        Bind("Visible",ui,"Active");
+        foreach(var field in new[]{"Position","Rotation","Scale"}) Bind("Work"+field,ui,field);
+        Bind("FrameVisible",frame,"Active");
+        Bind("FramePosition",frame,"Position");
+        Bind("FrameScale",frame,"Scale");
+        Bind("MenuVisible",Child(ui,"Selection radial menu"),"Active");
+        // The edit state feeds both PackerUI and the receiver, even when the toolbar is hidden.
+        var edit=Child(Child(system,"Driver.Sidebar"),"edit-open visual");
+        var display=Component(edit,".ValueMultiDriver<bool>");
+        TakePart(edit,".ValueCopy<bool>");
+        display.Children["Value"]=Field(Component(Child(drivers,"Active"),".ValueField<bool>"),"Value");
+        var quad=Child(Child(Child(Child(item,"Panel"),"OpenPanel"),"Surface"),"Quad");
+        var target=Field(Component(Child(drivers,"Active"),".ValueCopy<bool>"),"Target");
+        Set(target,"Data",Id(Component(quad,".TouchButton"),"Enabled"));
+        Entries(display,"Drives").Add(target);
+        Bind("Active",display,"Value");
+        DropChild(system,"Driver.UI");
+    }
+    void BindColorOutputs() {
+        var sidebar=Child(system,"Driver.Sidebar");
+        var state=Child(astra,"State");
+        var rear=Child(Child(astra,"UI"),"Color panel rear cover");
+        List<N> Targets(string name)=>Entries(Component(Child(sidebar,name),".ValueMultiDriver<colorX>"),"Drives");
+        void Include(string name,D slot) {
+            var copy=TakePart(slot,".ValueCopy<colorX>");
+            if(Text(Field(copy,"Source")["Data"])!=Id(Component(Child(sidebar,name),".ValueMultiDriver<colorX>"),"Value"))
+                throw new InvalidDataException("Unexpected source for "+Name(slot));
+            Targets(name).Add(Field(copy,"Target"));
+        }
+        Targets("Normal button theme").AddRange(Targets("normal for native color panel"));
+        DropChild(sidebar,"normal for native color panel");
+        Include("Normal button theme",Child(state,"Public audience display"));
+        Include("Text contrast",Child(rear,"Color setting help"));
+        var dark=Child(sidebar,"Dark text");
+        var title=Child(sidebar,"title for native color panel");
+        var driver=Components(title).Single(c=>TypeOf(c,types).EndsWith(".ValueMultiDriver<colorX>"));
+        Field(driver,"Data").Children["Value"]=Field(TakePart(dark,".ValueField<colorX>"),"Value");
+        Entries(dark,"Components").Add(driver);
+        DropChild(sidebar,"title for native color panel");
+        // Only the native color Canvas keeps the unscaled output. The other
+        // two canvas sizes are bound directly when compiling PackerColorLayout.
+        var layout=Child(state,"Color panel layout");
+        TakePart(layout,".ValueMultiDriver<float2>");
+        var edit=Child(Child(state,"Subpanel layout"),"Edit panel size");
+        var size=TakePart(edit,".ValueMultiDriver<float2>");
+        AddPart(edit,"ValueField<float2>").Children["Value"]=Field(size,"Value");
     }
     public void Save(string path) {
         BindDynamicVariables();
@@ -483,11 +538,36 @@ public sealed class PackerRecord {
             for(int i=0;i<values.Length;i++) list.Children[i]=new V(values[i]);
         }
     }
-    public void SetHelp(string text,double size,double lineHeight) {
+    public void Canvas(string name,double[] scale,double[] size) {
+        var slot=Child(Child(astra,"UI"),name);
+        var local=(L)Field(slot,"Scale")["Data"];
+        var dimensions=(L)Field(Component(slot,".UIX.Canvas"),"Size")["Data"];
+        for(int i=0;i<3;i++) local.Children[i]=new V(scale[i]);
+        for(int i=0;i<2;i++) dimensions.Children[i]=new V(size[i]);
+    }
+    public void RoundSprites(double size) {
+        var icons=Child(Child(astra,"Assets"),"Sidebar icons");
+        var fill=Child(icons,"round-fill");
+        var sprite=Component(fill,".SpriteProvider");
+        // The original picker also uses this texture but has its own pixel scale.
+        var native=Leaf(icons,fill,"Native color fill",true);
+        TakePart(native,".StaticTexture2D");
+        var original=Component(native,".SpriteProvider");
+        Set(Field(original,"Texture"),"Data",Text(Field(sprite,"Texture")["Data"]));
+        foreach(var d in Dicts(Child(item,"SettingUI"))) {
+            if(d.TryGetDictionary("Sprite") is D field && Text(field["Data"])==Text(sprite["ID"]))
+                Set(field,"Data",Text(original["ID"]));
+        }
+        Set(Field(sprite,"FixedSize"),"Data",size);
+        Set(Field(Component(Child(icons,"round-border"),".SpriteProvider"),"FixedSize"),"Data",size);
+    }
+    public void TextSize(string[] path,double size) {
+        Set(Field(Component(path.Aggregate(Child(astra,"UI"),Child),".UIX.Text"),"Size"),"Data",size);
+    }
+    public void SetHelp(string text,double lineHeight) {
         var help=Child(Child(Child(astra,"UI"),"Color panel rear cover"),"Color setting help");
         var c=Field(Components(help).Single(x=>TypeOf(x,types).EndsWith(".UIX.Text")),"Data");
         Set(Field(c,"Content"),"Data",text);
-        Set(Field(c,"Size"),"Data",size);
         Set(Field(c,"LineHeight"),"Data",(double)(float)lineHeight);
     }
     public void Icon(string group,string name,string url) {
@@ -638,6 +718,7 @@ public sealed class PackerRecord {
             }
         }
         var expectedPorts=ports.Keys.ToHashSet();
+        if(name=="PackerColorLayout") expectedPorts.UnionWith(new[]{"Output:BackgroundSize","Output:EditCanvasSize"});
         if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
@@ -683,6 +764,16 @@ public sealed class PackerRecord {
                 }
             }
             if(IsPort(slot)){
+                if(name=="PackerColorLayout" && Name(slot).EndsWith("Size") && Name(slot).StartsWith("Output:")){
+                    var canvas=Name(slot) switch {
+                        "Output:EffectiveSize"=>Child(Child(Child(item,"SettingUI"),"ActiveControlSlot"),"ColorSubMenu"),
+                        "Output:BackgroundSize"=>Child(Child(astra,"UI"),"Color panel rear cover"),
+                        "Output:EditCanvasSize"=>Child(Child(astra,"UI"),"配置編集"),
+                        _=>throw new InvalidDataException(Name(slot))
+                    };
+                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(Component(canvas,".UIX.Canvas"),"Size"));
+                    continue;
+                }
                 if(name=="PackerUI" && Name(slot)=="Input:BodyGrab"){
                     var source=Field(Component(system,".ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>"),"Reference");
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Reference"),"Data",Text(source["ID"]));

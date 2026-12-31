@@ -68,8 +68,16 @@ const system=child(astra,'System');
 const publicControls=child(child(child(astra,'UI'),'公開範囲'),'Controls');
 const audience=child(publicControls,'Audience');
 const display=child(child(astra,'State'),'Public audience display');
+assert.equal(plan.canvases.length,4);
+for(const {name,scale,size} of plan.canvases){
+  const panel=child(child(astra,'UI'),name);
+  assert.deepEqual(scale,[0.001,0.001,0.001]);
+  assert.deepEqual(panel.Scale.Data,scale,name);
+  assert.deepEqual(component(panel,'UIX.Canvas').Size.Data,size,name);
+}
 for(const row of plan.rows) {
   const slot=row.location.reduce(child,child(astra,'UI'));
+  if(row.textSize)assert.equal(component(slot,'UIX.Text').Size.Data,row.textSize,row.location.join('/'));
   const expected='UIX.'+row.layoutType;
   for(const [type,fields] of [[expected,row.layout],['UIX.LayoutElement',row.metrics],['UIX.RectTransform',row.rect]]) {
     if(!fields) continue;
@@ -80,6 +88,13 @@ for(const row of plan.rows) {
   }
 }
 const nativeColor=child(child(child(item,'SettingUI'),'ActiveControlSlot'),'ColorSubMenu');
+const sprites=child(child(astra,'Assets'),'Sidebar icons');
+const sprite=name=>component(child(sprites,name),'SpriteProvider');
+for(const name of ['round-fill','round-border'])assert.equal(sprite(name).FixedSize.Data,15.6);
+const nativeFill=sprite('Native color fill');
+assert.equal(nativeFill.FixedSize.Data,24);
+assert.equal(nativeFill.Texture.Data,sprite('round-fill').Texture.Data);
+assert.equal(component(nativeColor,'UIX.Image').Sprite.Data,nativeFill.ID);
 const colorRows=child(child(nativeColor,'Layout'),'Panel');
 assert.equal(component(colorRows,'UIX.VerticalLayout').VerticalAlign.Data,'Top');
 const colorActions=colorRows.Children.find(s=>s.Children.some(n=>n.Name.Data==='CVRead'));
@@ -164,11 +179,25 @@ const effectiveWidth=component(child(styleGraph,'EffectiveWidth'),'ValueMax<floa
 assert.equal(effectiveWidth.A.Data,requestedWidth.ID);
 assert.equal(styleNodes.find(n=>n.ID===effectiveWidth.B.Data).Value.Data,
   require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PC grid minimum width');
-assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
+function scaledInput(graph,key){
+  const mul=component(child(graph,key),'Mul_Float2_Float');
+  const nodes=graph.Children.flatMap(s=>s.Components.Data.map(c=>c.Data));
+  assert.equal(nodes.find(n=>n.ID===mul.B.Data).Value.Data,Math.fround(0.65),key);
+  return nodes.find(n=>n.ID===mul.A.Data);
+}
+assert.equal(scaledInput(styleGraph,'PublicSize').X.Data,effectiveWidth.ID);
+const colorLayout=child(system,'PackerColorLayout');
+assert.equal(scaledInput(colorLayout,'BackgroundSize').ID,component(child(colorLayout,'EffectiveSize'),'Pack_Float2').ID);
+assert.equal(scaledInput(colorLayout,'EditCanvasSize').ID,component(child(colorLayout,'Input:EditSize'),'ValueSource<float2>').ID);
+for(const [key,canvas] of [['BackgroundSize',child(ui,'Color panel rear cover')],['EditCanvasSize',child(ui,'配置編集')],['EffectiveSize',nativeColor]]){
+  assert.equal(child(colorLayout,'Output:'+key).Components.Data[1].Data.Drive.Data,component(canvas,'UIX.Canvas').Size.ID);
+}
 assert(styleGraph.Children.some(s=>s.Components.Data.some(c=>
   tree.Types[c.Type].endsWith('.ValueSub<float>') && c.Data.A.Data===effectiveWidth.ID)),'Public panel anchor width');
 const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
 const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
+const help=child(child(ui,'Color panel rear cover'),'Color setting help');
+assert(ink.some(v=>v.Data===component(help,'UIX.Text').Color.ID));
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
 assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
 for(const button of child(audience,'PC grid').Children) {
@@ -184,10 +213,16 @@ for(const [button,field] of [[grabButton,grab.Enabled],[receiveButton,grab.Recei
 assert.equal(grab.ReparentOnRelease.Data,true);
 const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
 assert.equal(bodyGrab.Data,grab.ID);
-assert.equal(component(child(child(system,'Driver.UI'),'Active'),'ValueCopy<bool>').Target.Data,touch.Enabled.ID);
+assert(!system.Children.some(s=>s.Name.Data==='Driver.UI'));
+for(const s of [sidebar,...sidebar.Children]){
+  assert(!s.Components.Data.some(c=>tree.Types[c.Type].includes('.ValueCopy<')),s.Name.Data);
+}
+const editActive=component(child(sidebar,'edit-open visual'),'ValueMultiDriver<bool>');
+assert.deepEqual(editActive.Drives.Data.map(f=>f.Data).sort(),[...visualStates('edit-open'),touch.Enabled.ID].sort());
 const pointer=child(system,'PackerPointer').Children.flatMap(s=>s.Components.Data);
 assert.equal(pointer.filter(c=>c.Data.Reference?.Data===touch.ID).length,2,'Pointer port and event source');
 const uiGraph=child(system,'PackerUI');
+assert.equal(child(uiGraph,'Input:EditingActive').Components.Data[1].Data.Reference.Data,editActive.Value.ID);
 assert.equal(child(uiGraph,'Input:BodyGrab').Components.Data[1].Data.Reference.Data,bodyGrab.ID);
 const held=component(child(uiGraph,'Held'),'IsGrabbableGrabbed');
 assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>/\.Actions\.(Local)?Update$/.test(tree.Types[c.Type]))));
@@ -206,6 +241,11 @@ assert.equal(child(followDV,'Owner').Components.Data[0].Data.Reference.Data,astr
 assert.equal(child(followDV,'Cleanup').Components.Data[0].Data.Reference.Data,followDV.ID);
 // Shared editing must work without a user reference between gestures.
 const editor=child(system,'PackerEditor');
+const frame=child(ui,'Selection rectangle');
+for(const [port,field] of Object.entries({
+  Visible:ui.Active,Active:editActive.Value,WorkPosition:ui.Position,WorkRotation:ui.Rotation,WorkScale:ui.Scale,
+  FrameVisible:frame.Active,FramePosition:frame.Position,FrameScale:frame.Scale,MenuVisible:child(ui,'Selection radial menu').Active
+}))assert.equal(child(editor,'Output:'+port).Components.Data[1].Data.Drive.Data,field.ID,port);
 const nodes=new Map(editor.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
 const node=name=>child(editor,name).Components.Data[0].Data;
 const canEdit=node('CanEdit');

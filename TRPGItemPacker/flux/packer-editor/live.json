@@ -30,30 +30,6 @@
           "mode": "drive",
           "target": "$member:pe-edit-open-label-text.Content"
         },
-        "WorkPosition": {
-          "mode": "drive",
-          "target": "$member:pe-out-WorkPosition.Value"
-        },
-        "WorkRotation": {
-          "mode": "drive",
-          "target": "$member:pe-out-WorkRotation.Value"
-        },
-        "WorkScale": {
-          "mode": "drive",
-          "target": "$member:pe-out-WorkScale.Value"
-        },
-        "FrameVisible": {
-          "mode": "drive",
-          "target": "$member:pe-out-FrameVisible.Value"
-        },
-        "FramePosition": {
-          "mode": "drive",
-          "target": "$member:pe-out-FramePosition.Value"
-        },
-        "FrameScale": {
-          "mode": "drive",
-          "target": "$member:pe-out-FrameScale.Value"
-        },
         "MenuRoot": {
           "mode": "source",
           "target": "$slot:pe-radial"
@@ -82,13 +58,37 @@
           "mode": "drive",
           "target": "$member:pe-out-Visible.Value"
         },
-        "Active": {
+        "WorkPosition": {
           "mode": "drive",
-          "target": "$member:pe-out-Active.Value"
+          "target": "$member:pe-out-WorkPosition.Value"
+        },
+        "WorkRotation": {
+          "mode": "drive",
+          "target": "$member:pe-out-WorkRotation.Value"
+        },
+        "WorkScale": {
+          "mode": "drive",
+          "target": "$member:pe-out-WorkScale.Value"
+        },
+        "FrameVisible": {
+          "mode": "drive",
+          "target": "$member:pe-out-FrameVisible.Value"
+        },
+        "FramePosition": {
+          "mode": "drive",
+          "target": "$member:pe-out-FramePosition.Value"
+        },
+        "FrameScale": {
+          "mode": "drive",
+          "target": "$member:pe-out-FrameScale.Value"
         },
         "MenuVisible": {
           "mode": "drive",
           "target": "$member:pe-out-MenuVisible.Value"
+        },
+        "Active": {
+          "mode": "drive",
+          "target": "$member:pe-edit-open-visual-state.Value"
         }
       }
     },
@@ -184,7 +184,7 @@
       "bindings": {
         "EditingActive": {
           "mode": "source",
-          "target": "$member:pe-out-Active.Value"
+          "target": "$member:pe-edit-open-visual-state.Value"
         },
         "Root": {
           "mode": "source",
@@ -344,6 +344,10 @@
           "mode": "drive",
           "target": "$member:pe-color-layout-size.Value"
         },
+        "BackgroundSize": {
+          "mode": "drive",
+          "target": "$member:pe-color-rear-canvas.Size"
+        },
         "EditSize": {
           "mode": "source",
           "target": "$member:pe-edit-size.Value"
@@ -351,6 +355,10 @@
         "EditPosition": {
           "mode": "drive",
           "target": "$member:pe-edit-position.Value"
+        },
+        "EditCanvasSize": {
+          "mode": "drive",
+          "target": "$member:pe-edit-canvas.Size"
         }
       }
     },
