@@ -8033,60 +8033,6 @@
             },
             {
               "slot": {
-                "key": "pe-out-WorkPosition-slot",
-                "name": "WorkPosition"
-              },
-              "components": [
-                {
-                  "key": "pe-out-WorkPosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-work.Position"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-WorkRotation-slot",
-                "name": "WorkRotation"
-              },
-              "components": [
-                {
-                  "key": "pe-out-WorkRotation",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-work.Rotation"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-WorkScale-slot",
-                "name": "WorkScale"
-              },
-              "components": [
-                {
-                  "key": "pe-out-WorkScale",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-work.Scale"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "pe-out-FrameVisible-slot",
                 "name": "FrameVisible"
               },

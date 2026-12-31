@@ -268,7 +268,10 @@ public sealed class PackerRecord {
             Set(Field(proxy,"Drive"),"Data",Id(target,key));
         }
         Bind("Visible",ui,"Active");
-        foreach(var field in new[]{"Position","Rotation","Scale"}) Bind("Work"+field,ui,field);
+        // Astra and Panel/Nodes have identity transforms. Keep UI aligned at build time.
+        var panel=Child(item,"Panel");
+        foreach(var field in new[]{"Position","Rotation","Scale"})
+            Field(ui,field).Children["Data"]=Field(panel,field)["Data"];
         Bind("FrameVisible",frame,"Active");
         Bind("FramePosition",frame,"Position");
         Bind("FrameScale",frame,"Scale");
@@ -776,6 +779,9 @@ public sealed class PackerRecord {
             ports.Remove("Output:HitSize");
             ports.Remove("Output:CountText");
             ports.Remove("Output:Status");
+            ports.Remove("Output:WorkPosition");
+            ports.Remove("Output:WorkRotation");
+            ports.Remove("Output:WorkScale");
         }
         if(name=="PackerUIStyle" && modified) {
             ports.Remove("Input:[Elem]Root");

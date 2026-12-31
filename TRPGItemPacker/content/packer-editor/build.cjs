@@ -61,7 +61,8 @@ const frame=node('pe-frame','Selection rectangle',[],[
 // standalone test fixture provides its own receiver in the same position.
 const touch=comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemoteTouch:true,AcceptOutOfSightTouch:false,EditModeOnly:false});
 touch.initialFields={Enabled:false};
-const workspace=node('pe-work','Panel coordinates',[],[toolbar,frame,radial]);
+// The fixture's Panel is at the origin. Pack.cs copies the full item's panel offset.
+const workspace=node('pe-work','UI',[],[toolbar,frame,radial]);
 // Keep the existing state-bearing components and provider identities intact.
 // Same-type value providers retain distinct Slots for stable reconnection identity.
 const selected=list('pe-selected','ref');selected.slot.name='Selection';
@@ -70,7 +71,6 @@ const maxOffsets=list('pe-selected-max-offsets','val');maxOffsets.slot.name='Bou
 selected.children.push(minOffsets,maxOffsets);
 const moveItems=list('pe-undo-items','ref');moveItems.slot.name='Items';
 const movePositions=list('pe-undo-positions','val');movePositions.slot.name='Positions';
-workspace.slot.name='UI'; // This existing transform is the Nodes coordinate adapter.
 const state=node('pe-state','State',[],[selected,node('pe-move-snapshot','MoveSnapshot',[],[moveItems,movePositions])]);
 const placement=node('pe-placement-settings','Placement',[
  comp('pe-placement-source','ReferenceField<'+F+'GrabbableReceiverSurface>')
@@ -106,8 +106,7 @@ require('./subpanel-responsive.cjs').configure({astra,node,comp});
 // Manifest ports require $member: targets. Standalone scenes use one driver
 // per slot field. The full record binds the output proxies to the slots directly.
 const slotOutputs={
- Visible:['bool','pe-work.IsActive'],WorkPosition:['float3','pe-work.Position'],
- WorkRotation:['floatQ','pe-work.Rotation'],WorkScale:['float3','pe-work.Scale'],
+ Visible:['bool','pe-work.IsActive'],
  FrameVisible:['bool','pe-frame.IsActive'],FramePosition:['float3','pe-frame.Position'],
  FrameScale:['float3','pe-frame.Scale'],MenuVisible:['bool','pe-radial.IsActive']
 };

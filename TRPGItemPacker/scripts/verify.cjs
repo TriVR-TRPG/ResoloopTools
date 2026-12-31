@@ -259,7 +259,7 @@ assert.equal(child(followDV,'Cleanup').Components.Data[0].Data.Reference.Data,fo
 const editor=child(system,'PackerEditor');
 const frame=child(ui,'Selection rectangle');
 for(const [port,field] of Object.entries({
-  Visible:ui.Active,Active:editActive.Value,WorkPosition:ui.Position,WorkRotation:ui.Rotation,WorkScale:ui.Scale,
+  Visible:ui.Active,Active:editActive.Value,
   FrameVisible:frame.Active,FramePosition:frame.Position,FrameScale:frame.Scale,MenuVisible:child(ui,'Selection radial menu').Active
 }))assert.equal(child(editor,'Output:'+port).Components.Data[1].Data.Drive.Data,field.ID,port);
 const nodes=new Map(editor.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
@@ -395,6 +395,13 @@ ids.clear();
 references.length=0;
 check(tree);
 for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
+const panel=child(item,'Panel');
+for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1],Scale:[1,1,1]})) {
+  assert.deepEqual(astra[key].Data,identity,'Astra.'+key);
+  assert.deepEqual(child(panel,'Nodes')[key].Data,identity,'Panel/Nodes.'+key);
+  assert.deepEqual(ui[key].Data,panel[key].Data,'Astra/UI.'+key);
+  assert(!references.includes(ui[key].ID),'Unexpected reference to Astra/UI.'+key);
+}
 const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
 const backgrounds=new Set(),values=new Set(),fluxTargets=new Set();
 const storedFields=new Map(),publishedFields=new Set(),drivenFields=new Set();

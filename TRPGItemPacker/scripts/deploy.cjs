@@ -195,8 +195,13 @@ async function check(link,id,urls,checkpoint,operations) {
   assert(active.Drives.elements.some(e=>e.targetId===touch.members.Enabled.id));
   assert.equal(find(find(system,'PackerUI'),'Input:EditingActive').components[1].members.Reference.targetId,active.Value.id);
   const frame=find(ui,'Selection rectangle');
+  if (operations) {
+    for (const key of ['position','rotation','scale']) {
+      assert.deepEqual(ui[key].value,panel[key].value,'Astra/UI.'+key);
+    }
+  }
   for(const [key,field] of Object.entries({
-    Active:active.Value,Visible:ui.isActive,WorkPosition:ui.position,WorkRotation:ui.rotation,WorkScale:ui.scale,
+    Active:active.Value,Visible:ui.isActive,
     FrameVisible:frame.isActive,FramePosition:frame.position,FrameScale:frame.scale,MenuVisible:find(ui,'Selection radial menu').isActive
   }))assert.equal(find(find(system,'PackerEditor'),'Output:'+key).components[1].members.Drive.targetId,field.id,key);
   const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);

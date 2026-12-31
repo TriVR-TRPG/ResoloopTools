@@ -45,9 +45,9 @@
 
 ## 操作パネルのレイアウト
 
-`Astra/System/PackerEditor` の `WorkPosition`、`WorkRotation`、`WorkScale` が `Panel/Nodes` の座標系を `Astra` 基準に変換し、`Astra/UI` のTransformを直接駆動します。選択枠や整列メニューはアイテムと同じ座標で配置されます。ツール内に `Panel/Nodes` 自体のTransformを変更する操作はありません。移動・整列はその子のアイテムを動かし、本体をまとめて移動しても相対位置は変わりません。
+`Astra/UI` の位置・回転・スケールは生成時に `Panel` のローカル値をコピーして固定します。`Astra` と `Panel/Nodes` は位置・回転がゼロ、スケールが等倍なので、選択枠や整列メニューはアイテムと同じ座標系に置けます。本体を動かすと UI も一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても UI は追従しません。
 
-完成品では `Visible`、`FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` も対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `State/Slot outputs` の `ValueMultiDriver` を使います。
+完成品では `PackerEditor` の `Visible`、`FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `State/Slot outputs` の `ValueMultiDriver` を使います。
 
 全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定の背景は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
 

@@ -54,18 +54,6 @@
           "mode": "drive",
           "target": "$member:pe-out-Visible.Value"
         },
-        "WorkPosition": {
-          "mode": "drive",
-          "target": "$member:pe-out-WorkPosition.Value"
-        },
-        "WorkRotation": {
-          "mode": "drive",
-          "target": "$member:pe-out-WorkRotation.Value"
-        },
-        "WorkScale": {
-          "mode": "drive",
-          "target": "$member:pe-out-WorkScale.Value"
-        },
         "FrameVisible": {
           "mode": "drive",
           "target": "$member:pe-out-FrameVisible.Value"

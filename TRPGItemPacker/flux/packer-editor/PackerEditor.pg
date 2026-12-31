@@ -12,9 +12,6 @@ in UndoPositions: FrooxEngine.SyncFieldList<float3>
 out Active: bool
 out Visible: bool
 out EditText: string
-out WorkPosition: float3
-out WorkRotation: floatQ
-out WorkScale: float3
 out FrameVisible: bool
 out FramePosition: float3
 out FrameScale: float3
@@ -53,9 +50,6 @@ where {
     CanEdit = AND_Bool(Editing,ValidPanel);
     N = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected);
     U = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems);
-    WorkPosition = TransformPoint(Items,Root,pack(0.0,0.0,0.0));
-    WorkRotation = TransformRotation(Items,Root,LookRotation_floatQ(pack(0.0,0.0,1.0),pack(0.0,1.0,0.0)));
-    WorkScale = TransformScale(Items,Root,pack(1.0,1.0,1.0));
     Active = CanEdit;
     // Keep the toolbar reachable in GM-only mode without revealing the
     // panel contents or enabling selection for a hidden viewer.
