@@ -640,38 +640,6 @@
         },
         {
           "slot": {
-            "key": "next-column-state",
-            "name": "Next column ID"
-          },
-          "components": [
-            {
-              "key": "next-column",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-              "initialFields": {
-                "Value": 0
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "next-row-state",
-            "name": "Next row ID"
-          },
-          "components": [
-            {
-              "key": "next-row",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-              "initialFields": {
-                "Value": 1
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
             "key": "structure-revision-state",
             "name": "Structure revision"
           },

@@ -338,14 +338,6 @@
           "mode": "source",
           "target": "$member:csv-open-state.Value"
         },
-        "NextColumn": {
-          "mode": "source",
-          "target": "$member:next-column.Value"
-        },
-        "NextRow": {
-          "mode": "source",
-          "target": "$member:next-row.Value"
-        },
         "StructureRevision": {
           "mode": "source",
           "target": "$member:structure-revision.Value"

@@ -25,7 +25,7 @@
 ## アイテムの構成
 
 - 個別の指定がない限り、生成時に `ObjectRoot` を持つSlotの初期 `Scale` を `(1, 1, 1)` に、`Grabbable.Scalable` を `true` に設定する。
-- 新規生成する `Slot.Tag` は用途がなければ `null` にする。[FlexTableの列とセルの照合](FlexTable/flux/spreadsheet/Table.pg)など、検索や外部連携に必要なタグは維持する。コンポーネントのイベント用 `Tag` や利用者が追加したSlotのタグは一括で消さない。
+- 新規生成する `Slot.Tag` は用途がなければ `null` にする。検索や外部連携に必要なタグは維持する。コンポーネントのイベント用 `Tag` や利用者が追加したSlotのタグは一括で消さない。
 - Canvas内外を問わず、空間配置に使わない生成Slotはローカル位置をゼロ、回転を単位回転、スケールを等倍にする。矩形の配置はUIXのLayoutやRectTransformで行う。本体の配置、Canvasの倍率、音源の位置、ProtoFluxノードの配置など意味のある変換は維持する。
 - 動的変数を生成するときは、`DynamicVariableSpace` を持つSlotの直下に `DV` を1つ作り、その下に変数ごとのSlotを作る。変数を定義する `DynamicValueVariable`、`DynamicField` などは対応する `DV/<変数名>` に置く。
 - 生成する `DynamicVariableSpace` は `OnlyDirectBinding = true` とし、変数の定義、Driverの参照、ProtoFluxの読み書きには必ず `スペース名/変数名` を指定する。外部の変数には参照先のスペース名を使う。

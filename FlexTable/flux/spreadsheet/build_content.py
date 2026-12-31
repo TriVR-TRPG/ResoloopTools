@@ -849,12 +849,6 @@ def main():
                                   comp("csv-skip", "ValueField<bool>", initial={"Value": False}),
                               ]),
                           ]),
-                          node("next-column-state", "Next column ID", [
-                              comp("next-column", "ValueField<int>", initial={"Value": 0}),
-                          ]),
-                          node("next-row-state", "Next row ID", [
-                              comp("next-row", "ValueField<int>", initial={"Value": 1}),
-                          ]),
                           node("structure-revision-state", "Structure revision", [
                               comp("structure-revision", "ValueField<int>", initial={"Value": 0}),
                           ]),
@@ -950,7 +944,6 @@ def main():
         "CellTemplate": "$slot:cell-template",
         "Stage": "$slot:csv-stage", "StageColumns": "$slot:stage-columns", "StageRows": "$slot:stage-rows",
         "CsvOpen": "$member:csv-open-state.Value",
-        "NextColumn": "$member:next-column.Value", "NextRow": "$member:next-row.Value",
         "StructureRevision": "$member:structure-revision.Value",
     }
     add_module(modules, "Table", main_bindings, depends=["TableLayout", "TableTotals", "TablePointer", "TableCsv"])
