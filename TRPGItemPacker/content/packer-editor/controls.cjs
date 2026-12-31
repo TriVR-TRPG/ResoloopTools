@@ -6,7 +6,7 @@ function driver(ColorDrive) {
 }
 
 function checkbox(comp,key,TargetState) {
-  return comp(key+'-action','UIX.Checkbox',{TargetState,CheckVisual:'$member:'+key+'-visual-face.State'});
+  return comp(key+'-action','UIX.Checkbox',{TargetState,CheckVisual:'$member:'+key+'-visual-state.Value'});
 }
 
 function configure({astra,assets,node,comp,ref,logo}) {

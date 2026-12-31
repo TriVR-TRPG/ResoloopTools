@@ -232,6 +232,38 @@ function* worldSlots(s) {
   yield s;
   for (const child of s.children || []) yield* worldSlots(child);
 }
+// DV names are inline on native components and connected strings on Flux nodes.
+// Resolve these references after record conversion and again on the new item.
+function verifyDynamicBindings(root,types) {
+  const parts=types?[...descendants(root)].flatMap(s=>s.Components.Data):[...worldSlots(root)].flatMap(s=>s.components||[]);
+  const members=c=>types?c.Data:c.members;
+  const value=f=>types?f.Data:f.value;
+  const byId=new Map(parts.map(c=>[types?c.Data.ID:c.id,c]));
+  const declared=new Set(),used=new Set();
+  for (const c of parts) {
+    const type=types?types[c.Type]:c.componentType;
+    const data=members(c);
+    if (type===F+'DynamicVariableSpace') {
+      assert.equal(value(data.OnlyDirectBinding),true,'OnlyDirectBinding on '+value(data.SpaceName));
+      continue;
+    }
+    let name;
+    if (type.startsWith(F+'Dynamic') && data.VariableName) {
+      name=value(data.VariableName);
+      if (!type.includes('Driver<')) declared.add(name);
+    } else if (type.startsWith('[ProtoFluxBindings]') && /\.Variables\.(?:DynamicVariable|ReadDynamic|WriteDynamic)/.test(type)) {
+      const input=data.VariableName??data.Path;
+      const source=byId.get(types?input.Data:input.targetId);
+      assert(source,'Missing DV name input on '+type);
+      name=value(members(source).Value);
+    } else continue;
+    assert.match(name,/^[^/]+\/[^/]+$/,'Expected Space/Name on '+type+': '+name);
+    used.add(name);
+  }
+  for (const name of used) {
+    assert(name.startsWith('World/') || declared.has(name),'Unknown DV path '+name);
+  }
+}
 function verifyCanvases(root) {
   let count = 0;
   for (const slot of worldSlots(root)) {
@@ -250,9 +282,11 @@ function verifyCanvases(root) {
 // Use the same expected bindings for the prepared record and the live item.
 // Dynamic IDs differ, so identify each field by its slot, component and name.
 function verifyCheckboxBindings(root,types) {
-  const fields=new Map(), checks=[], membership=new Set();
+  const fields=new Map(), checks=[], roles=new Map(), gates=new Map();
   const target=v=>types?v.Data:v.targetId;
-  let receiver,snapGate,snapCopy;
+  const value=v=>types?v.Data:v.value;
+  const displays=new Map(), labels=new Map(), copies=new Set();
+  let receiver,snapGate;
   function visit(s,path) {
     const name=types?s.Name.Data:s.name?.value;
     fields.set(types?s.Active.ID:s.isActive?.id,path+'.Active');
@@ -263,10 +297,18 @@ function verifyCheckboxBindings(root,types) {
         if (type==='GrabbableReceiverSurface') receiver=members.Enabled;
         if (type==='MultiBoolConditionDriver') snapGate=members;
       }
-      if (path==='/Astra/System/UI settings/snap' && type==='ValueCopy<bool>' &&
-          (types?members.WriteBack.Data:members.WriteBack.value)) snapCopy=members;
-      if (type==='DynamicValueVariableDriver<bool>') membership.add(target(members.Target));
-      if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','Grabbable','UIX.Checkbox'].includes(type)) continue;
+      if (type==='ValueCopy<bool>') copies.add(target(members.Target));
+      if (type==='BooleanValueDriver<string>') labels.set(path,target(members.TargetField));
+      if (type==='ValueMultiDriver<bool>') {
+        const drives=types?members.Drives.Data:members.Drives.elements;
+        displays.set(types?members.Value.ID:members.Value.id,drives.map(target));
+      }
+      if (/^\/DV\/WorldDVControl\/[1-8]$/.test(path)) {
+        if (type==='DynamicValueVariableDriver<bool>') roles.set(path,members);
+        if (type==='MultiBoolConditionDriver') gates.set(path,members);
+      }
+      if (!['ValueField<bool>','DynamicValueVariable<bool>','BooleanValueDriver<colorX>','BooleanValueDriver<string>',
+        'ValueMultiDriver<bool>','Grabbable','UIX.Checkbox','UIX.Text'].includes(type)) continue;
       for (const [k,v] of Object.entries(members)) {
         const id=types?v?.ID:v?.id;
         if (id) fields.set(id,path+'/'+type+'.'+k);
@@ -285,33 +327,85 @@ function verifyCheckboxBindings(root,types) {
     ToggleOnlyGM:'/DV/canViewOnlyGM/DynamicValueVariable<bool>.Value',
     ToggleOpenPL:'/SettingUI/ActiveControlSlot/PLSettingUI.Active'
   };
+  const snap=checks.find(c=>c.name==='ToggleSnap');
+  const direct={
+    camera:native.ButtonCamera,grab:native.ToggleGrab,receivable:'/Grabbable.Receivable',
+    placement:'/DV/ResetPlacement/DynamicValueVariable<bool>.Value'
+  };
   for (const {name,path,state,visual} of checks) {
-    const sidebar=/^uix-button--pe-(camera|grab|snap|placement|pl[1-8])$/.exec(name)?.[1];
-    const pc=/^ToggleOpenPL([1-4])$/.exec(name)?.[1];
-    let setting=native[name], face=path;
-    if (sidebar) {
-      const source=sidebar==='placement'?'Placement':'UI settings/'+sidebar;
-      setting='/Astra/System/'+source+'/ValueField<bool>.Value';
-      face='/Astra/System/Driver.Sidebar/'+sidebar+' visual/Face';
-    } else if (pc) {
-      // Each WorldDVControl slot also has a field driven by the viewer's role.
-      assert(!membership.has(state),name+' must not modify player membership');
-      setting='/DV/WorldDVControl/'+pc+'/ValueField<bool>.Value';
+    const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
+    const pc=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-8])$/.exec(name)?.[1];
+    let setting=sidebar?direct[sidebar]:native[name];
+    if (pc) {
+      const control='/DV/WorldDVControl/'+pc;
+      setting='/DV/Audience.PL.'+pc+'/DynamicValueVariable<bool>.Value';
+      const role=roles.get(control),gate=gates.get(control);
+      assert(role && gate,name+' missing visibility controls');
+      const member=target(role.Target);
+      assert.notEqual(state,member,name+' must not modify player membership');
+      assert.equal(fields.get(member),control+'/ValueField<bool>.Value',name+' membership field');
+      assert.equal(value(role.VariableName),'World/TRPG.IsPL.'+pc,name+' membership variable');
+      assert.equal(value(gate.Mode),'All',name+' visibility mode');
+      const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);
+      assert.deepEqual(conditions.map(c=>[target(c.Field),value(c.Invert)]),
+        [[state,false],[member,false]],name+' TargetState and membership conditions');
+      assert.equal(fields.get(target(gate.Target)),'/DV/Show.PL.'+pc+'/DynamicValueVariable<bool>.Value',name+' visibility output');
+    } else if (sidebar==='snap') {
+      assert(snap && state===snap.state,'Snap must share the receiver setting');
+      setting=snap.path+'/ValueField<bool>.Value';
     } else if (name==='ToggleSnap') {
       setting=path+'/ValueField<bool>.Value';
-      // Both the sidebar write-back and the receiver must use the stored bit.
-      assert(receiver && snapGate && snapCopy,'Missing Snap wiring');
+      assert(receiver && snapGate,'Missing Snap wiring');
       assert.equal(target(snapGate.Target),types?receiver.ID:receiver.id,'Snap receiver');
       const first=types?snapGate.Conditions.Data[0]:snapGate.Conditions.elements[0].members;
       assert.equal(target(first.Field),state,'Snap condition');
-      assert.equal(target(snapCopy.Source),state,'Snap source');
-      assert.equal(fields.get(target(snapCopy.Target)),'/Astra/System/UI settings/snap/ValueField<bool>.Value','Snap write-back');
     }
     assert(setting,'Unknown Checkbox '+name);
     assert.equal(fields.get(state),setting,name+' TargetState');
-    assert.equal(fields.get(visual),face+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
+    if (!sidebar) {
+      assert.equal(fields.get(visual),path+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
+      continue;
+    }
+    const group='/Astra/System/Driver.Sidebar/'+sidebar+' visual';
+    assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
+    const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');
+    if (sidebar!=='placement') {
+      const label=path+'/pe-'+sidebar+'-label';
+      assert.equal(fields.get(labels.get(label)),label+'/UIX.Text.Content',name+' label TargetField');
+      expected.push(label+'/BooleanValueDriver<string>.State');
+    }
+    const outputs=displays.get(visual);
+    assert.deepEqual(outputs.map(id=>fields.get(id)).sort(),expected.sort(),name+' visual targets');
+    assert(![visual,...outputs].some(id=>copies.has(id)),name+' competing visual drive');
   }
   return checks.length;
+}
+// An impulse can have a valid local target but invoke a different action.
+function verifyButtonImpulses(ui,astraId,types) {
+  const expected=new Map(Object.entries({
+    color:'Color',public:'Public',follow:'Follow','reset-scale':'ResetScale','edit-open':'EditPanel',
+    'radial-horizontal':'Horizontal','radial-grid':'Grid','radial-vertical':'Vertical',
+    'public-close':'CloseSub','public-all':'PublicAll','public-gm':'PublicRestricted',all:'All',clear:'Clear'
+  }).map(([key,action])=>['uix-button--pe-'+key,'Packer/'+action]));
+  const value=v=>types?v.Data:v.value;
+  for (const s of types?descendants(ui):worldSlots(ui)) {
+    const name=types?s.Name.Data:s.name.value;
+    const parts=type=>(types?s.Components.Data:s.components||[])
+      .filter(c=>(types?types[c.Type]:c.componentType)===F+type).map(c=>types?c.Data:c.members);
+    const triggers=parts('ButtonDynamicImpulseTrigger');
+    if (!expected.has(name)) {
+      assert.equal(triggers.length,0,'Unexpected impulse on '+name);
+      continue;
+    }
+    const trigger=one(triggers,'impulse on '+name);
+    assert.equal(value(one(parts('UIX.Button'),'button on '+name).SendSlotEvents),true,name+' SendSlotEvents');
+    assert.equal(value(trigger.Enabled),true,name+' impulse disabled');
+    assert.equal(value(trigger.ExcludeDisabled),true,name+' ExcludeDisabled');
+    assert.equal(value(trigger.PressedTag),expected.get(name),name+' PressedTag');
+    assert.equal(types?trigger.Target.Data:trigger.Target.targetId,astraId,name+' impulse target');
+    expected.delete(name);
+  }
+  assert.equal(expected.size,0,'Missing impulse buttons: '+[...expected.keys()]);
 }
 // Check ownership as well as presence. A valid reference can still point to
 // the original instance after duplication, or to an adjacent button.
@@ -337,4 +431,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings};
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings};

@@ -50,6 +50,12 @@
 - 項目全体を押せる場合は、全面を覆う1つのボタンに `UIX.Checkbox` を付け、`ColorDrivers` で全面の背景を変える。中央の枠とチェックマークはどちらも表示専用にして `InteractionTarget` をオフにする。オン・オフそれぞれで中央と余白を押し、同じ範囲に色が付き、1回だけ切り替わるか確かめる。
 - 親の `TextField` でGrab・Pasteを受ける構成では、チェック操作で文字入力が始まらず、閲覧時は書き込みを遮断できるか確認する。状態の書き換えやImpulseの送信だけでは、実際のポインターの到達先は検証できない。
 
+### トグルの表示だけが切り替わる
+
+1. `UIX.Checkbox.TargetState` が書き込む値と、`CheckVisual` が駆動する表示を特定する。機能側の有効状態からも参照を逆にたどり、同じ設定値に行き着くか確認する。`ValueCopy` を介する場合は `Source`、`Target`、`WriteBack` を照合する。
+2. 参照を付け替えるときは、`SyncList` の各要素に含まれる `SyncObject` のフィールドまで再帰的に調べる。TRPGItemPackerでは、Snapをオフにしても `MultiBoolConditionDriver.Conditions[0].Field` が旧 `Checkbox.State` を参照し、受け取り面が有効なままだった。[変換処理](../../../../TRPGItemPacker/scripts/prepare.cjs)と[読み戻し検査](../../../../TRPGItemPacker/scripts/world.cjs)を参照する。
+3. 検証用個体でオン・オフを往復させ、機能側の値を読み戻す。Snapなら `GrabbableReceiverSurface.Enabled` を確認する。[回帰テスト](../../../../TRPGItemPacker/scripts/world.test.cjs)では、テストデータの参照先を旧フィールドに戻すと検査が失敗することも確かめている。
+
 ### ボタンが見えない、または押せない
 
 - モードを往復させ、親とボタン自身の有効状態、描画順、`InteractionTarget`、矩形とポインターの判定範囲を順に確認する。親を有効に戻しても子の無効状態は残る。

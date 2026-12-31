@@ -1,6 +1,6 @@
 ---
 name: resonite-item-architecture
-description: ResoniteアイテムのSlot階層、動的変数、複製用テンプレートを設計し、ComponentとProtoFluxの役割や計算量を見直す。UIX部品の移植、複製時の異常やTransformのずれ、Canvasの表示消失や背後の透け、TextEditorの重複、Grab・Pasteやボタンの操作判定を調べるときにも使う。
+description: ResoniteアイテムのSlot階層、動的変数、複製用テンプレート、UIXのパネルやGridLayoutを設計し、ComponentとProtoFluxの役割や計算量を見直す。共有編集やユーザー追従、UIX部品の移植、複製時の異常やTransformのずれ、Canvasの表示崩れや背後の透け、TextEditorの重複、Grab・Pasteやボタンの操作判定、トグルの表示と動作の不一致を調べるときにも使う。
 ---
 
 # Resoniteアイテムの構造設計と部品の再利用
@@ -15,20 +15,23 @@ description: ResoniteアイテムのSlot階層、動的変数、複製用テン�
 - Slotを移すときは、`GetParentSlot` や `FindChildByName` の配線と配置スクリプトの探索経路を照合する。`inspect --depth` は取得起点を深さ0として、検査対象のComponentを持つSlotまで数える。初回生成後に作られる子は、生成が完了してから同じ版を再適用して検査する。
 - 動的変数の配置とProtoFluxからの読み書きは[共通ルール](../../../AGENTS.md#アイテムの構成)に従う。親子で異なる範囲を持つSpaceには別の名前を付ける。兄弟ごとに異なる値をセットしてから親を複製し、値と参照先が保たれることを確認する。モード切り替え用の `DynamicValueVariableDriver` は自分で無効化するSlotの外に置き、オフからオンに戻せることを確認する。
 - Slotの表示名、UIの文言、宣言の安定キーを分ける。参照先を特定するときは、同名の兄弟SlotやセッションをまたぐIDの再利用に依存しない。
+- ユーザーに追従する本体をワールドに残す場合は、[中継Slotの所有権と追従解除](references/shared-interactions.md#ユーザー追従と中継slotの管理)を参照する。
 
 ## ProtoFluxの配置と命名
 
 - 操作イベント、変更通知、状態からのDrive、用途に合うComponentを優先し、毎フレームの処理が必要な場合に `LocalUpdate` を使う。その処理の実行者と、ドラッグ中など処理を必要とする期間を明確にする。
 - 入力、状態変更、表示値の導出ごとに責務を決める。複数の入口が同じ状態を変える場合は更新者を一か所に定める。処理の単位に合わせてSlotを使い、関連するボタンやノードの処理はまとめられる。
+- 複数人で選択や移動を共有する場合は、[操作者の交代と対象の離脱](references/shared-interactions.md#共有編集とドラッグ)を確認する。
 - `Func.*` は一回の操作、`Driver.*` は状態から導く表示や値の連動、`Trigger.*` は独立した入力や要求送信を示す命名例。接頭辞に実行や同期を制御する効果はない。同じ親Slotの下で複数モジュールをアンパックして編集する場合は、ローカルX/Yを保ちつつZを `0, 1, 2…` とずらすと重なりを避けられる。変更後に配置を確認する。
 - 大量に複製する実体では個体ごとのSlot、Component、常時更新Fluxの数を確認する。共有できる処理は所有者を決めてまとめ、必要な個別機能を複製する。
 - 計算量を見直すときは、ノード数と実行時の負荷を分けて評価する。特に `Pressing` や入力通知ごとのループ回数、Slot探索、文字列生成を調べる。探索結果を再利用する場合は、件数や全長が同じでも順序や個別寸法が変わる例で、再探索した結果と照合する。
 
 ## UIXと複製用テンプレート
 
-- 幅や内容が変わるパネルは、セクションの `VerticalLayout`、行の `HorizontalLayout`、伸縮や最小サイズの `LayoutElement` などで構成する。各軸を親Layout、子のContentFit、固定値、Driverのどれが制御するか決める。開閉するパネルは、固定する辺と伸縮する辺を明示する。
+- パネルの行やグリッドを組むとき、開閉や幅の変更で表示が崩れるときは、[UIXのレイアウト設計と表示確認](references/ui-layout.md)を参照する。各軸の寸法を決める箇所と、開閉時に固定する辺を明示し、ワールド内の描画を確認する。
 - 透けて見える別のパネルや、行・カード内の二重反応は[パネルの遮蔽](references/ui-reuse.md#背後のパネルが透ける)と[操作範囲の切り分け](references/ui-reuse.md#行やカードと内側の操作が同時に反応する)を参照する。
 - 原型の保管、複製範囲、複製先のローカル変換は[複製用テンプレート](references/ui-reuse.md#複製用テンプレート)を参照する。
 - Canvasをまたぐ移動や表示消失は[Canvasの復旧](references/ui-reuse.md#slotの移動後にcanvasが消える)、Mask配下のフォーカスやスクロールは[スクロール入力欄](references/ui-reuse.md#スクロール入力欄にフォーカスできない)を参照する。
 - Editorの重複、Pasteの反映順、モード切り替えやボタンの反応は[UIXの入力と操作判定](references/ui-reuse.md#uixの入力と操作判定)を参照する。
+- トグルの移植や参照の付け替えでは、[表示と機能の接続先](references/ui-reuse.md#トグルの表示だけが切り替わる)を照合する。
 - `TextureRefEditor` などの移植では[内部イベントを持つUIX部品の移植](references/ui-reuse.md#内部イベントを持つuix部品の移植)に沿って配線を確認する。

@@ -79,7 +79,7 @@ function prepare(tree,definition) {
   // These three native readers have constant paths. The SDK graphs use the
   // same input nodes. Their Value output (not the node ID) feeds consumers.
   function input(c,kind,name) {
-    const global=add(owner.get(c),'ProtoFlux.GlobalValue<string>',{Value:'TRPGItemPacker/'+name});
+    const global=add(owner.get(c),'ProtoFlux.GlobalValue<string>',{Value:name});
     const d=c.Data;
     c.Type=index(PF+'DynamicVariable'+kind);
     owner.get(c).Name.Data='DynamicVariable'+kind.split('<')[0]+'\u00601';
@@ -96,16 +96,16 @@ function prepare(tree,definition) {
     const name=path.Data.Value.Data;
     // The proxy and its cleanup target are created at runtime.
     if (name==='PackerFollow/Owner' || name==='PackerFollow/Cleanup') continue;
-    assert(['NameFullText','PanelColor.Main'].includes(name),name);
-    input(c,name==='NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
+    assert(['TRPGItemPacker/NameFullText','TRPGItemPacker/PanelColor.Main'].includes(name),name);
+    input(c,name==='TRPGItemPacker/NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
     drop(owner.get(path));
     drop(owner.get(source));
   }
-  const main=components.find(c=>c.Data.VariableName?.Data==='PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
+  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
   references(main.Data.Value.ID,(v,c)=>{
     if (type(c)!=='ProtoFlux.GlobalReference<IValue<colorX>>') return;
     const source=owner.get(c).Components.Data.find(n=>n.Data.Source?.Data===c.Data.ID);
-    const output=input(source,'ValueInput<colorX>','PanelColor.Main');
+    const output=input(source,'ValueInput<colorX>',main.Data.VariableName.Data);
     references(source.Data.ID,ref=>ref.Data=output);
     remove(c);
   });
@@ -170,19 +170,30 @@ function prepare(tree,definition) {
     const tint=get(s,'UIX.Image')?.Data.Tint||get(s,'UIX.OutlinedArc')?.Data.FillColor;
     const toggle=get(s,'ButtonToggle');
     let visual;
-    if (authored || !b.ColorDrivers.Data[0]?.ColorDrive.Data) {
-      const style=authored?.ColorDrivers[0]||driver(null);
-      const {ColorDrive,...colors}=style;
+    if (authored) {
+      // Never repair the package's authored buttons only for ResoLoop.
+      const name=s.Name.Data;
+      assert.equal(b.ColorDrivers.Data.length,1,name);
+      const style=b.ColorDrivers.Data[0];
+      assert.equal(style.ColorDrive.Data,tint.ID,name);
+      assert(!s.Children.some(n=>n.Name.Data==='Hover'),name);
+      const {ColorDrive,...colors}=authored.ColorDrivers[0];
+      for (const [key,v] of Object.entries(colors))
+        assert.deepEqual(style[key].Data,Array.isArray(v)?[...v,'sRGB']:v,name+' '+key);
+      if (authored.BaseColor)
+        assert.deepEqual(b.BaseColor.Data.slice(0,4).map(Math.fround),authored.BaseColor.map(Math.fround),name);
+      controls.delete(name);
+    } else if (!b.ColorDrivers.Data[0]?.ColorDrive.Data) {
+      const {ColorDrive,...colors}=driver(null);
       for (const [key,v] of Object.entries(colors)) if (Array.isArray(v)) colors[key]=[...v,'sRGB'];
       b.ColorDrivers.Data=[{ID:id(),ColorDrive:field(tint.ID),...data(colors)}];
-      b.BaseColor.Data=authored?.BaseColor?[...authored.BaseColor,'sRGB']:tint.Data;
+      b.BaseColor.Data=tint.Data;
       references(tint.ID,(v,c)=>{
         if (type(c)==='BooleanValueDriver<colorX>') visual=c.Data;
         if (['BooleanValueDriver<colorX>','ValueMultiDriver<colorX>','ColorXMemberEditor','ValueCopy<colorX>'].includes(type(c)))
           v.Data=b.BaseColor.ID;
       });
       s.Children=s.Children.filter(n=>n.Name.Data!=='Hover');
-      controls.delete(s.Name.Data);
     }
     if (toggle) {
       visual??=get(s,'BooleanValueDriver<colorX>')?.Data;
@@ -193,14 +204,10 @@ function prepare(tree,definition) {
           if (type(c)==='ValueMultiDriver<colorX>') v.Data=visual.TrueValue.ID;
         });
       }
-      // Only the checkbox writes the face state. Ink and label follow the stored bit.
-      for (const c of components) {
-        if (type(c)==='ValueMultiDriver<bool>') {
-          const list=c.Data.Drives;
-          list.Data=list.Data.filter(e=>e.Data!==visual.State.ID);
-        }
-        if (type(c)==='ValueCopy<bool>'&&c.Data.Target.Data===visual.State.ID) remove(c);
-      }
+      // The native camera button only drives its own face. Sidebar checkboxes
+      // already own their multi-output display drivers in the typed record.
+      const copy=s.Components.Data.find(c=>type(c)==='ValueCopy<bool>'&&c.Data.Target.Data===visual.State.ID);
+      if (copy) remove(copy);
       toggle.Type=index('UIX.Checkbox');
       toggle.Data.TargetState=toggle.Data.TargetValue;
       delete toggle.Data.TargetValue;

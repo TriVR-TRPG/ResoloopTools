@@ -20,24 +20,30 @@
 - リリースでは、配布対象のソースから新規生成したResoniteアイテムを配布する。旧版の配置物や利用者データの移行は、明示的に依頼された場合だけ実装・レビューの対象にする。
 - ワールドで手動調整した箇所は生成元に反映し、新規生成で再現できるか確認する。現行版で作ったアイテムの保存・再読込・複製も確認対象に含める。
 - 生成元や配置手順を変更するPRのレビューでは、対象コミットから一時領域にソースを展開し、再生成したファイルとGit管理下の生成物を比較する。新規配置の検証には開発中のアイテムとは別の配置記録を使う。
-- Slot構成、複製、UIXの入力や操作判定、ProtoFluxの計算量を扱うときは、[Resoniteアイテムの構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
+- Slot構成、複製、UIXのレイアウト・入力・操作判定、ProtoFluxの計算量を扱うときは、[Resoniteアイテムの構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
 
 ## アイテムの構成
 
 - 個別の指定がない限り、生成時に `ObjectRoot` を持つSlotの初期 `Scale` を `(1, 1, 1)` に、`Grabbable.Scalable` を `true` に設定する。
+- 新規生成する `Slot.Tag` は用途がなければ `null` にする。[FlexTableの列とセルの照合](FlexTable/flux/spreadsheet/Table.pg)など、検索や外部連携に必要なタグは維持する。コンポーネントのイベント用 `Tag` や利用者が追加したSlotのタグは一括で消さない。
 - Canvas内外を問わず、空間配置に使わない生成Slotはローカル位置をゼロ、回転を単位回転、スケールを等倍にする。矩形の配置はUIXのLayoutやRectTransformで行う。本体の配置、Canvasの倍率、音源の位置、ProtoFluxノードの配置など意味のある変換は維持する。
 - 動的変数を生成するときは、`DynamicVariableSpace` を持つSlotの直下に `DV` を1つ作り、その下に変数ごとのSlotを作る。変数を定義する `DynamicValueVariable`、`DynamicField` などは対応する `DV/<変数名>` に置く。
-- 可変の識別子を含む変数名は `Width.A` のように `.` でつなぐ。Space名との区切りには `/` を使い、変数のパスは `FlexTable/Width.A`、配置先は `DV/Width.A` とする。
+- 生成する `DynamicVariableSpace` は `OnlyDirectBinding = true` とし、変数の定義、Driverの参照、ProtoFluxの読み書きには必ず `スペース名/変数名` を指定する。外部の変数には参照先のスペース名を使う。
+- 可変の識別子を含む変数名は `Width.A` のように `.` でつなぐ。変数のパスは `FlexTable/Width.A`、配置先は `DV/Width.A` とする。
 - アイテム全体で共有できる動的変数はルートの `DynamicVariableSpace` にまとめる。複製ごとに同名の変数を独立させる場合など、参照範囲を分ける必要があるときだけ別のSpaceを作る。
 - ProtoFluxで動的変数を参照するときは `DynamicVariableValueInput` / `DynamicVariableObjectInput`、変更するときは `WriteDynamicValueVariable` / `WriteDynamicObjectVariable` を使う。参照元のSlotを実行時に指定する必要がある場合だけ `ReadDynamicValueVariable` / `ReadDynamicObjectVariable` を使う。変数の `Value` をFluxの入出力に直接接続しない。
 
 ## UIXのレイアウト・入力欄・ボタン
 
+- 操作パネルや設定画面ではLayout系コンポーネントを優先する。縦に並ぶセクションには `VerticalLayout`、横一列の操作には `HorizontalLayout`、同じ形式の項目を格子状に並べる場合には `GridLayout` を使う。背景、装飾、ボタン内のアイコンなど、個別に重ねる要素は `RectTransform` で配置する。
+- UIXの配置を変更したらワールド内で実際の描画を確認する。サイズが変わる場合は最小サイズと通常サイズ、開閉する場合は展開時と折りたたみ時を確認する。[レイアウト設計と表示確認](.agents/skills/resonite-item-architecture/references/ui-layout.md)に実装例と撮影手順がある。
 - 表示中のUIXを退避するときは、Canvas配下のSlotをCanvas外の非アクティブな親へ移さない。元の階層を保ち、必要な範囲を複製する。[Canvasが消えた場合の確認と復旧](.agents/skills/resonite-item-architecture/references/ui-reuse.md#slotの移動後にcanvasが消える)も参照する。
 - `LayoutElement` の未指定の寸法は `-1` にする。通常の寸法には `PreferredWidth` / `PreferredHeight`、下限には `MinWidth` / `MinHeight` を使う。明示的に0で上書きする項目がある場合だけ `UseZeroMetrics = true` にする。
 - 個別の指定がない限り、`TextEditor.Text` が参照する `UIX.Text` は `ParseRichText = true` で生成する。
+- 状態を表示するだけの行には押下処理を付けず、表示専用の画像と文字は `InteractionTarget = false` にする。ボタンの選択時と同じ配色にする場合は、同じテーマ色を参照する。
 - 通常のボタンを追加するときは、必ず `Button.ColorDrivers` の `ColorDrive` をそのボタンの背景に接続し、通常・ホバー・押下で色を変える。複製後も操作したボタンだけが反応することを確認する。状態に応じて別の処理が背景色を制御する場合も、ホバーと押下を色で区別する。
 - 真偽値とオン・オフの表示を連動させるトグルには `UIX.Checkbox` を使う。同じSlotの `Button.SendSlotEvents` を有効にし、`TargetState` に切り替えるフィールド、`CheckVisual` に表示を制御するboolフィールドを接続する。背景色で示す場合は、FlexTableのGrabbableと同様に `CheckVisual` から `BooleanValueDriver<colorX>.State` を駆動する。
+- トグルを追加・変更したら、オンとオフの両方で表示と実際の機能を制御するフィールドを照合する。個体ごとに独立する設定では、複製を操作しても元の個体が変化しないことを確認する。
 
 ## 開発ワールドへの反映
 

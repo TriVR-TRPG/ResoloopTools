@@ -31,13 +31,35 @@ $record.SetLayout('Color panel layout','Requested size',$color.size)
 $record.SetLayout('Color panel layout','Minimum heights',$color.minimumHeightRules)
 $record.SetLayout('Subpanel layout','Public panel width',@($side.publicWidth))
 $record.SetLayout('Subpanel layout','Edit panel size',$side.editSize)
-$record.SetHelp($plan.help,$color.helpFontSize,$color.helpLineHeight)
+$record.SetHelp($plan.help,$color.helpLineHeight)
+$record.RoundSprites($plan.roundSize)
+foreach ($canvas in $plan.canvases) {
+    $record.Canvas($canvas.name,$canvas.scale,$canvas.size,$canvas.position)
+}
+$record.NormalizeNativeCanvases($color.nativePosition)
 $record.ColorRows($color.padding,$color.gap,$color.colorButtonHeight,$color.actionRowHeight)
-foreach ($row in $plan.rects) {
+foreach ($row in $plan.rows) {
+    $layout = $row.layout
+    if ($row.layoutType -eq 'GridLayout') {
+        $record.GridGroup($row.location,$layout.CellSize,$layout.Spacing,$layout.ExpandWidthToFit,$layout.PreserveAspectOnExpand)
+    } elseif ($layout) {
+        $record.LayoutGroup($row.location,($row.layoutType -eq 'VerticalLayout'),$layout.Spacing,$layout.PaddingLeft,$layout.PaddingTop,$layout.PaddingBottom)
+    }
+    if ($row.layoutChild -or $row.location[-1].StartsWith('Link to ')) {
+        $record.PlaceControl($row.location,$row.index)
+    }
+    if ($row.metrics) {
+        $m = $row.metrics
+        $record.Metrics($row.location,$m.MinWidth,$m.PreferredWidth,$m.FlexibleWidth,$m.MinHeight,$m.PreferredHeight)
+    }
+    if ($row.textSize) { $record.TextSize($row.location,$row.textSize) }
     foreach ($key in 'OffsetMin','OffsetMax','AnchorMin','AnchorMax') {
         if ($row.rect.$key) { $record.Rect($row.location,$key,$row.rect.$key) }
     }
 }
+$record.BindAudience()
+$style = $plan.buttonStyle
+$record.StyleButtons($style.TintColorMode,$style.NormalColor,$style.HighlightColor,$style.PressColor,$style.DisabledColor)
 $record.Icon('Sidebar icons','hand',$plan.grabIcon)
 $assets = [ordered]@{}
 foreach ($image in $plan.images) {

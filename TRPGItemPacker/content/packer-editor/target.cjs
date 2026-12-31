@@ -5,8 +5,8 @@ if (!/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-dev)?$/.test(version))
   throw Error('Expected MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-dev in VERSION');
 const catalog = require('../../../shared/images.json');
 function mask(id) {
-  const file = catalog.masks['packer-'+id];
-  if (!file) throw Error('Missing packer-'+id+' in shared/images.json');
+  const file = catalog.masks[id];
+  if (!file) throw Error('Missing '+id+' in shared/images.json');
   return {kind:'texture',source:'../../../shared/'+file};
 }
 module.exports = {

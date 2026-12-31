@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {field,verifyReferences,verifyCanvases,verifyControls,verifyCheckboxBindings} = require('./world.cjs');
+const {field,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
 const {prepare} = require('./prepare.cjs');
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
@@ -40,6 +40,110 @@ test('each canvas has just one root rect and one bound collider',()=>{
   assert.throws(()=>verifyCanvases({components:[...components,component('extra','BoxCollider')]}),/BoxCollider/);
 });
 
+const sameLength=(actual,expected)=>assert.equal(Math.fround(actual),Math.fround(expected));
+
+test('sidebar canvas sizes round to the nearest whole unit at 0.001 scale',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  for(const [key,width,height] of [
+    ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72],['pe-color-rear-cover',320,200]
+  ]){
+    const panel=ui.children.find(n=>n.slot.key===key);
+    assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
+    const canvas=panel.components.find(c=>c.type.endsWith('.UIX.Canvas'));
+    const [w,h]=canvas.fields.Size||canvas.initialFields.Size;
+    assert.deepEqual([w,h],[Math.round(width*0.65),Math.round(height*0.65)]);
+  }
+});
+
+test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  const get=(s,k)=>s.children.find(c=>c.slot.key===k);
+  const fields=(s,k)=>s.components.find(c=>c.type.endsWith('.UIX.'+k)).fields;
+  function measure(group,rows=group.children) {
+    const layout=fields(group,'VerticalLayout');
+    let y=layout.PaddingTop;
+    const centers={};
+    for (const row of rows) {
+      const metrics=fields(row,'LayoutElement');
+      assert.equal(metrics.FlexibleHeight,-1);
+      assert.equal(metrics.MinHeight,metrics.PreferredHeight);
+      centers[row.slot.key]=y+metrics.PreferredHeight/2;
+      y+=metrics.PreferredHeight+layout.Spacing;
+    }
+    return {height:y-layout.Spacing+layout.PaddingBottom,centers};
+  }
+  const toolbar=get(ui,'pe-toolbar'),layout=get(toolbar,'pe-controls');
+  const {height,centers}=measure(layout);
+  sameLength(height,fields(toolbar,'Canvas').Size[1]);
+  const centerY=key=>toolbar.slot.position[1]+(height/2-centers[key])*toolbar.slot.scale[1];
+  sameLength(centerY('pe-appearance-row'),0.5145);
+  sameLength(centerY('uix-button--pe-public'),0.41895);
+  sameLength(centerY('uix-button--pe-edit-open'),0.06535);
+  const actions=get(layout,'pe-panel-row'),grid=fields(actions,'GridLayout');
+  assert.deepEqual(actions.children.map(c=>c.slot.key),
+    ['grab','receivable','follow','reset-scale'].map(id=>'uix-button--pe-'+id));
+  const {PaddingLeft,PaddingRight}=fields(layout,'VerticalLayout');
+  sameLength(2*grid.CellSize[0]+grid.Spacing[0],fields(toolbar,'Canvas').Size[0]-PaddingLeft-PaddingRight);
+  sameLength(2*grid.CellSize[1]+grid.Spacing[1],fields(actions,'LayoutElement').PreferredHeight);
+  const modes=get(get(ui,'pe-public-panel'),'pe-public-controls');
+  const audience=get(modes,'pe-audience');
+  sameLength(measure(modes,modes.children.filter(c=>c!==audience)).height,143);
+  assert(measure(modes).height<=416);
+  sameLength(measure(audience).height,fields(audience,'LayoutElement').PreferredHeight);
+  const row=get(get(ui,'pe-edit-panel'),'pe-edit-controls');
+  assert.equal(fields(row,'HorizontalLayout').ForceExpandHeight,true);
+  assert.deepEqual(row.children.map(c=>fields(c,'LayoutElement').FlexibleWidth),[1,1]);
+});
+
+test('one grid places PC 1 through 8 in reading order with four equal-height rows',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  const cfg=require('../content/packer-editor/subpanel-layout.json');
+  const grid=['pe-public-panel','pe-public-controls','pe-audience','pe-pc-grid']
+    .reduce((s,key)=>s.children.find(c=>c.slot.key===key),ui);
+  const fields=type=>grid.components.find(c=>c.type.endsWith('.UIX.'+type)).fields;
+  const layout=fields('GridLayout'),[w,h]=layout.CellSize,[dx,dy]=layout.Spacing;
+  assert.deepEqual(grid.children.map(s=>s.slot.key),Array.from({length:8},(_,i)=>'uix-button--pe-pl'+(i+1)));
+  assert(grid.children.every(s=>!s.components.some(c=>c.type.endsWith('.UIX.LayoutElement'))));
+  assert.equal(layout.ExpandWidthToFit,true);
+  assert.equal(layout.PreserveAspectOnExpand,false);
+  const panel=ui.children.find(n=>n.slot.key==='pe-public-panel');
+  const controls=panel.children.find(n=>n.slot.key==='pe-public-controls');
+  const {PaddingLeft,PaddingRight}=controls.components.find(c=>c.type.endsWith('.UIX.VerticalLayout')).fields;
+  for(const width of [cfg.minimumWidth,cfg.publicWidth]) {
+    const available=width*0.65-PaddingLeft-PaddingRight;
+    assert.equal(Math.floor(Math.fround((available+dx)/(w+dx))),2);
+  }
+  sameLength(fields('LayoutElement').PreferredHeight,4*h+3*dy);
+});
+
+test('direct binding requires qualified DV names on drivers and connected Flux strings',()=>{
+  const native='[FrooxEngine]FrooxEngine.';
+  const flux='[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.';
+  const direct={value:true},name={value:'TRPGItemPacker/isPanelOpen'};
+  const input={value:name.value},path={value:name.value},driver={value:name.value};
+  const root={components:[
+    {componentType:native+'DynamicVariableSpace',members:{OnlyDirectBinding:direct,SpaceName:{value:'TRPGItemPacker'}}},
+    {componentType:native+'DynamicValueVariable<bool>',members:{VariableName:name}},
+    {componentType:native+'DynamicValueVariableDriver<bool>',members:{VariableName:driver}},
+    {componentType:native+'DynamicValueVariableDriver<bool>',members:{VariableName:{value:'World/TRPG.IsGM'}}},
+    {componentType:flux+'DynamicVariableValueInput<bool>',members:{VariableName:{targetId:'input'}}},
+    {componentType:flux+'WriteDynamicValueVariable<bool>',members:{Path:{targetId:'path'}}},
+    {id:'input',componentType:native+'ProtoFlux.GlobalValue<string>',members:{Value:input}},
+    {id:'path',componentType:'ValueObjectInput<string>',members:{Value:path}}
+  ]};
+  verifyDynamicBindings(root);
+  for (const field of [name,driver,input,path]) {
+    field.value='isPanelOpen';
+    assert.throws(()=>verifyDynamicBindings(root),/Space\/Name/);
+    field.value='TRPGItemPacker/isPanelOpen';
+  }
+  path.value='Other/isPanelOpen';
+  assert.throws(()=>verifyDynamicBindings(root),/Unknown DV path/);
+  path.value=name.value;
+  direct.value=false;
+  assert.throws(()=>verifyDynamicBindings(root),/OnlyDirectBinding/);
+});
+
 test('Snap conversion rewrites the receiver condition inside its SyncObject list',()=>{
   const Types=[];
   const part=(type,Data)=>({Type:Types.push('[FrooxEngine]FrooxEngine.'+type)-1,Data});
@@ -57,18 +161,51 @@ test('Snap conversion rewrites the receiver condition inside its SyncObject list
     part('GrabbableReceiverSurface',{Enabled:{ID:'receiver'}}),
     part('MultiBoolConditionDriver',{Target:{Data:'receiver'},Conditions:{Data:[receiver]}})
   ]);
-  const copy={WriteBack:{Data:true},Source:{Data:'internal'},Target:{Data:'sidebar'}};
-  const snap=slot('snap',[],[part('ValueField<bool>',{Value:{ID:'sidebar'}}),part('ValueCopy<bool>',copy)]);
-  const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
-    slot('Astra',[slot('System',[slot('UI settings',[snap])])])],[
-    part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'}}),
-    part('DynamicValueVariable<colorX>',{VariableName:{Data:'PanelColor.Main'},Value:{ID:'main'}})
+  const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])],[
+    part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'},OnlyDirectBinding:{Data:true}}),
+    part('DynamicValueVariable<colorX>',{VariableName:{Data:'TRPGItemPacker/PanelColor.Main'},Value:{ID:'main'}})
   ]);
   prepare({Types,Object:{Children:[item]}},{});
   assert.notEqual(check.TargetState.Data,'internal');
-  assert.equal(copy.Source.Data,check.TargetState.Data);
   assert.equal(receiver.Field.Data,check.TargetState.Data);
   assert.equal(verifyCheckboxBindings(item,Types),1);
+});
+
+test('impulse buttons reject swapped actions, foreign targets and missing event delivery',()=>{
+  const ui={name:{value:'UI'},children:[]};
+  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
+  function collect(n) {
+    const trigger=n.components?.find(c=>c.type.endsWith('.ButtonDynamicImpulseTrigger'));
+    if (trigger) {
+      assert.equal(trigger.fields.Target,'$slot:pe-root');
+      ui.children.push({name:{value:n.slot.name},components:[
+        part('UIX.Button',{SendSlotEvents:{value:true}}),
+        part('ButtonDynamicImpulseTrigger',{Enabled:{value:true},ExcludeDisabled:{value:true},
+          Target:{targetId:'astra'},PressedTag:{value:trigger.fields.PressedTag}})
+      ]});
+    }
+    n.children?.forEach(collect);
+  }
+  collect(require('../content/packer-editor/live.json'));
+  const verify=()=>verifyButtonImpulses(ui,'astra');
+  verify();
+  const button=ui.children.find(s=>s.name.value==='uix-button--pe-public-all');
+  const [control,trigger]=button.components.map(c=>c.members);
+  trigger.PressedTag.value='Packer/PublicRestricted';
+  assert.throws(verify,/public-all PressedTag/);
+  trigger.PressedTag.value='Packer/PublicAll';
+  trigger.Target.targetId='other-astra';
+  assert.throws(verify,/public-all impulse target/);
+  trigger.Target.targetId='astra';
+  control.SendSlotEvents.value=false;
+  assert.throws(verify,/public-all SendSlotEvents/);
+  control.SendSlotEvents.value=true;
+  trigger.Enabled.value=false;
+  assert.throws(verify,/public-all impulse disabled/);
+  button.components.pop();
+  assert.throws(verify,/Expected one impulse/);
+  ui.children.splice(ui.children.indexOf(button),1);
+  assert.throws(verify,/Missing impulse buttons/);
 });
 
 test('button and checkbox references must stay local after duplication',()=>{
@@ -87,13 +224,12 @@ test('button and checkbox references must stay local after duplication',()=>{
     part('GrabbableReceiverSurface',{Enabled:{id:'receiver'}}),
     part('MultiBoolConditionDriver',{Target:{targetId:'receiver'},Conditions:{elements:[{members:{Field:condition}}]}})
   ]);
-  const snap=slot('snap',[],[
-    part('ValueField<bool>',{Value:{id:'sidebar'}}),
-    part('ValueCopy<bool>',{WriteBack:{value:true},Source:{targetId:'value'},Target:{targetId:'sidebar'}})
-  ]);
-  const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]),
-    slot('Astra',[slot('System',[slot('UI settings',[snap])])])]};
+  const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])]};
   assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
+  const events=s.components[0].members.SendSlotEvents;
+  events.value=false;
+  assert.throws(()=>verifyControls(root),/Invalid Checkbox ToggleSnap/);
+  events.value=true;
   condition.targetId='old-checkbox-state';
   assert.throws(()=>verifyControls(root),/Snap condition/);
   condition.targetId='value';
@@ -104,27 +240,98 @@ test('button and checkbox references must stay local after duplication',()=>{
   assert.throws(()=>verifyControls(root),/CheckVisual/);
 });
 
-test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
+function sidebarFixture() {
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   const slot=(value,children=[],components=[])=>({name:{value},children,components});
-  const pcs=[1,2];
-  const system=slot('System',[
-    slot('UI settings',pcs.map(i=>slot('pl'+i,[],[part('ValueField<bool>',{Value:{id:'pc'+i}})]))),
-    slot('Driver.Sidebar',pcs.map(i=>slot('pl'+i+' visual',[
-      slot('Face',[],[part('BooleanValueDriver<colorX>',{State:{id:'face'+i}})])
-    ])))
-  ]);
-  const buttons=pcs.map(i=>slot('uix-button--pe-pl'+i,[],[
-    part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:{targetId:'tint'+i}}}]}}),
-    part('UIX.Image',{Tint:{id:'tint'+i}}),
-    part('UIX.Checkbox',{TargetState:{targetId:'pc'+i},CheckVisual:{targetId:'face'+i}})
+  const numbers=Array.from({length:8},(_,i)=>i+1);
+  const keys=['grab','receivable',...numbers.map(i=>'pl'+i)];
+  const checks={},drives={},labels={};
+  const buttons=keys.map(k=>{
+    checks[k]={TargetState:{targetId:k},CheckVisual:{targetId:k+'-display'}};
+    labels[k]=slot('pe-'+k+'-label',[],[
+      part('UIX.Text',{Content:{id:k+'-text'}}),
+      part('BooleanValueDriver<string>',{State:{id:k+'-label'},TargetField:{targetId:k+'-text'}})
+    ]);
+    return slot('uix-button--pe-'+k,[labels[k]],[part('UIX.Checkbox',checks[k])]);
+  });
+  const visuals=keys.map(k=>{
+    drives[k]=['Face','Ink','label'].map(field=>({targetId:k+'-'+field}));
+    const colors=['Face','Ink'].map(name=>slot(name,[],[
+      part('BooleanValueDriver<colorX>',{State:{id:k+'-'+name}})
+    ]));
+    return slot(k+' visual',colors,[
+      part('ValueMultiDriver<bool>',{Value:{id:k+'-display'},Drives:{elements:drives[k]}})
+    ]);
+  });
+  const system=slot('System',[slot('Driver.Sidebar',visuals)]);
+  const pcs=numbers.map(i=>slot(String(i),[],[
+    part('ValueField<bool>',{Value:{id:'member'+i}}),
+    part('DynamicValueVariableDriver<bool>',{Target:{targetId:'member'+i},VariableName:{value:'World/TRPG.IsPL.'+i}}),
+    part('MultiBoolConditionDriver',{Mode:{value:'All'},Target:{targetId:'show'+i},Conditions:{
+      elements:['pl'+i,'member'+i].map(targetId=>({members:{Field:{targetId},Invert:{value:false}}}))
+    }})
   ]));
-  const root=slot('Packer',[slot('Astra',[system,...buttons])]);
-  assert.equal(verifyControls(root).checkboxes,2);
-  const check=buttons[0].components[2].members;
-  check.TargetState.targetId='pc2';
-  assert.throws(()=>verifyControls(root),/pl1 TargetState/);
-  check.TargetState.targetId='pc1';
-  check.CheckVisual.targetId='face2';
-  assert.throws(()=>verifyControls(root),/pl1 CheckVisual/);
+  const outputs=numbers.map(i=>slot('Show.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'show'+i}})]));
+  const settings=numbers.map(i=>slot('Audience.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'pl'+i}})]));
+  const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs),...settings,...outputs])],[
+    part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
+  ]);
+  return {root,checks,drives,labels,pcs};
+}
+
+test('each label driver lives with the UIX.Text whose content it changes',()=>{
+  const {root,labels}=sidebarFixture();
+  const driver=labels.receivable.components[1];
+  driver.members.TargetField.targetId='grab-text';
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable label TargetField/);
+  driver.members.TargetField.targetId='receivable-text';
+  root.components.push(labels.receivable.components.pop());
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable label TargetField/);
+});
+
+test('Grab and Receivable target the local Grabbable and share no display fields',()=>{
+  const {root,checks,drives}=sidebarFixture();
+  assert.equal(verifyCheckboxBindings(root),10);
+  checks.receivable.TargetState.targetId='grab';
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable TargetState/);
+  checks.receivable.TargetState.targetId='receivable';
+  checks.grab.TargetState.targetId='intermediate';
+  assert.throws(()=>verifyCheckboxBindings(root),/grab TargetState/);
+  checks.grab.TargetState.targetId='grab';
+  drives.receivable[2].targetId='grab-label';
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
+  drives.receivable.pop();
+  assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
+});
+
+test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
+  const {root,checks}=sidebarFixture();
+  checks.pl1.TargetState.targetId='pl2';
+  assert.throws(()=>verifyCheckboxBindings(root),/pl1 TargetState/);
+  checks.pl1.TargetState.targetId='pl1';
+  checks.pl1.CheckVisual.targetId='pl2-display';
+  assert.throws(()=>verifyCheckboxBindings(root),/pl1 CheckVisual/);
+});
+
+test('all eight PC controls distinguish the stored setting from viewer membership',()=>{
+  for(let i=1;i<=8;i++) {
+    const {root,checks,pcs}=sidebarFixture();
+    const state=checks['pl'+i].TargetState;
+    state.targetId='member'+i;
+    assert.throws(()=>verifyCheckboxBindings(root),/must not modify player membership/);
+    state.targetId='pl'+i;
+    const gate=pcs[i-1].components.find(c=>c.members.Conditions).members;
+    gate.Conditions.elements[0].members.Field.targetId='pl'+(i%8+1);
+    assert.throws(()=>verifyCheckboxBindings(root),/TargetState and membership/);
+  }
+});
+
+test('CheckVisual owns the display driver and its outputs without competing copies',()=>{
+  const {root}=sidebarFixture();
+  const target={targetId:'grab-display'};
+  root.components.push({componentType:'[FrooxEngine]FrooxEngine.ValueCopy<bool>',members:{Target:target}});
+  for(const id of ['grab-display','grab-Face','grab-Ink','grab-label']) {
+    target.targetId=id;
+    assert.throws(()=>verifyCheckboxBindings(root),/grab competing visual drive/);
+  }
 });
