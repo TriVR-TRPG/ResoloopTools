@@ -183,7 +183,7 @@
 - 通常の変更では `base/` を更新しません。ハッシュだけを更新すると編集したモジュールが未変更扱いになります。基準版を変更するときは本体、SHA-256、ソース一覧、配線の対応をセットで見直してください。
 - 現在のビルドは既存のモジュール境界を使います。ポート名や型の変更、モジュール新設には本体との接続も更新してください。公開範囲の表示は PL です。playerConfig から所属を読むキーは `World/TRPG.IsPL.n`、判定結果は本体内の `TRPGItemPacker/State.Show.PL.n` です。
 - `scripts/build.cjs` が操作パネルとサブパネルの行構成、寸法、Rect を `build/plan.json` に出力します。`scripts/Record.ps1` と `scripts/Pack.cs` が本体の既存ボタンと参照を保って行に配置します。ResoLoop で生成する階層は `build/world-tree.json` で確認できます。
-- `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
+- `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では配置記録を分け、同名の本体と並べる場合は[別の親を指定](README.md#resoloop-からワールドに生成する)します。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
 - 生成時とワールド再検査時に、操作ボタンごとの `ButtonDynamicImpulseTrigger.PressedTag` と送信先を確認します。「全員に公開」は `Packer/PublicAll`、公開制限は `Packer/PublicRestricted` を同じ個体の `System` へ送信します。
 - 接続先や権限が異なるグループへ移すときは[パネル色とクラウド変数](#パネル色とクラウド変数)の保存先を確認してください。
 

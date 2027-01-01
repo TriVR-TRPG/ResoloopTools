@@ -14,26 +14,36 @@
 - ロゴは背面用マテリアルで描画し、`PreserveAspect = true`、`FlipHorizontally = true`、`InteractionTarget = false` とする。表に透けず、裏から正しい向きに見え、操作を遮らないことを確認する。
 - [共通画像定義](shared/images.json) の `trivrLogo` に背面ロゴのURL・矩形・表示設定をまとめ、ロゴのSlot名も `trivrLogo` とする。アイコンのResDB URLは `icons`、マスク画像の相対パスは `masks` に置く。同じ画像はツール内の操作名が違っても同じキーを参照する。
 - ローカル画像は完成したファイルを [shared/images/](shared/images/) に追加し、Gitで管理する。ビルド時に生成・上書きしない。必要な画像が欠けている場合は対象のパスを示してビルドを止める。
-- ツールごとに使う画像だけを取り込み、ワールド内の別アイテムに依存させない。作業コピーや公開用の生成物を単独で再ビルドする場合は対応する共通定義も含める。共通画像の変更時は利用する各ツールを再生成し、差分を確認する。
+- ツールごとに使う画像だけを取り込み、ワールド内の別アイテムに依存させない。共通画像の変更時は利用する各ツールを再生成し、差分を確認する。
 
 ## 配布とレビュー
 
 - リリースでは、配布対象のソースから新規生成したResoniteアイテムを配布する。旧版の配置物や利用者データの移行は、明示的に依頼された場合だけ実装・レビューの対象にする。
 - ワールドで手動調整した箇所は生成元に反映し、新規生成で再現できるか確認する。現行版で作ったアイテムの保存・再読込・複製も確認対象に含める。
-- 生成元や配置手順を変更するPRのレビューでは、対象コミットから一時領域にソースを展開し、再生成したファイルとGit管理下の生成物を比較する。新規配置の検証には開発中のアイテムとは別の配置記録を使う。
-- 同じアイテムを複数の形式で生成する場合、共通の仕様を変更したら各形式の最終出力で確認する。例えばResoLoop版と配布パッケージでは、ワールドから読み戻した個体とパッケージ内のレコードで、変更したボタンの配色やイベントの接続先を照合する。
-- Slot構成、複製、UIXのレイアウト・入力・操作判定、ProtoFluxの計算量を扱うときは、[Resoniteアイテムの構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
+- 生成元や配置手順を変更するPRのレビューでは、対象コミットを一時領域に展開し、再生成したファイルとGit管理下の生成物を比較する。共通仕様を変更した場合は、対象ツールが提供する各形式の最終出力を照合する。
+- 作業コピーには同じ版の共通画像定義と必要な画像を含める。FlexTable と TRPGItemPacker はツールの隣に `shared/` を置く。SoundDeck は専用の準備処理を使う。
 
 ## アイテムの構成
+
+Slot階層、複製、並べ替え、DVとDriverの整理、UIXの操作判定、ProtoFluxの負荷を扱うときは[構造設計スキル](.agents/skills/resonite-item-architecture/SKILL.md)を参照する。
 
 - 個別の指定がない限り、生成時に `ObjectRoot` を持つSlotの初期 `Scale` を `(1, 1, 1)` に、`Grabbable.Scalable` を `true` に設定する。
 - 新規生成する `Slot.Tag` は用途がなければ `null` にする。検索や外部連携に必要なタグは維持する。コンポーネントのイベント用 `Tag` や利用者が追加したSlotのタグは一括で消さない。
 - Canvas内外を問わず、空間配置に使わない生成Slotはローカル位置をゼロ、回転を単位回転、スケールを等倍にする。矩形の配置はUIXのLayoutやRectTransformで行う。本体の配置、Canvasの倍率、音源の位置、ProtoFluxノードの配置など意味のある変換は維持する。
-- 動的変数を生成するときは、`DynamicVariableSpace` を持つSlotの直下に `DV` を1つ作り、その下に変数ごとのSlotを作る。変数を定義する `DynamicValueVariable`、`DynamicField` などは対応する `DV/<変数名>` に置く。
-- 生成する `DynamicVariableSpace` は `OnlyDirectBinding = true` とし、変数の定義、Driverの参照、ProtoFluxの読み書きには必ず `スペース名/変数名` を指定する。外部の変数には参照先のスペース名を使う。
-- 可変の識別子を含む変数名は `Width.A` のように `.` でつなぐ。変数のパスは `FlexTable/Width.A`、配置先は `DV/Width.A` とする。
-- アイテム全体で共有できる動的変数はルートの `DynamicVariableSpace` にまとめる。複製ごとに同名の変数を独立させる場合など、参照範囲を分ける必要があるときだけ別のSpaceを作る。
-- ProtoFluxで動的変数を参照するときは `DynamicVariableValueInput` / `DynamicVariableObjectInput`、変更するときは `WriteDynamicValueVariable` / `WriteDynamicObjectVariable` を使う。参照元のSlotを実行時に指定する必要がある場合だけ `ReadDynamicValueVariable` / `ReadDynamicObjectVariable` を使う。変数の `Value` をFluxの入出力に直接接続しない。
+
+## 動的変数
+
+- ツール内で共有するDVはルートの `DynamicVariableSpace` に置く。複製ごとに値を独立させる場合など、参照範囲を分けるときだけSpaceを追加する。`OnlyDirectBinding = true` とし、定義・Driver・Fluxで同じ完全修飾名を使う。
+- ツール内で新たに定義するDVは `スペース名/分類.変数名` とし、識別子は `.` でつなぐ。Space直下に `DV` を1つ作り、変数ごとのSlotを `Config` → `Static` → `State` の順で並べる。例として `TRPGItemPacker/State.Show.PL.1` の定義は `DV/State.Show.PL.1` に置く。
+
+| 分類 | 判断基準 | 例 |
+| --- | --- | --- |
+| `Config` | Inspectorなどで利用者が調整する設定値。専用の設定UIからも編集できる | `Config.PanelColor.Main` |
+| `Static` | 生成後にツールが書き換えない値や固定参照。参照先の値は変わってよい | `Static.Version`、`Static.SizeField` |
+| `State` | 操作や計算で更新される状態・判定結果 | `State.Show.PL.1`、`State.StructureRevision` |
+
+- 外部連携用の名前・配置と既存の公開インターフェースは維持する。`World/TRPG.IsPL.1` はワールド側の名前で参照する。`RedprintPack` は[専用の配置規約](TRPGItemPacker/DEVELOPMENT.md#dv-の配置と書き込み先)に従い、Spaceと同じSlotに定義を直接付ける。
+- ProtoFluxでは固定の読み取りに `DynamicVariableValueInput` / `DynamicVariableObjectInput`、参照元Slotを実行時に選ぶ場合に `ReadDynamicValueVariable` / `ReadDynamicObjectVariable` を使う。書き込みは `WriteDynamicValueVariable` / `WriteDynamicObjectVariable` を使い、ノードから目的の変数を解決できるときは `Target` を省く。DVの `Value` をFluxの入出力に直接接続しない。
 
 ## UIXのレイアウト・入力欄・ボタン
 
@@ -51,10 +61,10 @@
 
 ## 開発ワールドへの反映
 
-- アイテムを編集したら、接続先と対象を特定し、各ツールの手順で定義の検証と差分確認を行ってからResoLoopで反映する。反映後に対象を読み戻し、同じ定義の再適用で意図しない差分が出ないことを確認する。
-- 開発中の対象があれば更新し、不在を確認できたら最新のソースから所定の場所に再生成する。接続失敗や対象の取り違えが疑われる場合は不在と判断しない。新規生成の検証には既存データを消さずに別の検証用アイテムを使う。
+- アイテムの実装変更、再生成、ワールドへの配置では[ResoLoop配置スキル](.agents/skills/resoloop-deploy/SKILL.md)に沿って対象を照合し、差分確認、反映、読み戻しまで行う。ビルドだけの依頼や文書・スキルだけの変更ではワールドに書き込まない。
+- 利用者が確認するために生成した個体は見える位置に残す。破壊的なテストには別の検証用個体を使い、操作前と片付け前にワールドと対象のIDを照合する。
 - 利用者が変更する設定の初期値は `initialFields` に置き、再適用のたびに指定値へ戻す項目は `fields` に置く。初期値の変更は新規生成で確認する。既存の設定値も変更する場合は対象と現在値を照合し、対象の項目だけを更新する。
-- データの置換や削除を伴うテストは、検証用の複製か新規生成したアイテムで行う。操作前と片付け前にワールドと対象のIDを照合する。テンプレートを変更した場合は、既存の複製と新たに生成した実体を区別して確認する。
+- テンプレートを変更した場合は、既存の複製と新たに生成した実体を区別して確認する。
 - 検証結果は、ビルド、ワールドでの構成・参照、Impulseなどで模擬した操作、実際の入力や視聴、保存・再読込を区別して報告する。例えば、音声出力の参照や再生時刻の進行だけでは聞こえたことまで確認できない。
 
 ## 作業ファイルとコミット

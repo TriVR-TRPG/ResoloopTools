@@ -10,7 +10,7 @@ const work = join(repo, '.work', 'SoundDeck')
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 const version = read(join(source, 'VERSION')).trim()
 if (process.argv.length !== 2 || !/^\d+\.\d+\.\d+-dev$/.test(version)) {
-  throw Error('Run prepare-dev.mjs without arguments for a development version only.')
+  throw Error('Run prepare-sounddeck-dev.mjs without arguments for a development version only.')
 }
 
 mkdirSync(work, { recursive: true })

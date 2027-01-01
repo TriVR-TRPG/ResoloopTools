@@ -115,7 +115,7 @@ node --test scripts/world.test.cjs
 # 必要な場合だけ、起動中のワールドの ResoniteLink ポートで型を検証
 ./Build.ps1 -ValidateOnly -Port 12345
 
-# テスト用の2モジュールもコンパイル
+# 検証用の編集モジュールとプローブもコンパイル
 ./Build.ps1 -Fixture -RecordOnly
 ```
 

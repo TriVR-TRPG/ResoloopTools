@@ -3,7 +3,7 @@
 ## 複製用テンプレート
 
 - `DuplicateSlot` の実行前に原型と複製先の参照を照合する。参照が空、複製先が原型自身、または原型の子孫なら複製を中止する。[SoundDeck の登録処理](../../../../SoundDeck/flux/Deck.pg)では `SafeTarget` で自己複製を防いでいる。異常な階層を実機で複製して試さない。
-- 保存時に原型を隠す場合は保管用の親Slotの `IsActive` を `false` にし、原型Slot自体は複製先で必要な有効状態にする。実行中も必要な処理は有効なSlotに置く。
+- 複製専用の原型は `Templates` などの非アクティブな親Slotにまとめ、原型Slot自体は複製先で必要な有効状態にする。実行中も必要な処理は有効なSlotに置く。
 - 複製対象に原型Slotを指定する。保管用の `GrabBlock`、編集UI、生成専用Fluxは、生成物で必要な場合だけ複製範囲に含める。
 - 非アクティブな親の下でも原型を探索・複製でき、生成物が意図した有効状態になり、参照、ボタン、必要なユーザー登録が機能するか実機で確認する。保存後も親と原型の状態を確認する。
 - 親の無効状態を継続的に固定する必要がある場合は、固定の `ValueField<bool>` から親の `IsActive` へ `ValueCopy<bool>` する方法がある。直接設定で足りる構成ではその設定を使う。
@@ -32,7 +32,7 @@
 
 ### 入力欄を複製するとEditorが増える
 
-- `UIX.TextField.OnAttach` が `TextEditor` を追加するため、宣言にEditorが1個でも適用後に2個になることがある。テンプレートを複製する前に、`TextField.Editor` → `TextEditor.Text` → 表示用の `UIX.Text` をIDで照合し、入力イベントも同じEditorを参照しているか確認する。未使用と確認できた余分なEditorだけを各ツールの配置手順で除く。
+- `UIX.TextField.OnAttach` が `TextEditor` を追加するため、宣言にEditorが1個でも適用後に2個になることがある。テンプレートと複製した入力欄で `TextField.Editor` → `TextEditor.Text` → 表示用の `UIX.Text` をIDで照合する。入力イベントの参照先と `Undo` はこのEditorで確認する。未使用と確認できた余分なEditorだけを各ツールの配置手順で除く。
 - 空欄でのGrabを調べるときは `Content` の `null`、空文字、空白文字を区別する。編集確定時に空文字を `null` にするには `FinishHandling = NullOnEmpty`、空白だけの入力も対象なら `NullOnWhitespace` を使う。表示用の代替文字列は `NullContent` に置く。初期値や外部取り込みは編集確定を経由しないため、書き込み側も確認する。
 
 ### 入力やPasteで計算結果が一つ前の値になる

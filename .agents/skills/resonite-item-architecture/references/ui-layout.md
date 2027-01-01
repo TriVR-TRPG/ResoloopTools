@@ -7,6 +7,7 @@
 - 見出しと操作行を `VerticalLayout` に並べる。高さを保つ行は `LayoutElement` の `PreferredHeight` と必要な `MinHeight` を指定する。横並びの操作を等幅にする場合は `HorizontalLayout` の子の基準幅を揃え、各子の `FlexibleWidth` を同じ値にする。
 - 行が下の説明文まで伸びたら、親の `ForceExpandHeight` と子の `FlexibleHeight` を確認する。[TRPGItemPackerの色設定](../../../../TRPGItemPacker/scripts/Pack.cs)では、縦列を上揃えにして縦方向の強制拡張を切り、読込・保存ボタンの `FlexibleHeight` を `-1` に戻した。横方向は均等に伸ばしている。
 - 背景や背面ロゴは行を並べるSlotの外に置く。枠やアイコン、サブパネルへの接続線は基準になるボタンの子に置き、その矩形に追従させる。
+- `ContentSizeFitter` が寸法を決める場合、`Canvas.Size` の初期値がゼロでも表示領域はゼロとは限らない。[FlexTable](../../../../FlexTable/flux/spreadsheet/build_content.py)では、レイアウト確定後の `RectSizeDriver` の出力と `BoxCollider.Size` の幅・高さを照合する。文字切れや重なりは実際の描画で確認する。
 
 ## Canvasの倍率を変えて見た目を保つ
 
