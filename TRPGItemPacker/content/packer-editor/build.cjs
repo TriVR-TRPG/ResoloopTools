@@ -104,7 +104,7 @@ function preserveDriven(n){
  for(const child of n.children||[])preserveDriven(child);
 }
 require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
-require('./refine-ui.cjs')({workspace,drivers,system,toolbar,node,comp,button,ref,F,assets,iconAssets});
+require('./refine-ui.cjs')({workspace,drivers,toolbar,node,comp,button,ref,F,assets,iconAssets});
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({ui:workspace,drivers,assets,node,comp});
 // Manifest ports require $member: targets. Standalone scenes use one driver

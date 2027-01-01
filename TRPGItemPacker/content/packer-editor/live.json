@@ -692,6 +692,70 @@
                         },
                         {
                           "slot": {
+                            "key": "pe-color-visual",
+                            "name": "Visual"
+                          },
+                          "components": [],
+                          "children": [
+                            {
+                              "slot": {
+                                "key": "pe-color-visual-face-slot",
+                                "name": "Face"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-color-visual-face",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:uix-button--pe-color-button.BaseColor"
+                                  }
+                                }
+                              ],
+                              "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-color-visual-ink-slot",
+                                "name": "Ink"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-color-visual-ink",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-color-label-text.Color",
+                                      "$member:pe-color-glyph-image.Tint",
+                                      "$member:pe-color-chevron-image.Tint"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "pe-color-visual-ink-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-color-visual-ink.Value",
+                                    "FalseValue": [
+                                      0.045,
+                                      0.045,
+                                      0.045,
+                                      1
+                                    ],
+                                    "TrueValue": [
+                                      0.98,
+                                      0.98,
+                                      0.98,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "slot": {
                             "key": "pe-submenu-link-color",
                             "name": "Link to color"
                           },
@@ -958,6 +1022,81 @@
                             }
                           ],
                           "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-camera-visual",
+                            "name": "Visual"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-camera-visual-state",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-camera-visual-face.State",
+                                  "$member:pe-camera-visual-ink-driver.State",
+                                  "$member:pe-camera-label-driver.State"
+                                ]
+                              }
+                            }
+                          ],
+                          "children": [
+                            {
+                              "slot": {
+                                "key": "pe-camera-visual-face-slot",
+                                "name": "Face"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-camera-visual-face",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:uix-button--pe-camera-button.BaseColor"
+                                  }
+                                }
+                              ],
+                              "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-camera-visual-ink-slot",
+                                "name": "Ink"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-camera-visual-ink",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-camera-label-text.Color",
+                                      "$member:pe-camera-glyph-image.Tint"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "pe-camera-visual-ink-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-camera-visual-ink.Value",
+                                    "FalseValue": [
+                                      0.045,
+                                      0.045,
+                                      0.045,
+                                      1
+                                    ],
+                                    "TrueValue": [
+                                      0.98,
+                                      0.98,
+                                      0.98,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": []
+                            }
+                          ]
                         }
                       ],
                       "slot": {
@@ -1348,6 +1487,70 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-public-visual",
+                        "name": "Visual"
+                      },
+                      "components": [],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-public-visual-face-slot",
+                            "name": "Face"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-public-visual-face",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:uix-button--pe-public-button.BaseColor"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-public-visual-ink-slot",
+                            "name": "Ink"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-public-visual-ink",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-public-label-text.Color",
+                                  "$member:pe-public-glyph-image.Tint",
+                                  "$member:pe-public-chevron-image.Tint"
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-public-visual-ink-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:pe-public-visual-ink.Value",
+                                "FalseValue": [
+                                  0.045,
+                                  0.045,
+                                  0.045,
+                                  1
+                                ],
+                                "TrueValue": [
+                                  0.98,
+                                  0.98,
+                                  0.98,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     },
                     {
                       "slot": {
@@ -1777,6 +1980,81 @@
                             }
                           ],
                           "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-grab-visual",
+                            "name": "Visual"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-grab-visual-state",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-grab-visual-face.State",
+                                  "$member:pe-grab-visual-ink-driver.State",
+                                  "$member:pe-grab-label-driver.State"
+                                ]
+                              }
+                            }
+                          ],
+                          "children": [
+                            {
+                              "slot": {
+                                "key": "pe-grab-visual-face-slot",
+                                "name": "Face"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-grab-visual-face",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:uix-button--pe-grab-button.BaseColor"
+                                  }
+                                }
+                              ],
+                              "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-grab-visual-ink-slot",
+                                "name": "Ink"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-grab-visual-ink",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-grab-label-text.Color",
+                                      "$member:pe-grab-glyph-image.Tint"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "pe-grab-visual-ink-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-grab-visual-ink.Value",
+                                    "FalseValue": [
+                                      0.045,
+                                      0.045,
+                                      0.045,
+                                      1
+                                    ],
+                                    "TrueValue": [
+                                      0.98,
+                                      0.98,
+                                      0.98,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": []
+                            }
+                          ]
                         }
                       ],
                       "slot": {
@@ -1994,6 +2272,81 @@
                             }
                           ],
                           "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-receivable-visual",
+                            "name": "Visual"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-receivable-visual-state",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-receivable-visual-face.State",
+                                  "$member:pe-receivable-visual-ink-driver.State",
+                                  "$member:pe-receivable-label-driver.State"
+                                ]
+                              }
+                            }
+                          ],
+                          "children": [
+                            {
+                              "slot": {
+                                "key": "pe-receivable-visual-face-slot",
+                                "name": "Face"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-receivable-visual-face",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:uix-button--pe-receivable-button.BaseColor"
+                                  }
+                                }
+                              ],
+                              "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-receivable-visual-ink-slot",
+                                "name": "Ink"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-receivable-visual-ink",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-receivable-label-text.Color",
+                                      "$member:pe-receivable-glyph-image.Tint"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "pe-receivable-visual-ink-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-receivable-visual-ink.Value",
+                                    "FalseValue": [
+                                      0.045,
+                                      0.045,
+                                      0.045,
+                                      1
+                                    ],
+                                    "TrueValue": [
+                                      0.98,
+                                      0.98,
+                                      0.98,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": []
+                            }
+                          ]
                         }
                       ],
                       "slot": {
@@ -2204,6 +2557,80 @@
                             }
                           ],
                           "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-follow-visual",
+                            "name": "Visual"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-follow-visual-state",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-follow-visual-face.State",
+                                  "$member:pe-follow-visual-ink-driver.State"
+                                ]
+                              }
+                            }
+                          ],
+                          "children": [
+                            {
+                              "slot": {
+                                "key": "pe-follow-visual-face-slot",
+                                "name": "Face"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-follow-visual-face",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:uix-button--pe-follow-button.BaseColor"
+                                  }
+                                }
+                              ],
+                              "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-follow-visual-ink-slot",
+                                "name": "Ink"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-follow-visual-ink",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-follow-label-text.Color",
+                                      "$member:pe-follow-glyph-image.Tint"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "key": "pe-follow-visual-ink-driver",
+                                  "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                  "fields": {
+                                    "TargetField": "$member:pe-follow-visual-ink.Value",
+                                    "FalseValue": [
+                                      0.045,
+                                      0.045,
+                                      0.045,
+                                      1
+                                    ],
+                                    "TrueValue": [
+                                      0.98,
+                                      0.98,
+                                      0.98,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": []
+                            }
+                          ]
                         }
                       ],
                       "slot": {
@@ -2768,6 +3195,81 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-snap-visual",
+                        "name": "Visual"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-snap-visual-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                          "fields": {
+                            "Drives": [
+                              "$member:pe-snap-visual-face.State",
+                              "$member:pe-snap-visual-ink-driver.State",
+                              "$member:pe-snap-label-driver.State"
+                            ]
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-snap-visual-face-slot",
+                            "name": "Face"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-snap-visual-face",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:uix-button--pe-snap-button.BaseColor"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-snap-visual-ink-slot",
+                            "name": "Ink"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-snap-visual-ink",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-snap-label-text.Color",
+                                  "$member:pe-snap-glyph-image.Tint"
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-snap-visual-ink-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:pe-snap-visual-ink.Value",
+                                "FalseValue": [
+                                  0.045,
+                                  0.045,
+                                  0.045,
+                                  1
+                                ],
+                                "TrueValue": [
+                                  0.98,
+                                  0.98,
+                                  0.98,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     }
                   ],
                   "slot": {
@@ -3038,6 +3540,81 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-placement-visual",
+                        "name": "Visual"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-placement-visual-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                          "fields": {
+                            "Drives": [
+                              "$member:pe-placement-visual-face.State",
+                              "$member:pe-placement-visual-ink-driver.State"
+                            ]
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-placement-visual-face-slot",
+                            "name": "Face"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-placement-visual-face",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:uix-button--pe-placement-button.BaseColor"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-placement-visual-ink-slot",
+                            "name": "Ink"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-placement-visual-ink",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-placement-label-text.Color",
+                                  "$member:pe-placement-glyph-image.Tint",
+                                  "$member:pe-placement-help-text.Color"
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-placement-visual-ink-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:pe-placement-visual-ink.Value",
+                                "FalseValue": [
+                                  0.045,
+                                  0.045,
+                                  0.045,
+                                  1
+                                ],
+                                "TrueValue": [
+                                  0.98,
+                                  0.98,
+                                  0.98,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     }
                   ],
                   "slot": {
@@ -3312,6 +3889,82 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-edit-open-visual",
+                        "name": "Visual"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-edit-open-visual-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                          "fields": {
+                            "Drives": [
+                              "$member:pe-edit-open-visual-face.State",
+                              "$member:pe-edit-open-visual-ink-driver.State",
+                              "$member:pe-touch.Enabled"
+                            ]
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-edit-open-visual-face-slot",
+                            "name": "Face"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-edit-open-visual-face",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:uix-button--pe-edit-open-button.BaseColor"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-edit-open-visual-ink-slot",
+                            "name": "Ink"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-edit-open-visual-ink",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-edit-open-label-text.Color",
+                                  "$member:pe-edit-open-glyph-image.Tint",
+                                  "$member:pe-edit-open-chevron-image.Tint"
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-edit-open-visual-ink-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:pe-edit-open-visual-ink.Value",
+                                "FalseValue": [
+                                  0.045,
+                                  0.045,
+                                  0.045,
+                                  1
+                                ],
+                                "TrueValue": [
+                                  0.98,
+                                  0.98,
+                                  0.98,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     },
                     {
                       "slot": {
@@ -4201,7 +4854,16 @@
               "initialFields": {
                 "Size": [
                   208,
-                  143
+                  104
+                ]
+              }
+            },
+            {
+              "key": "pe-public-position",
+              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+              "fields": {
+                "Drives": [
+                  "$slot-member:pe-public-panel.Position"
                 ]
               }
             }
@@ -4363,8 +5025,8 @@
                   "fields": {
                     "PaddingLeft": 7.8,
                     "PaddingRight": 7.8,
-                    "PaddingTop": 11.7,
-                    "PaddingBottom": 11.7,
+                    "PaddingTop": 13,
+                    "PaddingBottom": 13,
                     "Spacing": 7.8,
                     "HorizontalAlign": "Center",
                     "VerticalAlign": "Top",
@@ -4374,312 +5036,6 @@
                 }
               ],
               "children": [
-                {
-                  "slot": {
-                    "key": "pe-public-header",
-                    "name": "Header"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-public-header-rect",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                      "fields": {
-                        "AnchorMin": [
-                          0,
-                          0
-                        ],
-                        "AnchorMax": [
-                          1,
-                          1
-                        ],
-                        "OffsetMin": [
-                          0,
-                          0
-                        ],
-                        "OffsetMax": [
-                          0,
-                          0
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-public-header-layout",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
-                      "fields": {
-                        "PaddingLeft": 0,
-                        "PaddingRight": 0,
-                        "PaddingTop": 0,
-                        "PaddingBottom": 0,
-                        "Spacing": 7.8,
-                        "HorizontalAlign": "Center",
-                        "VerticalAlign": "Middle",
-                        "ForceExpandWidth": false,
-                        "ForceExpandHeight": true
-                      }
-                    },
-                    {
-                      "key": "pe-public-header-metrics",
-                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                      "fields": {
-                        "MinWidth": -1,
-                        "PreferredWidth": -1,
-                        "FlexibleWidth": -1,
-                        "MinHeight": 33.8,
-                        "PreferredHeight": 33.8,
-                        "FlexibleHeight": -1,
-                        "UseZeroMetrics": false
-                      }
-                    }
-                  ],
-                  "children": [
-                    {
-                      "slot": {
-                        "key": "pe-public-title",
-                        "name": "pe-public-title"
-                      },
-                      "components": [
-                        {
-                          "key": "pe-public-title-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
-                        },
-                        {
-                          "key": "pe-public-title-text",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                          "fields": {
-                            "Content": "<b>公開範囲</b>",
-                            "Size": 16.9,
-                            "HorizontalAlign": "Center",
-                            "VerticalAlign": "Middle",
-                            "InteractionTarget": false,
-                            "Materials": [
-                              "$component:pe-ui-text-material"
-                            ],
-                            "ParseRichText": true,
-                            "Font": "$component:pe-font-chain"
-                          }
-                        },
-                        {
-                          "key": "pe-public-title-metrics",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": -1,
-                            "PreferredWidth": -1,
-                            "FlexibleWidth": 1,
-                            "MinHeight": -1,
-                            "PreferredHeight": -1,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": false
-                          }
-                        }
-                      ],
-                      "children": []
-                    },
-                    {
-                      "components": [
-                        {
-                          "key": "uix-button--pe-public-close-rect",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                          "fields": {
-                            "AnchorMin": [
-                              0,
-                              0
-                            ],
-                            "AnchorMax": [
-                              1,
-                              1
-                            ],
-                            "OffsetMin": [
-                              0,
-                              0
-                            ],
-                            "OffsetMax": [
-                              0,
-                              0
-                            ]
-                          }
-                        },
-                        {
-                          "key": "uix-button--pe-public-close-button",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Button",
-                          "fields": {
-                            "SendSlotEvents": true,
-                            "ColorDrivers": [
-                              {
-                                "ColorDrive": "$member:pe-public-close-face.Tint",
-                                "TintColorMode": "Additive",
-                                "NormalColor": [
-                                  0,
-                                  0,
-                                  0,
-                                  0
-                                ],
-                                "HighlightColor": [
-                                  -0.08,
-                                  0.08,
-                                  0.22,
-                                  0
-                                ],
-                                "PressColor": [
-                                  -0.24,
-                                  0.01,
-                                  0.12,
-                                  0
-                                ],
-                                "DisabledColor": [
-                                  0.45,
-                                  0.45,
-                                  0.45,
-                                  0.65
-                                ]
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "key": "pe-public-close-face",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                          "fields": {
-                            "Material": "$component:pe-face-material",
-                            "InteractionTarget": true,
-                            "Sprite": "$component:pe-ui-icon-round-fill-sprite",
-                            "PreserveAspect": false,
-                            "NineSliceSizing": "FixedSize"
-                          }
-                        },
-                        {
-                          "key": "pe-public-close-action",
-                          "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
-                          "fields": {
-                            "Target": "$slot:pe-logic",
-                            "PressedTag": "Packer/CloseSub",
-                            "ExcludeDisabled": true
-                          }
-                        },
-                        {
-                          "key": "uix-button--pe-public-close-metrics",
-                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
-                          "fields": {
-                            "MinWidth": 32.5,
-                            "PreferredWidth": 32.5,
-                            "FlexibleWidth": -1,
-                            "MinHeight": -1,
-                            "PreferredHeight": -1,
-                            "FlexibleHeight": -1,
-                            "UseZeroMetrics": false
-                          }
-                        }
-                      ],
-                      "children": [
-                        {
-                          "slot": {
-                            "key": "pe-public-close-border",
-                            "name": "Border"
-                          },
-                          "components": [
-                            {
-                              "key": "pe-public-close-border-rect",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                              "fields": {}
-                            },
-                            {
-                              "key": "pe-public-close-border-image",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                              "fields": {
-                                "Sprite": "$component:pe-ui-icon-round-border-sprite",
-                                "NineSliceSizing": "FixedSize",
-                                "PreserveAspect": false,
-                                "Material": null,
-                                "InteractionTarget": false,
-                                "Tint": [
-                                  0.05,
-                                  0.05,
-                                  0.05,
-                                  0.26
-                                ]
-                              }
-                            }
-                          ],
-                          "children": []
-                        },
-                        {
-                          "slot": {
-                            "key": "pe-public-close-label",
-                            "name": "pe-public-close-label"
-                          },
-                          "components": [
-                            {
-                              "key": "pe-public-close-label-rect",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                              "fields": {
-                                "AnchorMin": [
-                                  0,
-                                  0
-                                ],
-                                "AnchorMax": [
-                                  1,
-                                  1
-                                ],
-                                "OffsetMin": [
-                                  3.9,
-                                  2.6
-                                ],
-                                "OffsetMax": [
-                                  -3.9,
-                                  -2.6
-                                ]
-                              }
-                            },
-                            {
-                              "key": "pe-public-close-label-text",
-                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
-                              "fields": {
-                                "Content": "<b>×</b>",
-                                "Size": 14.3,
-                                "HorizontalAlign": "Center",
-                                "VerticalAlign": "Middle",
-                                "Color": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ],
-                                "InteractionTarget": false,
-                                "Materials": [
-                                  "$component:pe-ui-text-material"
-                                ],
-                                "ParseRichText": true,
-                                "Font": "$component:pe-font-chain"
-                              }
-                            }
-                          ],
-                          "children": []
-                        }
-                      ],
-                      "slot": {
-                        "key": "uix-button--pe-public-close",
-                        "name": "uix-button--pe-public-close"
-                      }
-                    }
-                  ]
-                },
                 {
                   "components": [
                     {
@@ -4894,6 +5250,80 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-public-all-visual",
+                        "name": "Visual"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-public-all-visual-state",
+                          "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                          "fields": {
+                            "Drives": [
+                              "$member:pe-public-all-visual-face.State",
+                              "$member:pe-public-all-visual-ink-driver.State"
+                            ]
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-public-all-visual-face-slot",
+                            "name": "Face"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-public-all-visual-face",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:uix-button--pe-public-all-button.BaseColor"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-public-all-visual-ink-slot",
+                            "name": "Ink"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-public-all-visual-ink",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-public-all-label-text.Color",
+                                  "$member:pe-public-all-glyph-image.Tint"
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-public-all-visual-ink-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:pe-public-all-visual-ink.Value",
+                                "FalseValue": [
+                                  0.045,
+                                  0.045,
+                                  0.045,
+                                  1
+                                ],
+                                "TrueValue": [
+                                  0.98,
+                                  0.98,
+                                  0.98,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     }
                   ],
                   "slot": {
@@ -5115,6 +5545,97 @@
                         }
                       ],
                       "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-public-gm-visual",
+                        "name": "Visual"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-public-editable",
+                          "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                          "fields": {
+                            "Drives": [
+                              "$slot-member:pe-audience.IsActive",
+                              "$member:pe-public-gm-visual-face.State",
+                              "$member:pe-public-gm-visual-ink-driver.State",
+                              "$member:uix-button--pe-pl1-button.Enabled",
+                              "$member:pe-pl1-action.Enabled",
+                              "$member:uix-button--pe-pl2-button.Enabled",
+                              "$member:pe-pl2-action.Enabled",
+                              "$member:uix-button--pe-pl3-button.Enabled",
+                              "$member:pe-pl3-action.Enabled",
+                              "$member:uix-button--pe-pl4-button.Enabled",
+                              "$member:pe-pl4-action.Enabled",
+                              "$member:uix-button--pe-pl5-button.Enabled",
+                              "$member:pe-pl5-action.Enabled",
+                              "$member:uix-button--pe-pl6-button.Enabled",
+                              "$member:pe-pl6-action.Enabled",
+                              "$member:uix-button--pe-pl7-button.Enabled",
+                              "$member:pe-pl7-action.Enabled",
+                              "$member:uix-button--pe-pl8-button.Enabled",
+                              "$member:pe-pl8-action.Enabled"
+                            ]
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-public-gm-visual-face-slot",
+                            "name": "Face"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-public-gm-visual-face",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:uix-button--pe-public-gm-button.BaseColor"
+                              }
+                            }
+                          ],
+                          "children": []
+                        },
+                        {
+                          "slot": {
+                            "key": "pe-public-gm-visual-ink-slot",
+                            "name": "Ink"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-public-gm-visual-ink",
+                              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                              "fields": {
+                                "Drives": [
+                                  "$member:pe-public-gm-label-text.Color",
+                                  "$member:pe-public-gm-glyph-image.Tint"
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-public-gm-visual-ink-driver",
+                              "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                              "fields": {
+                                "TargetField": "$member:pe-public-gm-visual-ink.Value",
+                                "FalseValue": [
+                                  0.045,
+                                  0.045,
+                                  0.045,
+                                  1
+                                ],
+                                "TrueValue": [
+                                  0.98,
+                                  0.98,
+                                  0.98,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
                     }
                   ],
                   "slot": {
@@ -5626,6 +6147,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl1-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl1-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl1-visual-face.State",
+                                      "$member:pe-pl1-visual-ink-driver.State",
+                                      "$member:pe-pl1-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl1-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl1-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl1-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl1-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl1-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl1-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl1-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl1-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -5802,6 +6397,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl2-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl2-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl2-visual-face.State",
+                                      "$member:pe-pl2-visual-ink-driver.State",
+                                      "$member:pe-pl2-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl2-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl2-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl2-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl2-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl2-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl2-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl2-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl2-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -5978,6 +6647,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl3-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl3-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl3-visual-face.State",
+                                      "$member:pe-pl3-visual-ink-driver.State",
+                                      "$member:pe-pl3-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl3-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl3-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl3-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl3-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl3-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl3-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl3-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl3-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -6154,6 +6897,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl4-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl4-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl4-visual-face.State",
+                                      "$member:pe-pl4-visual-ink-driver.State",
+                                      "$member:pe-pl4-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl4-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl4-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl4-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl4-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl4-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl4-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl4-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl4-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -6330,6 +7147,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl5-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl5-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl5-visual-face.State",
+                                      "$member:pe-pl5-visual-ink-driver.State",
+                                      "$member:pe-pl5-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl5-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl5-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl5-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl5-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl5-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl5-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl5-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl5-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -6506,6 +7397,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl6-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl6-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl6-visual-face.State",
+                                      "$member:pe-pl6-visual-ink-driver.State",
+                                      "$member:pe-pl6-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl6-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl6-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl6-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl6-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl6-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl6-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl6-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl6-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -6682,6 +7647,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl7-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl7-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl7-visual-face.State",
+                                      "$member:pe-pl7-visual-ink-driver.State",
+                                      "$member:pe-pl7-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl7-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl7-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl7-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl7-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl7-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl7-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl7-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl7-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -6858,6 +7897,80 @@
                                 }
                               ],
                               "children": []
+                            },
+                            {
+                              "slot": {
+                                "key": "pe-pl8-visual",
+                                "name": "Visual"
+                              },
+                              "components": [
+                                {
+                                  "key": "pe-pl8-visual-state",
+                                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                                  "fields": {
+                                    "Drives": [
+                                      "$member:pe-pl8-visual-face.State",
+                                      "$member:pe-pl8-visual-ink-driver.State",
+                                      "$member:pe-pl8-label-driver.State"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "slot": {
+                                    "key": "pe-pl8-visual-face-slot",
+                                    "name": "Face"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl8-visual-face",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:uix-button--pe-pl8-button.BaseColor"
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                },
+                                {
+                                  "slot": {
+                                    "key": "pe-pl8-visual-ink-slot",
+                                    "name": "Ink"
+                                  },
+                                  "components": [
+                                    {
+                                      "key": "pe-pl8-visual-ink",
+                                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                                      "fields": {
+                                        "Drives": [
+                                          "$member:pe-pl8-label-text.Color"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "key": "pe-pl8-visual-ink-driver",
+                                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
+                                      "fields": {
+                                        "TargetField": "$member:pe-pl8-visual-ink.Value",
+                                        "FalseValue": [
+                                          0.045,
+                                          0.045,
+                                          0.045,
+                                          1
+                                        ],
+                                        "TrueValue": [
+                                          0.98,
+                                          0.98,
+                                          0.98,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "children": []
+                                }
+                              ]
                             }
                           ],
                           "slot": {
@@ -6870,6 +7983,179 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "pe-ui-visuals",
+            "name": "Theme"
+          },
+          "components": [],
+          "children": [
+            {
+              "slot": {
+                "key": "pe-theme-off",
+                "name": "Normal button theme"
+              },
+              "components": [
+                {
+                  "key": "pe-theme-off-color",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                  "fields": {
+                    "Drives": [
+                      "$member:pe-color-visual-face.FalseValue",
+                      "$member:pe-camera-visual-face.FalseValue",
+                      "$member:pe-grab-visual-face.FalseValue",
+                      "$member:pe-receivable-visual-face.FalseValue",
+                      "$member:uix-button--pe-reset-scale-button.BaseColor",
+                      "$member:pe-public-visual-face.FalseValue",
+                      "$member:pe-follow-visual-face.FalseValue",
+                      "$member:pe-snap-visual-face.FalseValue",
+                      "$member:pe-placement-visual-face.FalseValue",
+                      "$member:pe-edit-open-visual-face.FalseValue",
+                      "$member:uix-button--pe-all-button.BaseColor",
+                      "$member:uix-button--pe-clear-button.BaseColor",
+                      "$member:pe-public-all-visual-face.FalseValue",
+                      "$member:pe-public-gm-visual-face.FalseValue",
+                      "$member:pe-pl1-visual-face.FalseValue",
+                      "$member:pe-pl2-visual-face.FalseValue",
+                      "$member:pe-pl3-visual-face.FalseValue",
+                      "$member:pe-pl4-visual-face.FalseValue",
+                      "$member:pe-pl5-visual-face.FalseValue",
+                      "$member:pe-pl6-visual-face.FalseValue",
+                      "$member:pe-pl7-visual-face.FalseValue",
+                      "$member:pe-pl8-visual-face.FalseValue"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-theme-on",
+                "name": "Active button theme"
+              },
+              "components": [
+                {
+                  "key": "pe-theme-on-color",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                  "fields": {
+                    "Drives": [
+                      "$member:pe-public-fixed-face.Tint",
+                      "$member:pe-color-visual-face.TrueValue",
+                      "$member:pe-camera-visual-face.TrueValue",
+                      "$member:pe-grab-visual-face.TrueValue",
+                      "$member:pe-receivable-visual-face.TrueValue",
+                      "$member:pe-public-visual-face.TrueValue",
+                      "$member:pe-follow-visual-face.TrueValue",
+                      "$member:pe-snap-visual-face.TrueValue",
+                      "$member:pe-placement-visual-face.TrueValue",
+                      "$member:pe-edit-open-visual-face.TrueValue",
+                      "$member:pe-public-all-visual-face.TrueValue",
+                      "$member:pe-public-gm-visual-face.TrueValue",
+                      "$member:pe-pl1-visual-face.TrueValue",
+                      "$member:pe-pl2-visual-face.TrueValue",
+                      "$member:pe-pl3-visual-face.TrueValue",
+                      "$member:pe-pl4-visual-face.TrueValue",
+                      "$member:pe-pl5-visual-face.TrueValue",
+                      "$member:pe-pl6-visual-face.TrueValue",
+                      "$member:pe-pl7-visual-face.TrueValue",
+                      "$member:pe-pl8-visual-face.TrueValue"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-color-skin-hover",
+                "name": "hover for native color panel"
+              },
+              "components": [
+                {
+                  "key": "pe-color-skin-hover-driver",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                  "fields": {
+                    "Value": [
+                      1.07,
+                      1.07,
+                      1.07,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-color-skin-press",
+                "name": "press for native color panel"
+              },
+              "components": [
+                {
+                  "key": "pe-color-skin-press-driver",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                  "fields": {
+                    "Value": [
+                      0.88,
+                      0.88,
+                      0.88,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-style-body",
+                "name": "Text contrast"
+              },
+              "components": [
+                {
+                  "key": "pe-style-body-ink",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                  "fields": {
+                    "Drives": [
+                      "$member:pe-appearance-heading-text.Color",
+                      "$member:pe-visibility-heading-text.Color",
+                      "$member:pe-panel-heading-text.Color",
+                      "$member:pe-items-heading-text.Color",
+                      "$member:pe-public-help-text.Color",
+                      "$member:pe-submenu-link-color-image.Tint",
+                      "$member:pe-submenu-link-public-image.Tint",
+                      "$member:pe-submenu-link-edit-image.Tint",
+                      "$member:pe-color-help-text.Color"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-style-lines",
+                "name": "Dividers"
+              },
+              "components": [
+                {
+                  "key": "pe-style-line-ink",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
+                  "fields": {
+                    "Drives": [
+                      "$member:pe-divider-685-image.Tint",
+                      "$member:pe-divider-558-image.Tint",
+                      "$member:pe-divider-312-image.Tint"
+                    ]
+                  }
+                }
+              ],
+              "children": []
             }
           ]
         },
@@ -8354,51 +9640,6 @@
             },
             {
               "slot": {
-                "key": "pe-public-display-state",
-                "name": "Public audience display"
-              },
-              "components": [
-                {
-                  "key": "pe-public-position",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-public-panel.Position"
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-public-editable",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-audience.IsActive",
-                      "$member:pe-public-gm-visual-face.State",
-                      "$member:pe-public-gm-visual-ink-driver.State",
-                      "$member:uix-button--pe-pl1-button.Enabled",
-                      "$member:pe-pl1-action.Enabled",
-                      "$member:uix-button--pe-pl2-button.Enabled",
-                      "$member:pe-pl2-action.Enabled",
-                      "$member:uix-button--pe-pl3-button.Enabled",
-                      "$member:pe-pl3-action.Enabled",
-                      "$member:uix-button--pe-pl4-button.Enabled",
-                      "$member:pe-pl4-action.Enabled",
-                      "$member:uix-button--pe-pl5-button.Enabled",
-                      "$member:pe-pl5-action.Enabled",
-                      "$member:uix-button--pe-pl6-button.Enabled",
-                      "$member:pe-pl6-action.Enabled",
-                      "$member:uix-button--pe-pl7-button.Enabled",
-                      "$member:pe-pl7-action.Enabled",
-                      "$member:uix-button--pe-pl8-button.Enabled",
-                      "$member:pe-pl8-action.Enabled"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "pe-subpanel-layout",
                 "name": "Subpanel layout"
               },
@@ -8678,1563 +9919,6 @@
                   "children": []
                 }
               ]
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "pe-ui-visuals",
-            "name": "Driver.Sidebar"
-          },
-          "components": [],
-          "children": [
-            {
-              "slot": {
-                "key": "pe-color-visual",
-                "name": "color visual"
-              },
-              "components": [],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-color-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-color-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-color-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-color-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-color-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-color-label-text.Color",
-                          "$member:pe-color-glyph-image.Tint",
-                          "$member:pe-color-chevron-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-color-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-color-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-camera-visual",
-                "name": "camera visual"
-              },
-              "components": [
-                {
-                  "key": "pe-camera-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-camera-visual-face.State",
-                      "$member:pe-camera-visual-ink-driver.State",
-                      "$member:pe-camera-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-camera-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-camera-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-camera-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-camera-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-camera-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-camera-label-text.Color",
-                          "$member:pe-camera-glyph-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-camera-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-camera-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-grab-visual",
-                "name": "grab visual"
-              },
-              "components": [
-                {
-                  "key": "pe-grab-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-grab-visual-face.State",
-                      "$member:pe-grab-visual-ink-driver.State",
-                      "$member:pe-grab-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-grab-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-grab-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-grab-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-grab-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-grab-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-grab-label-text.Color",
-                          "$member:pe-grab-glyph-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-grab-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-grab-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-receivable-visual",
-                "name": "receivable visual"
-              },
-              "components": [
-                {
-                  "key": "pe-receivable-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-receivable-visual-face.State",
-                      "$member:pe-receivable-visual-ink-driver.State",
-                      "$member:pe-receivable-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-receivable-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-receivable-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-receivable-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-receivable-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-receivable-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-receivable-label-text.Color",
-                          "$member:pe-receivable-glyph-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-receivable-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-receivable-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-public-visual",
-                "name": "public visual"
-              },
-              "components": [],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-public-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-public-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-public-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-public-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-public-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-public-label-text.Color",
-                          "$member:pe-public-glyph-image.Tint",
-                          "$member:pe-public-chevron-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-public-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-public-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-follow-visual",
-                "name": "follow visual"
-              },
-              "components": [
-                {
-                  "key": "pe-follow-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-follow-visual-face.State",
-                      "$member:pe-follow-visual-ink-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-follow-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-follow-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-follow-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-follow-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-follow-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-follow-label-text.Color",
-                          "$member:pe-follow-glyph-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-follow-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-follow-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-snap-visual",
-                "name": "snap visual"
-              },
-              "components": [
-                {
-                  "key": "pe-snap-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-snap-visual-face.State",
-                      "$member:pe-snap-visual-ink-driver.State",
-                      "$member:pe-snap-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-snap-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-snap-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-snap-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-snap-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-snap-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-snap-label-text.Color",
-                          "$member:pe-snap-glyph-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-snap-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-snap-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-placement-visual",
-                "name": "placement visual"
-              },
-              "components": [
-                {
-                  "key": "pe-placement-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-placement-visual-face.State",
-                      "$member:pe-placement-visual-ink-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-placement-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-placement-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-placement-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-placement-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-placement-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-placement-label-text.Color",
-                          "$member:pe-placement-glyph-image.Tint",
-                          "$member:pe-placement-help-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-placement-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-placement-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-edit-open-visual",
-                "name": "edit-open visual"
-              },
-              "components": [
-                {
-                  "key": "pe-edit-open-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-edit-open-visual-face.State",
-                      "$member:pe-edit-open-visual-ink-driver.State",
-                      "$member:pe-touch.Enabled"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-edit-open-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-edit-open-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-edit-open-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-edit-open-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-edit-open-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-edit-open-label-text.Color",
-                          "$member:pe-edit-open-glyph-image.Tint",
-                          "$member:pe-edit-open-chevron-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-edit-open-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-edit-open-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-public-all-visual",
-                "name": "public-all visual"
-              },
-              "components": [
-                {
-                  "key": "pe-public-all-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-public-all-visual-face.State",
-                      "$member:pe-public-all-visual-ink-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-public-all-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-public-all-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-public-all-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-public-all-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-public-all-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-public-all-label-text.Color",
-                          "$member:pe-public-all-glyph-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-public-all-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-public-all-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-public-gm-visual",
-                "name": "public-gm visual"
-              },
-              "components": [],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-public-gm-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-public-gm-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-public-gm-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-public-gm-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-public-gm-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-public-gm-label-text.Color",
-                          "$member:pe-public-gm-glyph-image.Tint"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-public-gm-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-public-gm-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl1-visual",
-                "name": "pl1 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl1-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl1-visual-face.State",
-                      "$member:pe-pl1-visual-ink-driver.State",
-                      "$member:pe-pl1-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl1-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl1-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl1-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl1-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl1-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl1-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl1-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl1-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl2-visual",
-                "name": "pl2 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl2-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl2-visual-face.State",
-                      "$member:pe-pl2-visual-ink-driver.State",
-                      "$member:pe-pl2-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl2-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl2-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl2-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl2-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl2-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl2-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl2-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl2-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl3-visual",
-                "name": "pl3 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl3-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl3-visual-face.State",
-                      "$member:pe-pl3-visual-ink-driver.State",
-                      "$member:pe-pl3-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl3-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl3-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl3-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl3-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl3-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl3-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl3-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl3-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl4-visual",
-                "name": "pl4 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl4-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl4-visual-face.State",
-                      "$member:pe-pl4-visual-ink-driver.State",
-                      "$member:pe-pl4-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl4-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl4-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl4-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl4-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl4-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl4-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl4-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl4-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl5-visual",
-                "name": "pl5 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl5-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl5-visual-face.State",
-                      "$member:pe-pl5-visual-ink-driver.State",
-                      "$member:pe-pl5-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl5-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl5-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl5-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl5-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl5-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl5-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl5-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl5-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl6-visual",
-                "name": "pl6 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl6-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl6-visual-face.State",
-                      "$member:pe-pl6-visual-ink-driver.State",
-                      "$member:pe-pl6-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl6-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl6-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl6-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl6-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl6-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl6-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl6-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl6-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl7-visual",
-                "name": "pl7 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl7-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl7-visual-face.State",
-                      "$member:pe-pl7-visual-ink-driver.State",
-                      "$member:pe-pl7-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl7-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl7-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl7-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl7-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl7-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl7-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl7-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl7-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-pl8-visual",
-                "name": "pl8 visual"
-              },
-              "components": [
-                {
-                  "key": "pe-pl8-visual-state",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-pl8-visual-face.State",
-                      "$member:pe-pl8-visual-ink-driver.State",
-                      "$member:pe-pl8-label-driver.State"
-                    ]
-                  }
-                }
-              ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-pl8-visual-face-slot",
-                    "name": "Face"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl8-visual-face",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:uix-button--pe-pl8-button.BaseColor"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-pl8-visual-ink-slot",
-                    "name": "Ink"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-pl8-visual-ink",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                      "fields": {
-                        "Drives": [
-                          "$member:pe-pl8-label-text.Color"
-                        ]
-                      }
-                    },
-                    {
-                      "key": "pe-pl8-visual-ink-driver",
-                      "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
-                      "fields": {
-                        "TargetField": "$member:pe-pl8-visual-ink.Value",
-                        "FalseValue": [
-                          0.045,
-                          0.045,
-                          0.045,
-                          1
-                        ],
-                        "TrueValue": [
-                          0.98,
-                          0.98,
-                          0.98,
-                          1
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "pe-theme-off",
-                "name": "Normal button theme"
-              },
-              "components": [
-                {
-                  "key": "pe-theme-off-color",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-color-visual-face.FalseValue",
-                      "$member:pe-camera-visual-face.FalseValue",
-                      "$member:pe-grab-visual-face.FalseValue",
-                      "$member:pe-receivable-visual-face.FalseValue",
-                      "$member:uix-button--pe-reset-scale-button.BaseColor",
-                      "$member:pe-public-visual-face.FalseValue",
-                      "$member:pe-follow-visual-face.FalseValue",
-                      "$member:pe-snap-visual-face.FalseValue",
-                      "$member:pe-placement-visual-face.FalseValue",
-                      "$member:pe-edit-open-visual-face.FalseValue",
-                      "$member:uix-button--pe-all-button.BaseColor",
-                      "$member:uix-button--pe-clear-button.BaseColor",
-                      "$member:uix-button--pe-public-close-button.BaseColor",
-                      "$member:pe-public-all-visual-face.FalseValue",
-                      "$member:pe-public-gm-visual-face.FalseValue",
-                      "$member:pe-pl1-visual-face.FalseValue",
-                      "$member:pe-pl2-visual-face.FalseValue",
-                      "$member:pe-pl3-visual-face.FalseValue",
-                      "$member:pe-pl4-visual-face.FalseValue",
-                      "$member:pe-pl5-visual-face.FalseValue",
-                      "$member:pe-pl6-visual-face.FalseValue",
-                      "$member:pe-pl7-visual-face.FalseValue",
-                      "$member:pe-pl8-visual-face.FalseValue"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-theme-on",
-                "name": "Active button theme"
-              },
-              "components": [
-                {
-                  "key": "pe-theme-on-color",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-public-fixed-face.Tint",
-                      "$member:pe-color-visual-face.TrueValue",
-                      "$member:pe-camera-visual-face.TrueValue",
-                      "$member:pe-grab-visual-face.TrueValue",
-                      "$member:pe-receivable-visual-face.TrueValue",
-                      "$member:pe-public-visual-face.TrueValue",
-                      "$member:pe-follow-visual-face.TrueValue",
-                      "$member:pe-snap-visual-face.TrueValue",
-                      "$member:pe-placement-visual-face.TrueValue",
-                      "$member:pe-edit-open-visual-face.TrueValue",
-                      "$member:pe-public-all-visual-face.TrueValue",
-                      "$member:pe-public-gm-visual-face.TrueValue",
-                      "$member:pe-pl1-visual-face.TrueValue",
-                      "$member:pe-pl2-visual-face.TrueValue",
-                      "$member:pe-pl3-visual-face.TrueValue",
-                      "$member:pe-pl4-visual-face.TrueValue",
-                      "$member:pe-pl5-visual-face.TrueValue",
-                      "$member:pe-pl6-visual-face.TrueValue",
-                      "$member:pe-pl7-visual-face.TrueValue",
-                      "$member:pe-pl8-visual-face.TrueValue"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-color-skin-hover",
-                "name": "hover for native color panel"
-              },
-              "components": [
-                {
-                  "key": "pe-color-skin-hover-driver",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Value": [
-                      1.07,
-                      1.07,
-                      1.07,
-                      1
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-color-skin-press",
-                "name": "press for native color panel"
-              },
-              "components": [
-                {
-                  "key": "pe-color-skin-press-driver",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Value": [
-                      0.88,
-                      0.88,
-                      0.88,
-                      1
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-style-body",
-                "name": "Text contrast"
-              },
-              "components": [
-                {
-                  "key": "pe-style-body-ink",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-appearance-heading-text.Color",
-                      "$member:pe-visibility-heading-text.Color",
-                      "$member:pe-panel-heading-text.Color",
-                      "$member:pe-items-heading-text.Color",
-                      "$member:pe-public-title-text.Color",
-                      "$member:pe-public-help-text.Color",
-                      "$member:pe-submenu-link-color-image.Tint",
-                      "$member:pe-submenu-link-public-image.Tint",
-                      "$member:pe-submenu-link-edit-image.Tint",
-                      "$member:pe-color-help-text.Color"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-style-lines",
-                "name": "Dividers"
-              },
-              "components": [
-                {
-                  "key": "pe-style-line-ink",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-divider-685-image.Tint",
-                      "$member:pe-divider-558-image.Tint",
-                      "$member:pe-divider-312-image.Tint"
-                    ]
-                  }
-                }
-              ],
-              "children": []
             }
           ]
         }

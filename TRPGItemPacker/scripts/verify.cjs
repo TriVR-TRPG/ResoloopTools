@@ -33,7 +33,7 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName);
-assert(!item.Children.some(s=>['Astra','State','UI','CV','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
+assert(!item.Children.some(s=>['Astra','State','UI','CV','Flux','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
 for(const type of ['ObjectRoot','AI_GeneratedContent'])
   assert.equal(item.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).length,1,type);
 verifyDynamicBindings(item,tree.Types);
@@ -100,7 +100,10 @@ for(let i=1;i<=8;i++) {
   assert.equal(toggle.FalseValue.Data,'PL '+i+' OFF');
   assert.equal(component(label,'UIX.Text').Content.Data,toggle.State.Data?toggle.TrueValue.Data:toggle.FalseValue.Data);
 }
-const display=child(child(system,'Driver.Sidebar'),'Public audience display');
+assert(!system.Children.some(s=>['Driver.Sidebar','PackerUIStyle','PackerColorLayout'].includes(s.Name.Data)));
+assert.deepEqual(publicControls.Children.map(s=>s.Name.Data),
+  ['uix-button--pe-public-all','uix-button--pe-public-gm','Audience']);
+const display=child(child(publicControls,'uix-button--pe-public-gm'),'Visual');
 assert.equal(plan.canvases.length,4);
 for(const {name,scale,size} of plan.canvases){
   const panel=child(ui,name);
@@ -125,10 +128,29 @@ function partsIn(s,type) {
   const parts=s.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).map(c=>c.Data);
   return parts.concat(s.Children.flatMap(n=>partsIn(n,type)));
 }
+const assetsRoot=child(item,'Assets');
+const fonts=child(assetsRoot,'Fonts');
+assert.deepEqual(tree.Assets,[]);
+const fontIds=partsIn(item,'StaticFont');
+assert.equal(fontIds.length,6);
+assert.equal(new Set(fontIds.map(f=>f.URL.Data)).size,6);
+assert.equal(partsIn(item,'FontChain').length,2);
+const uiFont=component(child(fonts,'UI font chain'),'FontChain');
+const panelFont=component(child(fonts,'Panel font chain'),'FontChain');
+const fontOrder=c=>[c.MainFont.Data,...c.FallbackFonts.Data.map(f=>f.Data)];
+assert.deepEqual(fontOrder(uiFont),['main','fallback-1','fallback-2','fallback-3','fallback-4','fallback-5']
+  .map(n=>component(child(fonts,n),'StaticFont').ID));
+assert.deepEqual(fontOrder(panelFont),fontOrder(uiFont).slice(1));
+for(const text of partsIn(ui,'UIX.Text')) assert.equal(text.Font.Data,uiFont.ID);
+for(const text of partsIn(item,'TextRenderer')) assert.equal(text.Font.Data,panelFont.ID);
+for(const name of ['QuadCrossMaterial','CollapseToggle','SliderMaterial']) {
+  const material=child(assetsRoot,name);
+  assert.equal(component(material,'UnlitMaterial').Texture.Data,component(material,'StaticTexture2D').ID);
+}
 assert.equal(partsIn(ui,'UIX.Canvas').length,5);
 assert.equal(partsIn(nativeColor,'UIX.Canvas').length,1);
 assert.equal(partsIn(nativeColor,'BoxCollider').length,1);
-assert.equal(partsIn(ui,'UIX.Button').length,29);
+assert.equal(partsIn(ui,'UIX.Button').length,28);
 assert(!child(child(item,'GRSSystem'),'Visual').Children.some(s=>s.Name.Data==='TargetQuad'));
 assert.equal(verifyCheckboxBindings(item,tree.Types),13);
 assert(!ui.Children.some(s=>['ActiveControlSlot','ActiveDrive','Color panel rear cover'].includes(s.Name.Data)));
@@ -155,9 +177,9 @@ assert.equal(component(picker,'ButtonEditColorX').Target.Data,component(child(dv
 assert.equal(component(picker,'UIX.Button').SendSlotEvents.Data,true);
 assert.equal(component(child(picker,'Text'),'UIX.Text').InteractionTarget.Data,false);
 const colorActions=child(colorControls,'Color actions');
-const colorEvents=child(item,'Flux').Children.find(s=>s.Name.Data.includes('Func.CV_userUIColorReadWrite'));
+const colorEvents=system.Children.find(s=>s.Name.Data.includes('Func.CV_userUIColorReadWrite'));
 // Both load paths use the local user's cloud variable and publish the result to this item.
-const loadColors=child(item,'Flux').Children.find(s=>s.Name.Data.includes('OnLoaded.WriteuserUIColor'));
+const loadColors=system.Children.find(s=>s.Name.Data.includes('OnLoaded.WriteuserUIColor'));
 function checkCloudColors(graph) {
   const [user]=partsIn(graph,'LocalUser');
   const [owner]=partsIn(graph,'UserUserID');
@@ -201,13 +223,12 @@ assert.equal(shield.InteractionTarget.Data,false);
 assert.equal(gmLabel.InteractionTarget.Data,false);
 assert.equal(shield.Sprite.Data,component(child(child(child(item,'Assets'),'Sidebar icons'),'shield'),'SpriteProvider').ID);
 assert.equal(gmLabel.Content.Data,'GM    ON（固定）');
-const sidebar=child(system,'Driver.Sidebar');
-const restricted=child(sidebar,'public-gm visual');
-const activeColors=component(child(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').Drives.Data;
-for(const target of [gmFace.Tint.ID,component(child(restricted,'Face'),'BooleanValueDriver<colorX>').TrueValue.ID]) {
+const theme=child(ui,'Theme');
+const activeColors=component(child(theme,'Active button theme'),'ValueMultiDriver<colorX>').Drives.Data;
+for(const target of [gmFace.Tint.ID,component(child(display,'Face'),'BooleanValueDriver<colorX>').TrueValue.ID]) {
   assert(activeColors.some(v=>v.Data===target),'GM and selected mode must share the active background');
 }
-assert.deepEqual(gmLabel.Color.Data,component(child(restricted,'Ink'),'BooleanValueDriver<colorX>').TrueValue.Data);
+assert.deepEqual(gmLabel.Color.Data,component(child(display,'Ink'),'BooleanValueDriver<colorX>').TrueValue.Data);
 const hand=child(child(child(item,'Assets'),'Sidebar icons'),'hand');
 const grabTexture=component(hand,'StaticTexture2D');
 const grabSprite=component(hand,'SpriteProvider');
@@ -225,7 +246,7 @@ assert.equal(component(child(followButton,'Icon'),'UIX.Image').Sprite.Data,sprit
 const receive=child(child(child(item,'Assets'),'Sidebar icons'),'receive');
 const receiveButton=child(child(controls,'Panel actions'),'uix-button--pe-receivable');
 assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,component(receive,'SpriteProvider').ID);
-const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
+const ink=component(child(theme,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
 verifyButtonImpulses(ui,system.ID,tree.Types);
 assert(!system.Children.some(s=>s.Name.Data==='UI settings'));
@@ -236,13 +257,24 @@ assert.equal(receiveDriver.FalseValue.Data,'Receive OFF');
 assert.equal(component(receiveLabel,'UIX.Text').Content.Data,'Receive ON');
 assert.equal(ui.Active.Data,true);
 assert(!references.includes(ui.Active.ID),'The controls must not disable the warning parent');
+const visuals=new Map();
+function collectVisuals(slot) {
+  if(slot.Name.Data.startsWith('uix-button--pe-') && slot.Children.some(s=>s.Name.Data==='Visual')) {
+    const key=slot.Name.Data.slice('uix-button--pe-'.length);
+    assert(!visuals.has(key),key);
+    visuals.set(key,child(slot,'Visual'));
+  }
+  slot.Children.forEach(collectVisuals);
+}
+collectVisuals(ui);
+const buttonVisual=key=>visuals.get(key);
 function visualStates(key) {
-  const visual=child(sidebar,key+' visual');
+  const visual=buttonVisual(key);
   return ['Face','Ink'].map(n=>component(child(visual,n),'BooleanValueDriver<colorX>').State.ID);
 }
 function directDisplay(module,port,slot,targets) {
   const driver=component(slot,'ValueMultiDriver<bool>');
-  const output=child(child(system,module),'Output:'+port);
+  const output=child(child(module==='PackerUIStyle'?ui:system,module),'Output:'+port);
   assert.equal(output.Components.Data[1].Data.Drive.Data,driver.Value.ID,port);
   assert.deepEqual(driver.Drives.Data.map(e=>e.Data).sort(),targets.sort(),port);
 }
@@ -254,12 +286,12 @@ directDisplay('PackerUI','ColorVisible',colorButton,[
 directDisplay('PackerUI','PublicVisible',publicButton,[
   child(ui,'公開範囲').Active.ID,child(publicButton,'Link to public').Active.ID,...visualStates('public')]);
 directDisplay('PackerUI','EditVisible',editButton,[child(ui,'配置編集').Active.ID,child(editButton,'Link to edit').Active.ID]);
-directDisplay('PackerUI','FollowActive',child(sidebar,'follow visual'),visualStates('follow'));
-directDisplay('PackerUIStyle','PublicAll',child(sidebar,'public-all visual'),visualStates('public-all'));
+directDisplay('PackerUI','FollowActive',buttonVisual('follow'),visualStates('follow'));
+directDisplay('PackerUIStyle','PublicAll',buttonVisual('public-all'),visualStates('public-all'));
 directDisplay('PackerUIStyle','PublicGM',display,[...visualStates('public-gm'),audience.Active.ID,
   ...plGrid.Children.flatMap(s=>['UIX.Button','UIX.Checkbox'].map(t=>component(s,t).Enabled.ID))]);
 // Size and right-edge anchoring must use the same width even below the two-column threshold.
-const styleGraph=child(system,'PackerUIStyle');
+const styleGraph=child(ui,'PackerUIStyle');
 function settingInput(graph,slot,key,type){
   const input=child(graph,slot),path=component(input,'GlobalValue<string>');
   const variable=component(child(dv,key),'DynamicValueVariable<'+type+'>');
@@ -284,7 +316,7 @@ assert.equal(styleGraph.Children.flatMap(s=>s.Components.Data).find(c=>c.Data.ID
   require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PL grid minimum width');
 assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
-const colorLayout=child(system,'PackerColorLayout');
+const colorLayout=child(ui,'PackerColorLayout');
 settingInput(colorLayout,'MinimumHeightRules','Config.UI.ColorMinimumHeights','float3');
 assert.equal(component(child(colorLayout,'Round_Float2'),'Round_Float2').N.Data,settingInput(colorLayout,'Size','Config.UI.ColorSize','float2'));
 assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EffectiveSize'),'Round_Float2')),component(child(colorLayout,'DesignSize'),'Pack_Float2').ID);
@@ -295,8 +327,8 @@ for(const [key,canvas] of [['EditCanvasSize',child(ui,'配置編集')],['Effecti
 }
 assert(styleGraph.Children.some(s=>s.Components.Data.some(c=>
   tree.Types[c.Type].endsWith('.ValueSub<float>') && c.Data.A.Data===effectiveWidth.ID)),'Public panel anchor width');
-const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
-const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
+const receiveFace=component(child(buttonVisual('receivable'),'Face'),'BooleanValueDriver<colorX>');
+const normalColors=component(child(theme,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
 const help=child(colorControls,'Color setting help');
 assert(ink.some(v=>v.Data===component(help,'UIX.Text').Color.ID));
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
@@ -309,7 +341,7 @@ const grab=component(item,'Grabbable');
 for(const [button,field] of [[grabButton,grab.Enabled],[receiveButton,grab.Receivable]]) {
   assert.equal(component(button,'UIX.Checkbox').TargetState.Data,field.ID);
   const key=button.Name.Data.slice('uix-button--pe-'.length);
-  const face=component(child(child(sidebar,key+' visual'),'Face'),'BooleanValueDriver<colorX>');
+  const face=component(child(buttonVisual(key),'Face'),'BooleanValueDriver<colorX>');
   const control=component(button,'UIX.Button');
   assert.equal(face.TargetField.Data,control.BaseColor.ID,key+' theme');
   assert.equal(control.ColorDrivers.Data[0].ColorDrive.Data,component(button,'UIX.Image').Tint.ID,key+' background');
@@ -318,10 +350,10 @@ assert.equal(grab.ReparentOnRelease.Data,true);
 const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
 assert.equal(bodyGrab.Data,grab.ID);
 assert(!system.Children.some(s=>s.Name.Data==='Driver.UI'));
-for(const s of [sidebar,...sidebar.Children]){
+for(const s of [theme,...theme.Children,...visuals.values()]){
   assert(!s.Components.Data.some(c=>tree.Types[c.Type].includes('.ValueCopy<')),s.Name.Data);
 }
-const editActive=component(child(sidebar,'edit-open visual'),'ValueMultiDriver<bool>');
+const editActive=component(buttonVisual('edit-open'),'ValueMultiDriver<bool>');
 assert.deepEqual(editActive.Drives.Data.map(f=>f.Data).sort(),[...visualStates('edit-open'),touch.Enabled.ID].sort());
 const pointer=child(system,'PackerPointer').Children.flatMap(s=>s.Components.Data);
 assert.equal(pointer.filter(c=>c.Data.Reference?.Data===touch.ID).length,2,'Pointer port and event source');
@@ -477,15 +509,42 @@ for(const [output,choice] of [['EditVisible',0],['ColorVisible',1],['PublicVisib
   assert.equal(menuChoice.A.Data,sharedMenu.ID,output);
   assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,choice,output);
 }
+// All menu openers use the same synchronized choice. Switching away from
+// editing must also take the normal Stop branch, including selection cleanup.
+function onImpulse(graph,tag) {
+  const receivers=[...graph.values()].filter(n=>n.OnTriggered && graph.get(n.Tag?.Data)?.Value?.Data===tag);
+  assert.equal(receivers.length,1,tag);
+  return graph.get(receivers[0].OnTriggered.Data);
+}
+const endEdit=onImpulse(nodes,'Packer/StopEdit');
+assert.equal(endEdit.Condition.Data,node('Editing').ID);
+assert.equal(endEdit.OnTrue.Data,onImpulse(nodes,'Packer/Edit').OnTrue.Data);
+assert.equal(endEdit.OnFalse.Data,null);
+assert(![...uiNodes.values()].some(n=>n.Value?.Data==='Packer/CloseSub'));
+for(const [tag,choice] of [['EditPanel',0],['Color',1],['Public',2]]) {
+  const write=onImpulse(uiNodes,'Packer/'+tag);
+  assert.equal(write.Variable.Data,sharedMenu.ID,tag);
+  const next=uiNodes.get(write.Value.Data);
+  if(choice===0) assert.equal(next.Value.Data,0);
+  else {
+    const current=uiNodes.get(next.Condition.Data);
+    assert.equal(current.A.Data,sharedMenu.ID);
+    assert.equal(uiNodes.get(current.B.Data).Value.Data,choice);
+    assert.equal(uiNodes.get(next.OnTrue.Data).Value.Data,0);
+    assert.equal(uiNodes.get(next.OnFalse.Data).Value.Data,choice);
+  }
+  const trigger=uiNodes.get(write.OnWritten.Data);
+  assert.equal(trigger.TargetHierarchy.Data,child(uiGraph,'Input:[Elem]Root').Components.Data[0].Data.ID);
+  assert.equal(uiNodes.get(trigger.Tag.Data).Value.Data,choice===0?'Packer/Edit':'Packer/StopEdit');
+}
 const gmKey='TRPGItemPacker/State.CanViewOnlyGM';
-for(const input of [child(uiGraph,'GM'),child(child(system,'PackerUIStyle'),'PublicGM')]) {
+for(const input of [child(uiGraph,'GM'),child(child(ui,'PackerUIStyle'),'PublicGM')]) {
   const name=component(input,'GlobalValue<string>');
   assert.equal(component(input,'DynamicVariableValueInput<bool>').VariableName.Data,name.ID);
   assert.equal(name.Value.Data,gmKey);
 }
 for(const [tag,value] of [['Packer/PublicAll',false],['Packer/PublicRestricted',true]]) {
-  const trigger=[...uiNodes.values()].find(n=>uiNodes.get(n.Tag?.Data)?.Value?.Data===tag);
-  const write=uiNodes.get(trigger.OnTriggered.Data);
+  const write=onImpulse(uiNodes,tag);
   assert.equal(write.Target.Data,component(child(uiGraph,'Item'),'GetParentSlot').ID);
   assert.equal(uiNodes.get(write.Path.Data).Value.Data,gmKey);
   assert.equal(uiNodes.get(write.Value.Data).Value.Data,value,tag);
@@ -496,7 +555,7 @@ assert.equal(component(child(uiGraph,'Valid'),'GetSlotActive').Instance.Data,
   child(uiGraph,'Input:[Elem]Sidebar').Components.Data[0].Data.ID);
 const inputs=new Set();
 for(const m of manifest.modules){
-  const mod=child(system,m.module);
+  const mod=child(['PackerUIStyle','PackerColorLayout'].includes(m.module)?ui:system,m.module);
   const bound=[];
   for (const n of mod.Children){
     const match=/^(Input|Output):(?:\[.*?\])?(.+)$/.exec(n.Name.Data);
@@ -510,7 +569,7 @@ for(const m of manifest.modules){
   assert.deepEqual(bound.sort(),Object.keys(m.bindings).sort(),m.module);
 }
 const bridge=child(child(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
-const grip=child(item,'Flux').Children.find(s=>s.Name.Data.includes('>GripSnap<'));
+const grip=system.Children.find(s=>s.Name.Data.includes('>GripSnap<'));
 const resize=component(child(grip,'If'),'If');
 const guard=component(child(grip,'Skip empty bounds'),'If');
 assert.equal(bridge.Components.Data[0].Data.OnTriggered.Data,resize.ID);
@@ -650,7 +709,7 @@ function inspectControls(s) {
 inspectControls(item);
 assert.equal(verifyCheckboxBindings(item,tree.Types),13);
 assert.equal(logos,4);
-assert.equal(buttons,29);
+assert.equal(buttons,28);
 const assets={};
 for (const {file} of plan.images) {
   const hash=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');

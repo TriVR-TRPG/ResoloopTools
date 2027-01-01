@@ -20,7 +20,7 @@
 [配置手順](README.md#resoloop-からワールドに生成する) の `Deploy.ps1` は `Build.ps1 -RecordOnly` を実行し、`scripts/deploy.cjs` に接続先と親を渡します。配置に既存の本体やパッケージは使いません。
 
 - `scripts/deploy.cjs` が `content/packer.json` のコピーに親と初期位置を設定し、画像の相対パスを調整して `../.work/TRPGItemPacker/packer-world-*.json` に書き出します。ResoLoop で型検証と差分確認を行い、`-Apply` 指定時に `resoloop apply` で生成します。基準データの外側の `Holder` は省きます。
-- `scripts/link.cjs` で ResoniteLink の型定義を取得します。残りのスロット・コンポーネントと ProtoFlux は、相互参照を解決できるよう新しい ID を割り当て、1回のバッチで追加します。`packdb:///` の各参照には ResoLoop が取り込んだ PNG の URL を使い、元の共有素材は本体内の `Assets/Record assets` に置きます。
+- `scripts/link.cjs` で ResoniteLink の型定義を取得します。残りのスロット・コンポーネントと ProtoFlux は、相互参照を解決できるよう新しい ID を割り当て、1回のバッチで追加します。`packdb:///` の各参照には ResoLoop が取り込んだ PNG の URL を使い、フォントとパネル用テクスチャは配布パッケージと同じ `Assets` 内の定義を使います。
 - Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。色選択は両形式とも `ColorPicker` の `ButtonEditColorX` から `State.PanelColor.Main` を直接編集します。
 - 初回はバッチの参照先を読み戻して照合し、バージョン・アイコン・ポート・色選択・パネル拡張と ResoLoop の再差分を検査します。`.resoloop/packer-*.json` に接続先と親ごとの配置記録を保存します。再実行では同じ本体の構成を確認し、バッチを再送しません。改名や同名の複製でパスを一意に特定できないときは ID による読み取り検査だけを行います。
 - 配置は途中で失敗しても自動で巻き戻りません。再実行で同名の未完了個体を検出したら、階層と ID を照合し、別の親を指定して新規生成できます。各 JSON は本体の一部を定義しているため、配置には必ず `Deploy.ps1` を使います。
@@ -53,8 +53,12 @@
 | --- | --- |
 | `SettingUI` | 操作パネル、色設定・公開範囲・配置編集のサブメニュー、選択枠、円形メニュー、GM 不在時の警告 |
 | `DV` | 変数ごとのスロット。選択、移動前の状態、公開設定、表示やレイアウトの値 |
-| `System` | 編集用のProtoFlux、ドライバー、追従用のひな型と後片付け |
+| `System` | 本体と配置編集の ProtoFlux、公開判定、カラーの読込・保存、追従用のひな型と後片付け |
 | `Assets` | 本体と編集機能の画像、フォント、マテリアル |
+
+基準レコードの `Flux` 配下の処理は `System` 直下にまとめます。表示だけを制御する `PackerUIStyle` と `PackerColorLayout` は、常に有効な `SettingUI` 直下に置きます。複数のボタンで共有する色は `SettingUI/Theme` にまとめます。
+
+`Assets/Fonts` の6書体を共有します。`UI font chain` はメイン書体と5つの代替書体を使い、タイトルと警告用の `Panel font chain` は最初の代替書体から始めます。これにより元の優先順を保ちます。残る3枚のテクスチャは、それぞれ対応する `Assets/QuadCrossMaterial`、`Assets/CollapseToggle`、`Assets/SliderMaterial` に置きます。参照のない旧UI素材は取り除き、`Record assets` は生成しません。
 
 操作ボタンと編集モジュールの `Root` 入力は `System` を参照します。これで `Packer/*` のImpulseの送信範囲が `System` 配下に限られ、`Panel/Nodes` の中身には届きません。モジュールは `GetParentSlot(Root)` で本体を取得します。
 
@@ -62,17 +66,17 @@
 
 本体直下の各Slotのローカル位置は原点です。`Panel/Nodes`、`Panel/OpenPanel/Surface`、`Panel/OpenPanel/CollapseToggle` も同じ原点を使います。受け取り面の `Quad` と枠の `Border` は `State.PanelCenterPosition` で中央に配置します。`SettingUI` のTransformは固定で、本体と一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても `SettingUI` は追従しません。
 
-完成品では `PackerEditor` の `FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `System/Driver.Layout/Slot outputs` の `ValueMultiDriver` を使います。
+完成品では `PackerEditor` の `FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `SettingUI/操作パネル/Controls/uix-button--pe-edit-open/Visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `System/Driver.Layout/Slot outputs` の `ValueMultiDriver` を使います。
 
-全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
+全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 104]`、展開時 `[208, 370]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
 
-色設定は `SettingUI/ColorSubMenu` の1枚の Canvas を使います。`PackerColorLayout` は設定値から最低高を適用し、0.65倍して整数に丸めた `EffectiveSize` を Canvas に渡します。標準の設定幅320では 208 × 130、幅280では 182 × 143 です。Canvas の原点は中央にあるため、`NativePosition` は丸めた幅に応じて中心の X を移動し、右端を本体のローカル座標 X = −0.246 に保ちます。Canvas の子孫はすべて位置ゼロ、回転なし、スケール等倍です。
+色設定は `SettingUI/ColorSubMenu` の1枚の Canvas を使います。`PackerColorLayout` は設定値から最低高を適用し、0.65倍して整数に丸めた `EffectiveSize` を Canvas に渡します。標準の設定幅320では 208 × 130、幅280では 182 × 143 です。Canvas の原点は中央にあるため、`NativePosition` は丸めた幅に応じて中心の X を移動し、右端を本体のローカル座標 X = −0.246 に保ちます。中心の X は `−0.246 − EffectiveSize.X × 0.001 ÷ 2` で、設定幅320では −0.350、280では −0.337 です。Y は 0.5145、Z は −0.03 で固定されます。色変更や開閉で位置は変わりません。Canvas の子孫はすべて位置ゼロ、回転なし、スケール等倍です。
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
 `Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receive、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。
 
-`Checkbox.CheckVisual` は `System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
+`Checkbox.CheckVisual` は 各ボタン直下の `Visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
 
 サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`SettingUI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。
 
@@ -82,13 +86,13 @@
 | `PublicVisible` | `uix-button--pe-public` | 公開範囲、接続線、ボタンの配色 |
 | `EditVisible` | `uix-button--pe-edit-open` | 配置編集、接続線 |
 
-色設定の開閉は `SettingUI/ColorSubMenu.Active` で背景と操作部を一緒に切り替えます。公開範囲の開閉は公開設定を変更しません。配置編集ボタンの配色は、他のメニューを開いても編集状態を示せるように共有の編集状態に連動します。
+色設定の開閉は `SettingUI/ColorSubMenu.Active` で背景と操作部を一緒に切り替えます。公開範囲の開閉は公開設定を変更しません。3つのメニューは排他で、同じボタンを再度押すと閉じます。色設定または公開範囲への切り替え時には `Packer/StopEdit` が `PackerEditor` の終了処理を呼び、操作中のジェスチャーと選択を解除します。配置編集ボタンは `SubMenu` を0に戻してから編集モードを切り替えます。
 
 ### 公開設定と表示判定
 
 [公開範囲と操作パネルの一覧](README.md#公開範囲と操作パネル) に対応する判定を次の順に行います。撮影除外は `State.IsHiddenFromCamera`、Snap は操作パネルの `uix-button--pe-snap` にある `ValueField<bool>` を操作します。
 
-1. `PackerUI` が `TRPGItemPacker/State.CanViewOnlyGM` を更新します。true は公開制限中を表し、GM に加えて PL も指定できます。`PackerUIStyle.PublicGM` が `System/Driver.Sidebar/Public audience display` を通して公開制限ボタンの配色と PL 欄の表示を切り替えます。
+1. `PackerUI` が `TRPGItemPacker/State.CanViewOnlyGM` を更新します。true は公開制限中を表し、GM に加えて PL も指定できます。`PackerUIStyle.PublicGM` が `SettingUI/公開範囲/Controls/uix-button--pe-public-gm/Visual` を通して公開制限ボタンの配色と PL 欄の表示を切り替えます。
 2. `DV/State.Show.PL.n` の `ValueField<bool>` が PL ごとのチェックを保存します。公開範囲の各 PL ボタンの `Checkbox.TargetState` は、このフィールドを参照します。`System/WorldDVControl/n` がこの値と `World/TRPG.IsPL.n` の論理積を、同じスロットの `TRPGItemPacker/State.Show.PL.n` に出力します。例えば PL1 を指定すると、チェックは全員に対してオンのまま、判定結果は PL1 の閲覧者だけが true になります。旧 `Audience.PL.n` は廃止しました。
 3. `System/WorldDVControl` は、全員公開、`World/TRPG.IsGM`、8個の `TRPGItemPacker/State.Show.PL.n` のいずれかが true のときに `Panel.Active` を有効にします。
 4. `PackerEditor.Visible` は閲覧者の盤面が表示され、開いていて、`Panel/Nodes` が存在するときに有効です。この出力を `SettingUI/操作パネル` の `Active` に直接つなぎます。`PackerUI` は `sync SubMenu: int` で開閉状態を個体ごとに同期します。0 は通常表示（編集中は配置編集）、1 は色設定、2 は公開範囲です。どの場合も閲覧者ごとに操作パネルの表示判定を通します。
@@ -100,11 +104,11 @@
 
 ### パネル色とクラウド変数
 
-クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `Flux` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
+クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `System` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
 
-- **読込** は `Func.CV_userUIColorReadWrite` が `CVRead` の押下を受け、`StartAsyncTask` で `ReadValueCloudVariable<colorX>` を実行します。`OnDone` から `WriteDynamicValueVariable<colorX>` を呼び、取得した色を `TRPGItemPacker/State.PanelColor.Main` に書き込みます。`System/UIColorList` の `Drive.UIColors` が配色に反映します。
+- **読込** は `System/Func.CV_userUIColorReadWrite` が `CVRead` の押下を受け、`StartAsyncTask` で `ReadValueCloudVariable<colorX>` を実行します。`OnDone` から `WriteDynamicValueVariable<colorX>` を呼び、取得した色を `TRPGItemPacker/State.PanelColor.Main` に書き込みます。`System/UIColorList` の `Drive.UIColors` が配色に反映します。
 - **保存** は `CVWrite` の押下で同じ DV の現在値を `WriteValueCloudVariable<colorX>` に渡します。同じユーザーの保存色は各個体で共通です。
-- **自動読込** は `OnLoaded.WriteuserUIColor` が `Static.NodesSlot` の親を確認し、`Panel/Nodes` の子が0件のときだけ実行します。親がまだ取得できない間は10更新ごとに再確認し、経過時間が2秒を超えたら打ち切ります。
+- **自動読込** は `System/OnLoaded.WriteuserUIColor` が `Static.NodesSlot` の親を確認し、`Panel/Nodes` の子が0件のときだけ実行します。親がまだ取得できない間は10更新ごとに再確認し、経過時間が2秒を超えたら打ち切ります。
 
 ## ルートの DV
 
@@ -159,7 +163,7 @@
 - 幅 10 cm のカードを2枚選択し、片方だけ横幅を3倍にして横整列する。再選択せずに中心間隔が 32.5 cm になることを確認する。移動・整列の開始時に境界を再取得し、ホストのタイマーやドラッグ中はキャッシュを使う。
 - GM が選択したカードの一部を指定 PL で非表示にする。PL の移動・整列で非表示のカードが動かず、表示中のカードだけが選択に残ることを確認する。全件非表示なら移動を開始せず、ドラッグ中に非表示になったカードは再表示されてもその操作には復帰しない。
 - 2枚を移動中にハンドルを止め、片方だけを非表示にするか、いったん盤外へ出す。同じ座標の `Packer/Drag` を受けた後に再表示または置き直しを行い、移動を再開しても残りの1枚だけが動くことを確認する。
-- A が配置編集を開始し、B が全選択・解除・範囲選択・移動・横整列・縦整列・Grid 整列・終了を操作する。A が色設定や公開範囲を開くと B にも同じメニューが表示され、B が閉じると両者が配置編集のメニューに戻ることを確認する。複製した個体ではメニューの開閉が独立する。設定サイドバーの表示条件と GM・PL の公開判定は維持する。
+- A が配置編集を開始し、B が全選択・解除・範囲選択・移動・横整列・縦整列・Grid 整列・終了を操作する。A が編集中に色設定や公開範囲を開くと両者の選択が解除され、配置編集が終了し、同じメニューに切り替わることを確認する。B が同じボタンを押すと全メニューが閉じる。複製した個体ではメニューの開閉が独立する。設定サイドバーの表示条件と GM・PL の公開判定は維持する。
 - `PackerEditor` の `GestureUser` は範囲選択中のプレビューと移動中の連続入力を区別する。操作終了後に参照が消え、他の利用者の操作が可能なことを確認する。途中で操作者が退出した場合はホストが操作中の状態を解除し、編集モードと確定済みの選択を残す。標準の Undo は操作した利用者の履歴を使う。
 - `Panel/OpenPanel/Surface/Quad` の `MeshCollider` を受け取りと範囲選択で共有する。配置編集で `TouchButton.Enabled` だけが切り替わり、余白からは範囲選択、カード上からは直接掴む操作ができることを確認する。
 - Receive を OFF、ON と切り替え、本体の `Grabbable.Receivable` と表示が連動し、Grab と Snap の状態が変わらないことを確認する。複製後は元の個体と別々に操作する。

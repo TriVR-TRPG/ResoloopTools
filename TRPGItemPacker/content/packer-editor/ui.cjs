@@ -28,7 +28,7 @@ module.exports=function({workspace,toolbar,node,comp,text,button,ref,F}){
  fixedLabel.components[1].fields.HorizontalAlign='Left';
  const fixedGM=node('pe-public-fixed','pe-public-fixed',[comp('pe-public-fixed-rect','UIX.RectTransform')],[fixedLabel]);
  const publicPanel=node('pe-public-panel','公開範囲',[comp('pe-public-canvas','UIX.Canvas')],[
-  backdrop('pe-public-backdrop'),label('public-title','<b>公開範囲</b>',26),action('public-close','×','CloseSub'),
+  backdrop('pe-public-backdrop'),
   action('public-all','全員に公開','PublicAll'),action('public-gm','公開範囲を制限する','PublicRestricted'),
   fixedGM,label('public-help','公開範囲',21)
  ]);

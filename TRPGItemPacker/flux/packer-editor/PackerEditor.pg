@@ -240,6 +240,7 @@ where {
         bind _z3 = (UndoReady <- false).OnWritten;
         ClearSelection;
     };
+    DynamicImpulseReceiver(Tag="Packer/StopEdit",OnTriggered=If(Condition=Editing,OnTrue=Stop));
     DynamicImpulseReceiver(Tag="Packer/Edit",OnTriggered=If(Condition=Editing,
         OnTrue=Stop,OnFalse=If(Condition=Visible,OnTrue=impulse {
             bind _e1 = (Moving <- false).OnWritten;

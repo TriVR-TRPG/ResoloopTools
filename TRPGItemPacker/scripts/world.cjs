@@ -35,7 +35,8 @@ function layout(tree,plan,assets,parent,position) {
       position:s.Position.Data,rotation:s.Rotation.Data,scale:s.Scale.Data}}))
   };
   const slots = [...descendants(item)];
-  const all = [...tree.Assets,...slots.flatMap(s=>s.Components.Data)];
+  assert.equal(tree.Assets.length,0,'All asset providers must be local to the item');
+  const all = slots.flatMap(s=>s.Components.Data);
   const types = [...new Set(all.map(c=>tree.Types[c.Type]))];
   return {scene,item,sections,controlled,types};
 }
@@ -158,16 +159,6 @@ function compile(tree,layout,defs,root,urls) {
     const actual = one(root.components.filter(x=>x.componentType===F+key),key);
     ids.set(c.Data.ID,actual.id);
     for (const [name,v] of Object.entries(c.Data)) if (v?.ID) ids.set(v.ID,actual.members[name].id);
-  }
-  const providers = id('providers');
-  operations.push({$type:'addSlot',data:{id:providers,name:{value:'Record assets'},
-    parent:{targetId:id(child(item,'Assets').ID)}}});
-  for (const c of tree.Assets) {
-    const type = tree.Types[c.Type];
-    const fields = members(type,c.Data);
-    // Keep all shared providers inside the saved item.
-    fields.persistent = {$type:'bool',value:true};
-    append(providers,type,{id:id(c.Data.ID),members:fields});
   }
   function attached(s) {
     let list = s.Components.Data;
@@ -387,7 +378,7 @@ function verifyCheckboxBindings(root,types) {
     }
     assert(setting,'Unknown Checkbox '+name);
     assert.equal(fields.get(state),setting,name+' TargetState');
-    const group='/System/Driver.Sidebar/'+sidebar+' visual';
+    const group=path+'/Visual';
     assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
     const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');
     if (sidebar!=='placement') {
@@ -424,7 +415,7 @@ function verifyButtonImpulses(ui,systemId,types) {
   const expected=new Map(Object.entries({
     color:'Color',public:'Public',follow:'Follow','reset-scale':'ResetScale','edit-open':'EditPanel',
     'radial-horizontal':'Horizontal','radial-grid':'Grid','radial-vertical':'Vertical',
-    'public-close':'CloseSub','public-all':'PublicAll','public-gm':'PublicRestricted',all:'All',clear:'Clear'
+    'public-all':'PublicAll','public-gm':'PublicRestricted',all:'All',clear:'Clear'
   }).map(([key,action])=>['uix-button--pe-'+key,'Packer/'+action]));
   const value=v=>types?v.Data:v.value;
   for (const s of types?descendants(ui):worldSlots(ui)) {

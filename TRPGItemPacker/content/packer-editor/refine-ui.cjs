@@ -1,5 +1,5 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
-module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F,assets,iconAssets}){
+module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets,iconAssets}){
  const names=['pipette','camera-off','hand','receive','reset','pin','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
  const {mask,grabIcon,pinIcon}=require('./target.cjs');
  function texture(id){
@@ -10,7 +10,7 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
  }
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
  assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:texture(id)}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
- const visuals=node('pe-ui-visuals','Driver.Sidebar',[],[]);system.children.push(visuals);
+ const visuals=node('pe-ui-visuals','Theme',[],[]);workspace.children.push(visuals);
  const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1];
  const offTargets=[],onTargets=[];
  const key=n=>n.slot?.key??n.$with?.key;
@@ -45,7 +45,7 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
    if(check&&id!=='placement')states.push('$member:'+k+'-label-driver.State');
    const parts=drives?[]:[comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:states})];
    if(id==='edit-open')states.push('$member:pe-touch.Enabled');
-   visuals.children.push(node(k+'-visual',id+' visual',parts,[
+   n.children.push(node(k+'-visual','Visual',parts,[
     node(k+'-visual-face-slot','Face',[comp(k+'-visual-face','BooleanValueDriver<colorX>',{TargetField:'$member:uix-button--'+k+'-button.BaseColor'})]),
     node(k+'-visual-ink-slot','Ink',[comp(k+'-visual-ink','ValueMultiDriver<colorX>',{Drives:inkTargets}),comp(k+'-visual-ink-driver','BooleanValueDriver<colorX>',{TargetField:'$member:'+k+'-visual-ink.Value',FalseValue:dark,TrueValue:light})])
    ]));
@@ -100,7 +100,6 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
   [get(toolbar,'pe-placement'),'placement',{iconId:'scale'}],
   [editOpen,'edit-open',{iconId:'select',direct:true}],
   [all,'all',{iconId:'check-all',labelSize:20}],[clear,'clear',{iconId:'close',labelSize:20}],
-  [get(publicPanel,'pe-public-close'),'public-close',{}],
   [get(publicPanel,'pe-public-all'),'public-all',{iconId:'globe',direct:true}],
   [get(publicPanel,'pe-public-gm'),'public-gm',{iconId:'shield',labelSize:21,drives:audienceTargets}]
  ];
@@ -137,10 +136,12 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
  // Only restricted mode shows the stored PL selection.
  for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
- drivers.children.push(node('pe-public-display-state','Public audience display',[
-  comp('pe-public-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-public-panel.Position']}),
+ publicPanel.components.push(
+  comp('pe-public-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-public-panel.Position']})
+ );
+ get(get(publicPanel,'pe-public-gm'),'pe-public-gm-visual').components.push(
   comp('pe-public-editable','ValueMultiDriver<bool>',{Drives:audienceTargets})
- ]));
+ );
  // Drive owns these colors; apply must not rewrite them when the user changes theme.
  function stripBody(n){for(const c of n.components||[]){if(bodyTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;if(lineTargets.includes('$member:'+c.key+'.Tint')||bodyTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;}for(const child of n.children||[])stripBody(child);}
  for(const panel of [toolbar,publicPanel,editor])stripBody(panel);

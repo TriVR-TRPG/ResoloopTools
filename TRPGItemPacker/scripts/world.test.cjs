@@ -44,7 +44,7 @@ const sameLength=(actual,expected)=>assert.equal(Math.fround(actual),Math.fround
 test('toolbar and all submenu canvas sizes round to whole units at 0.001 scale',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
   for(const [key,width,height] of [
-    ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72],['pe-color-panel',320,200]
+    ['pe-toolbar',320,856],['pe-public-panel',320,160],['pe-edit-panel',320,72],['pe-color-panel',320,200]
   ]){
     const panel=ui.children.find(n=>n.slot.key===key);
     assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
@@ -85,9 +85,11 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
   sameLength(2*grid.CellSize[0]+grid.Spacing[0],fields(toolbar,'Canvas').Size[0]-PaddingLeft-PaddingRight);
   sameLength(2*grid.CellSize[1]+grid.Spacing[1],fields(actions,'LayoutElement').PreferredHeight);
   const modes=get(get(ui,'pe-public-panel'),'pe-public-controls');
+  assert.deepEqual(modes.children.map(n=>n.slot.key),
+    ['uix-button--pe-public-all','uix-button--pe-public-gm','pe-audience']);
   const audience=get(modes,'pe-audience');
-  sameLength(measure(modes,modes.children.filter(c=>c!==audience)).height,143);
-  assert(measure(modes).height<=416);
+  sameLength(measure(modes,modes.children.filter(c=>c!==audience)).height,104);
+  assert.equal(Math.ceil(measure(modes).height),370);
   sameLength(measure(audience).height,fields(audience,'LayoutElement').PreferredHeight);
   const row=get(get(ui,'pe-edit-panel'),'pe-edit-controls');
   assert.equal(fields(row,'HorizontalLayout').ForceExpandHeight,true);
@@ -313,16 +315,16 @@ function sidebarFixture() {
     if(k==='snap')parts.push(part('ValueField<bool>',{Value:{id:k}}));
     return slot('uix-button--pe-'+k,[labels[k]],parts);
   });
-  const visuals=keys.map(k=>{
+  keys.forEach((k,i)=>{
     drives[k]=['Face','Ink','label'].map(field=>({targetId:k+'-'+field}));
     const colors=['Face','Ink'].map(name=>slot(name,[],[
       part('BooleanValueDriver<colorX>',{State:{id:k+'-'+name}})
     ]));
-    return slot(k+' visual',colors,[
+    buttons[i].children.push(slot('Visual',colors,[
       part('ValueMultiDriver<bool>',{Value:{id:k+'-display'},Drives:{elements:drives[k]}})
-    ]);
+    ]));
   });
-  const system=slot('System',[slot('Driver.Sidebar',visuals)]);
+  const system=slot('System',[]);
   const players=numbers.map(i=>slot(String(i),[],[
     part('ValueField<bool>',{Value:{id:'member'+i}}),
     part('DynamicValueVariableDriver<bool>',{Target:{targetId:'member'+i},VariableName:{value:'World/TRPG.IsPL.'+i}}),
@@ -359,6 +361,24 @@ function sidebarFixture() {
   ]);
   return {root,checks,drives,labels,players,visibility,selected,buttons,condition};
 }
+
+test('all button visuals and shared theme drivers belong to the settings UI',()=>{
+  const scene=require('../content/packer-editor/live.json');
+  const ui=scene.children.find(n=>n.slot.name==='SettingUI');
+  assert(ui.children.some(n=>n.slot.name==='Theme'));
+  const buttons=[];
+  function visit(n,parent) {
+    if(n.slot.name==='Visual') {
+      assert(parent.components.some(c=>c.type.endsWith('.UIX.Button')));
+      assert.deepEqual(n.children.map(c=>c.slot.name),['Face','Ink']);
+      buttons.push(parent.slot.name);
+    }
+    for(const c of n.children||[])visit(c,n);
+  }
+  visit(ui);
+  assert.equal(buttons.length,19);
+  for(let i=1;i<=8;i++)assert(buttons.includes('uix-button--pe-pl'+i));
+});
 
 test('each label driver lives with the UIX.Text whose content it changes',()=>{
   const {root,labels}=sidebarFixture();

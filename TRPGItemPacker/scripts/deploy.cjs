@@ -143,6 +143,21 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   part(quad,'MeshCollider');
   part(quad,'GrabbableReceiverSurface');
   const assets = await section(find(root,'Assets'),2);
+  assert(!root.children.some(s=>s.name.value==='Flux'));
+  assert(!assets.children.some(s=>s.name.value==='Record assets'));
+  const fonts=find(assets,'Fonts');
+  const font=part(find(fonts,'UI font chain'),'FontChain');
+  const panelFont=part(find(fonts,'Panel font chain'),'FontChain');
+  assert.equal(part(title,'TextRenderer').members.Font.targetId,panelFont.id);
+  assert.equal(label.Font.targetId,font.id);
+  const order=c=>[c.members.MainFont.targetId,...c.members.FallbackFonts.elements.map(f=>f.targetId)];
+  assert.deepEqual(order(font),['main','fallback-1','fallback-2','fallback-3','fallback-4','fallback-5']
+    .map(n=>part(find(fonts,n),'StaticFont').id));
+  assert.deepEqual(order(panelFont),order(font).slice(1));
+  for(const name of ['QuadCrossMaterial','CollapseToggle','SliderMaterial']) {
+    const material=find(assets,name);
+    assert.equal(part(material,'UnlitMaterial').members.Texture.targetId,part(material,'StaticTexture2D').id);
+  }
   const iconMaterial=part(find(assets,'Button faces'),'UI_UnlitMaterial');
   for(const title of ['操作パネル','公開範囲','配置編集']) {
     for(const slot of worldSlots(find(ui,title))) {
@@ -187,9 +202,10 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     const input=find(find(system,graph),'AnyPL');
     assert.equal(part(input,'GlobalValue<string>').members.Value.value,'TRPGItemPacker/State.HasSelectedPL');
   }
-  const sidebar=await section(find(system,'Driver.Sidebar'),3);
-  const activeTheme=part(find(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').members;
-  const restricted=find(sidebar,'public-gm visual');
+  assert(!system.children.some(s=>s.name.value==='Driver.Sidebar'));
+  const theme=find(ui,'Theme');
+  const activeTheme=part(find(theme,'Active button theme'),'ValueMultiDriver<colorX>').members;
+  const restricted=find(find(publicControls,'uix-button--pe-public-gm'),'Visual');
   const onColor=part(find(restricted,'Face'),'BooleanValueDriver<colorX>').members.TrueValue;
   for(const field of [face.Tint,onColor]) assert(activeTheme.Drives.elements.some(e=>e.targetId===field.id));
   assert.deepEqual(label.Color.value,part(find(restricted,'Ink'),'BooleanValueDriver<colorX>').members.TrueValue.value);
@@ -216,7 +232,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(provider('Static.Owner').members.Reference.targetId,system.id);
   assert.equal(provider('Static.Cleanup').members.Reference.targetId,variables.id);
   assert(!system.children.some(n=>n.name.value==='Driver.UI'));
-  const active=part(find(sidebar,'edit-open visual'),'ValueMultiDriver<bool>').members;
+  const active=part(find(find(controls,'uix-button--pe-edit-open'),'Visual'),'ValueMultiDriver<bool>').members;
   assert(active.Drives.elements.some(e=>e.targetId===touch.members.Enabled.id));
   assert.equal(find(find(system,'PackerUI'),'Input:EditingActive').components[1].members.Reference.targetId,active.Value.id);
   const frame=find(ui,'Selection rectangle');
@@ -240,7 +256,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(pointer.filter(c=>c.members.Reference?.targetId===touch.id).length,2);
   let ports = 0;
   for (const m of manifest.modules) {
-    const mod = find(system,m.module);
+    const mod = find(['PackerUIStyle','PackerColorLayout'].includes(m.module)?ui:system,m.module);
     const bound = [];
     for (const slot of mod.children) {
       const match = /^(Input|Output):(?:\[.*?\])?(.+)$/.exec(slot.name.value);
@@ -254,7 +270,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     ports += bound.length;
   }
   const receiver = find(find(system,'PackerPanelRefresh'),'DynamicImpulseReceiver');
-  const grip=await section(one(find(root,'Flux').children.filter(n=>n.name.value.includes('>GripSnap<')),'GripSnap'),1);
+  const grip=await section(one(system.children.filter(n=>n.name.value.includes('>GripSnap<')),'GripSnap'),1);
   const resize=part(find(grip,'If'),'If');
   const less=part(find(grip,'LessThan_Float3'),'LessThan_Float3');
   const expand=part(find(grip,'Expand only'),'Mask_Float3');
@@ -277,14 +293,14 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   // Check button events and backgrounds on reinspection too. Exclude user items under Panel/Nodes.
   const authored=operations?root:{...root,children:[await section(dv,4),
     {...panel,children:[{...open,children:[surface]}]},
-    ui,{...system,children:[sidebar,find(system,'Placement'),find(system,'WorldDVControl')]}]};
+    ui,{...system,children:[find(system,'Placement'),find(system,'WorldDVControl')]}]};
   for(const slot of worldSlots(authored)){
     const canvas=slot.components?.find(c=>c.componentType.endsWith('.UIX.Canvas'));
     if(canvas)assert(Object.values(canvas.members.Size.value).every(Number.isInteger),slot.name.value+' canvas size');
   }
   verifyButtonImpulses(ui,system.id);
   const checked=verifyControls(authored);
-  assert.deepEqual(checked,{buttons:29,checkboxes:13},'Missing controls on deployed packer');
+  assert.deepEqual(checked,{buttons:28,checkboxes:13},'Missing controls on deployed packer');
   console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');
   const colorPicker=find(find(colors,'Controls'),'ColorPicker');
   const colorValue=part(find(dv,'State.PanelColor.Main'),'DynamicValueVariable<colorX>').members.Value;

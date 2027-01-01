@@ -22,8 +22,8 @@ where {
  LineInk = ColorXSetAlpha(BodyInk,0.22);
  PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
  PublicAll = PublicGM == false;
- // A narrower grid wraps to eight rows. Keep the top and right edges fixed.
+ // Keep the top and right edges fixed as the four PL rows appear.
  EffectiveWidth = Round_Float(ValueMax<float>(PublicWidth,280.0)*0.65);
- PublicSize = pack(EffectiveWidth,if PublicGM then 416.0 else 143.0);
- PublicPosition = pack(-0.35-(EffectiveWidth-208.0)*0.001*0.5,if PublicGM then 0.28245 else 0.41895,-0.03);
+ PublicSize = pack(EffectiveWidth,if PublicGM then 370.0 else 104.0);
+ PublicPosition = pack(-0.35-(EffectiveWidth-208.0)*0.001*0.5,if PublicGM then 0.28595 else 0.41895,-0.03);
 }

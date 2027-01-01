@@ -49,6 +49,7 @@ public sealed class PackerRecord {
         AlignPanel();
         GuardPanelExpansion();
         BindEditorOutputs();
+        RemovePublicHeader();
         SimplifyAudience();
         BindPanelVisibility();
         SimplifyPanel();
@@ -77,6 +78,18 @@ public sealed class PackerRecord {
         foreach(var field in Dicts(legacy))
             if(field.ContainsKey("Data") && field["Data"] is V v && v.Value is string id && id==oldId)
                 Set(field,"Data",Text(system["ID"]));
+    }
+    void RemovePublicHeader() {
+        var panel=Child(ui,"公開範囲");
+        var sidebar=Child(system,"Driver.Sidebar");
+        foreach(var (name,theme) in new[]{("pe-public-title","Text contrast"),
+                                         ("uix-button--pe-public-close","Normal button theme")}) {
+            var ids=Definitions(Child(panel,name)).ToHashSet();
+            var drives=Entries(Component(Child(sidebar,theme),".ValueMultiDriver<colorX>"),"Drives");
+            if(drives.RemoveAll(d=>ids.Contains(Text(((D)d)["Data"])))!=1)
+                throw new InvalidDataException("Unexpected public header drive: "+name);
+            DropChild(panel,name);
+        }
     }
     void SimplifyAudience() {
         var state=Child(item,"State");
@@ -150,7 +163,7 @@ public sealed class PackerRecord {
             if(Components(slot).Any() || Slots(slot).Any()) throw new InvalidDataException(name);
             DropChild(settings,name);
             Include(Child(toolbar,"Link to "+key));
-            // Edit highlights the shared edit mode even while a submenu covers it.
+            // The editor drives the edit highlight and receiver from the same state.
             if(key!="edit") MergeVisual(display,key);
         }
         Bind("color","Original color panel");
@@ -494,7 +507,7 @@ public sealed class PackerRecord {
         BindPosition(audience,"PackerUIStyle","PublicPosition");
         BindPosition(Child(layout,"Native color anchor"),"PackerColorLayout","NativePosition");
         BindPosition(Child(sub,"Edit panel anchor"),"PackerColorLayout","EditPosition");
-        ((L)sidebar["Children"]).Children.Add(audience);
+        Entries(Child(sidebar,"public-gm visual"),"Components").AddRange(Components(audience));
         DropChild(item,"State");
 
         // The native save-time renderer computes this flag continuously.
@@ -566,9 +579,93 @@ public sealed class PackerRecord {
         PublishEditorSettings();
         BindDynamicVariables();
         OrganizeRootVariables();
+        OrganizePresentation();
+        ConsolidateAssets();
+        var flux=Child(item,"Flux");
+        ((L)system["Children"]).Children.AddRange(Slots(flux));
+        DropChild(item,"Flux");
         ConfigureSlotDefaults(Field(tree,"Object"));
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
         Load(path);
+    }
+    void OrganizePresentation() {
+        var theme=Child(system,"Driver.Sidebar");
+        const string suffix=" visual";
+        var buttons=Slots(theme).Where(s=>Name(s).EndsWith(suffix))
+            .ToDictionary(s=>"uix-button--pe-"+Name(s)[..^suffix.Length]);
+        void Attach(D slot) {
+            if(buttons.Remove(Name(slot),out var visual)) {
+                DropChild(theme,Name(visual));
+                Set(Field(visual,"Name"),"Data","Visual");
+                ((L)slot["Children"]).Children.Add(visual);
+            }
+            foreach(var child in Slots(slot)) Attach(child);
+        }
+        Attach(ui);
+        if(buttons.Count>0) throw new InvalidDataException("Missing button for "+buttons.Keys.First());
+
+        var controls=Child(Child(ui,"ColorSubMenu"),"Controls");
+        var title=Child(theme,"title for native color panel");
+        Entries(Child(Child(controls,"ColorPicker"),"Text"),"Components").AddRange(Components(title));
+        DropChild(theme,Name(title));
+        foreach(var state in new[]{"hover","press"}) {
+            var skin=Child(theme,state+" for native color panel");
+            DropChild(theme,Name(skin));
+            Entries(Child(controls,"Color actions"),"Components").AddRange(Components(skin));
+        }
+        DropChild(system,"Driver.Sidebar");
+        Set(Field(theme,"Name"),"Data","Theme");
+        var children=((L)ui["Children"]).Children;
+        children.Add(theme);
+        // Keep presentation graphs on the always-active UI root. Their
+        // outputs must continue to update while individual menus are closed.
+        foreach(var name in new[]{"PackerUIStyle","PackerColorLayout"}) {
+            children.Add(Child(system,name));
+            DropChild(system,name);
+        }
+    }
+    void ConsolidateAssets() {
+        var assets=Child(item,"Assets");
+        var fonts=Child(assets,"Fonts");
+        var providers=((L)tree["Assets"]).Children;
+        IEnumerable<D> OfType(string suffix)=>providers.Cast<D>().Where(c=>TypeOf(c,types).EndsWith(suffix));
+        string Url(D data)=>((V)Field(data,"URL")["Data"]).Value.ToString();
+        var shared=Slots(fonts).SelectMany(Components).Where(c=>TypeOf(c,types).EndsWith(".StaticFont"))
+            .Select(c=>Field(c,"Data")).ToDictionary(Url,d=>Text(d["ID"]));
+        var remap=OfType(".StaticFont").Select(c=>Field(c,"Data"))
+            .ToDictionary(d=>Text(d["ID"]),d=>shared[Url(d)]);
+        void Redirect(D root) {
+            foreach(var field in Dicts(root))
+                if(field.ContainsKey("Data") && field["Data"] is V v && v.Value is string id &&
+                   remap.TryGetValue(id,out var target)) Set(field,"Data",target);
+        }
+        void Keep(D slot,D provider) {
+            Set(Field(Field(provider,"Data"),"persistent"),"Data",true);
+            Entries(slot,"Components").Add(provider);
+        }
+        // The panel titles start at the first UI fallback. Share the font
+        // providers while preserving the two different glyph search orders.
+        var uiChain=Component(Child(fonts,"UI font chain"),".FontChain");
+        IEnumerable<string> Order(D chain)=>new[]{Text(Field(chain,"MainFont")["Data"])}
+            .Concat(Entries(chain,"FallbackFonts").Cast<D>().Select(f=>Text(f["Data"])));
+        foreach(var c in OfType(".FontChain")) {
+            var chain=Field(c,"Data");
+            Redirect(chain);
+            if(Order(chain).SequenceEqual(Order(uiChain)))
+                remap.Add(Text(chain["ID"]),Text(uiChain["ID"]));
+            else if(Order(chain).SequenceEqual(Order(uiChain).Skip(1)))
+                Keep(Leaf(fonts,Child(fonts,"UI font chain"),"Panel font chain",false),c);
+            else throw new InvalidDataException("Unexpected record font chain");
+        }
+        Redirect(item);
+        // Only three textures survive the legacy UI removal. Keep each
+        // with its material. The reference audit rejects dangling IDs.
+        foreach(var name in new[]{"QuadCrossMaterial","CollapseToggle","SliderMaterial"}) {
+            var slot=Child(assets,name);
+            var texture=Text(Field(Component(slot,".UnlitMaterial"),"Texture")["Data"]);
+            Keep(slot,OfType(".StaticTexture2D").Single(c=>Text(Field(c,"Data")["ID"])==texture));
+        }
+        providers.Clear();
     }
     void BindDynamicVariables() {
         // The base record's unqualified names belong to the packer, even in

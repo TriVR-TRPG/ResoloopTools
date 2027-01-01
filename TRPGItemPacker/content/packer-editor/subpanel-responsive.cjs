@@ -122,10 +122,6 @@ function configure({ui,drivers,assets,node,comp}) {
   height(main('placement'),95),height(main('edit-open'),70)
  ],11,16,15,24)];
 
- const title=group('public-header','Header',false,[
-  metrics(get(panel,'pe-public-title'),{FlexibleWidth:1}),
-  metrics(button(panel,'public-close'),{MinWidth:50,PreferredWidth:50})
- ],gap);
  // Size two cells for the narrow panel. Only the width expands at 320.
  const players=Array.from({length:8},(_,i)=>button(panel,'pl'+(i+1)));
  const cellWidth=(cfg.minimumWidth-2*padding-gap)/2, cellHeight=64;
@@ -135,9 +131,9 @@ function configure({ui,drivers,assets,node,comp}) {
   height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(plGrid,gridHeight)
  ],gap);
  panel.children=[get(panel,'pe-public-backdrop'),group('public-controls','Controls',true,[
-  height(title,52),height(button(panel,'public-all'),54),height(button(panel,'public-gm'),54),
+  height(button(panel,'public-all'),54),height(button(panel,'public-gm'),54),
   height(audience,32+48+gridHeight+2*gap)
- ],gap,padding,18)];
+ ],gap,padding,20)];
  editor.children=[get(editor,'pe-edit-backdrop'),pair('edit-controls','Selection actions',
   button(editor,'all'),button(editor,'clear'),gap,padding)];
 
@@ -167,7 +163,7 @@ function configure({ui,drivers,assets,node,comp}) {
  sizeCanvas(toolbar);
  // Absorb the 0.4 unit rounding difference below the last control.
  get(toolbar,'pe-controls').components.find(c=>c.type===F+'UIX.VerticalLayout').fields.PaddingBottom=15.2;
- sizeCanvas(panel,[cfg.publicWidth,220]);
+ sizeCanvas(panel,[cfg.publicWidth,160]);
  sizeCanvas(editor,cfg.editSize);
  const icons=get(assets,'pe-ui-icons');
  for(const key of ['round-fill','round-border']){

@@ -120,28 +120,6 @@
     {
       "slot": {
         "key": "section-0",
-        "name": "Flux",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-1",
         "name": "Panel",
         "position": [
           0,
@@ -163,7 +141,7 @@
     },
     {
       "slot": {
-        "key": "section-2",
+        "key": "section-1",
         "name": "DV",
         "position": [
           0,
@@ -185,7 +163,7 @@
     },
     {
       "slot": {
-        "key": "section-3",
+        "key": "section-2",
         "name": "GRSSystem",
         "position": [
           0,
@@ -207,7 +185,7 @@
     },
     {
       "slot": {
-        "key": "section-4",
+        "key": "section-3",
         "name": "Assets",
         "position": [
           0,
@@ -229,7 +207,7 @@
     },
     {
       "slot": {
-        "key": "section-5",
+        "key": "section-4",
         "name": "SettingUI",
         "position": [
           0,
@@ -251,7 +229,7 @@
     },
     {
       "slot": {
-        "key": "section-6",
+        "key": "section-5",
         "name": "System",
         "position": [
           0,
