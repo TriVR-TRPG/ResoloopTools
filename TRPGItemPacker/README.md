@@ -1,10 +1,10 @@
 # TRPGItemPacker for Resonite
 
-TRPGItemPacker by hamadori V2.1 をベースに、編集した ProtoGraph、UI 設定、アイコンを組み込んだ本体を **ResoLoop からワールドに直接生成** できます。元アイテムの配置やファイルのドロップは不要です。配布用パッケージも別途作れます。
+TRPGItemPacker by hamadori V2.1 をベースに、編集した ProtoGraph、UI 設定、アイコンを組み込んだ本体を **ResoLoop でワールドに直接生成** します。開発版も[リリース用アイテム](#リリース用アイテムを生成する)も `Deploy.ps1` を使います。
 
-## 最初のビルド
+## 初回の準備
 
-Windows で Resonite、.NET 11 SDK、PowerShell 7.7、Node.js 24 を用意します。PowerShell 7.7 以降の .NET 11 で実行してください。Resonite のインストール済み DLL をローカルで読みます。npm パッケージは不要です。
+Windows で Resonite、.NET 11 SDK、PowerShell 7.7、Node.js 24 を用意します。PowerShell 7.7 以降の .NET 11 で実行してください。Resonite のインストール済み DLL をローカルで読みます。`npm install` は不要です。
 
 リポジトリ全体を取得し、ルートを PowerShell で開きます。次のコマンドで作業ディレクトリに移動し、初回だけツールをインストールします。
 
@@ -18,7 +18,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 
 ## ResoLoop からワールドに生成する
 
-開発ワールドの Session → Settings で ResoniteLink を有効にし、例のポート番号を置き換えます。
+生成先のワールドの Session → Settings で ResoniteLink を有効にし、例のポート番号を置き換えます。
 
 ```powershell
 # ビルド、型検証、配置先と差分の確認。ワールドへの書き込みは行わない
@@ -31,6 +31,22 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 既定の配置先は `Root` 直下で、左下の位置は `(-0.55, 0.9, 1.5)`、スケールは等倍です。配置先を変えるときは両方のコマンドに `-Parent Reso_ABC -Position 0,1,2` のように親スロットの ID とローカル座標を指定してください。確認したい場合は `resoloop hierarchy --url ws://localhost:12345/ --depth 1 --summary` で親の名前と ID を照合できます。
 
 成功すると `OK` と本体の ID が表示されます。同じポート・親・ソースで再実行すると、配置済みの個体を検査します。位置の指定は新規生成時だけ使います。タイトル変更や同名の複製があっても、配置記録と ID が一致する本体を読み取れます。配置記録のない同名の本体や別のビルドを検出した場合は停止します。新しい個体を作るときは別の親スロットを指定できます。既存のパネルや利用者データは置換しません。
+
+## リリース用アイテムを生成する
+
+配布するのは、公開対象のソースから **ResoLoop でワールドに新規生成した本体** です。
+
+1. 公開用の作業コピーに `TRPGItemPacker/` と `shared/` を並べ、[初回の準備](#初回の準備)を行います。開発版の `.resoloop/` はコピーせず、公開用の配置記録を分けます。
+2. [バージョン規則](../AGENTS.md#バージョン管理)に従い、コピーの `TRPGItemPacker/VERSION` に公開番号を設定します。新規公開では指定がなければ PATCH を1つ上げ、末尾の `-dev` を外します。同じ公開版の再生成では、その版のソース・画像・番号を使います。
+3. 生成先のワールドで ResoniteLink を有効にし、例のポート番号と親スロット ID を置き換えます。公開用コピーの `TRPGItemPacker/` で最初のコマンドを実行します。配置先が正しく、差分が新規作成のみであることを確認してから、同じ引数に `-Apply` を付けて実行します。
+
+   ```powershell
+   ./Deploy.ps1 -Port 12345 -Parent Reso_ABC
+   ./Deploy.ps1 -Port 12345 -Parent Reso_ABC -Apply
+   ```
+
+4. `OK` と本体の ID を確認します。ワールドで本体の `DV/Static.Version` が公開番号、`DV/Static.PublishedAt` が生成時の UTC 日時になっていることを確かめ、複製を使って[動作確認](DEVELOPMENT.md#変更後にワールドで確認する項目)を行います。
+5. 新しい公開版の生成に成功したら、開発側の `VERSION` を同じ番号に `-dev` を付けた値に更新します。開発側で `./Build.ps1 -RecordOnly` を実行し、再生成した定義と `VERSION` を一緒にコミットします。
 
 ## パネル操作
 
@@ -74,16 +90,6 @@ PL に一つでもチェックがあれば、担当者が不在でも「指定�
 
 盤面を閉じると、操作パネルとサブメニューも非表示になります。警告の表示は盤面の開閉に関係なく、表の条件に従います。
 
-## 配布用パッケージを作る
-
-ワールドへの接続は不要です。
-
-```powershell
-./Build.ps1 -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
-```
-
-最後の `OK` と **`build/TRPGItemPacker.resonitepackage`** を確認してください。テスト用ワールドにこのファイルをドラッグしてインポートし、アイテムを取り出します。アイコンを同梱するため、単体の中間ファイル `.brson` は配布用に使いません。
-
 ## 開発する
 
 [共通ルール](../AGENTS.md) に沿って [VERSION](VERSION) で開発版を管理します。V2.1 の基準ファイルは維持し、通常のビルドでは `TRPGItemPacker V2.1.0-dev` のように開発版の番号を付けます。
@@ -91,7 +97,7 @@ PL に一つでもチェックがあれば、担当者が不在でも「指定�
 - ロジックは `flux/packer-editor/*.pg` を編集します。例として `PackerUI.pg` の `FollowLabel` を変更し、再ビルドすると追従ボタンの文言が変わります。
 - サブメニューの設計寸法と余白は `content/packer-editor/subpanel-layout.json`、色設定は `color-layout.json`、説明文は `color-help-node.cjs` で調整します。公開範囲の寸法を変更する場合は `PackerUIStyle.pg` の展開時と折りたたみ時の値も合わせてください。
 - アイコンは [共通画像一覧](../shared/images.json) に定義しています。追従と Grab は `icons.pin` と `icons.grab` の ResDB URL を使い、ほかのアイコンは `masks` の [PNG](../shared/images/) を使います。図形から作り直す場合だけ `content/packer-editor/` の `make-icons.ps1` と `make-toolbar-icons.ps1` を実行してください。これらは既存 PNG を上書きします。
-- 変更後は目的に合わせて `Deploy.ps1` または `Build.ps1` を実行します。ビルドスクリプトの C# を編集した場合は新しい PowerShell プロセスで再実行してください。
+- 変更後は `./Build.ps1 -RecordOnly` で定義を再生成し、ワールドで確認する場合は [配置手順](#resoloop-からワールドに生成する)に従います。ビルドスクリプトの C# を編集した場合は新しい PowerShell プロセスで再実行してください。
 
 [構成、編集できる範囲、動作確認の手順](DEVELOPMENT.md) も参照してください。
 
@@ -107,11 +113,11 @@ node --test scripts/world.test.cjs
 # 必要な場合だけ、起動中のワールドの ResoniteLink ポートで型を検証
 ./Build.ps1 -ValidateOnly -Port 12345
 
-# テスト用の2モジュールもコンパイル。配布用パッケージには入らない
-./Build.ps1 -Fixture -ResonitePath 'C:\Program Files (x86)\Steam\steamapps\common\Resonite'
+# テスト用の2モジュールもコンパイル
+./Build.ps1 -Fixture -RecordOnly
 ```
 
-`Build.ps1 -Port` は読み取り検証用です。ワールドへの書き込みは `Deploy.ps1 -Apply` で行います。ビルド時に `FrooxEngine.dll` が見つからない場合はインストール先を確認し、`System.Runtime` の読み込みに失敗した場合は `[Environment]::Version` と `dotnet --list-runtimes` で .NET 11 を確認してください。
+`-ValidateOnly` は読み取り検証用です。ワールドへの書き込みは `Deploy.ps1` に `-Apply` を付けて行います。ビルド時に `FrooxEngine.dll` が見つからない場合はインストール先を確認し、`System.Runtime` の読み込みに失敗した場合は `[Environment]::Version` と `dotnet --list-runtimes` で .NET 11 を確認してください。
 
 ## Git で共有するもの
 
@@ -125,6 +131,6 @@ node --test scripts/world.test.cjs
 
 生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。
 
-接続先ごとの配置用 JSON はリポジトリ直下の `.work/TRPGItemPacker/` に置きます。`.resoloop/`、`.tools/`、`build/`、テスト用の `fixture.json`、配布用パッケージは Git 管理から除外します。
+接続先ごとの配置用 JSON はリポジトリ直下の `.work/TRPGItemPacker/` に置きます。`.resoloop/`、`.tools/`、`build/`、テスト用の `fixture.json` は Git 管理から除外します。
 
 本体の原作者表記と出典は [DEVELOPMENT.md](DEVELOPMENT.md) に記載しています。公開範囲や再配布条件はグループで確認してください。

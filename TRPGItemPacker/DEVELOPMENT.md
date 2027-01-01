@@ -12,24 +12,24 @@
 2. `base/modules.json` は基準の .pg ファイルの SHA-256 一覧です。改行を LF に揃えて比較します。未変更のモジュールはノード名と型を照合して本体の配置とプロキシを保持します。変更したものは `scripts/Pack.cs` が SDK 出力の ID と型番号を割り当て直し、同名ポートに元の参照をつなぎます。パネル拡張用の直接接続も保持します。
 3. `scripts/Record.ps1` が UI の寸法と配色の設定を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
 4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。`RedprintPack` の変数だけはスペースのスロットに直接置き、他の変数は各スコープの `DV/<変数名>` に集めます。固定パスの読み取りを動的変数入力に統一し、連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
-5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。`-RecordOnly` の場合はここで終了します。
-6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と19枚の PNG をまとめてハッシュを検査します。Receive の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab`、追従は `icons.pin` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
+5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。
 
 ## ResoLoop での新規生成
 
-[配置手順](README.md#resoloop-からワールドに生成する) の `Deploy.ps1` は `Build.ps1 -RecordOnly` を実行し、`scripts/deploy.cjs` に接続先と親を渡します。配置に既存の本体やパッケージは使いません。
+[開発版の配置](README.md#resoloop-からワールドに生成する)と[リリース用アイテムの生成](README.md#リリース用アイテムを生成する)には `Deploy.ps1` を使います。`Build.ps1 -RecordOnly` で上記のビルドを行い、`scripts/deploy.cjs` に接続先と親を渡します。
 
 - `scripts/deploy.cjs` が `content/packer.json` のコピーに親と初期位置を設定し、画像の相対パスを調整して `../.work/TRPGItemPacker/packer-world-*.json` に書き出します。ResoLoop で型検証と差分確認を行い、`-Apply` 指定時に `resoloop apply` で生成します。基準データの外側の `Holder` は省きます。
-- `scripts/link.cjs` で ResoniteLink の型定義を取得します。残りのスロット・コンポーネントと ProtoFlux は、相互参照を解決できるよう新しい ID を割り当て、1回のバッチで追加します。`packdb:///` の各参照には ResoLoop が取り込んだ PNG の URL を使い、フォントとパネル用テクスチャは配布パッケージと同じ `Assets` 内の定義を使います。
-- Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。色選択は両形式とも `ColorPicker` の `ButtonEditColorX` から `Config.PanelColor.Main` を直接編集します。
+- `scripts/link.cjs` で ResoniteLink の型定義を取得します。残りのスロット・コンポーネントと ProtoFlux は、相互参照を解決できるよう新しい ID を割り当て、1回のバッチで追加します。
+- `packdb:///` の各参照には ResoLoop が取り込んだ PNG の URL を使い、フォントとパネル用テクスチャは `Assets` 内の定義を使います。Receive の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab`、追従は `icons.pin` から ResDB URL を参照します。
+- Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。`ColorPicker` の `ButtonEditColorX` から `Config.PanelColor.Main` を直接編集します。
 - 初回はバッチの参照先を読み戻して照合し、バージョン・アイコン・ポート・色選択・パネル拡張と ResoLoop の再差分を検査します。`.resoloop/packer-*.json` に接続先と親ごとの配置記録を保存します。再実行では同じ本体の構成を確認し、バッチを再送しません。改名や同名の複製でパスを一意に特定できないときは ID による読み取り検査だけを行います。
 - 配置は途中で失敗しても自動で巻き戻りません。再実行で同名の未完了個体を検出したら、階層と ID を照合し、別の親を指定して新規生成できます。各 JSON は本体の一部を定義しているため、配置には必ず `Deploy.ps1` を使います。
 
 ## 変更箇所の目安
 
-本体の開発版には [VERSION](VERSION) を適用します。`DV/Static.ToolName` と `DV/Static.Version` に元の変数を移し、既存の名前生成処理に接続したまま使います。タイトルは未入力時の文言だけを更新します。操作パネルの背面には [共通画像定義](../shared/images.json) の `trivrLogo` を配置します。ビルド後の検査には変数、既定タイトル、ロゴの位置・マテリアル・入力判定も含まれます。
+本体のバージョンは生成元の [VERSION](VERSION) から読み取ります。`DV/Static.ToolName` と `DV/Static.Version` に元の変数を移し、既存の名前生成処理に接続したまま使います。タイトルは未入力時の文言だけを更新します。操作パネルの背面には [共通画像定義](../shared/images.json) の `trivrLogo` を配置します。ビルド後の検査には変数、既定タイトル、ロゴの位置・マテリアル・入力判定も含まれます。
 
-公開版のレコード生成時に `DV/Static.PublishedAt` にUTCのISO 8601形式で日時を記録します。配布用パッケージとResoLoop用のツリーは同じレコードを使います。再配置時のビルド照合からはこの日時だけを除き、既存の本体は初回配置記録の日時と照合します。開発版は空文字です。
+公開版では、レコード生成時の日時を UTC の ISO 8601 形式で `DV/Static.PublishedAt` に記録します。`Deploy.ps1` はワールドに生成した本体から版番号と日時を読み戻します。再実行時のビルド照合からはこの日時だけを除き、既存の本体は初回配置記録の日時と照合します。開発版は空文字です。
 
 | ファイル | 担当 |
 | --- | --- |
@@ -42,7 +42,7 @@
 | PackerUI.pg | サブメニュー、公開設定、追従、ラベル |
 | PackerUIStyle.pg | 色とコントラスト、公開欄の開閉と表示 |
 
-本体では移動・整列を常に操作した利用者の標準 Undo 履歴に記録します。`-Fixture` では利用者の履歴を変更せずにテストするため、`PackerEditor.pg` の標準 Undo 部分を `PackerUndoFixture.pginc` に差し替えた `build/PackerEditorFixture.pg` もコンパイルします。テスト用の `Packer/Undo` は直前の位置を復元します。パッケージは常に本体用の `PackerEditor` を使います。テスト入力用の `PackerProbe.pg` と `PackerPanelRefreshFixture.pg` もテスト専用です。
+ワールドに生成する本体は `PackerEditor` を使い、移動・整列を操作した利用者の標準 Undo 履歴に記録します。`-Fixture -RecordOnly` では利用者の履歴を変更せずにテストするため、`PackerEditor.pg` の標準 Undo 部分を `PackerUndoFixture.pginc` に差し替えた `build/PackerEditorFixture.pg` もコンパイルします。テスト用の `Packer/Undo` は直前の位置を復元します。`PackerProbe.pg` と `PackerPanelRefreshFixture.pg` もテスト専用です。
 
 ## 本体直下の編集機能
 
@@ -193,7 +193,7 @@
 - 追従中の本体を同じ中継スロットの直下に複製する。複製の初期化時に実際の親の `PackerFollow/Static.Owner` を確認し、複製だけが中継スロットの外に出る。追従先を動かしても複製の位置が変わらず、元の本体は追従を続けることを確認する。
 - 新規生成した本体と子孫の `Slot.Tag` がすべて `null` であることを確認する。`Pack.cs` で保存前にスロットのタグを消し、操作に使うコンポーネントの `Tag` は維持する。
 
-- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。公開範囲は展開時にPLが2列に並び、折りたたんでも幅と上端が変わらないことを確認する。配置編集は2ボタンが等幅で、色設定は説明文とボタンが重ならず、どちらも開閉前後でサイズと位置が変わらないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
+- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。公開範囲は展開時にPLが2列に並び、折りたたんでも幅と上端が変わらないことを確認する。配置編集は2ボタンが等幅で、色設定は説明文とボタンが重ならず、どちらも開閉前後でサイズと位置が変わらないことを確認する。
 - 操作パネルの背面にロゴが正しい向きで表示され、表側の操作に干渉しないことを確認する。タイトルを変更し、開閉しても保持されることを確認する。
 - 1点目の後にレーザーが一度アイテムに当たっても最後の選択枠が残り、2点目に円形メニューが出る。余白のクリックで選択が解除される。
 - 中央の移動、横・縦・Grid 整列、Undo、解除後のパネル拡張を確認する。19個の Grid は 5 列で下段に空きを残す。形状のないSlotだけを選択して解除した場合は、`GripSnap` が空の境界を検出し、`ScaleSlider.Position` を変更しないことも確認する。
