@@ -349,10 +349,10 @@
                       }
                     },
                     {
-                      "key": "pe-appearance-heading-theme-BodyInk",
+                      "key": "pe-appearance-heading-theme-TextMain",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-appearance-heading-text.Color"
                       },
                       "identityFields": [
@@ -797,10 +797,10 @@
                               }
                             },
                             {
-                              "key": "pe-submenu-link-color-theme-BodyInk",
+                              "key": "pe-submenu-link-color-theme-TextMain",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                                 "Target": "$member:pe-submenu-link-color-image.Tint"
                               },
                               "identityFields": [
@@ -1150,14 +1150,14 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "InteractionTarget": false,
-                        "Material": null
+                        "Material": "$component:pe-divider-material"
                       }
                     },
                     {
-                      "key": "pe-divider-685-theme-LineInk",
+                      "key": "pe-divider-685-theme-TextMain",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.LineInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-divider-685-image.Tint"
                       },
                       "identityFields": [
@@ -1225,10 +1225,10 @@
                       }
                     },
                     {
-                      "key": "pe-visibility-heading-theme-BodyInk",
+                      "key": "pe-visibility-heading-theme-TextMain",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-visibility-heading-text.Color"
                       },
                       "identityFields": [
@@ -1617,10 +1617,10 @@
                           }
                         },
                         {
-                          "key": "pe-submenu-link-public-theme-BodyInk",
+                          "key": "pe-submenu-link-public-theme-TextMain",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                             "Target": "$member:pe-submenu-link-public-image.Tint"
                           },
                           "identityFields": [
@@ -1669,14 +1669,14 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "InteractionTarget": false,
-                        "Material": null
+                        "Material": "$component:pe-divider-material"
                       }
                     },
                     {
-                      "key": "pe-divider-558-theme-LineInk",
+                      "key": "pe-divider-558-theme-TextMain",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.LineInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-divider-558-image.Tint"
                       },
                       "identityFields": [
@@ -1744,10 +1744,10 @@
                       }
                     },
                     {
-                      "key": "pe-panel-heading-theme-BodyInk",
+                      "key": "pe-panel-heading-theme-TextMain",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-panel-heading-text.Color"
                       },
                       "identityFields": [
@@ -2947,14 +2947,14 @@
                       "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                       "fields": {
                         "InteractionTarget": false,
-                        "Material": null
+                        "Material": "$component:pe-divider-material"
                       }
                     },
                     {
-                      "key": "pe-divider-312-theme-LineInk",
+                      "key": "pe-divider-312-theme-TextMain",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.LineInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-divider-312-image.Tint"
                       },
                       "identityFields": [
@@ -3022,10 +3022,10 @@
                       }
                     },
                     {
-                      "key": "pe-items-heading-theme-BodyInk",
+                      "key": "pe-items-heading-theme-TextMain",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-items-heading-text.Color"
                       },
                       "identityFields": [
@@ -4061,10 +4061,10 @@
                           }
                         },
                         {
-                          "key": "pe-submenu-link-edit-theme-BodyInk",
+                          "key": "pe-submenu-link-edit-theme-TextMain",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                             "Target": "$member:pe-submenu-link-edit-image.Tint"
                           },
                           "identityFields": [
@@ -5807,10 +5807,10 @@
                           }
                         },
                         {
-                          "key": "pe-public-help-theme-BodyInk",
+                          "key": "pe-public-help-theme-TextMain",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                             "Target": "$member:pe-public-help-text.Color"
                           },
                           "identityFields": [
@@ -9197,7 +9197,7 @@
                       "key": "pe-color-help-theme",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.TextMain",
                         "Target": "$member:pe-color-help-text.Color"
                       }
                     },
@@ -9435,15 +9435,15 @@
         },
         {
           "slot": {
-            "key": "pe-theme-BodyInk-slot",
-            "name": "State.PanelColor.BodyInk"
+            "key": "pe-theme-TextMain-slot",
+            "name": "State.PanelColor.TextMain"
           },
           "components": [
             {
-              "key": "pe-theme-BodyInk",
+              "key": "pe-theme-TextMain",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk"
+                "VariableName": "TRPGItemPacker/State.PanelColor.TextMain"
               },
               "initialFields": {
                 "Value": [
@@ -9451,30 +9451,6 @@
                   0.045,
                   0.045,
                   1
-                ]
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "pe-theme-LineInk-slot",
-            "name": "State.PanelColor.LineInk"
-          },
-          "components": [
-            {
-              "key": "pe-theme-LineInk",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
-              "fields": {
-                "VariableName": "TRPGItemPacker/State.PanelColor.LineInk"
-              },
-              "initialFields": {
-                "Value": [
-                  0.045,
-                  0.045,
-                  0.045,
-                  0.22
                 ]
               }
             }
@@ -9984,6 +9960,29 @@
               "key": "pe-face-material",
               "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
               "fields": {
+                "ZWrite": "Off",
+                "ZTest": "LessOrEqual"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-divider-provider",
+            "name": "Dividers"
+          },
+          "components": [
+            {
+              "key": "pe-divider-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "Tint": [
+                  1,
+                  1,
+                  1,
+                  0.22
+                ],
                 "ZWrite": "Off",
                 "ZTest": "LessOrEqual"
               }

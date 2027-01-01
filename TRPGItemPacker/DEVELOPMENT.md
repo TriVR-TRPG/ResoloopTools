@@ -107,10 +107,11 @@
 
 ### パネル色とクラウド変数
 
-色の基準は `TRPGItemPacker/State.PanelColor.Main` です。操作パネルと3つのサブメニューは、表裏ともにこの値をそのまま背景色に使います。旧 `State.PanelColor.BG` は同じ色のコピーだったため廃止し、旧 `State.UI.*` の4色は末尾の名前を保って `State.PanelColor.*` に統合しました。
+色の基準は `TRPGItemPacker/State.PanelColor.Main` です。操作パネルと3つのサブメニューは、表裏ともにこの値をそのまま背景色に使います。旧 `State.PanelColor.BG` は `Main` に、旧 `BodyInk` と `LineInk` は `TextMain` に統合しました。
 
-- `System/UIColorList` の `Drive.UIColors` は `Main` から盤面のマテリアル用の色を作ります。たとえば `TextMain` は基準色を sRGB に変換して0.5倍した色で、タイトルと GM 不在時の警告に使います。
-- `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に4色を計算し、`DynamicValueVariable<colorX>` に書き込みます。`OffFace` は基準色に明色を88%、`OnFace` は暗色を80%混ぜた不透明色です。`BodyInk` は背景の相対輝度が0.179を超えれば暗色、それ以外は明色です。`LineInk` はその不透明度を22%にした色です。
+- `System/UIColorList` の `Drive.UIColors` は `Main` から盤面の十字、枠、文字の輪郭などの色を作ります。
+- `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に3色を計算し、`DynamicValueVariable<colorX>` に書き込みます。`OffFace` は基準色に明色を88%、`OnFace` は暗色を80%混ぜた不透明色です。`TextMain` は背景の相対輝度が0.179を超えれば暗色、それ以外は明色です。
+- タイトルと GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
 
 クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `System` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
 
@@ -135,7 +136,7 @@
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
 
-本体の `DV/` 直下には `TRPGItemPacker/` の40定義（State 33、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
+本体の `DV/` 直下には `TRPGItemPacker/` の38定義（State 31、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
 
 | 変数 | 役割 |
 | --- | --- |
@@ -150,9 +151,9 @@
 | `State.CanViewOnlyGM`、`State.HasSelectedPL` | 公開制限のオン・オフと、PL を一つ以上指定しているか |
 | `State.PanelColor.Main` | カラーピッカーとクラウド変数の読み書き、4枚の Canvas の表裏の背景色 |
 | `State.PanelColor.OnlyChroma`、`State.PanelColor.EmissiveColor` | 盤面の十字や枠などのマテリアル |
-| `State.PanelColor.TextMain`、`State.PanelColor.TextOutline` | 盤面のタイトルと警告の文字色・輪郭色。輪郭色はサイズ変更用スライダーにも使用 |
+| `State.PanelColor.TextMain` | 盤面のタイトル、警告、UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
+| `State.PanelColor.TextOutline` | 盤面のタイトルと警告の輪郭色、サイズ変更用スライダーの色 |
 | `State.PanelColor.OffFace`、`State.PanelColor.OnFace` | ボタンの通常色と選択色。固定の GM 行にも選択色を使う |
-| `State.PanelColor.BodyInk`、`State.PanelColor.LineInk` | 見出し・説明文・サブメニューへの接続線の色と、区切り線の色 |
 | `State.Selection`、`State.Selection.MinOffsets`、`State.Selection.MaxOffsets` | 選択中のアイテムとその境界 |
 | `State.MoveSnapshot.Items`、`State.MoveSnapshot.Positions` | 移動前のアイテムと座標の組 |
 | `State.Show.PL.1` ～ `State.Show.PL.8` | PL ごとの公開設定と現在の閲覧者の所属を組み合わせた結果 |

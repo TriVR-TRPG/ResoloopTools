@@ -300,19 +300,35 @@ public sealed class PackerRecord {
         PruneDrivers(panel);
     }
     void SimplifyPanelColors() {
-        // The template forwards Main unchanged to BG. Retire only this
-        // destination and its drive, keeping the HSV-based material colors.
+        // Main already supplies BG. PackerUIStyle now computes TextMain
+        // for the title, warning and UI, replacing the template's Main * 0.5.
         var colors=Child(Child(item,"DV"),"UIColorList");
-        var bg=Components(colors).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariable<colorX>") &&
-            Text(Field(Field(c,"Data"),"VariableName")["Data"])=="PanelColor.BG");
-        var field=Id(Field(bg,"Data"),"Value");
         var graph=Slots(colors).Single(s=>Name(s).Contains(">Drive.UIColors<"));
-        var drive=Slots(graph).Single(s=>Components(s).Any(c=>
-            TypeOf(c,types).EndsWith(".FieldDriveBase<colorX>+Proxy") && Text(Field(Field(c,"Data"),"Drive")["Data"])==field));
-        Entries(colors,"Components").Remove(bg);
-        ((L)graph["Children"]).Children.Remove(drive);
-        var count=Slots(graph).Count();
-        Set(Field(graph,"Name"),"Data",Name(graph).Replace($"({count+1} Nodes)",$"({count} Nodes)"));
+        var nodes=((L)graph["Children"]).Children;
+        var before=nodes.Count;
+        D RemoveSource(D input,string suffix) {
+            var source=Slots(graph).Single(s=>Components(s).Any(c=>TypeOf(c,types).EndsWith(suffix) &&
+                Text(Field(c,"Data")["ID"])==Text(input["Data"])));
+            nodes.Remove(source);
+            return Component(source,suffix);
+        }
+        foreach(var name in new[]{"PanelColor.BG","PanelColor.TextMain"}) {
+            var variable=Components(colors).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariable<colorX>") &&
+                Text(Field(Field(c,"Data"),"VariableName")["Data"])==name);
+            var field=Id(Field(variable,"Data"),"Value");
+            var drive=Slots(graph).Single(s=>Components(s).Any(c=>
+                TypeOf(c,types).EndsWith(".FieldDriveBase<colorX>+Proxy") && Text(Field(Field(c,"Data"),"Drive")["Data"])==field));
+            if(name=="PanelColor.TextMain") {
+                var multiply=RemoveSource(Field(Component(drive,".ValueFieldDrive<colorX>"),"Value"),".Mul_ColorX_Float");
+                RemoveSource(Field(multiply,"B"),".ValueInput<float>");
+            }
+            Entries(colors,"Components").Remove(variable);
+            nodes.Remove(drive);
+        }
+        Set(Field(graph,"Name"),"Data",Name(graph).Replace($"({before} Nodes)",$"({nodes.Count} Nodes)"));
+        // Additive blending would make the dark foreground disappear on bright surfaces.
+        var text=Component(Child(Child(item,"Assets"),"TextColor"),".TextUnlitMaterial");
+        Set(Field(text,"BlendMode"),"Data","Alpha");
     }
     D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
         var component=new D();
@@ -466,6 +482,17 @@ public sealed class PackerRecord {
                 throw new InvalidDataException("Unexpected source for "+Name(slot));
             Targets(name).Add(Field(copy,"Target"));
         }
+        // Dividers use the same foreground, with opacity applied by a shared material.
+        var assets=Child(item,"Assets");
+        var material=Component(Leaf(assets,Child(assets,"Button faces"),"Dividers",true),".UI_UnlitMaterial");
+        Entries(material,"Tint")[3]=new V(0.22f);
+        var lines=Targets("Dividers");
+        foreach(var line in Slots(Child(ui,"操作パネル")).Where(s=>Name(s).StartsWith("Divider "))) {
+            var image=Component(line,".UIX.Image");
+            Set(Field(image,"Material"),"Data",Text(material["ID"]));
+        }
+        Targets("Text contrast").AddRange(lines);
+        DropChild(sidebar,"Dividers");
         Targets("Normal button theme").AddRange(Targets("normal for native color panel"));
         DropChild(sidebar,"normal for native color panel");
         Include("Normal button theme",Child(state,"Public audience display"));
@@ -685,7 +712,7 @@ public sealed class PackerRecord {
         var prototype=Child(Child(Child(item,"Assets"),"Sidebar icons"),"pipette");
         var targets=new Dictionary<string,string>();
         foreach(var (source,key) in new[]{("Normal button theme","OffFace"),("Active button theme","OnFace"),
-                                         ("Text contrast","BodyInk"),("Dividers","LineInk")}) {
+                                         ("Text contrast","TextMain")}) {
             var colors=Component(Child(theme,source),".ValueMultiDriver<colorX>");
             var name="State.PanelColor."+key;
             var path="TRPGItemPacker/"+name;

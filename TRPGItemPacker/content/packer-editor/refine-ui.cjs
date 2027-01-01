@@ -22,8 +22,8 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  const spriteFields={Sprite:ref('pe-ui-icon-round-fill-sprite'),PreserveAspect:false,NineSliceSizing:'FixedSize'};
  function icon(k,id,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:ref('pe-face-material'),PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
  function line(parent,k,y){
-  const divider=node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{InteractionTarget:false,Material:null})]);
-  theme(divider,'LineInk',k+'-image.Tint');
+  const divider=node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{InteractionTarget:false,Material:ref('pe-divider-material')})]);
+  theme(divider,'TextMain',k+'-image.Tint');
   parent.children.push(divider);
  }
  function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.Main',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.Main',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
@@ -34,7 +34,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
    c.fields.Materials=[ref('pe-ui-text-material')];c.fields.Color=fixed?light:dark;c.fields.ParseRichText=true;
    if(!fixed&&!inButton&&!isButton){
     delete c.fields.Color;
-    theme(n,'BodyInk',c.key+'.Color');
+    theme(n,'TextMain',c.key+'.Color');
    }
   }
   for(const child of n.children||[])plain(child,inButton||isButton);
@@ -131,7 +131,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
   // receiver and highlight. Keep the menu visibility with its arrow.
   const owner=id==='edit'?get(opener,'pe-edit-open-chevron'):opener;
   owner.components.push(comp('pe-'+id+'-visible','ValueMultiDriver<bool>',{Drives:targets}));
-  theme(get(toolbar,k),'BodyInk',k+'-image.Tint');
+  theme(get(toolbar,k),'TextMain',k+'-image.Tint');
  }
  // The native picker and read/write controls join this Canvas when packing.
  const color=require('./color-layout.json');

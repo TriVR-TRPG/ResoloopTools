@@ -29,6 +29,7 @@ const assets=node('pe-assets','Assets',[],[
  node('pe-icons','Icons',[],iconNames.map(id=>node('pe-icon-'+id,id,[comp('pe-icon-'+id+'-texture','StaticTexture2D',{URL:'$asset:pe-icon-'+id}),comp('pe-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-icon-'+id+'-texture'),FixedSize:8})]))),
  node('pe-arc-provider','Radial arcs',[comp('pe-arc-material','UI_CircleSegment',{ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,Sidedness:'Double'})]),
  node('pe-face-provider','Button faces',[comp('pe-face-material','UI_UnlitMaterial',{ZWrite:'Off',ZTest:'LessOrEqual'})]),
+ node('pe-divider-provider','Dividers',[comp('pe-divider-material','UI_UnlitMaterial',{Tint:[1,1,1,0.22],ZWrite:'Off',ZTest:'LessOrEqual'})]),
  node('pe-front-material','Toolbar front',[comp('pe-front','UI_UnlitMaterial',{ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,Sidedness:'Front'})]),
  node('pe-rear-material','Toolbar back',[comp('pe-rear','UI_UnlitMaterial',{ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,Sidedness:'Back'})]),
  node('pe-line-material','Selection outline',[comp('pe-line','UnlitMaterial',{TintColor:[0.25,0.85,1,1],Sidedness:'Double'})])]);
@@ -108,7 +109,7 @@ require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({workspace,toolbar,node,comp,button,ref,F,assets,iconAssets});
 for(const [key,color] of Object.entries({
  OffFace:[0.94,0.94,0.94,1],OnFace:[0.18,0.18,0.18,1],
- BodyInk:[0.045,0.045,0.045,1],LineInk:[0.045,0.045,0.045,0.22]
+ TextMain:[0.045,0.045,0.045,1]
 }))dv.children.push(setting('pe-theme-'+key,'State.PanelColor.'+key,'colorX',color));
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({ui:workspace,assets,node,comp});

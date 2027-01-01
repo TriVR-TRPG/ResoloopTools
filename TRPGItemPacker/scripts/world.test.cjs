@@ -399,6 +399,34 @@ test('all four UI canvases use the same main color on both sides',()=>{
   }
 });
 
+test('headings, help, menu links and dividers share TextMain with separate divider opacity',()=>{
+  const scene=require('../content/packer-editor/live.json');
+  const child=(s,name)=>s.children.find(n=>n.slot.name===name);
+  const material=child(child(scene,'Assets'),'Dividers').components[0];
+  assert.deepEqual(material.fields.Tint,[1,1,1,0.22]);
+  const name='State.PanelColor.TextMain';
+  const path='TRPGItemPacker/'+name;
+  assert.equal(child(child(scene,'DV'),name).components[0].fields.VariableName,path);
+  let count=0,lines=0;
+  function visit(n){
+    for(const c of n.components||[]){
+      if(c.fields?.VariableName!==path)continue;
+      const target=n.components.find(t=>c.fields.Target==='$member:'+t.key+
+        (t.type.endsWith('.UIX.Image')?'.Tint':'.Color'));
+      assert(target,n.slot.name);
+      if(n.slot.name.startsWith('Divider ')){
+        assert.equal(target.fields.Material,'$component:'+material.key);
+        lines++;
+      }
+      count++;
+    }
+    for(const sub of n.children||[])visit(sub);
+  }
+  visit(child(scene,'UI'));
+  assert.equal(count,12);
+  assert.equal(lines,3);
+});
+
 test('button state and background stay on the button, foreground stays with the label',()=>{
   const scene=require('../content/packer-editor/live.json');
   const ui=scene.children.find(n=>n.slot.name==='UI');

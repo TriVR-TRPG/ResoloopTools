@@ -310,16 +310,35 @@ function settingInput(graph,slot,key,type){
 assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
 settingInput(styleGraph,'Main','State.PanelColor.Main','colorX');
-assert(!dv.Children.some(s=>s.Name.Data==='State.PanelColor.BG'||s.Name.Data.startsWith('State.UI.')));
+assert(!dv.Children.some(s=>/^State\.PanelColor\.(BG|BodyInk|LineInk)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
 const themePaths=new Map(partsIn(styleGraph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));
 const writes=partsIn(styleGraph,'WriteDynamicValueVariable<colorX>').map(c=>themePaths.get(c.Path.Data));
-for(const [key,count] of Object.entries({OffFace:25,OnFace:20,BodyInk:9,LineInk:3})) {
+for(const [key,count] of Object.entries({OffFace:25,OnFace:20,TextMain:12})) {
   const name='State.PanelColor.'+key,path='TRPGItemPacker/'+name;
   assert.equal(component(child(dv,name),'DynamicValueVariable<colorX>').VariableName.Data,path);
   assert.equal(writes.filter(p=>p===path).length,1,path);
   assert.equal([...themeTargets.values()].filter(p=>p===path).length,count,path);
 }
 assert.equal(partsIn(styleGraph,'FireOnValueChange<colorX>').length,3);
+const foreground='TRPGItemPacker/State.PanelColor.TextMain';
+const textValue=component(child(dv,'State.PanelColor.TextMain'),'DynamicValueVariable<colorX>').Value;
+assert(!partsIn(item,'FieldDriveBase<colorX>+Proxy').some(d=>d.Drive.Data===textValue.ID),'Competing text color drive');
+const textColor=child(assetsRoot,'TextColor');
+const textMaterial=component(textColor,'TextUnlitMaterial');
+assert.equal(textMaterial.BlendMode.Data,'Alpha');
+const textDrives=partsIn(textColor,'DynamicValueVariableDriver<colorX>');
+assert.equal(textDrives.find(d=>d.Target.Data===textMaterial.TintColor.ID).VariableName.Data,foreground);
+assert.equal(textDrives.find(d=>d.Target.Data===textMaterial.OutlineColor.ID).VariableName.Data,'TRPGItemPacker/State.PanelColor.TextOutline');
+for(const text of partsIn(item,'TextRenderer'))assert.equal(text.Materials.Data[0].Data,textMaterial.ID);
+const dividerMaterial=component(child(assetsRoot,'Dividers'),'UI_UnlitMaterial');
+assert.deepEqual(dividerMaterial.Tint.Data,[1,1,1,Math.fround(0.22),'sRGB']);
+const dividers=controls.Children.filter(s=>s.Name.Data.startsWith('Divider '));
+assert.equal(dividers.length,3);
+for(const line of dividers){
+  const image=component(line,'UIX.Image');
+  assert.equal(image.Material.Data,dividerMaterial.ID);
+  assert.equal(themeTargets.get(image.Tint.ID),foreground);
+}
 assert(!ui.Children.some(s=>s.Name.Data==='PackerColorLayout'));
 function checkFixedPanels() {
   for(const {name,size,position} of plan.canvases.filter(c=>['ColorSubMenu','配置編集'].includes(c.name))) {
@@ -348,7 +367,7 @@ for(const [field,expanded,collapsed] of [[publicSize.Y,370,104],[publicPosition.
 }
 const receiveFace=component(receiveButton,'BooleanValueDriver<colorX>');
 const help=child(colorControls,'Color setting help');
-assert.equal(themeTargets.get(component(help,'UIX.Text').Color.ID),'TRPGItemPacker/State.PanelColor.BodyInk');
+assert.equal(themeTargets.get(component(help,'UIX.Text').Color.ID),foreground);
 assert.equal(themeTargets.get(receiveFace.FalseValue.ID),'TRPGItemPacker/State.PanelColor.OffFace');
 assert.equal(themeTargets.get(receiveFace.TrueValue.ID),'TRPGItemPacker/State.PanelColor.OnFace');
 settingInput(child(system,'PackerUI'),'AnyPL','State.HasSelectedPL','bool');
@@ -745,7 +764,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:40},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:38},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

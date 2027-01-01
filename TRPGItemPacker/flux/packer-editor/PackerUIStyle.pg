@@ -12,13 +12,11 @@ where {
  OnFace = ColorXSetAlpha(ValueLerp<colorX>(Main,DarkInk,0.80),1.0);
  LinearRGB = Unpack_Color(ColorXToProfile(Main,ColorProfile.Linear));
  RelativeLuminance = LinearRGB.R*0.2126+LinearRGB.G*0.7152+LinearRGB.B*0.0722;
- BodyInk = if RelativeLuminance > 0.179 then DarkInk else LightInk;
- LineInk = ColorXSetAlpha(BodyInk,0.22);
+ TextMain = if RelativeLuminance > 0.179 then DarkInk else LightInk;
  ApplyTheme = impulse {
   WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.OffFace",Value=OffFace);
   WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.OnFace",Value=OnFace);
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.BodyInk",Value=BodyInk);
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.LineInk",Value=LineInk);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.TextMain",Value=TextMain);
  };
  OnStart(OnlyHost=true,Trigger=ApplyTheme);
  FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=Main,OnChanged=ApplyTheme);

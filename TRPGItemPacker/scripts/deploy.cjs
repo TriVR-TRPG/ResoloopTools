@@ -180,6 +180,19 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     }
   }
   const controls=find(find(ui,'操作パネル'),'Controls');
+  const foreground='TRPGItemPacker/State.PanelColor.TextMain';
+  const textColor=find(assets,'TextColor');
+  const material=part(textColor,'TextUnlitMaterial').members;
+  assert.equal(material.BlendMode.value,'Alpha');
+  assert(textColor.components.some(c=>c.members.VariableName?.value===foreground && c.members.Target?.targetId===material.TintColor.id));
+  const divider=part(find(assets,'Dividers'),'UI_UnlitMaterial');
+  assert.equal(Math.fround(divider.members.Tint.value.a),Math.fround(0.22));
+  const lines=controls.children.filter(s=>s.name.value.startsWith('Divider '));
+  assert.equal(lines.length,3);
+  for(const line of lines){
+    assert.equal(part(line,'UIX.Image').members.Material.targetId,divider.id);
+    assert.equal(part(line,'DynamicValueVariableDriver<colorX>').members.VariableName.value,foreground);
+  }
   for(const [name,button,url] of [['hand','grab',plan.grabIcon],['pin','follow',plan.pinIcon]]){
     const asset=find(find(assets,'Sidebar icons'),name);
     const texture=part(asset,'StaticTexture2D');
