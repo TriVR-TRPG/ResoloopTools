@@ -33,7 +33,7 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName);
-assert(!item.Children.some(s=>['Astra','State','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
+assert(!item.Children.some(s=>['Astra','State','UI','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
 for(const type of ['ObjectRoot','AI_GeneratedContent'])
   assert.equal(item.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).length,1,type);
 verifyDynamicBindings(item,tree.Types);
@@ -69,7 +69,8 @@ for(const mode of ['OpenPanel','ClosePanel']){
   const title=child(child(child(item,'Panel'),mode),'Title');
   assert.equal(component(title,'TextRenderer').NullText.Data,plan.itemName);
 }
-const back=child(child(child(child(item,'UI'),'操作パネル'),'Backdrop'),'Rear cover');
+const ui=child(item,'SettingUI');
+const back=child(child(child(ui,'操作パネル'),'Backdrop'),'Rear cover');
 const logo=child(back,'trivrLogo'), image=component(logo,'UIX.Image');
 const provider=child(child(item,'Assets'),'trivrLogo');
 assert.equal(component(provider,'StaticTexture2D').URL.Data,'@'+plan.logo.url);
@@ -81,7 +82,7 @@ assert.equal(logoMaterial.ZWrite.Data,'Off');
 assert.equal(logoMaterial.ZTest.Data,'LessOrEqual');
 assert(logoMaterial.OffsetUnits.Data<0 && logoMaterial.RenderQueue.Data>3000);
 assert(!item.Children.some(s=>s.Name.Data==='TRPGItemPacker by hamadori V0.1 - Child'));
-assert(!child(item,'UI').Children.some(s=>s.Name.Data==='Selection input'));
+assert(!ui.Children.some(s=>s.Name.Data==='Selection input'));
 const quad=child(child(child(child(item,'Panel'),'OpenPanel'),'Surface'),'Quad');
 const touch=component(quad,'TouchButton');
 assert(component(quad,'MeshCollider') && component(quad,'GrabbableReceiverSurface'));
@@ -89,7 +90,7 @@ assert.equal(touch.Enabled.Data,false);
 for(const [k,v] of Object.entries(plan.logo.image)) assert.equal(image[k].Data,v);
 for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(logo,'UIX.RectTransform')[k].Data,v);
 const system=child(item,'System');
-const publicControls=child(child(child(item,'UI'),'公開範囲'),'Controls');
+const publicControls=child(child(ui,'公開範囲'),'Controls');
 const audience=child(publicControls,'Audience');
 const plGrid=child(audience,'PL grid');
 for(let i=1;i<=8;i++) {
@@ -102,13 +103,13 @@ for(let i=1;i<=8;i++) {
 const display=child(child(system,'Driver.Sidebar'),'Public audience display');
 assert.equal(plan.canvases.length,4);
 for(const {name,scale,size} of plan.canvases){
-  const panel=child(child(item,'UI'),name);
-  assert.deepEqual(scale,[0.001,0.001,0.001]);
+  const panel=child(ui,name);
+  assert.deepEqual(scale,Array(3).fill(name==='ColorSubMenu'?0.00065:0.001));
   assert.deepEqual(panel.Scale.Data,scale,name);
   assert.deepEqual(component(panel,'UIX.Canvas').Size.Data,size,name);
 }
 for(const row of plan.rows) {
-  const slot=row.location.reduce(child,child(item,'UI'));
+  const slot=row.location.reduce(child,ui);
   if(row.textSize)assert.equal(component(slot,'UIX.Text').Size.Data,row.textSize,row.location.join('/'));
   const expected='UIX.'+row.layoutType;
   for(const [type,fields] of [[expected,row.layout],['UIX.LayoutElement',row.metrics],['UIX.RectTransform',row.rect]]) {
@@ -119,17 +120,40 @@ for(const row of plan.rows) {
     }
   }
 }
-const nativeColor=child(child(child(item,'SettingUI'),'ActiveControlSlot'),'ColorSubMenu');
+const nativeColor=child(ui,'ColorSubMenu');
+function partsIn(s,type) {
+  const parts=s.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).map(c=>c.Data);
+  return parts.concat(s.Children.flatMap(n=>partsIn(n,type)));
+}
+assert.equal(partsIn(ui,'UIX.Canvas').length,5);
+assert.equal(partsIn(nativeColor,'UIX.Canvas').length,1);
+assert.equal(partsIn(nativeColor,'BoxCollider').length,1);
+assert.equal(partsIn(ui,'UIX.Button').length,30);
+assert.equal(verifyCheckboxBindings(item,tree.Types),13);
+assert(!ui.Children.some(s=>['ActiveControlSlot','ActiveDrive','Color panel rear cover'].includes(s.Name.Data)));
 const sprites=child(child(item,'Assets'),'Sidebar icons');
 const sprite=name=>component(child(sprites,name),'SpriteProvider');
 for(const name of ['round-fill','round-border'])assert.equal(sprite(name).FixedSize.Data,15.6);
 const nativeFill=sprite('Native color fill');
 assert.equal(nativeFill.FixedSize.Data,24);
 assert.equal(nativeFill.Texture.Data,sprite('round-fill').Texture.Data);
-assert.equal(component(nativeColor,'UIX.Image').Sprite.Data,nativeFill.ID);
-const colorRows=child(child(nativeColor,'Layout'),'Panel');
+assert.equal(component(child(nativeColor,'Backdrop'),'UIX.Image').Sprite.Data,nativeFill.ID);
+const colorControls=child(nativeColor,'Layout');
+const picker=child(colorControls,'PanelCalor');
+const pickerEditor=component(picker,'ColorXMemberEditor');
+const pickerButtons=partsIn(picker,'UIX.Button');
+assert.equal(pickerButtons.length,2);
+for(const button of pickerButtons) {
+  assert.equal(button.Pressed.Data.Method,'OpenColorPicker');
+  assert.equal(button.Pressed.Data.Target,pickerEditor.ID);
+}
+const colorRows=child(colorControls,'Panel');
 assert.equal(component(colorRows,'UIX.VerticalLayout').VerticalAlign.Data,'Top');
 const colorActions=colorRows.Children.find(s=>s.Children.some(n=>n.Name.Data==='CVRead'));
+const colorEvents=child(item,'Flux').Children.find(s=>s.Name.Data.includes('Func.CV_userUIColorReadWrite'));
+const connectedButtons=partsIn(colorEvents,'GlobalReference<[FrooxEngine]FrooxEngine.IButton>');
+assert.deepEqual(connectedButtons.map(b=>b.Reference.Data).sort(),
+  ['CVRead','CVWrite'].map(name=>component(child(colorActions,name),'UIX.Button').ID).sort());
 for(const button of colorActions.Children) {
   const m=component(button,'UIX.LayoutElement');
   assert.equal(m.FlexibleWidth.Data,1);
@@ -163,7 +187,7 @@ const grabTexture=component(hand,'StaticTexture2D');
 const grabSprite=component(hand,'SpriteProvider');
 assert.equal(grabTexture.URL.Data,'@'+require('../../shared/images.json').icons.grab);
 assert.equal(grabSprite.Texture.Data,grabTexture.ID);
-const controls=child(child(child(item,'UI'),'操作パネル'),'Controls');
+const controls=child(child(ui,'操作パネル'),'Controls');
 const grabButton=child(child(controls,'Panel actions'),'uix-button--pe-grab');
 assert.equal(component(child(grabButton,'Icon'),'UIX.Image').Sprite.Data,grabSprite.ID);
 const receive=child(child(child(item,'Assets'),'Sidebar icons'),'receive');
@@ -171,18 +195,15 @@ const receiveButton=child(child(controls,'Panel actions'),'uix-button--pe-receiv
 assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,component(receive,'SpriteProvider').ID);
 const ink=component(child(sidebar,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
 for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
-const ui=child(item,'UI');
 verifyButtonImpulses(ui,system.ID,tree.Types);
 assert(!system.Children.some(s=>s.Name.Data==='UI settings'));
-const nativeUI=child(item,'SettingUI');
-const activeDrive=child(nativeUI,'ActiveDrive');
-const sidebarDisplay=component(activeDrive,'ValueMultiDriver<bool>');
-assert(!activeDrive.Children.some(s=>s.Name.Data==='Driver'));
+const receiveLabel=child(receiveButton,'pe-receivable-label');
+const receiveDriver=component(receiveLabel,'BooleanValueDriver<string>');
+assert.equal(receiveDriver.TrueValue.Data,'Receive ON');
+assert.equal(receiveDriver.FalseValue.Data,'Receive OFF');
+assert.equal(component(receiveLabel,'UIX.Text').Content.Data,'Receive ON');
 assert.equal(ui.Active.Data,true);
 assert(!references.includes(ui.Active.ID),'The controls must not disable the warning parent');
-assert.deepEqual(sidebarDisplay.Drives.Data.map(e=>e.Data).sort(),[
-  child(nativeUI,'ActiveControlSlot').Active.ID,child(ui,'操作パネル').Active.ID
-].sort());
 function visualStates(key) {
   const visual=child(sidebar,key+' visual');
   return ['Face','Ink'].map(n=>component(child(visual,n),'BooleanValueDriver<colorX>').State.ID);
@@ -197,7 +218,7 @@ const colorButton=child(child(controls,'Appearance'),'uix-button--pe-color');
 const publicButton=child(controls,'uix-button--pe-public');
 const editButton=child(controls,'uix-button--pe-edit-open');
 directDisplay('PackerUI','ColorVisible',colorButton,[
-  nativeColor.Active.ID,child(ui,'Color panel rear cover').Active.ID,child(colorButton,'Link to color').Active.ID,...visualStates('color')]);
+  nativeColor.Active.ID,child(colorButton,'Link to color').Active.ID,...visualStates('color')]);
 directDisplay('PackerUI','PublicVisible',publicButton,[
   child(ui,'公開範囲').Active.ID,child(publicButton,'Link to public').Active.ID,...visualStates('public')]);
 directDisplay('PackerUI','EditVisible',editButton,[child(ui,'配置編集').Active.ID,child(editButton,'Link to edit').Active.ID]);
@@ -234,16 +255,16 @@ for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'
 const colorLayout=child(system,'PackerColorLayout');
 settingInput(colorLayout,'MinimumHeightRules','Config.UI.ColorMinimumHeights','float3');
 assert.equal(component(child(colorLayout,'Round_Float2'),'Round_Float2').N.Data,settingInput(colorLayout,'Size','Config.UI.ColorSize','float2'));
-assert.equal(scaledInput(colorLayout,component(child(colorLayout,'BackgroundSize'),'Round_Float2')),component(child(colorLayout,'EffectiveSize'),'Pack_Float2').ID);
+assert(!colorLayout.Children.some(s=>s.Name.Data.startsWith('Output:Background')));
 assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','Config.UI.EditSize','float2'));
-for(const [key,canvas] of [['BackgroundSize',child(ui,'Color panel rear cover')],['EditCanvasSize',child(ui,'配置編集')],['EffectiveSize',nativeColor]]){
+for(const [key,canvas] of [['EditCanvasSize',child(ui,'配置編集')],['EffectiveSize',nativeColor]]){
   assert.equal(child(colorLayout,'Output:'+key).Components.Data[1].Data.Drive.Data,component(canvas,'UIX.Canvas').Size.ID);
 }
 assert(styleGraph.Children.some(s=>s.Components.Data.some(c=>
   tree.Types[c.Type].endsWith('.ValueSub<float>') && c.Data.A.Data===effectiveWidth.ID)),'Public panel anchor width');
 const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
 const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
-const help=child(child(ui,'Color panel rear cover'),'Color setting help');
+const help=child(nativeColor,'Color setting help');
 assert(ink.some(v=>v.Data===component(help,'UIX.Text').Color.ID));
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
 assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
@@ -294,7 +315,7 @@ const editor=child(system,'PackerEditor');
 verifyEditorLists(dv,editor,tree.Types);
 for(const [graph,output,target] of [
   [styleGraph,'PublicPosition',child(ui,'公開範囲')],[colorLayout,'NativePosition',nativeColor],
-  [colorLayout,'BackgroundPosition',child(ui,'Color panel rear cover')],[colorLayout,'EditPosition',child(ui,'配置編集')]
+  [colorLayout,'EditPosition',child(ui,'配置編集')]
 ])assert.equal(child(graph,'Output:'+output).Components.Data[1].Data.Drive.Data,target.Position.ID,output);
 const frame=child(ui,'Selection rectangle');
 const warning=child(ui,'NoGMAlert');
@@ -302,7 +323,7 @@ assert(!ui.Children.some(s=>s.Name.Data==='NoConfigAlert'));
 assert.match(component(warning,'TextRenderer').Text.Data,/PlayerConfigでGMを設定してください$/);
 assert.deepEqual(warning.Position.Data,[0,-0.0765,0]);
 for(const [port,field] of Object.entries({
-  Visible:sidebarDisplay.Value,Active:editActive.Value,
+  Visible:child(ui,'操作パネル').Active,Active:editActive.Value,
   NoGMAlert:warning.Active,
   FrameVisible:frame.Active,FramePosition:frame.Position,FrameScale:frame.Scale,MenuVisible:child(ui,'Selection radial menu').Active
 }))assert.equal(child(editor,'Output:'+port).Components.Data[1].Data.Drive.Data,field.ID,port);
@@ -503,21 +524,22 @@ references.length=0;
 check(tree);
 for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
 const panel=child(item,'Panel');
-for (const s of [...item.Children,open,child(open,'Surface'),child(open,'CollapseToggle'),activeDrive]) {
+for (const s of [...item.Children,open,child(open,'Surface'),child(open,'CollapseToggle')]) {
   assert.deepEqual(s.Position.Data,[0,0,0],s.Name.Data+' origin');
 }
 assert.deepEqual(quad.Position.Data,child(open,'Border').Position.Data,'Receiver and border centers');
-const rearPosition=child(ui,'Color panel rear cover').Position.Data;
-const colorPosition=nativeColor.Position.Data.map((v,i)=>v*nativeUI.Scale.Data[i]);
-for (let i=0;i<3;i++) {
-  assert(Math.abs(colorPosition[i]-rearPosition[i]+(i===2?0.002:0))<1e-6,'Color panel alignment');
+assert.deepEqual(nativeColor.Position.Data,require('../content/packer-editor/color-layout.json').position);
+const backdrop=child(nativeColor,'Backdrop');
+for(const layer of [backdrop,child(backdrop,'Rear cover'),help]){
+  assert.deepEqual(layer.Position.Data,[0,0,0]);
+  assert.deepEqual(layer.Scale.Data,[1,1,1]);
 }
 for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1],Scale:[1,1,1]})) {
   for(const section of [system,dv,child(item,'Assets')])
     assert.deepEqual(section[key].Data,identity,section.Name.Data+'.'+key);
   assert.deepEqual(child(panel,'Nodes')[key].Data,identity,'Panel/Nodes.'+key);
-  assert.deepEqual(ui[key].Data,panel[key].Data,'UI.'+key);
-  assert(!references.includes(ui[key].ID),'Unexpected reference to UI.'+key);
+  assert.deepEqual(ui[key].Data,panel[key].Data,'SettingUI.'+key);
+  assert(!references.includes(ui[key].ID),'Unexpected reference to SettingUI.'+key);
 }
 const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
 const backgrounds=new Set(),values=new Set(),fluxTargets=new Set();
@@ -560,7 +582,7 @@ function inspect(s,space,spaceName) {
       for (const v of Object.values(c.Data)) if (typeof v?.Data==='string') fluxTargets.add(v.Data);
     }
   }
-  if (['Rear cover','Color panel rear cover'].includes(s.Name.Data)) {
+  if (s.Name.Data==='Rear cover') {
     const brand=child(s,'trivrLogo');
     const mark=component(brand,'UIX.Image');
     assert.equal(mark.Material.Data,logoMaterial.ID);
@@ -595,8 +617,9 @@ function inspectControls(s) {
   for (const n of s.Children) inspectControls(n);
 }
 inspectControls(item);
-assert.equal(verifyCheckboxBindings(item,tree.Types),23);
+assert.equal(verifyCheckboxBindings(item,tree.Types),13);
 assert.equal(logos,4);
+assert.equal(buttons,30);
 const assets={};
 for (const {file} of plan.images) {
   const hash=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');

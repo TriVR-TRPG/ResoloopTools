@@ -77,7 +77,7 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
  editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));workspace.children.push(editor);
  // The native color Canvas is added to the color driver when packing the item.
  const panels={
-  color:{opener:get(toolbar,'pe-color'),targets:['$slot-member:pe-color-rear-cover.IsActive']},
+  color:{opener:get(toolbar,'pe-color'),targets:['$slot-member:pe-color-panel.IsActive']},
   public:{opener:get(toolbar,'pe-public'),targets:['$slot-member:pe-public-panel.IsActive']},
   edit:{opener:editOpen,targets:['$slot-member:pe-edit-panel.IsActive']}
  };
@@ -115,22 +115,17 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
  }
  visuals.children.push(node('pe-theme-off','Normal button theme',[comp('pe-theme-off-color','ValueMultiDriver<colorX>',{Drives:offTargets})]));
  visuals.children.push(node('pe-theme-on','Active button theme',[comp('pe-theme-on-color','ValueMultiDriver<colorX>',{Drives:onTargets})]));
- // Render this background before native controls on the separate color Canvas.
- assets.children.push(node('pe-color-depth-provider','Color panel background material',[comp('pe-color-depth-material','UI_UnlitMaterial',{Sidedness:'Front',ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,RenderQueue:2990,AlphaClip:true,AlphaCutoff:0.01})]));
- // A back-facing cover for the retained color Canvas.
- workspace.children.push(node('pe-color-rear-cover','Color panel rear cover',[
-  comp('pe-color-rear-canvas','UIX.Canvas',{}),
-  comp('pe-color-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),
-  comp('pe-color-rear-bg','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:pe-color-rear-image.Tint'})
- ],[node('pe-color-front-backdrop','Color panel background',[comp('pe-color-front-backdrop-rect','UIX.RectTransform'),comp('pe-color-front-backdrop-image','UIX.Image',{...spriteFields,Material:ref('pe-color-depth-material'),InteractionTarget:false}),comp('pe-color-front-backdrop-tint','ValueCopy<colorX>',{Source:'$member:pe-color-rear-image.Tint',Target:'$member:pe-color-front-backdrop-image.Tint',WriteBack:false})])]));
- workspace.children.find(n=>key(n)==='pe-color-rear-cover').children.push(require('./color-help-node.cjs'));
+ // The native picker and read/write controls join this Canvas when packing.
+ const color=require('./color-layout.json');
+ const colorPanel=node('pe-color-panel','ColorSubMenu',[
+  {...comp('pe-color-canvas','UIX.Canvas'),initialFields:{Size:color.size}}
+ ],[require('./color-help-node.cjs')],{position:color.position,scale:[0.00065,0.00065,0.00065]});
+ surface(colorPanel,'pe-color-backdrop');
+ workspace.children.push(colorPanel);
  bodyTargets.push('$member:pe-color-help-text.Color');
- // Pack.cs binds the native size and position ports to the retained picker.
- drivers.children.push(node('pe-color-layout-state','Color panel layout',[
-  {key:'pe-color-layout-size',type:F+'ValueField<float2>',initialFields:{Value:require('./color-layout.json').size}}
- ],[
-  node('pe-color-layout-native-anchor','Native color anchor',[{key:'pe-color-layout-native-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:require('./color-layout.json').nativePosition},fields:{}}]),
-  node('pe-color-layout-background-anchor','Background anchor',[{key:'pe-color-layout-background-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:[-0.35,0.5145,-0.028]},fields:{Drives:['$slot-member:pe-color-rear-cover.Position']}}])
+ drivers.children.push(node('pe-color-layout-native-anchor','Color panel anchor',[
+  {key:'pe-color-layout-native-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:color.position},
+   fields:{Drives:['$slot-member:pe-color-panel.Position']}}
  ]));
  for(const [id,value] of [['hover',[1.07,1.07,1.07,1]],['press',[0.88,0.88,0.88,1]]]){
   visuals.children.push(node('pe-color-skin-'+id,id+' for native color panel',[
@@ -155,6 +150,6 @@ module.exports.bindings=function(manifest,src,drive){
  bindings.PublicSize=drive('$member:pe-public-canvas.Size');
  bindings.PublicPosition=drive('$member:pe-public-position.Value');
  manifest.modules.push({name:'ui-style',source:'PackerUIStyle.pg',module:'PackerUIStyle',bindings});
- manifest.modules.push({name:'color-layout',source:'PackerColorLayout.pg',module:'PackerColorLayout',bindings:{NativePosition:drive('$member:pe-color-layout-native-position.Value'),BackgroundPosition:drive('$member:pe-color-layout-background-position.Value')}});
+ manifest.modules.push({name:'color-layout',source:'PackerColorLayout.pg',module:'PackerColorLayout',bindings:{NativePosition:drive('$member:pe-color-layout-native-position.Value')}});
  require('./subpanel-responsive.cjs').bindings(manifest);
 };

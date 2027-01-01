@@ -65,8 +65,8 @@ const frame=node('pe-frame','Selection rectangle',[],[
 // standalone test fixture provides its own receiver in the same position.
 const touch=comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemoteTouch:true,AcceptOutOfSightTouch:false,EditModeOnly:false});
 touch.initialFields={Enabled:false};
-// Panel, Nodes and UI share the item origin in both the fixture and the full item.
-const workspace=node('pe-work','UI',[],[toolbar,frame,radial]);
+// Panel, Nodes and SettingUI share the item origin in both the fixture and the full item.
+const workspace=node('pe-work','SettingUI',[],[toolbar,frame,radial]);
 const dv=node('pe-dv','DV',[],[
  list('pe-selected','State.Selection',true),
  list('pe-selected-min-offsets','State.Selection.MinOffsets',false),

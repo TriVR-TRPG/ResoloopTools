@@ -34,7 +34,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 
 ## パネル操作
 
-「パネル操作」の Grab の右にある **Receivable** で、本体をほかのレシーバーに置けるかどうかを切り替えます。初期値は ON です。本体を掴めるかは Grab、パネルにアイテムを置けるかは「アイテム操作」の Snap で個別に設定できます。
+「パネル操作」の Grab の右にある **Receive** で、本体をほかのレシーバーに置けるかどうかを切り替えます。初期値は ON です。本体を掴めるかは Grab、パネルにアイテムを置けるかは「アイテム操作」の Snap で個別に設定できます。
 
 ## 配置編集と追従
 
@@ -54,7 +54,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 
 表は盤面を開いたときに、それぞれの項目が誰に見えるかを示します。「指定 PL」は、公開範囲で選んだ番号（PL1〜PL8）に PlayerConfig で割り当てられたユーザーです。
 
-| 公開範囲 | PL の指定 | GM | 盤面・カード | 操作パネル・設定画面 | 警告（`NoGMAlert`） |
+| 公開範囲 | PL の指定 | GM | 盤面・カード | 操作パネル・サブメニュー | 警告（`NoGMAlert`） |
 | --- | --- | --- | --- | --- | --- |
 | 全員に公開 | 問わない | 問わない | 全員 | 全員 | 非表示 |
 | 公開制限 | あり | 在席 | GM と指定 PL | GM と指定 PL | 非表示 |
@@ -114,7 +114,7 @@ node --test scripts/world.test.cjs
 | 定義 | 内容 |
 | --- | --- |
 | [content/packer.json](content/packer.json) | 本体のルート、主要スロット、画像 |
-| [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `UI`、`DV`、`System`、`Assets` の部分定義 |
+| [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `SettingUI`、`DV`、`System`、`Assets` の部分定義 |
 | [flux/packer-editor/live.json](flux/packer-editor/live.json) | 9 モジュールとポートの接続 |
 
 生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。

@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {field,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
-const {prepare} = require('./prepare.cjs');
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
   const uri = data=>field({type:'Uri'},data,[],{abc:'local:///texture'}).value;
@@ -42,10 +41,10 @@ test('each canvas has just one root rect and one bound collider',()=>{
 
 const sameLength=(actual,expected)=>assert.equal(Math.fround(actual),Math.fround(expected));
 
-test('sidebar canvas sizes round to the nearest whole unit at 0.001 scale',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+test('toolbar, audience and edit canvas sizes round to whole units at 0.001 scale',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
   for(const [key,width,height] of [
-    ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72],['pe-color-rear-cover',320,200]
+    ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72]
   ]){
     const panel=ui.children.find(n=>n.slot.key===key);
     assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
@@ -56,7 +55,7 @@ test('sidebar canvas sizes round to the nearest whole unit at 0.001 scale',()=>{
 });
 
 test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
   const get=(s,k)=>s.children.find(c=>c.slot.key===k);
   const fields=(s,k)=>s.components.find(c=>c.type.endsWith('.UIX.'+k)).fields;
   function measure(group,rows=group.children) {
@@ -96,7 +95,7 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
 });
 
 test('one grid places PL 1 through 8 in reading order with four equal-height rows',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
   const cfg=require('../content/packer-editor/subpanel-layout.json');
   const grid=['pe-public-panel','pe-public-controls','pe-audience','pe-pc-grid']
     .reduce((s,key)=>s.children.find(c=>c.slot.key===key),ui);
@@ -158,31 +157,25 @@ test('direct binding requires qualified DV names on drivers and connected Flux s
   assert.throws(()=>verifyDynamicBindings(root),/OnlyDirectBinding/);
 });
 
-test('Snap conversion rewrites the receiver condition inside its SyncObject list',()=>{
-  const Types=[];
-  const part=(type,Data)=>({Type:Types.push('[FrooxEngine]FrooxEngine.'+type)-1,Data});
-  const slot=(name,Children=[],parts=[])=>({
-    Name:{Data:name},Active:{ID:name},Children,Components:{Data:parts},
-    Position:{Data:[0,0,0]},Rotation:{Data:[0,0,0,1]},Scale:{Data:[1,1,1]}
-  });
-  const check={State:{ID:'internal',Data:true},TargetState:{Data:null},CheckVisual:{Data:'visual'}};
-  const toggle=slot('ToggleSnap',[],[
-    part('UIX.Button',{SendSlotEvents:{},ColorDrivers:{Data:[{ColorDrive:{Data:'tint'}}]}}),
-    part('UIX.Checkbox',check),part('BooleanValueDriver<colorX>',{State:{ID:'visual'}})
-  ]);
-  const receiver={Field:{Data:'internal'},Invert:{Data:false}};
-  const quad=slot('Quad',[],[
-    part('GrabbableReceiverSurface',{Enabled:{ID:'receiver'}}),
-    part('MultiBoolConditionDriver',{Target:{Data:'receiver'},Conditions:{Data:[receiver]}})
-  ]);
-  const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])],[
-    part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'},OnlyDirectBinding:{Data:true}}),
-    part('DynamicValueVariable<colorX>',{VariableName:{Data:'TRPGItemPacker/State.PanelColor.Main'},Value:{ID:'main'}})
-  ]);
-  prepare({Types,Object:{Children:[item]}},{});
-  assert.notEqual(check.TargetState.Data,'internal');
-  assert.equal(receiver.Field.Data,check.TargetState.Data);
-  assert.equal(verifyCheckboxBindings(item,Types),1);
+test('color layout drives the picker, help and cover on a single Canvas',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
+  const panel=ui.children.find(s=>s.slot.name==='ColorSubMenu');
+  const color=require('../content/packer-editor/color-layout.json');
+  const layout=require('../flux/packer-editor/live.json').modules.find(m=>m.name==='color-layout');
+  const parts=s=>[...s.components,...(s.children||[]).flatMap(parts)];
+  const canvases=parts(panel).filter(c=>c.type.endsWith('.UIX.Canvas'));
+  assert.equal(canvases.length,1);
+  assert.deepEqual(canvases[0].initialFields.Size,color.size);
+  assert.deepEqual(panel.slot.position,color.position);
+  assert.deepEqual(panel.slot.scale,[0.00065,0.00065,0.00065]);
+  assert.equal(layout.bindings.EffectiveSize.target,'$member:'+canvases[0].key+'.Size');
+  assert(!layout.bindings.BackgroundSize && !layout.bindings.BackgroundPosition);
+  const help=panel.children.find(s=>s.slot.name==='Color setting help');
+  const rect=help.components.find(c=>c.type.endsWith('.UIX.RectTransform')).fields;
+  assert.equal(rect.OffsetMax[1],-(color.padding+color.colorButtonHeight+color.actionRowHeight+2*color.gap));
+  assert.equal(rect.OffsetMin[1],color.padding);
+  const back=panel.children.find(s=>s.slot.name==='Backdrop').children[0];
+  assert(back.children.some(s=>s.slot.name==='trivrLogo'));
 });
 
 test('editor scene uses prefixed DV paths before packing into the template',()=>{
@@ -201,7 +194,7 @@ test('editor modules and follow cleanup share the System slot directly under the
   const scene=require('../content/packer-editor/live.json');
   const manifest=require('../flux/packer-editor/live.json');
   const child=(parent,name)=>parent.children.find(s=>s.slot.name===name);
-  assert.deepEqual(scene.children.map(n=>n.slot.name).sort(),['Assets','DV','System','UI']);
+  assert.deepEqual(scene.children.map(n=>n.slot.name).sort(),['Assets','DV','SettingUI','System']);
   const system=child(scene,'System');
   const target='$slot:'+system.slot.key;
   assert.equal(manifest.parent,target);
@@ -214,7 +207,7 @@ test('editor modules and follow cleanup share the System slot directly under the
 });
 
 test('impulse buttons reject swapped actions, foreign targets and missing event delivery',()=>{
-  const ui={name:{value:'UI'},children:[]};
+  const ui={name:{value:'SettingUI'},children:[]};
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   function collect(n) {
     const trigger=n.components?.find(c=>c.type.endsWith('.ButtonDynamicImpulseTrigger'));
@@ -251,33 +244,21 @@ test('impulse buttons reject swapped actions, foreign targets and missing event 
 });
 
 test('button and checkbox references must stay local after duplication',()=>{
-  const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
-  const drive={targetId:'tint'},visual={targetId:'state'};
-  const s={name:{value:'ToggleSnap'},components:[
-    part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:drive}}]}}),
-    part('UIX.Image',{Tint:{id:'tint'}}),
-    part('UIX.Checkbox',{TargetState:{targetId:'value'},CheckVisual:visual})
-  ]};
-  s.components.push(part('ValueField<bool>',{Value:{id:'value'}}),
-    part('BooleanValueDriver<colorX>',{State:{id:'state'}}));
-  const slot=(value,children=[],components=[])=>({name:{value},children,components});
-  const condition={targetId:'value'};
-  const quad=slot('Quad',[],[
-    part('GrabbableReceiverSurface',{Enabled:{id:'receiver'}}),
-    part('MultiBoolConditionDriver',{Target:{targetId:'receiver'},Conditions:{elements:[{members:{Field:condition}}]}})
-  ]);
-  const root={children:[s,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])]};
-  assert.deepEqual(verifyControls(root),{buttons:1,checkboxes:1});
+  const {root,checks,condition,buttons}=sidebarFixture();
+  const s=buttons.find(b=>b.name.value==='uix-button--pe-snap');
+  const drive=s.components[0].members.ColorDrivers.elements[0].members.ColorDrive;
+  const visual=checks.snap.CheckVisual;
+  assert.deepEqual(verifyControls(root),{buttons:11,checkboxes:11});
   const events=s.components[0].members.SendSlotEvents;
   events.value=false;
-  assert.throws(()=>verifyControls(root),/Invalid Checkbox ToggleSnap/);
+  assert.throws(()=>verifyControls(root),/Invalid Checkbox uix-button--pe-snap/);
   events.value=true;
   condition.targetId='old-checkbox-state';
   assert.throws(()=>verifyControls(root),/Snap condition/);
-  condition.targetId='value';
+  condition.targetId='snap';
   drive.targetId='other-tint';
   assert.throws(()=>verifyControls(root),/Wrong background/);
-  drive.targetId='tint';
+  drive.targetId='snap-tint';
   visual.targetId='other-state';
   assert.throws(()=>verifyControls(root),/CheckVisual/);
 });
@@ -286,7 +267,7 @@ function sidebarFixture() {
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   const slot=(value,children=[],components=[])=>({name:{value},children,components});
   const numbers=Array.from({length:8},(_,i)=>i+1);
-  const keys=['grab','receivable',...numbers.map(i=>'pl'+i)];
+  const keys=['grab','receivable','snap',...numbers.map(i=>'pl'+i)];
   const checks={},drives={},labels={};
   const buttons=keys.map(k=>{
     checks[k]={TargetState:{targetId:k},CheckVisual:{targetId:k+'-display'}};
@@ -294,7 +275,12 @@ function sidebarFixture() {
       part('UIX.Text',{Content:{id:k+'-text'}}),
       part('BooleanValueDriver<string>',{State:{id:k+'-label'},TargetField:{targetId:k+'-text'}})
     ]);
-    return slot('uix-button--pe-'+k,[labels[k]],[part('UIX.Checkbox',checks[k])]);
+    const parts=[
+      part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:{targetId:k+'-tint'}}}]}}),
+      part('UIX.Image',{Tint:{id:k+'-tint'}}),part('UIX.Checkbox',checks[k])
+    ];
+    if(k==='snap')parts.push(part('ValueField<bool>',{Value:{id:k}}));
+    return slot('uix-button--pe-'+k,[labels[k]],parts);
   });
   const visuals=keys.map(k=>{
     drives[k]=['Face','Ink','label'].map(field=>({targetId:k+'-'+field}));
@@ -326,16 +312,21 @@ function sidebarFixture() {
     part('DynamicValueVariableDriver<bool>',{Target:{targetId:'gm'},VariableName:{value:'World/TRPG.IsGM'}}),
     part('MultiBoolConditionDriver',visibility)
   ]));
-  const panel=slot('Panel');
+  const condition={targetId:'snap'};
+  const quad=slot('Quad',[],[
+    part('GrabbableReceiverSurface',{Enabled:{id:'receiver'}}),
+    part('MultiBoolConditionDriver',{Target:{targetId:'receiver'},Conditions:{elements:[{members:{Field:condition}}]}})
+  ]);
+  const panel=slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])]);
   panel.isActive={id:'panel'};
   const dv=slot('DV',[
     slot('State.HasSelectedPL',[],[part('DynamicValueVariable<bool>',{Value:{id:'any'}}),part('MultiBoolConditionDriver',selected)]),
     slot('State.CanViewOnlyGM',[],[part('DynamicValueVariable<bool>',{Value:{id:'restricted'}})]),...outputs
   ]);
-  const root=slot('Packer',[system,panel,slot('UI',buttons),dv],[
+  const root=slot('Packer',[system,panel,slot('SettingUI',buttons),dv],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
-  return {root,checks,drives,labels,players,visibility,selected};
+  return {root,checks,drives,labels,players,visibility,selected,buttons,condition};
 }
 
 test('each label driver lives with the UIX.Text whose content it changes',()=>{
@@ -348,9 +339,22 @@ test('each label driver lives with the UIX.Text whose content it changes',()=>{
   assert.throws(()=>verifyCheckboxBindings(root),/receivable label TargetField/);
 });
 
-test('Grab and Receivable target the local Grabbable and share no display fields',()=>{
+test('Receive uses the same single-line toggle format as Grab and Snap',()=>{
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
+  const controls=ui.children.find(s=>s.slot.key==='pe-toolbar').children.find(s=>s.slot.key==='pe-controls');
+  const panel=controls.children.find(s=>s.slot.key==='pe-panel-row');
+  for(const [parent,key,text] of [[panel,'grab','Grab'],[panel,'receivable','Receive'],[controls,'snap','Snap']]){
+    const button=parent.children.find(s=>s.slot.key==='uix-button--pe-'+key);
+    const label=button.children.find(s=>s.slot.key==='pe-'+key+'-label');
+    const driver=label.components.find(c=>c.type.endsWith('.BooleanValueDriver<string>')).fields;
+    assert.equal(driver.TrueValue,text+' ON');
+    assert.equal(driver.FalseValue,text+' OFF');
+  }
+});
+
+test('Grab and Receive target the local Grabbable and share no display fields',()=>{
   const {root,checks,drives}=sidebarFixture();
-  assert.equal(verifyCheckboxBindings(root),10);
+  assert.equal(verifyCheckboxBindings(root),11);
   checks.receivable.TargetState.targetId='grab';
   assert.throws(()=>verifyCheckboxBindings(root),/receivable TargetState/);
   checks.receivable.TargetState.targetId='receivable';

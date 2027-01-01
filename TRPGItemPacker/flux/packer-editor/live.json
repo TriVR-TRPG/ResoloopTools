@@ -244,17 +244,9 @@
           "mode": "drive",
           "target": "$member:pe-color-layout-native-position.Value"
         },
-        "BackgroundPosition": {
-          "mode": "drive",
-          "target": "$member:pe-color-layout-background-position.Value"
-        },
         "EffectiveSize": {
           "mode": "drive",
-          "target": "$member:pe-color-layout-size.Value"
-        },
-        "BackgroundSize": {
-          "mode": "drive",
-          "target": "$member:pe-color-rear-canvas.Size"
+          "target": "$member:pe-color-canvas.Size"
         },
         "EditPosition": {
           "mode": "drive",

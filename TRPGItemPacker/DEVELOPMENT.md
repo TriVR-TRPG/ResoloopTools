@@ -10,10 +10,10 @@
 
 1. `scripts/build.cjs` が UI とポートの定義を生成し、ResoLoop で検証します。Flux-SDK を使って全9モジュールを毎回コンパイルします。
 2. `base/modules.json` は基準の .pg ファイルの SHA-256 一覧です。改行を LF に揃えて比較します。未変更のモジュールはノード名と型を照合して本体の配置とプロキシを保持します。変更したものは `scripts/Pack.cs` が SDK 出力の ID と型番号を割り当て直し、同名ポートに元の参照をつなぎます。パネル拡張用の直接接続も保持します。
-3. `scripts/Record.ps1` が UI の調整値と `UI` のボタン配色を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
+3. `scripts/Record.ps1` が UI の調整値と `SettingUI` のボタン配色を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
 4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。変数を各スコープの `DV/<変数名>` に集め、固定パスの読み取りを動的変数入力に統一します。連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
 5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。`-RecordOnly` の場合はここで終了します。
-6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と20枚の PNG をまとめてハッシュを検査します。Receivable の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
+6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と20枚の PNG をまとめてハッシュを検査します。Receive の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
 
 ## ResoLoop での新規生成
 
@@ -51,7 +51,7 @@
 
 | Slot | 役割 |
 | --- | --- |
-| `UI` | 操作パネル、選択枠、円形メニュー、公開範囲と配置編集のサブパネル |
+| `SettingUI` | 操作パネル、色設定・公開範囲・配置編集のサブメニュー、選択枠、円形メニュー、GM 不在時の警告 |
 | `DV` | 変数ごとのスロット。選択、移動前の状態、公開設定、表示やレイアウトの値 |
 | `System` | 編集用のProtoFlux、ドライバー、追従用のひな型と後片付け |
 | `Assets` | 本体と編集機能の画像、フォント、マテリアル |
@@ -60,39 +60,39 @@
 
 ## 操作パネルのレイアウト
 
-本体直下の各Slotのローカル位置は原点です。`Panel/Nodes`、`Panel/OpenPanel/Surface`、`Panel/OpenPanel/CollapseToggle` も同じ原点を使います。受け取り面の `Quad` と枠の `Border` は `State.PanelCenterPosition` で中央に配置します。`UI` のTransformは固定で、本体と一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても UI は追従しません。
+本体直下の各Slotのローカル位置は原点です。`Panel/Nodes`、`Panel/OpenPanel/Surface`、`Panel/OpenPanel/CollapseToggle` も同じ原点を使います。受け取り面の `Quad` と枠の `Border` は `State.PanelCenterPosition` で中央に配置します。`SettingUI` のTransformは固定で、本体と一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても `SettingUI` は追従しません。
 
 完成品では `PackerEditor` の `FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `System/Driver.Layout/Slot outputs` の `ValueMultiDriver` を使います。
 
-全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定の背景は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
+全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
 
-`SettingUI` の旧設定画面2枚は `UnitScale = 1`、SlotのScaleを0.001に揃えます。円形メニューと色選択画面は別の倍率を維持します。色選択画面の `EffectiveSize` と背景の `BackgroundSize` は `PackerColorLayout` で別々に駆動します。色選択画面は親の `SettingUI` の倍率0.8を考慮し、標準幅で背景とXY中心を合わせ、背景の2 mm手前に配置します。
+基準レコードの旧設定画面からは色設定だけを残します。`SettingUI/ColorSubMenu` の1枚の Canvas に、背景と背面ロゴ（`Backdrop`）、色選択・読込・保存（`Layout`）、説明文（`Color setting help`）を配置します。Canvas の `UnitScale` は 1、Slot の Scale は各軸 0.00065 です。`PackerColorLayout` の `EffectiveSize` と `NativePosition` が寸法と位置を駆動します。標準サイズは 320 × 200 で、幅を 280 にすると高さは最低 220 になります。右端は本体のローカル座標で X = −0.246 に固定します。
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
-`Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receivable、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。
+`Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receive、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。
 
 `Checkbox.CheckVisual` は `System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
 
-サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`UI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。
+サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`SettingUI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。
 
 | 出力 | ボタンの相対パス | 表示対象 |
 |---|---|---|
-| `ColorVisible` | `Appearance/uix-button--pe-color` | 色設定、背面、接続線、ボタンの配色 |
+| `ColorVisible` | `Appearance/uix-button--pe-color` | 色設定、接続線、ボタンの配色 |
 | `PublicVisible` | `uix-button--pe-public` | 公開範囲、接続線、ボタンの配色 |
 | `EditVisible` | `uix-button--pe-edit-open` | 配置編集、接続線 |
 
-色設定の `SettingUI/ActiveControlSlot/ColorSubMenu.Active` は既存の `MainSettingUI/Layout/ButtonRGB` の `Checkbox.TargetState` と共通です。公開範囲の開閉は公開設定を変更しません。配置編集ボタンの配色は、他のメニューを開いても編集状態を示せるように共有の編集状態に連動します。
+色設定の開閉は `SettingUI/ColorSubMenu.Active` で背景と操作部を一緒に切り替えます。公開範囲の開閉は公開設定を変更しません。配置編集ボタンの配色は、他のメニューを開いても編集状態を示せるように共有の編集状態に連動します。
 
 ### 公開設定と表示判定
 
-[公開範囲と操作パネルの一覧](README.md#公開範囲と操作パネル) に対応する判定を次の順に行います。撮影除外と Snap は従来どおり設定画面と同じ値を操作します。
+[公開範囲と操作パネルの一覧](README.md#公開範囲と操作パネル) に対応する判定を次の順に行います。撮影除外は `State.IsHiddenFromCamera`、Snap は操作パネルの `uix-button--pe-snap` にある `ValueField<bool>` を操作します。
 
 1. `PackerUI` が `TRPGItemPacker/State.CanViewOnlyGM` を更新します。true は公開制限中を表し、GM に加えて PL も指定できます。`PackerUIStyle.PublicGM` が `System/Driver.Sidebar/Public audience display` を通して公開制限ボタンの配色と PL 欄の表示を切り替えます。
-2. `DV/State.Show.PL.n` の `ValueField<bool>` が PL ごとのチェックを保存します。両方の設定画面の `Checkbox.TargetState` が同じフィールドを参照します。`System/WorldDVControl/n` がこの値と `World/TRPG.IsPL.n` の論理積を、同じスロットの `TRPGItemPacker/State.Show.PL.n` に出力します。例えば PL1 を指定すると、チェックは全員に対してオンのまま、判定結果は PL1 の閲覧者だけが true になります。旧 `Audience.PL.n` は廃止しました。
+2. `DV/State.Show.PL.n` の `ValueField<bool>` が PL ごとのチェックを保存します。公開範囲の各 PL ボタンの `Checkbox.TargetState` は、このフィールドを参照します。`System/WorldDVControl/n` がこの値と `World/TRPG.IsPL.n` の論理積を、同じスロットの `TRPGItemPacker/State.Show.PL.n` に出力します。例えば PL1 を指定すると、チェックは全員に対してオンのまま、判定結果は PL1 の閲覧者だけが true になります。旧 `Audience.PL.n` は廃止しました。
 3. `System/WorldDVControl` は、全員公開、`World/TRPG.IsGM`、8個の `TRPGItemPacker/State.Show.PL.n` のいずれかが true のときに `Panel.Active` を有効にします。
-4. `PackerEditor.Visible` は閲覧者の盤面が表示され、開いていて、`Panel/Nodes` が存在するときに有効です。`SettingUI/ActiveDrive` の `ValueMultiDriver<bool>` で `UI/操作パネル` と `SettingUI/ActiveControlSlot` をまとめて切り替えます。`PackerUI` は `sync SubMenu: int` で開閉状態を個体ごとに同期します。0 は通常表示（編集中は配置編集）、1 は色設定、2 は公開範囲です。どの場合も閲覧者ごとに操作パネルの表示判定を通します。
-5. 親の `UI` は常に有効にし、`PackerEditor.NoGMAlert` が `UI/NoGMAlert` を独立して駆動します。公開制限中に PL の指定がなく、`World/TRPG.IsGM.Any` が false または未定義のときは、警告だけが全員に表示されます。`State.HasSelectedPL` は保存済みチェック8個の論理和で、指定 PL が不在でも有効です。公開範囲のラベルにもこの値を使います。
+4. `PackerEditor.Visible` は閲覧者の盤面が表示され、開いていて、`Panel/Nodes` が存在するときに有効です。この出力を `SettingUI/操作パネル` の `Active` に直接つなぎます。`PackerUI` は `sync SubMenu: int` で開閉状態を個体ごとに同期します。0 は通常表示（編集中は配置編集）、1 は色設定、2 は公開範囲です。どの場合も閲覧者ごとに操作パネルの表示判定を通します。
+5. 親の `SettingUI` は常に有効にし、`PackerEditor.NoGMAlert` が `SettingUI/NoGMAlert` を独立して駆動します。公開制限中に PL の指定がなく、`World/TRPG.IsGM.Any` が false または未定義のときは、警告だけが全員に表示されます。`State.HasSelectedPL` は保存済みチェック8個の論理和で、指定 PL が不在でも有効です。公開範囲のラベルにもこの値を使います。
 
 公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PL grid` の `GridLayout` 直下に PL1〜8 を番号順に配置します。設定幅280と320では2列4行で、セルの高さは設計値64、横幅は `ExpandWidthToFit` で調整します。`Config.UI.PublicWidth` が280未満でも、`PackerUIStyle` は幅280相当で表示します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
 
@@ -154,8 +154,8 @@
 - A が配置編集を開始し、B が全選択・解除・範囲選択・移動・横整列・縦整列・Grid 整列・終了を操作する。A が色設定や公開範囲を開くと B にも同じメニューが表示され、B が閉じると両者が配置編集のメニューに戻ることを確認する。複製した個体ではメニューの開閉が独立する。設定サイドバーの表示条件と GM・PL の公開判定は維持する。
 - `PackerEditor` の `GestureUser` は範囲選択中のプレビューと移動中の連続入力を区別する。操作終了後に参照が消え、他の利用者の操作が可能なことを確認する。途中で操作者が退出した場合はホストが操作中の状態を解除し、編集モードと確定済みの選択を残す。標準の Undo は操作した利用者の履歴を使う。
 - `Panel/OpenPanel/Surface/Quad` の `MeshCollider` を受け取りと範囲選択で共有する。配置編集で `TouchButton.Enabled` だけが切り替わり、余白からは範囲選択、カード上からは直接掴む操作ができることを確認する。
-- Receivable を OFF、ON と切り替え、本体の `Grabbable.Receivable` と表示が連動し、Grab と Snap の状態が変わらないことを確認する。複製後は元の個体と別々に操作する。
-- Snap を OFF、ON と切り替え、同じ Quad の `GrabbableReceiverSurface.Enabled` が連動することを確認する。`MultiBoolConditionDriver` の最初の条件は `ToggleSnap` の `Checkbox.TargetState` と同じ値を参照する。複製でも元の個体と独立して切り替わることを確認する。
+- Receive を OFF、ON と切り替え、本体の `Grabbable.Receivable` と表示が連動し、Grab と Snap の状態が変わらないことを確認する。複製後は元の個体と別々に操作する。
+- Snap を OFF、ON と切り替え、同じ Quad の `GrabbableReceiverSurface.Enabled` が連動することを確認する。`MultiBoolConditionDriver` の最初の条件は `uix-button--pe-snap` の `Checkbox.TargetState` と同じ値を参照する。複製でも元の個体と独立して切り替わることを確認する。
 - 配置時の等倍化と Snap を切り替える。追従開始時は `System/Follow template` の複製が元の親の下にあり、`VirtualParent` の3つの駆動先が複製自身の位置・回転・スケールになっていることを確認する。ユーザーが移動しても本体がユーザー階層に入らず、追従停止・切断後は本体が残り、一時スロットが片付くことを確認する。
 - `PackerFollow/State.Anchor` は複製の `OverrideParent` を参照する。`PackerFollow/Static.Owner` は本体直下の `System` を指す。実行時に作った複製の所有者を確認してから、親の復元と一時スロットの削除を行う。追従中に本体を複製し、複製側の追従操作が元の個体に干渉しないことを確認する。
 - `PackerFollow/Static.Cleanup` が複製自身の `DV` を指すことを確認する。中継スロット直下の先頭に別の `DV` を追加し、追従 OFF と本体削除の両方で追加した `DV` とその子が残ることを確認する。
@@ -163,7 +163,7 @@
 - ユーザールート配下で追従を開始しても中継スロットが生成されないことを確認する。ワールド側で追従を開始し、検証用の本体だけを削除する。`System` の `DestroyProxy` は自分の中継スロットの `DV` を削除し、`DV` の `DestroyProxy` はその中継スロットの `VirtualParent` を削除する。`DestroyWithoutChildren` により中継スロットは空になった時点で消える。別の子を入れた場合はその子が残り、追従が止まることも確認する。
 - 移動中のユーザーを公開対象から外し、移動が終了して確定済みの選択と編集モードが残ることを確認する。ホストの表示が変わっても同様に確認する。共有パネルを閉じた場合は編集を終了する。
 - チェックボックスの操作先と表示先を生成時とワールド読み戻し時の両方で照合する。`node --test scripts/world.test.cjs` では PL 1 の接続を PL 2 に差し替えた場合の検出も確認する。
-- 公開制限中に PL 指定がなく、GM が不在の場合と PlayerConfig が未配置の場合に、同じ警告だけが表示されることを確認する。盤面、操作パネル、設定画面、開いていたサブメニューはすべて非表示になり、配置編集も無効になる。GM が戻ると警告が消え、GM だけが操作できる。
+- 公開制限中に PL 指定がなく、GM が不在の場合と PlayerConfig が未配置の場合に、同じ警告だけが表示されることを確認する。盤面、操作パネル、開いていたサブメニューはすべて非表示になり、配置編集も無効になる。GM が戻ると警告が消え、GM だけが操作できる。
 - 公開設定の実地確認にはテスト用の playerConfig と対象者を用意する。全員公開、GM のみ、GM と指定 PL を切り替え、対象・対象外それぞれの表示を確認する。指定 PL は GM 在席中にも公開範囲を開閉し、配置編集できることを確認する。対象外の人には GM が退出しても操作パネルが表示されないこと、設定欄を閉じても結果が変わらないことを確認する。
 - 公開範囲を制限したときだけ、GM の固定表示が「公開範囲を制限する」の選択時と同じ背景色・前景色で出る。パネルの色を変えても両者の配色が揃い、GM 行はホバーや押下に反応しないことを確認する。全員公開を経て制限に戻しても PL の指定と表示が一致することを確認する。
 - 保存して再度取り出し、配線が維持されていることを確認する。

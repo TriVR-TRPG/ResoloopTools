@@ -372,22 +372,15 @@ function verifyCheckboxBindings(root,types) {
     for (const n of (types?s.Children:s.children||[])) visit(n,path+'/'+(types?n.Name.Data:n.name.value));
   }
   visit(root,'');
-  const native={
-    ButtonRGB:'/SettingUI/ActiveControlSlot/ColorSubMenu.Active',
-    ButtonCamera:'/DV/State.IsHiddenFromCamera/DynamicValueVariable<bool>.Value',
-    ToggleGrab:'/Grabbable.Enabled',
-    ToggleOnlyGM:'/DV/State.CanViewOnlyGM/DynamicValueVariable<bool>.Value',
-    ToggleOpenPL:'/SettingUI/ActiveControlSlot/PLSettingUI.Active'
-  };
-  const snap=checks.find(c=>c.name==='ToggleSnap');
   const direct={
-    camera:native.ButtonCamera,grab:native.ToggleGrab,receivable:'/Grabbable.Receivable',
+    camera:'/DV/State.IsHiddenFromCamera/DynamicValueVariable<bool>.Value',
+    grab:'/Grabbable.Enabled',receivable:'/Grabbable.Receivable',
     placement:'/DV/State.ResetPlacement/DynamicValueVariable<bool>.Value'
   };
   for (const {name,path,state,visual} of checks) {
     const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
-    const pl=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-8])$/.exec(name)?.[1];
-    let setting=sidebar?direct[sidebar]:native[name];
+    const pl=/^uix-button--pe-pl([1-8])$/.exec(name)?.[1];
+    let setting=direct[sidebar];
     if (pl) {
       const control='/System/WorldDVControl/'+pl;
       setting='/DV/State.Show.PL.'+pl+'/ValueField<bool>.Value';
@@ -403,9 +396,6 @@ function verifyCheckboxBindings(root,types) {
         [[state,false],[member,false]],name+' TargetState and membership conditions');
       assert.equal(fields.get(target(gate.Target)),'/DV/State.Show.PL.'+pl+'/DynamicValueVariable<bool>.Value',name+' visibility output');
     } else if (sidebar==='snap') {
-      assert(snap && state===snap.state,'Snap must share the receiver setting');
-      setting=snap.path+'/ValueField<bool>.Value';
-    } else if (name==='ToggleSnap') {
       setting=path+'/ValueField<bool>.Value';
       assert(receiver && snapGate,'Missing Snap wiring');
       assert.equal(target(snapGate.Target),types?receiver.ID:receiver.id,'Snap receiver');
@@ -414,10 +404,6 @@ function verifyCheckboxBindings(root,types) {
     }
     assert(setting,'Unknown Checkbox '+name);
     assert.equal(fields.get(state),setting,name+' TargetState');
-    if (!sidebar) {
-      assert.equal(fields.get(visual),path+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
-      continue;
-    }
     const group='/System/Driver.Sidebar/'+sidebar+' visual';
     assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
     const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');

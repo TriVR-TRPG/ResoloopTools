@@ -149,7 +149,6 @@ function configure({ui,drivers,assets,node,comp}) {
  get(toolbar,'pe-controls').components.find(c=>c.type===F+'UIX.VerticalLayout').fields.PaddingBottom=15.2;
  sizeCanvas(panel,[cfg.publicWidth,220]);
  sizeCanvas(editor,cfg.editSize);
- sizeCanvas(get(ui,'pe-color-rear-cover'),require('./color-layout.json').size);
  const icons=get(assets,'pe-ui-icons');
  for(const key of ['round-fill','round-border']){
   const sprite=get(icons,'pe-ui-icon-'+key).components.find(c=>c.type===F+'SpriteProvider');
@@ -159,8 +158,7 @@ function configure({ui,drivers,assets,node,comp}) {
 function bindings(manifest){
  const layout=manifest.modules.find(m=>m.name==='color-layout');
  Object.assign(layout.bindings,{
-  EffectiveSize:{mode:'drive',target:'$member:pe-color-layout-size.Value'},
-  BackgroundSize:{mode:'drive',target:'$member:pe-color-rear-canvas.Size'},
+  EffectiveSize:{mode:'drive',target:'$member:pe-color-canvas.Size'},
   EditPosition:{mode:'drive',target:'$member:pe-edit-position.Value'},
   EditCanvasSize:{mode:'drive',target:'$member:pe-edit-canvas.Size'}
  });

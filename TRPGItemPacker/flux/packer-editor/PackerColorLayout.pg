@@ -1,10 +1,8 @@
 // Local presentation only. Keep both Canvas right edges fixed as width changes.
 module PackerColorLayout
 out NativePosition: float3
-out BackgroundPosition: float3
 out EditPosition: float3
 out EffectiveSize: float2
-out BackgroundSize: float2
 out EditCanvasSize: float2
 where {
  Size = DynamicVariableValueInput<float2>(VariableName="TRPGItemPacker/Config.UI.ColorSize").Value;
@@ -14,12 +12,9 @@ where {
  Rules = Unpack_Float3(MinimumHeightRules);
  MinimumHeight = if Width.X < Rules.X then Rules.Z else Rules.Y;
  EffectiveSize = pack(Width.X,if Width.Y < MinimumHeight then Ceil_Float(MinimumHeight) else Width.Y);
- // The native color picker retains its original Canvas and layout units.
- BackgroundSize = Round_Float2(EffectiveSize*0.65);
  EditCanvasSize = Round_Float2(EditSize*0.65);
  Delta = Width.X - 320.0;
- // SettingUI scales the picker by 0.8. Its center in item space is (-0.35, 0.5145, -0.03).
- NativePosition = pack(-0.4375 - Delta*0.0008125*0.5,0.643125,-0.0375);
- BackgroundPosition = pack(-0.35-(Unpack_Float2(BackgroundSize).X-208.0)*0.001*0.5,0.5145,-0.028);
+ // The color controls and backdrop share the same 0.00065-scale Canvas.
+ NativePosition = pack(-0.35 - Delta*0.00065*0.5,0.5145,-0.03);
  EditPosition = pack(-0.35-(Unpack_Float2(EditCanvasSize).X-208.0)*0.001*0.5,0.06535,-0.03);
 }

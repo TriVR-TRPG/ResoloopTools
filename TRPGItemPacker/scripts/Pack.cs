@@ -10,7 +10,7 @@ using N = Elements.Core.DataTreeNode;
 
 // Operate on the typed Resonite tree. Preserve native delegates and unowned data.
 public sealed class PackerRecord {
-    readonly D tree, item, system, layoutIcon;
+    readonly D tree, item, system, ui, layoutIcon;
     readonly List<N> types;
     int serial = 0x1000000;
     static D Load(string path) {
@@ -32,7 +32,9 @@ public sealed class PackerRecord {
         item=Child(Field(tree,"Object"),expected);
         MoveEditorSections();
         system=Child(item,"System");
-        layoutIcon=Child(Child(Child(Child(item,"UI"),"操作パネル"),"uix-button--pe-camera"),"Icon");
+        ui=Child(item,"UI");
+        ReplaceLegacySettings();
+        layoutIcon=Child(Child(Child(ui,"操作パネル"),"uix-button--pe-camera"),"Icon");
         var obsolete=Child(item,"TRPGItemPacker by hamadori V0.1 - Child");
         if(Slots(obsolete).Any() || Components(obsolete).Any())
             throw new InvalidDataException("Unexpected content in legacy child");
@@ -77,7 +79,7 @@ public sealed class PackerRecord {
         var settings=Child(system,"UI settings");
         var audience=Child(state,"Public audience display");
         // Retain the row's Active field and its existing shield and text references.
-        var row=Child(Child(Child(item,"UI"),"公開範囲"),"uix-button--pe-public-pl");
+        var row=Child(Child(ui,"公開範囲"),"uix-button--pe-public-pl");
         Set(Field(row,"Name"),"Data","pe-public-fixed");
         var label=Child(row,"pe-public-pl-label");
         Set(Field(label,"Name"),"Data","pe-public-fixed-label");
@@ -123,7 +125,6 @@ public sealed class PackerRecord {
     void BindPanelVisibility() {
         var settings=Child(system,"UI settings");
         var sidebar=Child(system,"Driver.Sidebar");
-        var ui=Child(item,"UI");
         var toolbar=Child(ui,"操作パネル");
         void Bind(string key,string name) {
             var slot=Child(settings,name);
@@ -143,7 +144,6 @@ public sealed class PackerRecord {
             if(Components(slot).Any() || Slots(slot).Any()) throw new InvalidDataException(name);
             DropChild(settings,name);
             Include(Child(toolbar,"Link to "+key));
-            if(key=="color") Include(Child(ui,"Color panel rear cover"));
             // Edit highlights the shared edit mode even while a submenu covers it.
             if(key!="edit") MergeVisual(display,key);
         }
@@ -158,22 +158,50 @@ public sealed class PackerRecord {
             DropChild(sidebar,key);
         }
     }
-    D SidebarVisibility() {
-        // Keep the empty UI parent active so NoGMAlert can appear on its own.
-        // Both control surfaces follow the viewer's access to the open panel.
-        var native=Child(item,"SettingUI");
-        var active=Child(native,"ActiveDrive");
-        DropChild(active,"Driver");
-        var ui=Child(item,"UI");
-        var display=AddPart(active,"ValueMultiDriver<bool>",("Value",false),("Drives",null));
-        Field(display,"Drives").Children["Data"]=new L();
-        foreach(var slot in new[]{Child(ui,"操作パネル"),Child(native,"ActiveControlSlot")}) {
-            var reference=new D();
-            Set(reference,"ID",NewId());
-            Set(reference,"Data",Id(slot,"Active"));
-            Entries(display,"Drives").Add(reference);
-        }
-        return display;
+    void ReplaceLegacySettings() {
+        var legacy=Child(Child(item,"SettingUI"),"ActiveControlSlot");
+        // Preserve the saved field ID shared by the receiver gate and the Snap button.
+        var toggle=Child(Child(Child(legacy,"MainSettingUI"),"Layout"),"ToggleSnap");
+        var snap=Child(Child(ui,"操作パネル"),"uix-button--pe-snap");
+        AddPart(snap,"ValueField<bool>").Children["Value"]=Field(Component(toggle,".UIX.Checkbox"),"State");
+
+        var color=Child(legacy,"ColorSubMenu");
+        DropChild(item,"SettingUI");
+        Set(Field(ui,"Name"),"Data","SettingUI");
+
+        // Retain the color editor, native button delegates and Canvas collider.
+        // The backdrop and help live in its RectTransform space, behind the controls.
+        var rear=Child(ui,"Color panel rear cover");
+        var front=Child(rear,"Color panel background");
+        var help=Child(rear,"Color setting help");
+        DropChild(rear,"Color panel background");
+        DropChild(rear,"Color setting help");
+        DropChild(ui,"Color panel rear cover");
+        TakePart(rear,".UIX.Canvas");
+        TakePart(rear,".BoxCollider");
+        TakePart(rear,".ValueCopy<bool>");
+        Set(Field(rear,"Name"),"Data","Rear cover");
+        Set(Field(rear,"Active"),"Data",true);
+        SetPosition(rear);
+        for(int i=0;i<3;i++) Entries(rear,"Scale")[i]=new V(1.0);
+        Set(Field(front,"Name"),"Data","Backdrop");
+        Set(Field(front,"OrderOffset"),"Data",-1L);
+        Set(Field(Component(front,".UIX.Image"),"Material"),"Data",
+            Text(Component(Child(Child(item,"Assets"),"Toolbar front"),".UI_UnlitMaterial")["ID"]));
+        DropChild(Child(item,"Assets"),"Color panel background material");
+        ((L)front["Children"]).Children.Add(rear);
+        ((L)color["Children"]).Children.Insert(0,front);
+        ((L)color["Children"]).Children.Add(help);
+        ((L)ui["Children"]).Children.Add(color);
+
+        // The disabled template backgrounds and their tint driver are superseded by Backdrop.
+        var layout=Child(color,"Layout");
+        var oldTint=Id(TakePart(layout,".UIX.Image"),"Tint");
+        Entries(color,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".DynamicValueVariableDriver<colorX>") &&
+            Text(Field(Field((D)c,"Data"),"Target")["Data"])==oldTint);
+        TakePart(color,".UIX.Image");
+        TakePart(color,".UIX.OverlappingLayout");
+        TakePart(layout,".UIX.VerticalLayout");
     }
     void SimplifyPanel() {
         var panel=Child(item,"Panel");
@@ -201,7 +229,7 @@ public sealed class PackerRecord {
             Text(Field(scale,"TargetField")["Data"])!=Id(panel,"Scale"))
             throw new InvalidDataException("Unexpected panel scale wiring");
         Entries(panel,"Components").RemoveAll(n=>Field((D)n,"Data")==toggle || Field((D)n,"Data")==scale);
-        // Only the base panel and old settings have orphaned drivers. Keep
+        // The template has orphaned drivers on the panel and color picker. Keep
         // components with a target even when the control starts out disabled.
         void PruneDrivers(D slot) {
             Entries(slot,"Components").RemoveAll(n=>{
@@ -216,7 +244,7 @@ public sealed class PackerRecord {
             foreach(var child in Slots(slot)) PruneDrivers(child);
         }
         PruneDrivers(panel);
-        PruneDrivers(Child(item,"SettingUI"));
+        PruneDrivers(Child(ui,"ColorSubMenu"));
     }
     D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
         var component=new D();
@@ -258,7 +286,6 @@ public sealed class PackerRecord {
             ("VariableName","PackerFollow/Static.Cleanup"),("Reference",Text(dv["ID"])));
     }
     void UseReceiverInput() {
-        var ui=Child(item,"UI");
         var old=Child(ui,"Selection input");
         var quad=Child(Child(Child(Child(item,"Panel"),"OpenPanel"),"Surface"),"Quad");
         Component(quad,".GrabbableReceiverSurface");
@@ -279,7 +306,6 @@ public sealed class PackerRecord {
     void AlignPanel() {
         var panel=Child(item,"Panel");
         var open=Child(panel,"OpenPanel");
-        var ui=Child(item,"UI");
         // The receiver quad and the border both read PanelCenterPosition.
         // Their parent transforms and the corner button share the item origin.
         SetPosition(panel);
@@ -303,7 +329,6 @@ public sealed class PackerRecord {
         SetPosition(alert,y:-0.0765);
         Set(Field(Component(alert,".TextRenderer"),"Text"),"Data",
             "TRPGItemPackerはGM限定ですが、GMがいません\nPlayerConfigでGMを設定してください");
-        SetPosition(Child(Child(item,"SettingUI"),"ActiveDrive"));
     }
     void GuardPanelExpansion() {
         // Both placement and selection release can request a resize. Empty bounds
@@ -335,13 +360,12 @@ public sealed class PackerRecord {
     void BindEditorOutputs() {
         var editor=Child(system,"PackerEditor");
         var drivers=Child(system,"Driver.UI");
-        var ui=Child(item,"UI");
         var frame=Child(ui,"Selection rectangle");
         void Bind(string port,D target,string key) {
             var proxy=Field(Components(Child(editor,"Output:"+port)).ElementAt(1),"Data");
             Set(Field(proxy,"Drive"),"Data",Id(target,key));
         }
-        Bind("Visible",SidebarVisibility(),"Value");
+        Bind("Visible",Child(ui,"操作パネル"),"Active");
         Bind("FrameVisible",frame,"Active");
         Bind("FramePosition",frame,"Position");
         Bind("FrameScale",frame,"Scale");
@@ -361,7 +385,6 @@ public sealed class PackerRecord {
     void BindColorOutputs() {
         var sidebar=Child(system,"Driver.Sidebar");
         var state=Child(item,"State");
-        var rear=Child(Child(item,"UI"),"Color panel rear cover");
         List<N> Targets(string name)=>Entries(Component(Child(sidebar,name),".ValueMultiDriver<colorX>"),"Drives");
         void Include(string name,D slot) {
             var copy=TakePart(slot,".ValueCopy<colorX>");
@@ -372,14 +395,13 @@ public sealed class PackerRecord {
         Targets("Normal button theme").AddRange(Targets("normal for native color panel"));
         DropChild(sidebar,"normal for native color panel");
         Include("Normal button theme",Child(state,"Public audience display"));
-        Include("Text contrast",Child(rear,"Color setting help"));
+        Include("Text contrast",Child(Child(ui,"ColorSubMenu"),"Color setting help"));
         var title=Child(sidebar,"title for native color panel");
         var color=Entries(Component(title,".ValueMultiDriver<colorX>"),"Drives").Cast<D>().Single();
         AddPart(title,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/Config.UI.DarkInk"),("Target",Text(color["Data"])));
         TakePart(title,".ValueMultiDriver<colorX>");
         TakePart(title,".ValueCopy<colorX>");
-        // Only the native color Canvas keeps the unscaled output. The other
-        // two canvas sizes are bound directly when compiling PackerColorLayout.
+        // Canvas sizes are driven directly by PackerColorLayout.
         var layout=Child(state,"Color panel layout");
         TakePart(layout,".ValueMultiDriver<float2>");
     }
@@ -442,7 +464,6 @@ public sealed class PackerRecord {
         var audience=Child(state,"Public audience display");
         BindPosition(audience,"PackerUIStyle","PublicPosition");
         BindPosition(Child(layout,"Native color anchor"),"PackerColorLayout","NativePosition");
-        BindPosition(Child(layout,"Background anchor"),"PackerColorLayout","BackgroundPosition");
         BindPosition(Child(sub,"Edit panel anchor"),"PackerColorLayout","EditPosition");
         ((L)sidebar["Children"]).Children.Add(audience);
         DropChild(item,"State");
@@ -489,12 +510,16 @@ public sealed class PackerRecord {
             }
             foreach(var child in Slots(slot)) Style(child);
         }
-        Style(Child(item,"UI"));
+        Style(ui);
         foreach(var field in Dicts(Child(system,"Driver.Sidebar")))
             if(field.ContainsKey("Data") && field["Data"] is V v && v.Value is string id &&
                targets.TryGetValue(id,out var target)) Set(field,"Data",target);
     }
     public void Save(string path) {
+        // Copy the finished logo, including its configured anchors, into every panel.
+        var logo=Child(Child(Child(Child(ui,"操作パネル"),"Backdrop"),"Rear cover"),"trivrLogo");
+        foreach(var name in new[]{"公開範囲","配置編集","ColorSubMenu"})
+            Leaf(Child(Child(Child(ui,name),"Backdrop"),"Rear cover"),logo,"trivrLogo",true);
         PublishEditorSettings();
         BindDynamicVariables();
         OrganizeRootVariables();
@@ -627,7 +652,7 @@ public sealed class PackerRecord {
             var member=Text(Field(Component(pl,".DynamicValueVariableDriver<bool>"),"Target")["Data"]);
             var setting=Components(pl).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>") &&
                 Id(Field(c,"Data"),"Value")!=member);
-            // Preserve the field ID used by both checkboxes and the local All
+            // Preserve the field ID used by the checkbox and the local All
             // gate. The saved choice and its per-viewer output share one slot.
             Entries(pl,"Components").Remove(setting);
             Entries(Child(dv,"State.Show.PL."+i),"Components").Add(setting);
@@ -647,7 +672,6 @@ public sealed class PackerRecord {
     void ConfigureSidebarButtons() {
         var settings=Child(system,"UI settings");
         var sidebar=Child(system,"Driver.Sidebar");
-        var ui=Child(item,"UI");
         var material=Component(Child(Child(item,"Assets"),"Button faces"),".UI_UnlitMaterial");
         var panels=new[]{Child(ui,"操作パネル"),Child(ui,"公開範囲"),Child(ui,"配置編集")};
         foreach(var button in panels.SelectMany(Slots)) {
@@ -711,7 +735,7 @@ public sealed class PackerRecord {
         }
     }
     void AddReceivable() {
-        var panel=Child(Child(item,"UI"),"操作パネル");
+        var panel=Child(ui,"操作パネル");
         var sidebar=Child(system,"Driver.Sidebar");
         var icons=Child(Child(item,"Assets"),"Sidebar icons");
         var button=Child(panel,"uix-button--pe-grab");
@@ -729,10 +753,10 @@ public sealed class PackerRecord {
         Set(Field(label,"Name"),"Data","pe-receivable-label");
         var text=Component(label,".UIX.Text");
         Set(Field(text,"Size"),"Data",19.0);
-        Set(Field(text,"Content"),"Data","Receivable\nON");
+        Set(Field(text,"Content"),"Data","Receive ON");
         var driver=Component(label,".BooleanValueDriver<string>");
-        Set(Field(driver,"TrueValue"),"Data","Receivable\nON");
-        Set(Field(driver,"FalseValue"),"Data","Receivable\nOFF");
+        Set(Field(driver,"TrueValue"),"Data","Receive ON");
+        Set(Field(driver,"FalseValue"),"Data","Receive OFF");
         var follow=Child(Child(panel,"uix-button--pe-follow"),"pe-follow-label");
         Set(Field(Component(follow,".UIX.Text"),"HorizontalAlign"),"Data","Center");
 
@@ -808,7 +832,7 @@ public sealed class PackerRecord {
         var icon=Child(Child(assets,"Sidebar icons"),"pipette");
         var provider=Leaf(assets,icon,"trivrLogo",true);
         Field(Component(provider,".StaticTexture2D"),"URL").Children["Data"]=new V(new Uri(url));
-        var panel=Child(Child(item,"UI"),"操作パネル");
+        var panel=Child(ui,"操作パネル");
         var rear=Child(Child(panel,"Backdrop"),"Rear cover");
         var slot=Leaf(rear,Child(Child(panel,"uix-button--pe-camera"),"Icon"),"trivrLogo",true);
         var image=Component(slot,".UIX.Image");
@@ -836,31 +860,12 @@ public sealed class PackerRecord {
         }
     }
     public void Canvas(string name,double[] scale,double[] size,double[] position) {
-        var slot=Child(Child(item,"UI"),name);
+        var slot=Child(ui,name);
         if(position!=null && position.Length==3) SetPosition(slot,position[0],position[1],position[2]);
         var local=(L)Field(slot,"Scale")["Data"];
         var dimensions=(L)Field(Component(slot,".UIX.Canvas"),"Size")["Data"];
         for(int i=0;i<3;i++) local.Children[i]=new V(scale[i]);
         for(int i=0;i<2;i++) dimensions.Children[i]=new V(size[i]);
-    }
-    public void NormalizeNativeCanvases(double[] colorPosition) {
-        var active=Child(Child(item,"SettingUI"),"ActiveControlSlot");
-        SetLayout("Color panel layout","Native color anchor",colorPosition);
-        SetPosition(Child(active,"ColorSubMenu"),colorPosition[0],colorPosition[1],colorPosition[2]);
-        SetPosition(Child(active,"MainSettingUI"),-0.0574,0.2617);
-        SetPosition(Child(active,"PLSettingUI"),-0.14,0.1965);
-        foreach(var name in new[]{"MainSettingUI","PLSettingUI"}) {
-            var slot=Child(active,name);
-            var canvas=Component(slot,".UIX.Canvas");
-            var unit=Field(canvas,"UnitScale");
-            double factor=Convert.ToDouble(((V)unit["Data"]).Value);
-            if(factor!=1000) throw new InvalidDataException(name+" unit scale");
-            var size=(L)Field(canvas,"Size")["Data"];
-            var scale=(L)Field(slot,"Scale")["Data"];
-            for(int i=0;i<2;i++)size.Children[i]=new V(Math.Round(Convert.ToDouble(((V)size[i]).Value)*factor));
-            for(int i=0;i<3;i++)scale.Children[i]=new V(Convert.ToDouble(((V)scale[i]).Value)/factor);
-            Set(unit,"Data",1.0);
-        }
     }
     public void RoundSprites(double size) {
         var icons=Child(Child(item,"Assets"),"Sidebar icons");
@@ -871,7 +876,7 @@ public sealed class PackerRecord {
         TakePart(native,".StaticTexture2D");
         var original=Component(native,".SpriteProvider");
         Set(Field(original,"Texture"),"Data",Text(Field(sprite,"Texture")["Data"]));
-        foreach(var d in Dicts(Child(item,"SettingUI"))) {
+        foreach(var d in Dicts(Child(ui,"ColorSubMenu"))) {
             if(d.TryGetDictionary("Sprite") is D field && Text(field["Data"])==Text(sprite["ID"]))
                 Set(field,"Data",Text(original["ID"]));
         }
@@ -879,10 +884,10 @@ public sealed class PackerRecord {
         Set(Field(Component(Child(icons,"round-border"),".SpriteProvider"),"FixedSize"),"Data",size);
     }
     public void TextSize(string[] path,double size) {
-        Set(Field(Component(path.Aggregate(Child(item,"UI"),Child),".UIX.Text"),"Size"),"Data",size);
+        Set(Field(Component(path.Aggregate(ui,Child),".UIX.Text"),"Size"),"Data",size);
     }
     public void SetHelp(string text,double lineHeight) {
-        var help=Child(Child(Child(item,"UI"),"Color panel rear cover"),"Color setting help");
+        var help=Child(Child(ui,"ColorSubMenu"),"Color setting help");
         var c=Field(Components(help).Single(x=>TypeOf(x,types).EndsWith(".UIX.Text")),"Data");
         Set(Field(c,"Content"),"Data",text);
         Set(Field(c,"LineHeight"),"Data",(double)(float)lineHeight);
@@ -900,9 +905,9 @@ public sealed class PackerRecord {
     public void Rect(string[] path,string key,double[] xy) {
         if(!new[]{"AnchorMin","AnchorMax","OffsetMin","OffsetMax"}.Contains(key))
             throw new InvalidDataException(key);
-        Pair(path.Aggregate(Child(item,"UI"),Child),key,xy[0],xy[1]);
+        Pair(path.Aggregate(ui,Child),key,xy[0],xy[1]);
     }
-    D LayoutParent(string[] path) => path.SkipLast(1).Aggregate(Child(item,"UI"),Child);
+    D LayoutParent(string[] path) => path.SkipLast(1).Aggregate(ui,Child);
     D LayoutSlot(string[] path) {
         // Keep the engine's RectTransform fields and fresh IDs for each group.
         var group=Leaf(LayoutParent(path),layoutIcon,path.Last(),true);
@@ -933,7 +938,7 @@ public sealed class PackerRecord {
         var slot=Slots(parent).SingleOrDefault(n=>Name(n)==path.Last());
         if(slot==null) {
             // Move the original slot intact: native events and Flux target its field IDs.
-            var canvas=Child(Child(item,"UI"),path.First());
+            var canvas=Child(ui,path.First());
             slot=Child(canvas,path.Last());
             ((L)canvas["Children"]).Children.Remove(slot);
             ((L)parent["Children"]).Children.Add(slot);
@@ -947,10 +952,10 @@ public sealed class PackerRecord {
             ("FlexibleHeight",-1.0),("UseZeroMetrics",false));
     }
     public void Metrics(string[] path,double minWidth,double width,double flex,double minHeight,double height) {
-        Element(path.Aggregate(Child(item,"UI"),Child),minWidth,width,flex,minHeight,height);
+        Element(path.Aggregate(ui,Child),minWidth,width,flex,minHeight,height);
     }
     public void BindAudience() {
-        var group=Child(Child(Child(Child(item,"UI"),"公開範囲"),"Controls"),"Audience");
+        var group=Child(Child(Child(ui,"公開範囲"),"Controls"),"Audience");
         var display=Child(Child(item,"State"),"Public audience display");
         var drives=Entries(Component(display,".ValueMultiDriver<bool>"),"Drives");
         var members=Slots(Child(group,"PL grid"))
@@ -964,7 +969,7 @@ public sealed class PackerRecord {
         foreach(var entry in active.Skip(1)) drives.Remove(entry);
     }
     public void ColorRows(double pad,double gap,double top,double bottom) {
-        var layout=Child(Child(Child(Child(item,"SettingUI"),"ActiveControlSlot"),"ColorSubMenu"),"Layout");
+        var layout=Child(Child(ui,"ColorSubMenu"),"Layout");
         var panel=Child(layout,"Panel");
         var rows=Slots(panel);
         var title=rows.Single(n=>Slots(n).Any(x=>Name(x)=="Title"));
@@ -1047,7 +1052,10 @@ public sealed class PackerRecord {
         }
         var expectedPorts=ports.Keys.ToHashSet();
         if(name=="PackerEditor") expectedPorts.Add("Output:NoGMAlert");
-        if(name=="PackerColorLayout") expectedPorts.UnionWith(new[]{"Output:BackgroundSize","Output:EditCanvasSize"});
+        if(name=="PackerColorLayout") {
+            expectedPorts.Remove("Output:BackgroundPosition");
+            expectedPorts.Add("Output:EditCanvasSize");
+        }
         if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
@@ -1094,15 +1102,14 @@ public sealed class PackerRecord {
             }
             if(IsPort(slot)){
                 if(name=="PackerEditor" && Name(slot)=="Output:NoGMAlert") {
-                    var alert=Child(Child(item,"UI"),"NoGMAlert");
+                    var alert=Child(ui,"NoGMAlert");
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(alert,"Active"));
                     continue;
                 }
                 if(name=="PackerColorLayout" && Name(slot).EndsWith("Size") && Name(slot).StartsWith("Output:")){
                     var canvas=Name(slot) switch {
-                        "Output:EffectiveSize"=>Child(Child(Child(item,"SettingUI"),"ActiveControlSlot"),"ColorSubMenu"),
-                        "Output:BackgroundSize"=>Child(Child(item,"UI"),"Color panel rear cover"),
-                        "Output:EditCanvasSize"=>Child(Child(item,"UI"),"配置編集"),
+                        "Output:EffectiveSize"=>Child(ui,"ColorSubMenu"),
+                        "Output:EditCanvasSize"=>Child(ui,"配置編集"),
                         _=>throw new InvalidDataException(Name(slot))
                     };
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(Component(canvas,".UIX.Canvas"),"Size"));

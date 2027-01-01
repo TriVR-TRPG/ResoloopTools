@@ -109,7 +109,7 @@
     {
       "slot": {
         "key": "pe-work",
-        "name": "UI"
+        "name": "SettingUI"
       },
       "components": [],
       "children": [
@@ -512,7 +512,7 @@
                           "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                           "fields": {
                             "Drives": [
-                              "$slot-member:pe-color-rear-cover.IsActive",
+                              "$slot-member:pe-color-panel.IsActive",
                               "$member:pe-color-visual-face.State",
                               "$member:pe-color-visual-ink-driver.State",
                               "$slot-member:pe-submenu-link-color.IsActive"
@@ -1943,7 +1943,7 @@
                                 "Font": "$component:pe-font-chain"
                               },
                               "initialFields": {
-                                "Content": "<b>Receivable\nOFF</b>"
+                                "Content": "<b>Receive OFF</b>"
                               }
                             },
                             {
@@ -1951,8 +1951,8 @@
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                               "fields": {
                                 "TargetField": "$member:pe-receivable-label-text.Content",
-                                "FalseValue": "Receivable\nOFF",
-                                "TrueValue": "Receivable\nON"
+                                "FalseValue": "Receive OFF",
+                                "TrueValue": "Receive ON"
                               }
                             }
                           ],
@@ -7582,80 +7582,154 @@
         },
         {
           "slot": {
-            "key": "pe-color-rear-cover",
-            "name": "Color panel rear cover",
+            "key": "pe-color-panel",
+            "name": "ColorSubMenu",
+            "position": [
+              -0.35,
+              0.5145,
+              -0.03
+            ],
             "scale": [
-              0.001,
-              0.001,
-              0.001
+              0.00065,
+              0.00065,
+              0.00065
             ]
           },
           "components": [
             {
-              "key": "pe-color-rear-canvas",
+              "key": "pe-color-canvas",
               "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
               "fields": {},
               "initialFields": {
                 "Size": [
-                  208,
-                  130
+                  320,
+                  200
                 ]
-              }
-            },
-            {
-              "key": "pe-color-rear-image",
-              "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-              "fields": {
-                "Sprite": "$component:pe-ui-icon-round-fill-sprite",
-                "PreserveAspect": false,
-                "NineSliceSizing": "FixedSize",
-                "Material": "$component:pe-rear",
-                "InteractionTarget": false
-              }
-            },
-            {
-              "key": "pe-color-rear-bg",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
-              "fields": {
-                "VariableName": "TRPGItemPacker/State.PanelColor.BG",
-                "Target": "$member:pe-color-rear-image.Tint"
               }
             }
           ],
           "children": [
             {
               "slot": {
-                "key": "pe-color-front-backdrop",
-                "name": "Color panel background"
+                "key": "pe-color-backdrop",
+                "name": "Backdrop"
               },
               "components": [
                 {
-                  "key": "pe-color-front-backdrop-rect",
+                  "key": "pe-color-backdrop-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                   "fields": {}
                 },
                 {
-                  "key": "pe-color-front-backdrop-image",
+                  "key": "pe-color-backdrop-image",
                   "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                   "fields": {
                     "Sprite": "$component:pe-ui-icon-round-fill-sprite",
                     "PreserveAspect": false,
                     "NineSliceSizing": "FixedSize",
-                    "Material": "$component:pe-color-depth-material",
+                    "Material": "$component:pe-front",
                     "InteractionTarget": false
                   }
                 },
                 {
-                  "key": "pe-color-front-backdrop-tint",
-                  "type": "[FrooxEngine]FrooxEngine.ValueCopy<colorX>",
+                  "key": "pe-color-backdrop-color",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "Source": "$member:pe-color-rear-image.Tint",
-                    "Target": "$member:pe-color-front-backdrop-image.Tint",
-                    "WriteBack": false
+                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                    "Target": "$member:pe-color-backdrop-image.Tint",
+                    "DefaultValue": [
+                      0.67,
+                      0.68,
+                      0.65,
+                      1
+                    ]
                   }
                 }
               ],
-              "children": []
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-color-backdrop-rear",
+                    "name": "Rear cover"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-color-backdrop-rear-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {}
+                    },
+                    {
+                      "key": "pe-color-backdrop-rear-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Sprite": "$component:pe-ui-icon-round-fill-sprite",
+                        "PreserveAspect": false,
+                        "NineSliceSizing": "FixedSize",
+                        "Material": "$component:pe-rear",
+                        "InteractionTarget": false
+                      }
+                    },
+                    {
+                      "key": "pe-color-backdrop-rear-color",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                        "Target": "$member:pe-color-backdrop-rear-image.Tint",
+                        "DefaultValue": [
+                          0.67,
+                          0.68,
+                          0.65,
+                          1
+                        ]
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "pe-color-backdrop-rear-logo",
+                        "name": "trivrLogo"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-color-backdrop-rear-logo-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0.3,
+                              0.3
+                            ],
+                            "AnchorMax": [
+                              0.7,
+                              0.7
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pe-color-backdrop-rear-logo-image",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                          "fields": {
+                            "Sprite": "$component:pe-logo-sprite",
+                            "Material": "$component:pe-logo-material",
+                            "PreserveAspect": true,
+                            "FlipHorizontally": true,
+                            "InteractionTarget": false
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
             },
             {
               "slot": {
@@ -7676,12 +7750,12 @@
                       1
                     ],
                     "OffsetMin": [
-                      7.8,
-                      7.8
+                      12,
+                      12
                     ],
                     "OffsetMax": [
-                      -7.8,
-                      -85.8
+                      -12,
+                      -132
                     ]
                   }
                 },
@@ -7690,7 +7764,7 @@
                   "type": "[FrooxEngine]FrooxEngine.UIX.Text",
                   "fields": {
                     "Content": "保存すると、次に取り出したときに保存した色が自動で適用されます。\n読込を押すと、保存した色に変更できます。",
-                    "Size": 9.1,
+                    "Size": 14,
                     "LineHeight": 0.9,
                     "HorizontalAlign": "Left",
                     "VerticalAlign": "Top",
@@ -7702,48 +7776,6 @@
                   }
                 }
               ]
-            },
-            {
-              "slot": {
-                "key": "pe-color-rear-cover-logo",
-                "name": "trivrLogo"
-              },
-              "components": [
-                {
-                  "key": "pe-color-rear-cover-logo-rect",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
-                  "fields": {
-                    "AnchorMin": [
-                      0.3,
-                      0.3
-                    ],
-                    "AnchorMax": [
-                      0.7,
-                      0.7
-                    ],
-                    "OffsetMin": [
-                      0,
-                      0
-                    ],
-                    "OffsetMax": [
-                      0,
-                      0
-                    ]
-                  }
-                },
-                {
-                  "key": "pe-color-rear-cover-logo-image",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
-                  "fields": {
-                    "Sprite": "$component:pe-logo-sprite",
-                    "Material": "$component:pe-logo-material",
-                    "PreserveAspect": true,
-                    "FlipHorizontally": true,
-                    "InteractionTarget": false
-                  }
-                }
-              ],
-              "children": []
             }
           ]
         },
@@ -7917,69 +7949,28 @@
           "children": [
             {
               "slot": {
-                "key": "pe-color-layout-state",
-                "name": "Color panel layout"
+                "key": "pe-color-layout-native-anchor",
+                "name": "Color panel anchor"
               },
               "components": [
                 {
-                  "key": "pe-color-layout-size",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
+                  "key": "pe-color-layout-native-position",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
                   "initialFields": {
                     "Value": [
-                      320,
-                      200
+                      -0.35,
+                      0.5145,
+                      -0.03
+                    ]
+                  },
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-color-panel.Position"
                     ]
                   }
                 }
               ],
-              "children": [
-                {
-                  "slot": {
-                    "key": "pe-color-layout-native-anchor",
-                    "name": "Native color anchor"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-color-layout-native-position",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                      "initialFields": {
-                        "Value": [
-                          -0.4375,
-                          0.643125,
-                          -0.0375
-                        ]
-                      },
-                      "fields": {}
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-color-layout-background-anchor",
-                    "name": "Background anchor"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-color-layout-background-position",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                      "initialFields": {
-                        "Value": [
-                          -0.35,
-                          0.5145,
-                          -0.028
-                        ]
-                      },
-                      "fields": {
-                        "Drives": [
-                          "$slot-member:pe-color-rear-cover.Position"
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
               "slot": {
@@ -10564,29 +10555,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "slot": {
-            "key": "pe-color-depth-provider",
-            "name": "Color panel background material"
-          },
-          "components": [
-            {
-              "key": "pe-color-depth-material",
-              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
-              "fields": {
-                "Sidedness": "Front",
-                "ZWrite": "On",
-                "ZTest": "LessOrEqual",
-                "OffsetFactor": 1,
-                "OffsetUnits": 100,
-                "RenderQueue": 2990,
-                "AlphaClip": true,
-                "AlphaCutoff": 0.01
-              }
-            }
-          ],
-          "children": []
         },
         {
           "slot": {

@@ -34,7 +34,7 @@ function configure({root,assets,node,comp,ref,logo}) {
       delete n.$recipe;
       delete n.$with;
     }
-    if (['Rear cover','Color panel rear cover'].includes(n.slot.name)) {
+    if (n.slot.name==='Rear cover') {
       const key=n.slot.key+'-logo';
       n.children.push(node(key,'trivrLogo',[
         comp(key+'-rect','UIX.RectTransform',logo.rect),

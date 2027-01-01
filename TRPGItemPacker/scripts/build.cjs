@@ -62,7 +62,7 @@ if (!process.argv.includes('--validate-only')) {
     n.children?.forEach((child,i)=>capture(child,location,i,!!layoutType));
   }
   const live=read(content+'/live.json');
-  const ui=live.children.find(n=>n.slot.name==='UI');
+  const ui=live.children.find(n=>n.slot.name==='SettingUI');
   for(const n of ui.children){
     const canvas=n.components.find(c=>c.type.endsWith('.UIX.Canvas'));
     if(!canvas)continue;

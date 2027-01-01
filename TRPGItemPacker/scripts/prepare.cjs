@@ -142,21 +142,11 @@ function prepare(tree,definition) {
     for (const ch of n.children||[]) collect(ch);
   }
   collect(definition);
-  const logo=slots.find(s=>s.Name.Data==='trivrLogo'&&get(s,'UIX.Image'));
   for (const s of slots) {
-    if (['Rear cover','Color panel rear cover'].includes(s.Name.Data) && !s.Children.includes(logo)) {
-      const n=child(s,'trivrLogo');
-      for (const name of ['UIX.RectTransform','UIX.Image']) {
-        const values=Object.entries(get(logo,name).Data).filter(([,v])=>v?.ID).map(([k,v])=>[k,v.Data]);
-        add(n,name,Object.fromEntries(values));
-      }
-    }
     const b=get(s,'UIX.Button')?.Data;
     if (!b) continue;
     const authored=controls.get(s.Name.Data);
     const tint=get(s,'UIX.Image')?.Data.Tint||get(s,'UIX.OutlinedArc')?.Data.FillColor;
-    const toggle=get(s,'ButtonToggle');
-    let visual;
     if (authored) {
       // Never repair the package's authored buttons only for ResoLoop.
       const name=s.Name.Data;
@@ -176,38 +166,10 @@ function prepare(tree,definition) {
       b.ColorDrivers.Data=[{ID:id(),ColorDrive:field(tint.ID),...data(colors)}];
       b.BaseColor.Data=tint.Data;
       references(tint.ID,(v,c)=>{
-        if (type(c)==='BooleanValueDriver<colorX>') visual=c.Data;
         if (['BooleanValueDriver<colorX>','ValueMultiDriver<colorX>','ColorXMemberEditor','ValueCopy<colorX>'].includes(type(c)))
           v.Data=b.BaseColor.ID;
       });
       s.Children=s.Children.filter(n=>n.Name.Data!=='Hover');
-    }
-    if (toggle) {
-      visual??=get(s,'BooleanValueDriver<colorX>')?.Data;
-      if (!visual) {
-        visual=add(s,'BooleanValueDriver<colorX>',{State:false,TargetField:b.BaseColor.ID,
-          FalseValue:[0.16,0.20,0.25,1,'sRGB'],TrueValue:b.BaseColor.Data});
-        references(b.BaseColor.ID,(v,c)=>{
-          if (type(c)==='ValueMultiDriver<colorX>') v.Data=visual.TrueValue.ID;
-        });
-      }
-      // The native camera button only drives its own face. Sidebar checkboxes
-      // already own their multi-output display drivers in the typed record.
-      const copy=s.Components.Data.find(c=>type(c)==='ValueCopy<bool>'&&c.Data.Target.Data===visual.State.ID);
-      if (copy) remove(copy);
-      toggle.Type=index('UIX.Checkbox');
-      toggle.Data.TargetState=toggle.Data.TargetValue;
-      delete toggle.Data.TargetValue;
-      toggle.Data.CheckVisual=field(visual.State.ID);
-    }
-    const check=get(s,'UIX.Checkbox')?.Data;
-    if (check) {
-      b.SendSlotEvents.Data=true;
-      if (!check.TargetState.Data) {
-        const value=add(s,'ValueField<bool>',{Value:check.State.Data});
-        references(check.State.ID,v=>v.Data=value.Value.ID);
-        check.TargetState.Data=value.Value.ID;
-      }
     }
   }
   assert.equal(controls.size,0,'Button absent from record: '+[...controls.keys()]);

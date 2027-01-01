@@ -4,7 +4,7 @@ module.exports=function({workspace,toolbar,node,comp,text,button,ref,F}){
  const label=(id,value,size=23)=>text('pe-'+id,value,size);
  const action=(id,value,tag)=>button([id,value,tag]);
  function toggle(id,labelText){
-  const prefix=labelText+(['camera','receivable'].includes(id)?'\n':' ');
+  const prefix=labelText+(id==='camera'?'\n':' ');
   const n=action(id,prefix+'OFF','');
   n.children[0].components.push(comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{
    TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'
@@ -18,7 +18,7 @@ module.exports=function({workspace,toolbar,node,comp,text,button,ref,F}){
  toolbar.children=[backdrop('pe-backdrop'),
   label('appearance-heading','見た目'),action('color','色設定','Color'),toggle('camera','撮影除外'),
   label('visibility-heading','公開'),action('public','公開範囲：全員','Public'),
-  label('panel-heading','パネル操作'),toggle('grab','Grab'),toggle('receivable','Receivable'),
+  label('panel-heading','パネル操作'),toggle('grab','Grab'),toggle('receivable','Receive'),
   action('follow','追従 OFF','Follow'),action('reset-scale','ResetScale','ResetScale'),
   label('items-heading','アイテム操作'),toggle('snap','Snap'),placement,
   label('placement-help','置いたサイズを維持',18),

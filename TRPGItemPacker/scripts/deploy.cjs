@@ -86,7 +86,8 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
-  const ui=await section(find(root,'UI'),8);
+  assert(!root.children.some(s=>s.name.value==='UI'));
+  const ui=await section(find(root,'SettingUI'),9);
   // ResoniteLink serializes single-precision layout values as short decimals.
   const checkLayoutValue=(actual,expected,key)=>{
     if (Array.isArray(expected)) {
@@ -223,7 +224,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     }
     assert.deepEqual(quad.position.value,find(open,'Border').position.value,'Receiver and border centers');
     for (const key of ['position','rotation','scale']) {
-      assert.deepEqual(ui[key].value,panel[key].value,'UI.'+key);
+      assert.deepEqual(ui[key].value,panel[key].value,'SettingUI.'+key);
     }
   }
   const warning=find(ui,'NoGMAlert');
@@ -261,18 +262,18 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(expand.members.Mask.targetId,less.id);
   assert.equal(expand.members.OnTrue.targetId,less.members.B.targetId);
   assert.equal(expand.members.OnFalse.targetId,less.members.A.targetId);
-  const colors = await section(find(root,'SettingUI'),12);
+  const colors=find(ui,'ColorSubMenu');
   assert(!system.children.some(s=>s.name.value==='UI settings'));
-  const activeDrive=find(colors,'ActiveDrive');
-  const sidebarDisplay=part(activeDrive,'ValueMultiDriver<bool>').members;
   const sidebarOutput=find(find(system,'PackerEditor'),'Output:Visible');
-  assert.equal(part(sidebarOutput,'FieldDriveBase<bool>+Proxy').members.Drive.targetId,sidebarDisplay.Value.id);
-  assert.equal(ui.isActive.value,true,'UI must allow the warning to appear without the toolbar');
-  assert.deepEqual(sidebarDisplay.Drives.elements.map(e=>e.targetId).sort(),[
-    find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
-  ].sort());
+  assert.equal(part(sidebarOutput,'FieldDriveBase<bool>+Proxy').members.Drive.targetId,find(ui,'操作パネル').isActive.id);
+  assert.equal(ui.isActive.value,true,'SettingUI must allow the warning to appear without the toolbar');
+  assert(!ui.children.some(s=>['ActiveControlSlot','ActiveDrive','Color panel rear cover'].includes(s.name.value)));
+  const countType=(root,type)=>[...worldSlots(root)].flatMap(s=>s.components||[]).filter(c=>c.componentType.endsWith('.'+type)).length;
+  assert.equal(countType(ui,'UIX.Canvas'),5);
+  assert.equal(countType(colors,'UIX.Canvas'),1);
+  assert.equal(countType(colors,'BoxCollider'),1);
   // Check button events and backgrounds on reinspection too. Exclude user items under Panel/Nodes.
-  const authored=operations?root:{...root,children:[colors,await section(dv,4),
+  const authored=operations?root:{...root,children:[await section(dv,4),
     {...panel,children:[{...open,children:[surface]}]},
     ui,{...system,children:[sidebar,find(system,'Placement'),find(system,'WorldDVControl')]}]};
   for(const slot of worldSlots(authored)){
@@ -281,7 +282,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   verifyButtonImpulses(ui,system.id);
   const checked=verifyControls(authored);
-  assert.deepEqual(checked,{buttons:41,checkboxes:23},'Missing controls on deployed packer');
+  assert.deepEqual(checked,{buttons:30,checkboxes:13},'Missing controls on deployed packer');
   console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');
   const all = [...worldSlots(colors)].flatMap(s=>s.components || []);
   const target = one(all.filter(c=>c.componentType.endsWith('.ColorXMemberEditor')),'color editor').members._target.targetId;
