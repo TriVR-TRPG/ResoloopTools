@@ -83,7 +83,7 @@
   },
   "slot": {
     "key": "pe-root",
-    "name": "TRPGItemPacker V2.1.0-dev",
+    "name": "TRPGItemPacker V2.2.0-dev",
     "parent": "Root"
   },
   "components": [
