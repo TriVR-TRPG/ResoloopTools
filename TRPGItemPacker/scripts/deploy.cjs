@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -62,6 +62,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   assert(part(root,'Grabbable').members.Scalable.value);
   const dv = find(root,'DV');
+  verifyVariableOrder(dv);
   for (const [name,value] of [['Version',plan.version],['ToolName','TRPGItemPacker'],['PublishedAt',publishedAt]]) {
     const variable=part(find(dv,'Static.'+name),'DynamicValueVariable<string>').members;
     assert.equal(variable.VariableName.value,'TRPGItemPacker/Static.'+name);
@@ -83,8 +84,8 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const panel = await section(find(root,'Panel'),3);
   const size = find(dv,'State.PanelSize');
   assert(!dv.children.some(s=>s.name.value==='Autor'));
-  assert.deepEqual(dv.children.map(s=>s.name.value).filter(n=>n.startsWith('Config.')).sort(),
-    ['Config.PanelColor.Main','Config.UI.DarkInk','Config.UI.LightInk']);
+  assert.deepEqual(dv.children.map(s=>s.name.value).filter(n=>n.startsWith('Config.')),
+    ['Config.PanelColor.DarkInk','Config.PanelColor.LightInk','Config.PanelColor.Main']);
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
@@ -252,7 +253,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert(!system.children.some(s=>s.name.value==='Driver.Sidebar'));
   assert(!ui.children.some(n=>n.name.value==='Theme'));
   const restricted=find(publicControls,'uix-button--pe-public-gm');
-  assert.deepEqual(face.Tint.value,part(find(dv,'Config.UI.DarkInk'),'DynamicValueVariable<colorX>').members.Value.value);
+  assert.deepEqual(face.Tint.value,part(find(dv,'Config.PanelColor.DarkInk'),'DynamicValueVariable<colorX>').members.Value.value);
   assert.deepEqual(label.Color.value,part(find(restricted,'pe-public-gm-label'),'BooleanValueDriver<colorX>').members.TrueValue.value);
   const grab=part(root,'Grabbable');
   assert(grab.members.ReparentOnRelease.value);
@@ -276,6 +277,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     assert.equal(vp[target].targetId,template[key].id);
   }
   const variables = find(template,'DV');
+  verifyVariableOrder(variables);
   assert.equal(part(variables,'DestroyProxy').members.DestroyTarget.targetId,part(template,'VirtualParent').id);
   const provider = name=>one(find(variables,name).components.filter(c=>c.members.VariableName?.value==='PackerFollow/'+name),name);
   assert.equal(provider('State.Anchor').members.TargetReference.targetId,vp.OverrideParent.id);

@@ -207,6 +207,13 @@ function* worldSlots(s) {
   yield s;
   for (const child of s.children || []) yield* worldSlots(child);
 }
+function verifyVariableOrder(dv,types) {
+  const variables=types?dv.Children:dv.children;
+  const names=variables.map(v=>types?v.Name.Data:v.name.value);
+  const expected=['Config.','Static.','State.'].flatMap(prefix=>names.filter(n=>n.startsWith(prefix)).sort());
+  assert.deepEqual(names,expected,'DV order');
+  variables.forEach((v,i)=>assert.equal(types?v.OrderOffset.Data:v.orderOffset.value,i,names[i]+' OrderOffset'));
+}
 // DV names are inline on native components and connected strings on Flux nodes.
 // Resolve these references after record conversion and again on the new item.
 function verifyDynamicBindings(root,types) {
@@ -434,7 +441,7 @@ function verifyButtonPresentation(ui,types) {
   const target=f=>types?f.Data:f.targetId;
   function checkInk(s,field,key) {
     const driver=one(members(s,'DynamicValueVariableDriver<colorX>').filter(d=>target(d.Target)===id(field)),name(s)+' '+key);
-    assert.equal(types?driver.VariableName.Data:driver.VariableName.value,'TRPGItemPacker/Config.UI.'+key,name(s));
+    assert.equal(types?driver.VariableName.Data:driver.VariableName.value,'TRPGItemPacker/Config.PanelColor.'+key,name(s));
   }
   function checkForeground(s,key) {
     for (const child of children(s)) {
@@ -538,4 +545,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists};
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder};

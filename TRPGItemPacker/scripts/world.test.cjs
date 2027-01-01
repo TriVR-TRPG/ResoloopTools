@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {field,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings} = require('./world.cjs');
+const {field,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyVariableOrder} = require('./world.cjs');
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
   const uri = data=>field({type:'Uri'},data,[],{abc:'local:///texture'}).value;
@@ -237,6 +237,10 @@ test('edit menu uses the original fixed dimensions and anchor without a driver',
 
 test('editor scene uses prefixed DV paths before packing into the template',()=>{
   function visit(slot) {
+    if (slot.slot.name==='DV') {
+      const names=slot.children.map(n=>n.slot.name);
+      assert.deepEqual(names,['Config.','Static.','State.'].flatMap(prefix=>names.filter(n=>n.startsWith(prefix)).sort()));
+    }
     for (const {fields} of slot.components || []) {
       const name=fields?.VariableName;
       if (name && /^(TRPGItemPacker|PackerFollow)\//.test(name))
@@ -245,6 +249,16 @@ test('editor scene uses prefixed DV paths before packing into the template',()=>
     slot.children?.forEach(visit);
   }
   visit(require('../content/packer-editor/live.json'));
+});
+
+test('DV groups keep static references before state, including in the inspector',()=>{
+  const slot=(name,index)=>({name:{value:name},orderOffset:{value:index}});
+  const root={name:{value:'DV'},children:['Config.PanelColor.Main','Static.RootSlot','State.NameFullText'].map(slot)};
+  verifyVariableOrder(root);
+  root.children[2].orderOffset.value=1000;
+  assert.throws(()=>verifyVariableOrder(root),/OrderOffset/);
+  root.children.reverse();
+  assert.throws(()=>verifyVariableOrder(root),/DV order/);
 });
 
 test('editor modules and follow cleanup share the System slot directly under the item',()=>{
@@ -432,8 +446,8 @@ test('button backgrounds and labels use opposite Config inks seeded from Platfor
   const ui=scene.children.find(n=>n.slot.name==='UI');
   const dv=scene.children.find(n=>n.slot.name==='DV');
   for(const [name,rgb] of [['DarkInk',[17,21,29]],['LightInk',[225,225,224]]]){
-    const [ink]=dv.children.find(n=>n.slot.name==='Config.UI.'+name).components;
-    assert.equal(ink.fields.VariableName,'TRPGItemPacker/Config.UI.'+name);
+    const [ink]=dv.children.find(n=>n.slot.name==='Config.PanelColor.'+name).components;
+    assert.equal(ink.fields.VariableName,'TRPGItemPacker/Config.PanelColor.'+name);
     assert.deepEqual(ink.initialFields.Value,[...rgb.map(v=>v/255),1]);
   }
   assert(!ui.children.some(n=>n.slot.name==='Theme'));
@@ -444,7 +458,7 @@ test('button backgrounds and labels use opposite Config inks seeded from Platfor
     assert.notEqual(n.slot.name,'Visual');
     function checkInk(owner,field,key){
       const drivers=owner.components.filter(c=>c.type.endsWith('.DynamicValueVariableDriver<colorX>')&&c.fields.Target==='$member:'+field);
-      assert.deepEqual(drivers.map(c=>c.fields.VariableName),['TRPGItemPacker/Config.UI.'+key],field);
+      assert.deepEqual(drivers.map(c=>c.fields.VariableName),['TRPGItemPacker/Config.PanelColor.'+key],field);
     }
     if(n.slot.name==='pe-public-fixed')checkInk(n,part(n,'UIX.Image').key+'.Tint','DarkInk');
     if(n.slot.name.startsWith('uix-button--') && part(n,'UIX.Image') && !part(n,'BooleanValueDriver<colorX>')) {

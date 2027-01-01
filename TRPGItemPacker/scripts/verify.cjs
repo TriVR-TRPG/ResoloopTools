@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const {prepare,variable} = require('./prepare.cjs');
-const {layout,verifyButtonPresentation,verifyCheckboxBindings,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists} = require('./world.cjs');
+const {layout,verifyButtonPresentation,verifyCheckboxBindings,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder} = require('./world.cjs');
 const plan = require('../build/plan.json');
 const tree = require('../build/tree.json');
 const manifest = require('../flux/packer-editor/live.json');
@@ -53,6 +53,7 @@ function verifyTitleEditor() {
 }
 verifyTitleEditor();
 const dv=child(item,'DV');
+verifyVariableOrder(dv,tree.Types);
 for(const slot of dv.Children){
   const providers=slot.Components.Data.filter(c=>variable.test(tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','')));
   assert.equal(providers.length,1,slot.Name.Data);
@@ -267,7 +268,8 @@ assert.equal(component(child(followButton,'Icon'),'UIX.Image').Sprite.Data,sprit
 const receive=child(child(child(item,'Assets'),'Sidebar icons'),'receive');
 const receiveButton=child(child(controls,'Panel actions'),'uix-button--pe-receivable');
 assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,component(receive,'SpriteProvider').ID);
-for(const target of [shield.Tint.ID,gmLabel.Color.ID])assert(!themeTargets.has(target));
+for(const target of [shield.Tint.ID,gmLabel.Color.ID])
+  assert.equal(themeTargets.get(target),'TRPGItemPacker/Config.PanelColor.LightInk');
 verifyButtonImpulses(ui,system.ID,tree.Types);
 assert(!system.Children.some(s=>s.Name.Data==='UI settings'));
 const receiveLabel=child(receiveButton,'pe-receivable-label');
@@ -310,11 +312,11 @@ function settingInput(graph,slot,key,type){
   assert.equal(variable.VariableName.Data,path.Value.Data,key);
   return node.Value.ID;
 }
-assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),
-  ['Config.PanelColor.Main','Config.UI.DarkInk','Config.UI.LightInk']);
+assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')),
+  ['Config.PanelColor.DarkInk','Config.PanelColor.LightInk','Config.PanelColor.Main']);
 for(const key of ['DarkInk','LightInk']){
-  settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
-  const ink=component(child(dv,'Config.UI.'+key),'DynamicValueVariable<colorX>');
+  settingInput(styleGraph,key,'Config.PanelColor.'+key,'colorX');
+  const ink=component(child(dv,'Config.PanelColor.'+key),'DynamicValueVariable<colorX>');
   assert.deepEqual(ink.Value.Data,[...plan.ink[key],'sRGB'],key);
 }
 settingInput(styleGraph,'Main','Config.PanelColor.Main','colorX');
@@ -453,6 +455,7 @@ for (const [target,k] of [['_targetPos','Position'],['_targetRot','Rotation'],['
   assert.equal(vp[target].Data,template[k].ID);
 }
 const followDV=child(template,'DV');
+verifyVariableOrder(followDV,tree.Types);
 assert.equal(component(followDV,'DestroyProxy').DestroyTarget.Data,vp.ID);
 assert.equal(child(followDV,'State.Anchor').Components.Data[0].Data.TargetReference.Data,vp.OverrideParent.ID);
 assert.equal(child(followDV,'Static.Owner').Components.Data[0].Data.Reference.Data,system.ID);
@@ -700,6 +703,8 @@ console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.si
 // The package record is only the input to the ResoLoop build. Check the
 // actual graph again after replacing the native controls and variable nodes.
 prepare(tree,require('../content/packer-editor/live.json'));
+verifyVariableOrder(dv,tree.Types);
+verifyVariableOrder(followDV,tree.Types);
 checkCloudColors(colorEvents,true);
 checkCloudColors(loadColors);
 verifyTitleEditor();

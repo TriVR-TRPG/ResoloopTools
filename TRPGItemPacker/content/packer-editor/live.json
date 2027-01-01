@@ -525,7 +525,7 @@
                           "key": "pe-color-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-color-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -536,7 +536,7 @@
                           "key": "pe-color-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-color-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -667,7 +667,7 @@
                               "key": "pe-color-label-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-color-visual-ink-driver.FalseValue"
                               },
                               "identityFields": [
@@ -678,7 +678,7 @@
                               "key": "pe-color-label-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-color-visual-ink-driver.TrueValue"
                               },
                               "identityFields": [
@@ -927,7 +927,7 @@
                           "key": "pe-camera-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-camera-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -938,7 +938,7 @@
                           "key": "pe-camera-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-camera-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -1067,7 +1067,7 @@
                               "key": "pe-camera-label-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-camera-visual-ink-driver.FalseValue"
                               },
                               "identityFields": [
@@ -1078,7 +1078,7 @@
                               "key": "pe-camera-label-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-camera-visual-ink-driver.TrueValue"
                               },
                               "identityFields": [
@@ -1363,7 +1363,7 @@
                       "key": "pe-public-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:pe-public-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -1374,7 +1374,7 @@
                       "key": "pe-public-theme-DarkInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                         "Target": "$member:pe-public-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -1507,7 +1507,7 @@
                           "key": "pe-public-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-public-visual-ink-driver.FalseValue"
                           },
                           "identityFields": [
@@ -1518,7 +1518,7 @@
                           "key": "pe-public-label-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-public-visual-ink-driver.TrueValue"
                           },
                           "identityFields": [
@@ -1962,7 +1962,7 @@
                           "key": "pe-grab-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-grab-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -1973,7 +1973,7 @@
                           "key": "pe-grab-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-grab-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -2089,7 +2089,7 @@
                               "key": "pe-grab-label-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-grab-visual-ink-driver.FalseValue"
                               },
                               "identityFields": [
@@ -2100,7 +2100,7 @@
                               "key": "pe-grab-label-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-grab-visual-ink-driver.TrueValue"
                               },
                               "identityFields": [
@@ -2258,7 +2258,7 @@
                           "key": "pe-receivable-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-receivable-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -2269,7 +2269,7 @@
                           "key": "pe-receivable-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-receivable-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -2385,7 +2385,7 @@
                               "key": "pe-receivable-label-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-receivable-visual-ink-driver.FalseValue"
                               },
                               "identityFields": [
@@ -2396,7 +2396,7 @@
                               "key": "pe-receivable-label-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-receivable-visual-ink-driver.TrueValue"
                               },
                               "identityFields": [
@@ -2555,7 +2555,7 @@
                           "key": "pe-follow-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-follow-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -2566,7 +2566,7 @@
                           "key": "pe-follow-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-follow-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -2673,7 +2673,7 @@
                               "key": "pe-follow-label-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-follow-visual-ink-driver.FalseValue"
                               },
                               "identityFields": [
@@ -2684,7 +2684,7 @@
                               "key": "pe-follow-label-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-follow-visual-ink-driver.TrueValue"
                               },
                               "identityFields": [
@@ -2826,7 +2826,7 @@
                           "key": "pe-reset-scale-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:uix-button--pe-reset-scale-button.BaseColor"
                           },
                           "identityFields": [
@@ -2914,7 +2914,7 @@
                               "key": "pe-reset-scale-label-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-reset-scale-label-text.Color"
                               },
                               "identityFields": [
@@ -2966,7 +2966,7 @@
                               "key": "pe-reset-scale-glyph-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-reset-scale-glyph-image.Tint"
                               },
                               "identityFields": [
@@ -3219,7 +3219,7 @@
                       "key": "pe-snap-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:pe-snap-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -3230,7 +3230,7 @@
                       "key": "pe-snap-theme-DarkInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                         "Target": "$member:pe-snap-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -3359,7 +3359,7 @@
                           "key": "pe-snap-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-snap-visual-ink-driver.FalseValue"
                           },
                           "identityFields": [
@@ -3370,7 +3370,7 @@
                           "key": "pe-snap-label-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-snap-visual-ink-driver.TrueValue"
                           },
                           "identityFields": [
@@ -3527,7 +3527,7 @@
                       "key": "pe-placement-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:pe-placement-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -3538,7 +3538,7 @@
                       "key": "pe-placement-theme-DarkInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                         "Target": "$member:pe-placement-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -3659,7 +3659,7 @@
                           "key": "pe-placement-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-placement-visual-ink-driver.FalseValue"
                           },
                           "identityFields": [
@@ -3670,7 +3670,7 @@
                           "key": "pe-placement-label-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-placement-visual-ink-driver.TrueValue"
                           },
                           "identityFields": [
@@ -3879,7 +3879,7 @@
                       "key": "pe-edit-open-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:pe-edit-open-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -3890,7 +3890,7 @@
                       "key": "pe-edit-open-theme-DarkInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                         "Target": "$member:pe-edit-open-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -4011,7 +4011,7 @@
                           "key": "pe-edit-open-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-edit-open-visual-ink-driver.FalseValue"
                           },
                           "identityFields": [
@@ -4022,7 +4022,7 @@
                           "key": "pe-edit-open-label-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-edit-open-visual-ink-driver.TrueValue"
                           },
                           "identityFields": [
@@ -5311,7 +5311,7 @@
                       "key": "pe-public-all-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:pe-public-all-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -5322,7 +5322,7 @@
                       "key": "pe-public-all-theme-DarkInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                         "Target": "$member:pe-public-all-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -5440,7 +5440,7 @@
                           "key": "pe-public-all-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-public-all-visual-ink-driver.FalseValue"
                           },
                           "identityFields": [
@@ -5451,7 +5451,7 @@
                           "key": "pe-public-all-label-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-public-all-visual-ink-driver.TrueValue"
                           },
                           "identityFields": [
@@ -5600,7 +5600,7 @@
                       "key": "pe-public-gm-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:pe-public-gm-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -5611,7 +5611,7 @@
                       "key": "pe-public-gm-theme-DarkInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                         "Target": "$member:pe-public-gm-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -5756,7 +5756,7 @@
                           "key": "pe-public-gm-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-public-gm-visual-ink-driver.FalseValue"
                           },
                           "identityFields": [
@@ -5767,7 +5767,7 @@
                           "key": "pe-public-gm-label-theme-LightInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                             "Target": "$member:pe-public-gm-visual-ink-driver.TrueValue"
                           },
                           "identityFields": [
@@ -5996,7 +5996,7 @@
                           "key": "pe-public-fixed-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-public-fixed-face.Tint"
                           },
                           "identityFields": [
@@ -6066,7 +6066,7 @@
                               "key": "pe-public-fixed-label-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-public-fixed-label-text.Color"
                               },
                               "identityFields": [
@@ -6118,7 +6118,7 @@
                               "key": "pe-public-fixed-glyph-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-public-fixed-glyph-image.Tint"
                               },
                               "identityFields": [
@@ -6292,7 +6292,7 @@
                               "key": "pe-pl1-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl1-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -6303,7 +6303,7 @@
                               "key": "pe-pl1-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl1-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -6409,7 +6409,7 @@
                                   "key": "pe-pl1-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl1-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -6420,7 +6420,7 @@
                                   "key": "pe-pl1-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl1-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -6537,7 +6537,7 @@
                               "key": "pe-pl2-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl2-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -6548,7 +6548,7 @@
                               "key": "pe-pl2-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl2-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -6654,7 +6654,7 @@
                                   "key": "pe-pl2-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl2-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -6665,7 +6665,7 @@
                                   "key": "pe-pl2-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl2-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -6782,7 +6782,7 @@
                               "key": "pe-pl3-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl3-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -6793,7 +6793,7 @@
                               "key": "pe-pl3-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl3-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -6899,7 +6899,7 @@
                                   "key": "pe-pl3-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl3-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -6910,7 +6910,7 @@
                                   "key": "pe-pl3-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl3-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -7027,7 +7027,7 @@
                               "key": "pe-pl4-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl4-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7038,7 +7038,7 @@
                               "key": "pe-pl4-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl4-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7144,7 +7144,7 @@
                                   "key": "pe-pl4-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl4-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -7155,7 +7155,7 @@
                                   "key": "pe-pl4-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl4-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -7272,7 +7272,7 @@
                               "key": "pe-pl5-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl5-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7283,7 +7283,7 @@
                               "key": "pe-pl5-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl5-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7389,7 +7389,7 @@
                                   "key": "pe-pl5-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl5-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -7400,7 +7400,7 @@
                                   "key": "pe-pl5-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl5-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -7517,7 +7517,7 @@
                               "key": "pe-pl6-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl6-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7528,7 +7528,7 @@
                               "key": "pe-pl6-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl6-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7634,7 +7634,7 @@
                                   "key": "pe-pl6-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl6-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -7645,7 +7645,7 @@
                                   "key": "pe-pl6-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl6-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -7762,7 +7762,7 @@
                               "key": "pe-pl7-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl7-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7773,7 +7773,7 @@
                               "key": "pe-pl7-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl7-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7879,7 +7879,7 @@
                                   "key": "pe-pl7-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl7-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -7890,7 +7890,7 @@
                                   "key": "pe-pl7-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl7-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -8007,7 +8007,7 @@
                               "key": "pe-pl8-theme-LightInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                 "Target": "$member:pe-pl8-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -8018,7 +8018,7 @@
                               "key": "pe-pl8-theme-DarkInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                 "Target": "$member:pe-pl8-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -8124,7 +8124,7 @@
                                   "key": "pe-pl8-label-theme-DarkInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                                     "Target": "$member:pe-pl8-visual-ink-driver.FalseValue"
                                   },
                                   "identityFields": [
@@ -8135,7 +8135,7 @@
                                   "key": "pe-pl8-label-theme-LightInk",
                                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                                   "fields": {
-                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                                     "Target": "$member:pe-pl8-visual-ink-driver.TrueValue"
                                   },
                                   "identityFields": [
@@ -8439,7 +8439,7 @@
                       "key": "pe-all-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:uix-button--pe-all-button.BaseColor"
                       },
                       "identityFields": [
@@ -8540,7 +8540,7 @@
                           "key": "pe-all-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-all-label-text.Color"
                           },
                           "identityFields": [
@@ -8592,7 +8592,7 @@
                           "key": "pe-all-glyph-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-all-glyph-image.Tint"
                           },
                           "identityFields": [
@@ -8709,7 +8709,7 @@
                       "key": "pe-clear-theme-LightInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk",
                         "Target": "$member:uix-button--pe-clear-button.BaseColor"
                       },
                       "identityFields": [
@@ -8810,7 +8810,7 @@
                           "key": "pe-clear-label-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-clear-label-text.Color"
                           },
                           "identityFields": [
@@ -8862,7 +8862,7 @@
                           "key": "pe-clear-glyph-theme-DarkInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk",
                             "Target": "$member:pe-clear-glyph-image.Tint"
                           },
                           "identityFields": [
@@ -9507,21 +9507,23 @@
       "children": [
         {
           "slot": {
-            "key": "pe-selected-slot",
-            "name": "State.Selection"
+            "key": "pe-style-dark-ink-slot",
+            "name": "Config.PanelColor.DarkInk"
           },
           "components": [
             {
-              "key": "pe-selected",
-              "type": "[FrooxEngine]FrooxEngine.ReferenceList<[FrooxEngine]FrooxEngine.Slot>",
-              "fields": {}
-            },
-            {
-              "key": "pe-selected-source",
-              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncRefList<[FrooxEngine]FrooxEngine.Slot>>",
+              "key": "pe-style-dark-ink",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/State.Selection",
-                "Reference": "$member:pe-selected.References"
+                "VariableName": "TRPGItemPacker/Config.PanelColor.DarkInk"
+              },
+              "initialFields": {
+                "Value": [
+                  0.06666666666666667,
+                  0.08235294117647059,
+                  0.11372549019607843,
+                  1
+                ]
               }
             }
           ],
@@ -9529,43 +9531,23 @@
         },
         {
           "slot": {
-            "key": "pe-selected-min-offsets-slot",
-            "name": "State.Selection.MinOffsets"
+            "key": "pe-style-light-ink-slot",
+            "name": "Config.PanelColor.LightInk"
           },
           "components": [
             {
-              "key": "pe-selected-min-offsets",
-              "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
-              "fields": {}
-            },
-            {
-              "key": "pe-selected-min-offsets-source",
-              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
+              "key": "pe-style-light-ink",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/State.Selection.MinOffsets",
-                "Reference": "$member:pe-selected-min-offsets.Values"
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "pe-selected-max-offsets-slot",
-            "name": "State.Selection.MaxOffsets"
-          },
-          "components": [
-            {
-              "key": "pe-selected-max-offsets",
-              "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
-              "fields": {}
-            },
-            {
-              "key": "pe-selected-max-offsets-source",
-              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
-              "fields": {
-                "VariableName": "TRPGItemPacker/State.Selection.MaxOffsets",
-                "Reference": "$member:pe-selected-max-offsets.Values"
+                "VariableName": "TRPGItemPacker/Config.PanelColor.LightInk"
+              },
+              "initialFields": {
+                "Value": [
+                  0.8823529411764706,
+                  0.8823529411764706,
+                  0.8784313725490196,
+                  1
+                ]
               }
             }
           ],
@@ -9617,54 +9599,6 @@
         },
         {
           "slot": {
-            "key": "pe-style-dark-ink-slot",
-            "name": "Config.UI.DarkInk"
-          },
-          "components": [
-            {
-              "key": "pe-style-dark-ink",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
-              "fields": {
-                "VariableName": "TRPGItemPacker/Config.UI.DarkInk"
-              },
-              "initialFields": {
-                "Value": [
-                  0.06666666666666667,
-                  0.08235294117647059,
-                  0.11372549019607843,
-                  1
-                ]
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "pe-style-light-ink-slot",
-            "name": "Config.UI.LightInk"
-          },
-          "components": [
-            {
-              "key": "pe-style-light-ink",
-              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
-              "fields": {
-                "VariableName": "TRPGItemPacker/Config.UI.LightInk"
-              },
-              "initialFields": {
-                "Value": [
-                  0.8823529411764706,
-                  0.8823529411764706,
-                  0.8784313725490196,
-                  1
-                ]
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
             "key": "pe-theme-TextMain-slot",
             "name": "State.PanelColor.TextMain"
           },
@@ -9682,6 +9616,72 @@
                   0.11372549019607843,
                   1
                 ]
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-selected-slot",
+            "name": "State.Selection"
+          },
+          "components": [
+            {
+              "key": "pe-selected",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceList<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {}
+            },
+            {
+              "key": "pe-selected-source",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncRefList<[FrooxEngine]FrooxEngine.Slot>>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.Selection",
+                "Reference": "$member:pe-selected.References"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-selected-max-offsets-slot",
+            "name": "State.Selection.MaxOffsets"
+          },
+          "components": [
+            {
+              "key": "pe-selected-max-offsets",
+              "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
+              "fields": {}
+            },
+            {
+              "key": "pe-selected-max-offsets-source",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.Selection.MaxOffsets",
+                "Reference": "$member:pe-selected-max-offsets.Values"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-selected-min-offsets-slot",
+            "name": "State.Selection.MinOffsets"
+          },
+          "components": [
+            {
+              "key": "pe-selected-min-offsets",
+              "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
+              "fields": {}
+            },
+            {
+              "key": "pe-selected-min-offsets-source",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.Selection.MinOffsets",
+                "Reference": "$member:pe-selected-min-offsets.Values"
               }
             }
           ],
@@ -9963,16 +9963,16 @@
                   "children": [
                     {
                       "slot": {
-                        "key": "pe-follow-anchor",
-                        "name": "State.Anchor"
+                        "key": "pe-follow-cleanup-slot",
+                        "name": "Static.Cleanup"
                       },
                       "components": [
                         {
-                          "key": "pe-follow-binding",
-                          "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+                          "key": "pe-follow-cleanup-ref",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                           "fields": {
-                            "VariableName": "PackerFollow/State.Anchor",
-                            "TargetReference": "$member:pe-virtual-parent.OverrideParent"
+                            "VariableName": "PackerFollow/Static.Cleanup",
+                            "Reference": "$slot:pe-follow-dv"
                           }
                         }
                       ],
@@ -9997,16 +9997,16 @@
                     },
                     {
                       "slot": {
-                        "key": "pe-follow-cleanup-slot",
-                        "name": "Static.Cleanup"
+                        "key": "pe-follow-anchor",
+                        "name": "State.Anchor"
                       },
                       "components": [
                         {
-                          "key": "pe-follow-cleanup-ref",
-                          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                          "key": "pe-follow-binding",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
                           "fields": {
-                            "VariableName": "PackerFollow/Static.Cleanup",
-                            "Reference": "$slot:pe-follow-dv"
+                            "VariableName": "PackerFollow/State.Anchor",
+                            "TargetReference": "$member:pe-virtual-parent.OverrideParent"
                           }
                         }
                       ],

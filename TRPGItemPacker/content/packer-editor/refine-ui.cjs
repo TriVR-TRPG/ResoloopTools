@@ -16,7 +16,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
    VariableName:'TRPGItemPacker/'+space+'.'+name,Target:'$member:'+member
   }),identityFields:['VariableName']});
  }
- function ink(n,name,member){theme(n,name,member,'Config.UI');}
+ function ink(n,name,member){theme(n,name,member,'Config.PanelColor');}
  function fixedInk(n,name){
   for(const child of n.children)for(const c of child.components){
    if(c.type===F+'UIX.Text')ink(child,name,c.key+'.Color');

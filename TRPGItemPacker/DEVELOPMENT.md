@@ -57,7 +57,7 @@
 
 基準レコードの `Flux` 配下の処理は `System` 直下にまとめます。表示を制御する `PackerUIStyle` は、常に有効な `UI` 直下に置きます。
 
-各 UI 要素の `DynamicValueVariableDriver<colorX>` は、背景には `Config.PanelColor.Main`、見出しには `State.PanelColor.TextMain` を使います。たとえば PL1 のボタンの背景では、`Config.UI.LightInk` と `Config.UI.DarkInk` をそれぞれ `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` に渡します。
+各 UI 要素の `DynamicValueVariableDriver<colorX>` は、背景には `Config.PanelColor.Main`、見出しには `State.PanelColor.TextMain` を使います。たとえば PL1 のボタンの背景では、`Config.PanelColor.LightInk` と `Config.PanelColor.DarkInk` をそれぞれ `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` に渡します。
 
 操作パネルやボードのタイトル、警告を含むすべての文字は `Assets/Fonts/UI font chain` を参照します。メイン書体と5つの代替書体をこの順に検索します。残る3枚のテクスチャは、それぞれ対応する `Assets/QuadCrossMaterial`、`Assets/CollapseToggle`、`Assets/SliderMaterial` に置きます。参照のない旧UI素材は取り除き、`Record assets` は生成しません。
 
@@ -110,14 +110,14 @@
 パネルの基準色は `TRPGItemPacker/Config.PanelColor.Main` です。カラーピッカーで選んだ色とクラウドから読み込んだ色は、どちらもこの設定に反映します。操作パネルと3つのサブメニューは、表裏ともにこの値をそのまま背景色に使います。基準色から計算する色は `State.PanelColor.*` に置きます。
 
 - `System/UIColorList` の `Drive.UIColors` は `Main` から格子、枠、文字の輪郭などの色を作ります。格子は `ColorXSetAlpha` でアルファを 0.26 に固定し、`Assets/QuadCrossMaterial` の `UnlitMaterial.TintColor` に直接渡します。開閉時の盤面と取っ手はこのマテリアルを共有します。
-- `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に `TextMain` を更新します。背景の相対輝度が0.179を超えれば暗色、それ以外は明色を選びます。
+- `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.PanelColor.DarkInk`、`Config.PanelColor.LightInk` の変更時に `TextMain` を更新します。背景の相対輝度が0.179を超えれば暗色、それ以外は明色を選びます。
 - 盤面のタイトル（展開時・折りたたみ時）と GM 不在時の警告（`UI/NoGMAlert`）は、同じ `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
 - `TextOutline` は基準色の色相と彩度を保ち、HSV の明度を 1 にした色です。`Assets/TitleColor` ではタイトルと警告の輪郭に、`Assets/SliderMaterial` では盤面サイズ変更スライダーの本体に使います。
 - 操作パネルの見出し、説明文、接続線には `TextMain` を使います。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
 
 操作パネルとサブメニューでは、OFF は `LightInk` の背景に `DarkInk` の文字とアイコン、ON はその逆です。19個の切り替えボタンでは、各ボタンとラベルの `DynamicValueVariableDriver<colorX>` が `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` にこの2色を渡します。パネル色を変えてもボタンの配色は変わりません。円形メニューは独自の配色を維持します。
 
-初期値には `PlatformColorPalette.Neutrals` の Dark（`#11151D`）と Light（`#E1E1E0`）を sRGB で使います。生成後はワールドのパレットに依存せず、Inspector で `DV/Config.UI.DarkInk` と `DV/Config.UI.LightInk` を編集できます。
+初期値には `PlatformColorPalette.Neutrals` の Dark（`#11151D`）と Light（`#E1E1E0`）を sRGB で使います。生成後はワールドのパレットに依存せず、Inspector で `DV/Config.PanelColor.DarkInk` と `DV/Config.PanelColor.LightInk` を編集できます。
 
 | 背景色 | 使用箇所 |
 |---|---|
@@ -149,14 +149,16 @@
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行時の状態や計算結果、`Static.` は固定値・固定参照、`Config.` は Inspector や色設定で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
 
-本体の `DV/` 直下には `TRPGItemPacker/` の35定義（State 27、Static 5、Config 3）があります。以下の表では `TRPGItemPacker/` を省略しています。
+本体の `DV/` 直下には `TRPGItemPacker/` の35定義（Config 3、Static 5、State 27）があります。本体と追従用テンプレートでは `Config` → `Static` → `State` の順に並べ、各グループ内は名前順にします。Inspector でもこの順に表示するため、子スロットの `OrderOffset` を先頭から 0、1、2… と設定します。
+
+色の設定は `Config.PanelColor.*`、計算した色は `State.PanelColor.*` にまとめます。以下の表では `TRPGItemPacker/` を省略しています。
 
 | 変数 | 役割 |
 | --- | --- |
-| `Static.ToolName`、`Static.Version`、`Static.PublishedAt` | 既定名の組み立てと公開版の生成日時 |
-| `Static.NodesSlot`、`Static.RootSlot` | 配置編集と受け取り時の座標基準、GripSnap の境界計算、サムネイル用カメラ |
+| `Config.PanelColor.DarkInk`、`Config.PanelColor.LightInk` | ボタンと GM 固定行の背景・文字・アイコンに使う暗色と明色。パネルの背景に応じて `TextMain` にもどちらかを使用 |
 | `Config.PanelColor.Main` | カラーピッカーとクラウド変数の読み書き、4枚の Canvas の表裏の背景色 |
-| `Config.UI.DarkInk`、`Config.UI.LightInk` | ボタンと GM 固定行の背景・文字・アイコンに使う暗色と明色。パネルの背景に応じて `TextMain` にもどちらかを使用 |
+| `Static.NodesSlot`、`Static.RootSlot` | 配置編集と受け取り時の座標基準、GripSnap の境界計算、サムネイル用カメラ |
+| `Static.ToolName`、`Static.Version`、`Static.PublishedAt` | 既定名の組み立てと公開版の生成日時 |
 | `State.NameFullText`、`State.Title` | `DV/State.NameFullText` の `MultiValueTextFormatDriver` が組み立てた既定名と、利用者が入力したタイトル |
 | `State.ResetPlacement`、`State.IsShow` | 受け取ったアイテムの等倍化、GRS の配置ガイドの表示 |
 | `State.Camera.RenderAllowed` | 保存時の撮影除外判定の結果 |

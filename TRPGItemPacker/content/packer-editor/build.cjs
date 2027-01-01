@@ -17,6 +17,12 @@ function button([id,label,tag]) {
  const face=comp(k+'-face','UIX.Image',{Tint:[0.16,0.2,0.25,1],Material:ref('pe-face-material'),InteractionTarget:true});
  return {$recipe:'button',$with:{key:k,rect:{}},components:[face,comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-logic',PressedTag:'Packer/'+tag,ExcludeDisabled:true})],children:[text(k+'-label',label,23)]};
 }
+function sortVariables(directory){
+ const groups=['Config','Static','State'];
+ const group=name=>groups.indexOf(name.split('.')[0]);
+ directory.children.sort(({slot:a},{slot:b})=>group(a.name)-group(b.name)||
+  (a.name<b.name?-1:a.name>b.name?1:0));
+}
 function list(key,name,refs){
  const type=refs?'ReferenceList<'+F+'Slot>':'ValueList<float3>';
  const collection=refs?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
@@ -108,8 +114,8 @@ function preserveDriven(n){
 require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({workspace,toolbar,node,comp,button,ref,F,assets,iconAssets});
 dv.children.push(
- setting('pe-style-dark-ink','Config.UI.DarkInk','colorX',controls.ink.DarkInk),
- setting('pe-style-light-ink','Config.UI.LightInk','colorX',controls.ink.LightInk),
+ setting('pe-style-dark-ink','Config.PanelColor.DarkInk','colorX',controls.ink.DarkInk),
+ setting('pe-style-light-ink','Config.PanelColor.LightInk','colorX',controls.ink.LightInk),
  setting('pe-theme-TextMain','State.PanelColor.TextMain','colorX',controls.ink.DarkInk)
 );
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
@@ -131,6 +137,8 @@ assets.children.push(node('pe-fonts','Fonts',[],[
 ]));
 (function bindFonts(n){for(const c of n.components||[])if(c.type===F+'UIX.Text')c.fields.Font=ref('pe-font-chain');for(const child of n.children||[])bindFonts(child);})(root);
 preserveDriven(root);
+sortVariables(dv);
+sortVariables(follow.children.find(n=>n.slot.key==='pe-follow-dv'));
 const live={schemaVersion:'1',ownership:{key:'packer-editor-v1'},assets:iconAssets,...root};
 live.slot.parent='Root';
 fs.writeFileSync(path.join(__dirname,'live.json'),JSON.stringify(live,null,2));
@@ -165,7 +173,8 @@ function setting(key,name,type,value){
  return node(key+'-slot',name,[{key,type:F+'DynamicValueVariable<'+type+'>',
   fields:{VariableName:'TRPGItemPacker/'+name},initialFields:{Value:value}}]);
 }
-fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
+const fixtureDV=fixture.children.find(n=>n.slot.key==='pe-dv');
+fixtureDV.children.push(
  node('pe-test-nodes-slot','Static.NodesSlot',[comp('pe-test-nodes','DynamicReferenceVariable<'+F+'Slot>',{
   VariableName:'TRPGItemPacker/Static.NodesSlot',Reference:'$slot:pe-test-items'})]),
  setting('pe-test-gm','State.CanViewOnlyGM','bool',false),
@@ -173,6 +182,7 @@ fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
  setting('pe-test-main-color','Config.PanelColor.Main','colorX',[0.4,0.43,0.4,1]),
  setting('pe-any-pc','State.HasSelectedPL','bool',false)
 );
+sortVariables(fixtureDV);
 const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'State.Show.PL.'+(i+1),[
  {key:'pe-pl'+(i+1)+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}
 ]));

@@ -102,7 +102,7 @@ public sealed class PackerRecord {
     }
     void BindInk(D slot,D field,string key) {
         field.Children["Data"]=inks[key];
-        AddPart(slot,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/Config.UI."+key),
+        AddPart(slot,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/Config.PanelColor."+key),
             ("Target",Text(field["ID"])));
     }
     void SimplifyAudience() {
@@ -377,6 +377,7 @@ public sealed class PackerRecord {
             ("VariableName","PackerFollow/Static.Owner"),("Reference",Text(system["ID"])));
         AddPart(Leaf(dv,prototype,"Static.Cleanup",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
             ("VariableName","PackerFollow/Static.Cleanup"),("Reference",Text(dv["ID"])));
+        SortVariables(dv);
     }
     void UseReceiverInput() {
         var old=Child(ui,"Selection input");
@@ -520,7 +521,7 @@ public sealed class PackerRecord {
             var source=Child(sidebar,slotName);
             var ink=TakePart(source,".ValueField<colorX>");
             Field(ink,"Value").Children["Data"]=inks[key];
-            Publish("Config.UI."+key,"colorX",ink);
+            Publish("Config.PanelColor."+key,"colorX",ink);
             if(Components(source).Any() || Slots(source).Any()) throw new InvalidDataException(slotName);
             DropChild(sidebar,slotName);
         }
@@ -858,7 +859,19 @@ public sealed class PackerRecord {
         children.Add(Child(dv,"UIColorList"));
         children.Add(control);
         foreach(var key in new[]{"Static","State","UIColorList","WorldDVControl"}) DropChild(dv,key);
-        ((L)dv["Children"]).Children.Sort((a,b)=>StringComparer.Ordinal.Compare(Name((D)a),Name((D)b)));
+        SortVariables(dv);
+    }
+    static void SortVariables(D dv) {
+        static int Group(D slot) => Name(slot).Split('.')[0] switch {
+            "Config" => 0, "Static" => 1, "State" => 2,
+            _ => throw new InvalidDataException("Unknown variable group: "+Name(slot))
+        };
+        var ordered=Slots(dv).OrderBy(Group).ThenBy(Name,StringComparer.Ordinal).ToList();
+        var children=((L)dv["Children"]).Children;
+        children.Clear();
+        children.AddRange(ordered);
+        // The inspector also uses OrderOffset, inherited from the template on NameFullText.
+        for(int i=0;i<ordered.Count;i++) Set(Field(ordered[i],"OrderOffset"),"Data",(long)i);
     }
     void BindAudienceVisibility(D dv,D control,D prototype) {
         D Condition(string target,bool invert=false) {
