@@ -41,10 +41,10 @@ test('each canvas has just one root rect and one bound collider',()=>{
 
 const sameLength=(actual,expected)=>assert.equal(Math.fround(actual),Math.fround(expected));
 
-test('toolbar, audience and edit canvas sizes round to whole units at 0.001 scale',()=>{
+test('toolbar and all submenu canvas sizes round to whole units at 0.001 scale',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
   for(const [key,width,height] of [
-    ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72]
+    ['pe-toolbar',320,856],['pe-public-panel',320,220],['pe-edit-panel',320,72],['pe-color-panel',320,200]
   ]){
     const panel=ui.children.find(n=>n.slot.key===key);
     assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
@@ -165,17 +165,48 @@ test('color layout drives the picker, help and cover on a single Canvas',()=>{
   const parts=s=>[...s.components,...(s.children||[]).flatMap(parts)];
   const canvases=parts(panel).filter(c=>c.type.endsWith('.UIX.Canvas'));
   assert.equal(canvases.length,1);
-  assert.deepEqual(canvases[0].initialFields.Size,color.size);
+  assert.deepEqual(canvases[0].initialFields.Size,color.size.map(x=>Math.round(x*0.65)));
   assert.deepEqual(panel.slot.position,color.position);
-  assert.deepEqual(panel.slot.scale,[0.00065,0.00065,0.00065]);
+  assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
   assert.equal(layout.bindings.EffectiveSize.target,'$member:'+canvases[0].key+'.Size');
   assert(!layout.bindings.BackgroundSize && !layout.bindings.BackgroundPosition);
-  const help=panel.children.find(s=>s.slot.name==='Color setting help');
-  const rect=help.components.find(c=>c.type.endsWith('.UIX.RectTransform')).fields;
-  assert.equal(rect.OffsetMax[1],-(color.padding+color.colorButtonHeight+color.actionRowHeight+2*color.gap));
-  assert.equal(rect.OffsetMin[1],color.padding);
+  const controls=panel.children.find(s=>s.slot.name==='Controls');
+  const fields=(s,t)=>s.components.find(c=>c.type.endsWith('.UIX.'+t)).fields;
+  const column=fields(controls,'VerticalLayout');
+  assert.deepEqual(controls.children.map(n=>n.slot.name),['ColorPicker','Color actions','Color setting help']);
+  const [picker,actions,help]=controls.children;
+  assert.equal(column.ForceExpandHeight,false);
+  sameLength(column.PaddingTop,color.padding*0.65);
+  sameLength(column.Spacing,color.gap*0.65);
+  sameLength(fields(picker,'LayoutElement').PreferredHeight,color.colorButtonHeight*0.65);
+  sameLength(fields(actions,'LayoutElement').PreferredHeight,color.actionRowHeight*0.65);
+  assert.equal(fields(help,'LayoutElement').FlexibleHeight,1);
+  assert.equal(fields(actions,'HorizontalLayout').ForceExpandWidth,false);
+  assert.deepEqual(actions.children.map(n=>n.slot.name),['CVRead','CVWrite']);
+  for(const button of actions.children){
+    const m=fields(button,'LayoutElement');
+    assert.deepEqual([m.PreferredWidth,m.FlexibleWidth,m.FlexibleHeight],[0,1,-1]);
+  }
+  for(const row of [...controls.children,...actions.children]){
+    const rect=fields(row,'RectTransform');
+    assert.deepEqual(rect.OffsetMin,[0,0]);
+    assert.deepEqual(rect.OffsetMax,[0,0]);
+  }
   const back=panel.children.find(s=>s.slot.name==='Backdrop').children[0];
   assert(back.children.some(s=>s.slot.name==='trivrLogo'));
+});
+
+test('follow uses the shared Pin texture through its local sprite',()=>{
+  const {icons}=require('../../shared/images.json');
+  const scene=require('../content/packer-editor/live.json');
+  const get=(s,k)=>s.children.find(n=>n.slot.key===k);
+  const buttons=get(get(get(get(scene,'pe-work'),'pe-toolbar'),'pe-controls'),'pe-panel-row');
+  const icon=get(buttons,'uix-button--pe-follow').children.find(s=>s.slot.name==='Icon');
+  const pin=get(get(get(scene,'pe-assets'),'pe-ui-icons'),'pe-ui-icon-pin');
+  const [texture,sprite]=pin.components;
+  assert.equal(texture.fields.URL,icons.pin);
+  assert.equal(sprite.fields.Texture,'$component:'+texture.key);
+  assert.equal(icon.components.find(c=>c.type.endsWith('.UIX.Image')).fields.Sprite,'$component:'+sprite.key);
 });
 
 test('editor scene uses prefixed DV paths before packing into the template',()=>{

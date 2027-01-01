@@ -86,7 +86,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
-  assert(!root.children.some(s=>s.name.value==='UI'));
+  assert(!root.children.some(s=>['UI','CV'].includes(s.name.value)));
   const ui=await section(find(root,'SettingUI'),9);
   // ResoniteLink serializes single-precision layout values as short decimals.
   const checkLayoutValue=(actual,expected,key)=>{
@@ -150,14 +150,16 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
         assert.equal(part(slot,'UIX.Image').members.Material.targetId,iconMaterial.id,title+' icon material');
     }
   }
-  const hand=find(find(assets,'Sidebar icons'),'hand');
-  const grabTexture=part(hand,'StaticTexture2D');
-  const grabSprite=part(hand,'SpriteProvider');
-  assert.equal(grabTexture.members.URL.value,plan.grabIcon);
-  assert.equal(grabSprite.members.Texture.targetId,grabTexture.id);
   const controls=find(find(ui,'操作パネル'),'Controls');
-  const grabIcon=find(find(find(controls,'Panel actions'),'uix-button--pe-grab'),'Icon');
-  assert.equal(part(grabIcon,'UIX.Image').members.Sprite.targetId,grabSprite.id);
+  for(const [name,button,url] of [['hand','grab',plan.grabIcon],['pin','follow',plan.pinIcon]]){
+    const asset=find(find(assets,'Sidebar icons'),name);
+    const texture=part(asset,'StaticTexture2D');
+    const sprite=part(asset,'SpriteProvider');
+    assert.equal(texture.members.URL.value,url);
+    assert.equal(sprite.members.Texture.targetId,texture.id);
+    const icon=find(find(find(controls,'Panel actions'),'uix-button--pe-'+button),'Icon');
+    assert.equal(part(icon,'UIX.Image').members.Sprite.targetId,sprite.id);
+  }
   const receiveIcon=find(find(find(controls,'Panel actions'),'uix-button--pe-receivable'),'Icon');
   assert.equal(part(receiveIcon,'UIX.Image').members.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'receive'),'SpriteProvider').id);
   assert.equal(face.Sprite.targetId,part(find(find(assets,'Sidebar icons'),'round-fill'),'SpriteProvider').id);
@@ -282,13 +284,19 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   verifyButtonImpulses(ui,system.id);
   const checked=verifyControls(authored);
-  assert.deepEqual(checked,{buttons:30,checkboxes:13},'Missing controls on deployed packer');
+  assert.deepEqual(checked,{buttons:29,checkboxes:13},'Missing controls on deployed packer');
   console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');
-  const all = [...worldSlots(colors)].flatMap(s=>s.components || []);
-  const target = one(all.filter(c=>c.componentType.endsWith('.ColorXMemberEditor')),'color editor').members._target.targetId;
-  const buttons = all.filter(c=>c.componentType.endsWith('.ButtonEditColorX'));
-  assert(target && buttons.length===2 && buttons.every(c=>c.members.Target.targetId===target));
-  console.log('Verified',id,manifest.modules.length,'modules,',ports,'ports,',plan.images.length,'icons, 2 color buttons');
+  const colorPicker=find(find(colors,'Controls'),'ColorPicker');
+  const colorValue=part(find(dv,'State.PanelColor.Main'),'DynamicValueVariable<colorX>').members.Value;
+  assert.equal(countType(colors,'ButtonEditColorX'),1);
+  assert.equal(part(colorPicker,'ButtonEditColorX').members.Target.targetId,colorValue.id);
+  for(const slot of worldSlots(colors)){
+    assert.deepEqual(slot.rotation.value,{x:0,y:0,z:0,w:1},slot.name.value);
+    if(slot===colors)continue;
+    assert.deepEqual(slot.position.value,{x:0,y:0,z:0},slot.name.value);
+    assert.deepEqual(slot.scale.value,{x:1,y:1,z:1},slot.name.value);
+  }
+  console.log('Verified',id,manifest.modules.length,'modules,',ports,'ports,',plan.images.length,'icons, 1 color picker');
 }
 
 async function main() {

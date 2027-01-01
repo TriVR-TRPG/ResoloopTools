@@ -2,7 +2,6 @@ const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
 
 const F = '[FrooxEngine]FrooxEngine.';
-const picker = F+'ButtonEditColorX';
 const one = (items, name) => {
   assert.equal(items.length,1,'Expected one '+name);
   return items[0];
@@ -37,8 +36,8 @@ function layout(tree,plan,assets,parent,position) {
   };
   const slots = [...descendants(item)];
   const all = [...tree.Assets,...slots.flatMap(s=>s.Components.Data)];
-  const types = [...new Set([picker,...all.map(c=>tree.Types[c.Type])])];
-  return {scene,item,sections,controlled,all,types};
+  const types = [...new Set(all.map(c=>tree.Types[c.Type]))];
+  return {scene,item,sections,controlled,types};
 }
 
 function vector(data,keys='xyzw') {
@@ -79,7 +78,7 @@ function field(def,data,types,urls) {
 // ResoniteLink permits forward references inside a dataModelOperationBatch.
 // Assign fresh IDs, including IDs for fields, node outputs and list elements.
 function compile(tree,layout,defs,root,urls) {
-  const {item,sections,controlled,all} = layout;
+  const {item,sections,controlled} = layout;
   const prefix = 'packer-'+randomUUID()+'-';
   const ids = new Map();
   const id = key => {
@@ -119,7 +118,6 @@ function compile(tree,layout,defs,root,urls) {
       if (!def) {
         // Empty callbacks and the elapsed-time clock are initialized by the engine.
         if (v.Data?.Target===null || (key==='StartTime' && v.Data?.CurrentTime!=null)) continue;
-        if (type===F+'UIX.Button' && key==='Pressed' && v.Data?.Method==='OpenColorPicker') continue;
         throw Error('Unsupported member '+type+'.'+key);
       }
       output[name] = member(def,v);
@@ -171,7 +169,6 @@ function compile(tree,layout,defs,root,urls) {
     fields.persistent = {$type:'bool',value:true};
     append(providers,type,{id:id(c.Data.ID),members:fields});
   }
-  let buttons = 0;
   function attached(s) {
     let list = s.Components.Data;
     const is = (c,type)=>tree.Types[c.Type]===F+type;
@@ -194,21 +191,7 @@ function compile(tree,layout,defs,root,urls) {
       for (const k of ['_rootRect','Collider','_colliderSize','_colliderOffset']) delete fields[k];
     }
     append(slot,type,{id:id(c.Data.ID),members:fields});
-    const callback = c.Data.Pressed?.Data;
-    if (callback?.Method==='OpenColorPicker') {
-      // SyncMethod bindings cannot be written over ResoniteLink. This built-in
-      // receiver opens the same color dialog for the editor's target field.
-      const editor = one(all.filter(x=>x.Data.ID===callback.Target),'color editor');
-      assert.equal(tree.Types[editor.Type],F+'ColorXMemberEditor');
-      assert.equal(fields.SendSlotEvents.value,true);
-      const targetId = id(editor.Data._target.Data);
-      const key = 'picker'+buttons++;
-      append(slot,picker,{id:id(key),members:{Target:{$type:'reference',id:id(key+'.Target'),targetId},
-        Continuous:{$type:'bool',value:editor.Data.Continuous.Data},
-        Alpha:{$type:'bool',value:true},HDR:{$type:'bool',value:true}}});
-    }
   }
-  assert.equal(buttons,2);
   return operations;
 }
 

@@ -144,6 +144,26 @@ function configure({ui,drivers,assets,node,comp}) {
  drivers.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
   node('pe-edit-position-state','Edit panel anchor',[comp('pe-edit-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-edit-panel.Position']})])
  ]));
+ // Native color controls keep their references when Pack.cs places them in these rows.
+ const color=require('./color-layout.json');
+ const colorPanel=get(ui,'pe-color-panel');
+ function colorButton(key,name,caption,size) {
+  return node(key,name,[comp(key+'-rect','UIX.RectTransform',fill)],[
+   node(key+'-text-slot','Text',[
+    comp(key+'-text-rect','UIX.RectTransform',rect([0,0],[1,1],[4,4],[-4,-4])),
+    comp(key+'-text','UIX.Text',{Content:caption,Size:size,HorizontalAlign:'Center',VerticalAlign:'Middle',InteractionTarget:false})
+   ])
+  ]);
+ }
+ const actions=group('color-actions','Color actions',false,[
+  colorButton('pe-color-read','CVRead','読込',22),colorButton('pe-color-save','CVWrite','保存',22)
+ ].map(n=>metrics(n,{MinWidth:0,PreferredWidth:0,FlexibleWidth:1,UseZeroMetrics:true})),color.gap);
+ colorPanel.children.push(group('color-controls','Controls',true,[
+  height(colorButton('pe-color-picker','ColorPicker','パネル色変更',24),color.colorButtonHeight),
+  height(actions,color.actionRowHeight),
+  metrics(require('./color-help-node.cjs'),{FlexibleHeight:1})
+ ],color.gap,color.padding,color.padding));
+ sizeCanvas(colorPanel,color.size);
  sizeCanvas(toolbar);
  // Absorb the 0.4 unit rounding difference below the last control.
  get(toolbar,'pe-controls').components.find(c=>c.type===F+'UIX.VerticalLayout').fields.PaddingBottom=15.2;

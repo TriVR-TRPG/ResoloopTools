@@ -33,7 +33,7 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName);
-assert(!item.Children.some(s=>['Astra','State','UI','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
+assert(!item.Children.some(s=>['Astra','State','UI','CV','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
 for(const type of ['ObjectRoot','AI_GeneratedContent'])
   assert.equal(item.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).length,1,type);
 verifyDynamicBindings(item,tree.Types);
@@ -104,7 +104,7 @@ const display=child(child(system,'Driver.Sidebar'),'Public audience display');
 assert.equal(plan.canvases.length,4);
 for(const {name,scale,size} of plan.canvases){
   const panel=child(ui,name);
-  assert.deepEqual(scale,Array(3).fill(name==='ColorSubMenu'?0.00065:0.001));
+  assert.deepEqual(scale,[0.001,0.001,0.001]);
   assert.deepEqual(panel.Scale.Data,scale,name);
   assert.deepEqual(component(panel,'UIX.Canvas').Size.Data,size,name);
 }
@@ -128,29 +128,55 @@ function partsIn(s,type) {
 assert.equal(partsIn(ui,'UIX.Canvas').length,5);
 assert.equal(partsIn(nativeColor,'UIX.Canvas').length,1);
 assert.equal(partsIn(nativeColor,'BoxCollider').length,1);
-assert.equal(partsIn(ui,'UIX.Button').length,30);
+assert.equal(partsIn(ui,'UIX.Button').length,29);
+assert(!child(child(item,'GRSSystem'),'Visual').Children.some(s=>s.Name.Data==='TargetQuad'));
 assert.equal(verifyCheckboxBindings(item,tree.Types),13);
 assert(!ui.Children.some(s=>['ActiveControlSlot','ActiveDrive','Color panel rear cover'].includes(s.Name.Data)));
 const sprites=child(child(item,'Assets'),'Sidebar icons');
 const sprite=name=>component(child(sprites,name),'SpriteProvider');
 for(const name of ['round-fill','round-border'])assert.equal(sprite(name).FixedSize.Data,15.6);
-const nativeFill=sprite('Native color fill');
-assert.equal(nativeFill.FixedSize.Data,24);
-assert.equal(nativeFill.Texture.Data,sprite('round-fill').Texture.Data);
-assert.equal(component(child(nativeColor,'Backdrop'),'UIX.Image').Sprite.Data,nativeFill.ID);
-const colorControls=child(nativeColor,'Layout');
-const picker=child(colorControls,'PanelCalor');
-const pickerEditor=component(picker,'ColorXMemberEditor');
-const pickerButtons=partsIn(picker,'UIX.Button');
-assert.equal(pickerButtons.length,2);
-for(const button of pickerButtons) {
-  assert.equal(button.Pressed.Data.Method,'OpenColorPicker');
-  assert.equal(button.Pressed.Data.Target,pickerEditor.ID);
+assert.equal(component(child(nativeColor,'Backdrop'),'UIX.Image').Sprite.Data,sprite('round-fill').ID);
+function checkColorTransform(s) {
+  assert.deepEqual(s.Rotation.Data,[0,0,0,1],s.Name.Data);
+  if(s!==nativeColor) {
+    assert.deepEqual(s.Position.Data,[0,0,0],s.Name.Data);
+    assert.deepEqual(s.Scale.Data,[1,1,1],s.Name.Data);
+    assert.equal(s.Active.Data,true,s.Name.Data);
+  }
+  s.Children.forEach(checkColorTransform);
 }
-const colorRows=child(colorControls,'Panel');
-assert.equal(component(colorRows,'UIX.VerticalLayout').VerticalAlign.Data,'Top');
-const colorActions=colorRows.Children.find(s=>s.Children.some(n=>n.Name.Data==='CVRead'));
+checkColorTransform(nativeColor);
+const colorControls=child(nativeColor,'Controls');
+assert.deepEqual(colorControls.Children.map(s=>s.Name.Data),['ColorPicker','Color actions','Color setting help']);
+assert.equal(component(colorControls,'UIX.VerticalLayout').VerticalAlign.Data,'Top');
+const picker=child(colorControls,'ColorPicker');
+assert.equal(partsIn(nativeColor,'ButtonEditColorX').length,1);
+assert.equal(component(picker,'ButtonEditColorX').Target.Data,component(child(dv,'State.PanelColor.Main'),'DynamicValueVariable<colorX>').Value.ID);
+assert.equal(component(picker,'UIX.Button').SendSlotEvents.Data,true);
+assert.equal(component(child(picker,'Text'),'UIX.Text').InteractionTarget.Data,false);
+const colorActions=child(colorControls,'Color actions');
 const colorEvents=child(item,'Flux').Children.find(s=>s.Name.Data.includes('Func.CV_userUIColorReadWrite'));
+// Both load paths use the local user's cloud variable and publish the result to this item.
+const loadColors=child(item,'Flux').Children.find(s=>s.Name.Data.includes('OnLoaded.WriteuserUIColor'));
+function checkCloudColors(graph) {
+  const [user]=partsIn(graph,'LocalUser');
+  const [owner]=partsIn(graph,'UserUserID');
+  assert.equal(owner.User.Data,user.ID);
+  const paths=new Map(partsIn(graph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));
+  const [read]=partsIn(graph,'ReadValueCloudVariable<colorX>');
+  const [apply]=partsIn(graph,'WriteDynamicValueVariable<colorX>');
+  assert.equal(read.OnDone.Data,apply.ID);
+  assert.equal(apply.Value.Data,read.Value.ID);
+  assert.equal(paths.get(apply.Path.Data),'TRPGItemPacker/State.PanelColor.Main');
+  const writes=partsIn(graph,'WriteValueCloudVariable<colorX>');
+  assert.equal(writes.length,graph===colorEvents?1:0);
+  for(const node of [read,...writes]){
+    assert.equal(node.VariableOwnerId.Data,owner.ID);
+    assert.equal(paths.get(node.Path.Data),'G-1Nc5BgekFJQ.userUIColor');
+  }
+}
+checkCloudColors(colorEvents);
+checkCloudColors(loadColors);
 const connectedButtons=partsIn(colorEvents,'GlobalReference<[FrooxEngine]FrooxEngine.IButton>');
 assert.deepEqual(connectedButtons.map(b=>b.Reference.Data).sort(),
   ['CVRead','CVWrite'].map(name=>component(child(colorActions,name),'UIX.Button').ID).sort());
@@ -190,6 +216,12 @@ assert.equal(grabSprite.Texture.Data,grabTexture.ID);
 const controls=child(child(ui,'操作パネル'),'Controls');
 const grabButton=child(child(controls,'Panel actions'),'uix-button--pe-grab');
 assert.equal(component(child(grabButton,'Icon'),'UIX.Image').Sprite.Data,grabSprite.ID);
+const pin=child(sprites,'pin');
+const pinTexture=component(pin,'StaticTexture2D');
+assert.equal(pinTexture.URL.Data,'@'+require('../../shared/images.json').icons.pin);
+assert.equal(sprite('pin').Texture.Data,pinTexture.ID);
+const followButton=child(child(controls,'Panel actions'),'uix-button--pe-follow');
+assert.equal(component(child(followButton,'Icon'),'UIX.Image').Sprite.Data,sprite('pin').ID);
 const receive=child(child(child(item,'Assets'),'Sidebar icons'),'receive');
 const receiveButton=child(child(controls,'Panel actions'),'uix-button--pe-receivable');
 assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,component(receive,'SpriteProvider').ID);
@@ -255,6 +287,7 @@ for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'
 const colorLayout=child(system,'PackerColorLayout');
 settingInput(colorLayout,'MinimumHeightRules','Config.UI.ColorMinimumHeights','float3');
 assert.equal(component(child(colorLayout,'Round_Float2'),'Round_Float2').N.Data,settingInput(colorLayout,'Size','Config.UI.ColorSize','float2'));
+assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EffectiveSize'),'Round_Float2')),component(child(colorLayout,'DesignSize'),'Pack_Float2').ID);
 assert(!colorLayout.Children.some(s=>s.Name.Data.startsWith('Output:Background')));
 assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','Config.UI.EditSize','float2'));
 for(const [key,canvas] of [['EditCanvasSize',child(ui,'配置編集')],['EffectiveSize',nativeColor]]){
@@ -264,7 +297,7 @@ assert(styleGraph.Children.some(s=>s.Components.Data.some(c=>
   tree.Types[c.Type].endsWith('.ValueSub<float>') && c.Data.A.Data===effectiveWidth.ID)),'Public panel anchor width');
 const receiveFace=component(child(child(sidebar,'receivable visual'),'Face'),'BooleanValueDriver<colorX>');
 const normalColors=component(child(sidebar,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
-const help=child(nativeColor,'Color setting help');
+const help=child(colorControls,'Color setting help');
 assert(ink.some(v=>v.Data===component(help,'UIX.Text').Color.ID));
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
 assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
@@ -503,6 +536,8 @@ console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.si
 // The package record is only the input to the ResoLoop build. Check the
 // actual graph again after replacing the native controls and variable nodes.
 prepare(tree,require('../content/packer-editor/live.json'));
+checkCloudColors(colorEvents);
+checkCloudColors(loadColors);
 verifyTitleEditor();
 verifyButtonImpulses(ui,system.ID,tree.Types);
 verifyDynamicBindings(item,tree.Types);
@@ -529,11 +564,7 @@ for (const s of [...item.Children,open,child(open,'Surface'),child(open,'Collaps
 }
 assert.deepEqual(quad.Position.Data,child(open,'Border').Position.Data,'Receiver and border centers');
 assert.deepEqual(nativeColor.Position.Data,require('../content/packer-editor/color-layout.json').position);
-const backdrop=child(nativeColor,'Backdrop');
-for(const layer of [backdrop,child(backdrop,'Rear cover'),help]){
-  assert.deepEqual(layer.Position.Data,[0,0,0]);
-  assert.deepEqual(layer.Scale.Data,[1,1,1]);
-}
+checkColorTransform(nativeColor);
 for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1],Scale:[1,1,1]})) {
   for(const section of [system,dv,child(item,'Assets')])
     assert.deepEqual(section[key].Data,identity,section.Name.Data+'.'+key);
@@ -619,7 +650,7 @@ function inspectControls(s) {
 inspectControls(item);
 assert.equal(verifyCheckboxBindings(item,tree.Types),13);
 assert.equal(logos,4);
-assert.equal(buttons,30);
+assert.equal(buttons,29);
 const assets={};
 for (const {file} of plan.images) {
   const hash=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');

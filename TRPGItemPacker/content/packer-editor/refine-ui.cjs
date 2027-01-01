@@ -1,9 +1,10 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
 module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F,assets,iconAssets}){
- const names=['pipette','camera-off','hand','receive','reset','footsteps','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
- const {mask,grabIcon}=require('./target.cjs');
+ const names=['pipette','camera-off','hand','receive','reset','pin','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
+ const {mask,grabIcon,pinIcon}=require('./target.cjs');
  function texture(id){
   if(id==='hand')return grabIcon;
+  if(id==='pin')return pinIcon;
   iconAssets['pe-ui-icon-'+id]=mask(id==='receive'?'receive-icon':'packer-ui-'+id);
   return '$asset:pe-ui-icon-'+id;
  }
@@ -94,7 +95,7 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
   [get(toolbar,'pe-receivable'),'receivable',{tile:true,iconId:'receive',labelSize:19}],
   [get(toolbar,'pe-reset-scale'),'reset-scale',{tile:true,iconId:'reset',labelSize:20}],
   [panels.public.opener,'public',{iconId:'users',drives:panels.public.targets,labelSize:20}],
-  [get(toolbar,'pe-follow'),'follow',{tile:true,iconId:'footsteps',direct:true}],
+  [get(toolbar,'pe-follow'),'follow',{tile:true,iconId:'pin',direct:true}],
   [get(toolbar,'pe-snap'),'snap',{iconId:'magnet'}],
   [get(toolbar,'pe-placement'),'placement',{iconId:'scale'}],
   [editOpen,'edit-open',{iconId:'select',direct:true}],
@@ -118,8 +119,8 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
  // The native picker and read/write controls join this Canvas when packing.
  const color=require('./color-layout.json');
  const colorPanel=node('pe-color-panel','ColorSubMenu',[
-  {...comp('pe-color-canvas','UIX.Canvas'),initialFields:{Size:color.size}}
- ],[require('./color-help-node.cjs')],{position:color.position,scale:[0.00065,0.00065,0.00065]});
+  comp('pe-color-canvas','UIX.Canvas')
+ ],[],{position:color.position});
  surface(colorPanel,'pe-color-backdrop');
  workspace.children.push(colorPanel);
  bodyTargets.push('$member:pe-color-help-text.Color');

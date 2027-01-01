@@ -36,7 +36,6 @@ $record.RoundSprites($plan.roundSize)
 foreach ($canvas in $plan.canvases) {
     $record.Canvas($canvas.name,$canvas.scale,$canvas.size,$canvas.position)
 }
-$record.ColorRows($color.padding,$color.gap,$color.colorButtonHeight,$color.actionRowHeight)
 foreach ($row in $plan.rows) {
     $layout = $row.layout
     if ($row.layoutType -eq 'GridLayout') {
@@ -49,7 +48,7 @@ foreach ($row in $plan.rows) {
     }
     if ($row.metrics) {
         $m = $row.metrics
-        $record.Metrics($row.location,$m.MinWidth,$m.PreferredWidth,$m.FlexibleWidth,$m.MinHeight,$m.PreferredHeight)
+        $record.Metrics($row.location,$m.MinWidth,$m.PreferredWidth,$m.FlexibleWidth,$m.MinHeight,$m.PreferredHeight,$m.FlexibleHeight,$m.UseZeroMetrics)
     }
     if ($row.textSize) { $record.TextSize($row.location,$row.textSize) }
     foreach ($key in 'OffsetMin','OffsetMax','AnchorMin','AnchorMax') {
@@ -60,6 +59,7 @@ $record.BindAudience()
 $style = $plan.buttonStyle
 $record.StyleButtons($style.TintColorMode,$style.NormalColor,$style.HighlightColor,$style.PressColor,$style.DisabledColor)
 $record.Icon('Sidebar icons','hand',$plan.grabIcon)
+$record.Icon('Sidebar icons','pin',$plan.pinIcon)
 $assets = [ordered]@{}
 foreach ($image in $plan.images) {
     $file = Get-Item -LiteralPath $image.file

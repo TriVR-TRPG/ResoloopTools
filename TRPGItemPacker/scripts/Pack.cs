@@ -33,6 +33,12 @@ public sealed class PackerRecord {
         MoveEditorSections();
         system=Child(item,"System");
         ui=Child(item,"UI");
+        // Neither the empty cloud-variable placeholder nor the retired test
+        // receiver participates in the native Flux or the live surface.
+        DropChild(item,"CV");
+        DropChild(Child(Child(item,"GRSSystem"),"Visual"),"TargetQuad");
+        var icons=Child(Child(item,"Assets"),"Sidebar icons");
+        Set(Field(Child(icons,"footsteps"),"Name"),"Data","pin");
         ReplaceLegacySettings();
         layoutIcon=Child(Child(Child(ui,"操作パネル"),"uix-button--pe-camera"),"Icon");
         var obsolete=Child(item,"TRPGItemPacker by hamadori V0.1 - Child");
@@ -194,14 +200,38 @@ public sealed class PackerRecord {
         ((L)color["Children"]).Children.Add(help);
         ((L)ui["Children"]).Children.Add(color);
 
-        // The disabled template backgrounds and their tint driver are superseded by Backdrop.
+        // Keep the visible picker and both buttons referenced by the cloud
+        // variable graph. Their placement comes from the common layout plan.
         var layout=Child(color,"Layout");
-        var oldTint=Id(TakePart(layout,".UIX.Image"),"Tint");
-        Entries(color,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".DynamicValueVariableDriver<colorX>") &&
-            Text(Field(Field((D)c,"Data"),"Target")["Data"])==oldTint);
+        var picker=Child(layout,"PanelCalor");
+        var halves=Child(Child(picker,"Horizontal Layout"),"Panel");
+        var image=Child(Child(halves,"Right"),"Image");
+        var button=Child(image,"Button");
+        var rows=Slots(Child(layout,"Panel"));
+        var label=Child(Child(rows.Single(n=>Slots(n).Any(x=>Name(x)=="Title")),"Title"),"Text");
+        var actions=rows.Single(n=>Slots(n).Any(x=>Name(x)=="CVRead"));
+        var read=Child(actions,"CVRead");
+        var write=Child(actions,"CVWrite");
+        Set(Field(button,"Name"),"Data","ColorPicker");
+        ((L)button["Children"]).Children.Add(label);
+        foreach(var action in new[]{read,write}) TakePart(action,".UIX.LayoutElement");
+        ((L)color["Children"]).Children.AddRange(new[]{button,read,write});
+
+        // A single ButtonEditColorX can bind the same field in both formats.
+        // Discard the hidden half, obsolete channel editors and old callback.
+        var target=Field(Component(picker,".ColorXMemberEditor"),"_target");
+        var click=Component(button,".UIX.Button");
+        Field(click,"Pressed").Children["Data"]=Field(Component(read,".UIX.Button"),"Pressed")["Data"];
+        Entries(click,"ColorDrivers").Clear();
+        AddPart(button,"ButtonEditColorX",("Target",Text(target["Data"])),("Continuous",true),("Alpha",true),("HDR",true));
+        var themes=Child(Child(system,"Driver.Sidebar"),"normal for native color panel");
+        var unused=Id(Component(image,".UIX.Image"),"Tint");
+        Entries(Component(themes,".ValueMultiDriver<colorX>"),"Drives").RemoveAll(n=>Text(((D)n)["Data"])==unused);
+        DropChild(color,"Layout");
+        Entries(color,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".DynamicValueVariableDriver<colorX>"));
+        TakePart(color,".ValueMultiDriver<colorX>");
         TakePart(color,".UIX.Image");
         TakePart(color,".UIX.OverlappingLayout");
-        TakePart(layout,".UIX.VerticalLayout");
     }
     void SimplifyPanel() {
         var panel=Child(item,"Panel");
@@ -229,7 +259,7 @@ public sealed class PackerRecord {
             Text(Field(scale,"TargetField")["Data"])!=Id(panel,"Scale"))
             throw new InvalidDataException("Unexpected panel scale wiring");
         Entries(panel,"Components").RemoveAll(n=>Field((D)n,"Data")==toggle || Field((D)n,"Data")==scale);
-        // The template has orphaned drivers on the panel and color picker. Keep
+        // The template has orphaned drivers on the panel. Keep
         // components with a target even when the control starts out disabled.
         void PruneDrivers(D slot) {
             Entries(slot,"Components").RemoveAll(n=>{
@@ -244,7 +274,6 @@ public sealed class PackerRecord {
             foreach(var child in Slots(slot)) PruneDrivers(child);
         }
         PruneDrivers(panel);
-        PruneDrivers(Child(ui,"ColorSubMenu"));
     }
     D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
         var component=new D();
@@ -481,7 +510,8 @@ public sealed class PackerRecord {
     public void StyleButtons(string mode,double[] normal,double[] highlight,double[] press,double[] disabled) {
         var targets=new Dictionary<string,string>();
         void Style(D slot) {
-            if(Name(slot).StartsWith("uix-button--pe-")) {
+            bool picker=Name(slot)=="ColorPicker";
+            if(picker || Name(slot).StartsWith("uix-button--pe-")) {
                 var button=Component(slot,".UIX.Button");
                 var arc=Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.OutlinedArc"));
                 var tint=arc ? Field(Component(slot,".UIX.OutlinedArc"),"FillColor")
@@ -506,7 +536,7 @@ public sealed class PackerRecord {
                     Add(key,color);
                 }
                 Entries(button,"ColorDrivers").Add(entry);
-                if(!arc) DropChild(slot,"Hover");
+                if(!arc && !picker) DropChild(slot,"Hover");
             }
             foreach(var child in Slots(slot)) Style(child);
         }
@@ -520,6 +550,19 @@ public sealed class PackerRecord {
         var logo=Child(Child(Child(Child(ui,"操作パネル"),"Backdrop"),"Rear cover"),"trivrLogo");
         foreach(var name in new[]{"公開範囲","配置編集","ColorSubMenu"})
             Leaf(Child(Child(Child(ui,name),"Backdrop"),"Rear cover"),logo,"trivrLogo",true);
+        // Only the Canvas is placed in item space. Layout and RectTransform
+        // own every rectangle, regardless of the transforms in the template.
+        void NormalizeColorUI(D slot,bool canvas=false) {
+            var rotation=Entries(slot,"Rotation");
+            for(int i=0;i<4;i++) rotation[i]=new V(i==3?1.0:0.0);
+            if(!canvas) {
+                SetPosition(slot);
+                var scale=Entries(slot,"Scale");
+                for(int i=0;i<3;i++) scale[i]=new V(1.0);
+            }
+            foreach(var child in Slots(slot)) NormalizeColorUI(child);
+        }
+        NormalizeColorUI(Child(ui,"ColorSubMenu"),true);
         PublishEditorSettings();
         BindDynamicVariables();
         OrganizeRootVariables();
@@ -871,15 +914,6 @@ public sealed class PackerRecord {
         var icons=Child(Child(item,"Assets"),"Sidebar icons");
         var fill=Child(icons,"round-fill");
         var sprite=Component(fill,".SpriteProvider");
-        // The original picker also uses this texture but has its own pixel scale.
-        var native=Leaf(icons,fill,"Native color fill",true);
-        TakePart(native,".StaticTexture2D");
-        var original=Component(native,".SpriteProvider");
-        Set(Field(original,"Texture"),"Data",Text(Field(sprite,"Texture")["Data"]));
-        foreach(var d in Dicts(Child(ui,"ColorSubMenu"))) {
-            if(d.TryGetDictionary("Sprite") is D field && Text(field["Data"])==Text(sprite["ID"]))
-                Set(field,"Data",Text(original["ID"]));
-        }
         Set(Field(sprite,"FixedSize"),"Data",size);
         Set(Field(Component(Child(icons,"round-border"),".SpriteProvider"),"FixedSize"),"Data",size);
     }
@@ -946,13 +980,11 @@ public sealed class PackerRecord {
         // Layout follows sibling order, including when controls predate the rows.
         Set(Field(slot,"OrderOffset"),"Data",(index+1)*100000000L);
     }
-    void Element(D slot,double minWidth,double width,double flex,double minHeight,double height) {
-        AddPart(slot,"UIX.LayoutElement",("MinWidth",minWidth),("PreferredWidth",width),
+    public void Metrics(string[] path,double minWidth,double width,double flex,double minHeight,double height,
+                        double flexHeight,bool useZeroMetrics) {
+        AddPart(path.Aggregate(ui,Child),"UIX.LayoutElement",("MinWidth",minWidth),("PreferredWidth",width),
             ("FlexibleWidth",flex),("MinHeight",minHeight),("PreferredHeight",height),
-            ("FlexibleHeight",-1.0),("UseZeroMetrics",false));
-    }
-    public void Metrics(string[] path,double minWidth,double width,double flex,double minHeight,double height) {
-        Element(path.Aggregate(ui,Child),minWidth,width,flex,minHeight,height);
+            ("FlexibleHeight",flexHeight),("UseZeroMetrics",useZeroMetrics));
     }
     public void BindAudience() {
         var group=Child(Child(Child(ui,"公開範囲"),"Controls"),"Audience");
@@ -967,39 +999,6 @@ public sealed class PackerRecord {
         Set(Field(group,"Active"),"Data",false);
         Set(active[0],"Data",Id(group,"Active"));
         foreach(var entry in active.Skip(1)) drives.Remove(entry);
-    }
-    public void ColorRows(double pad,double gap,double top,double bottom) {
-        var layout=Child(Child(ui,"ColorSubMenu"),"Layout");
-        var panel=Child(layout,"Panel");
-        var rows=Slots(panel);
-        var title=rows.Single(n=>Slots(n).Any(x=>Name(x)=="Title"));
-        var actions=rows.Single(n=>Slots(n).Any(x=>Name(x)=="CVRead"));
-        var column=Component(panel,".UIX.VerticalLayout");
-        Set(Field(column,"Enabled"),"Data",true);
-        Set(Field(column,"VerticalAlign"),"Data","Top");
-        Set(Field(column,"ForceExpandHeight"),"Data",false);
-        Set(Field(column,"Spacing"),"Data",gap);
-        foreach(var side in new[]{"Left","Right","Top","Bottom"}) Set(Field(column,"Padding"+side),"Data",pad);
-        // The native color picker sits behind the non-interactive title.
-        var picker=Child(layout,"PanelCalor");
-        Pair(picker,"OffsetMin",pad,-pad-top); Pair(picker,"OffsetMax",-pad,-pad);
-        foreach(var n in new[]{title,actions}) {
-            Pair(n,"AnchorMin",0,0); Pair(n,"AnchorMax",1,1);
-            Pair(n,"OffsetMin",0,0); Pair(n,"OffsetMax",0,0);
-            var height=n==title?top:bottom;
-            Element(n,-1,-1,-1,height,height);
-        }
-        Set(Field(actions,"OrderOffset"),"Data",100000000L);
-        var buttons=Component(actions,".UIX.HorizontalLayout");
-        Set(Field(buttons,"Spacing"),"Data",gap);
-        Set(Field(buttons,"ForceExpandWidth"),"Data",false);
-        foreach(var button in Slots(actions)) {
-            var metrics=Component(button,".UIX.LayoutElement");
-            // Retain the native zero width override for the button sprite.
-            // Only the row sets the height; growing into the help text would hide it.
-            foreach(var key in new[]{"MinHeight","PreferredHeight","FlexibleHeight"})
-                Set(Field(metrics,key),"Data",-1.0);
-        }
     }
     static bool Body(D n) => !Name(n).StartsWith("Meta:") && !Name(n).StartsWith("Assets:");
     static bool IsPort(D n) => Name(n).StartsWith("Input:") || Name(n).StartsWith("Output:");

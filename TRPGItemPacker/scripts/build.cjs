@@ -72,10 +72,11 @@ if (!process.argv.includes('--validate-only')) {
   const icons=live.children.find(n=>n.slot.key==='pe-assets').children.find(n=>n.slot.key==='pe-ui-icons');
   const roundSize=icons.children.find(n=>n.slot.name==='round-fill').components.find(c=>c.type.endsWith('.SpriteProvider')).fields.FixedSize;
   const help=require('../content/packer-editor/color-help-node.cjs').components[1].fields.Content;
-  const {itemName,templateName,version,logo,grabIcon}=require('../content/packer-editor/target.cjs');
+  const {itemName,templateName,version,logo,grabIcon,pinIcon}=require('../content/packer-editor/target.cjs');
+  assert.match(pinIcon,/^resdb:\/\/\//,'Missing icons.pin in shared/images.json');
   assert.match(grabIcon,/^resdb:\/\/\//,'Missing icons.grab in shared/images.json');
   const buttonStyle=require('../content/packer-editor/controls.cjs').driver(null);
   const publishedAt=version.endsWith('-dev') ? '' : new Date().toISOString();
-  fs.writeFileSync('build/plan.json',JSON.stringify({production,rows,canvases,roundSize,help,images,itemName,templateName,version,publishedAt,logo,grabIcon,buttonStyle},null,2));
+  fs.writeFileSync('build/plan.json',JSON.stringify({production,rows,canvases,roundSize,help,images,itemName,templateName,version,publishedAt,logo,grabIcon,pinIcon,buttonStyle},null,2));
 }
 console.log('OK',manifest,modules.length,'modules');

@@ -1,7 +1,6 @@
 // Adapt the original record in memory for ResoLoop. Keep serialized field IDs
 // when moving providers so references (including SyncLists) stay item-local.
 const assert = require('node:assert/strict');
-const {driver} = require('../content/packer-editor/controls.cjs');
 const F='[FrooxEngine]FrooxEngine.';
 const PF='[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.';
 const variable=/^Dynamic(?:ValueVariable<|ReferenceVariable<|Reference<|Field<|TypeVariable$)/;
@@ -40,7 +39,7 @@ function prepare(tree,definition) {
     parent.set(s,p);
     // Keep Canvas transforms, physical parts and the layout of Flux nodes.
     const ui=canvas && get(s,'UIX.RectTransform') && !get(s,'UIX.Canvas');
-    const metadata=/^\/(CV|Assets|DV|System)(\/|$)/.test(path)
+    const metadata=/^\/(Assets|DV|System)(\/|$)/.test(path)
       && !path.includes('<color') && !path.includes('/TitleDrive/') && !path.includes('/System/Packer');
     const near=(v,expected)=>v.Data.every((x,i)=>Math.abs(x-expected[i])<1e-6);
     const identity=near(s.Position,[0,0,0]) && near(s.Rotation,[0,0,0,1]) && near(s.Scale,[1,1,1]);
@@ -160,16 +159,9 @@ function prepare(tree,definition) {
       if (authored.BaseColor)
         assert.deepEqual(b.BaseColor.Data.slice(0,4).map(Math.fround),authored.BaseColor.map(Math.fround),name);
       controls.delete(name);
-    } else if (!b.ColorDrivers.Data[0]?.ColorDrive.Data) {
-      const {ColorDrive,...colors}=driver(null);
-      for (const [key,v] of Object.entries(colors)) if (Array.isArray(v)) colors[key]=[...v,'sRGB'];
-      b.ColorDrivers.Data=[{ID:id(),ColorDrive:field(tint.ID),...data(colors)}];
-      b.BaseColor.Data=tint.Data;
-      references(tint.ID,(v,c)=>{
-        if (['BooleanValueDriver<colorX>','ValueMultiDriver<colorX>','ColorXMemberEditor','ValueCopy<colorX>'].includes(type(c)))
-          v.Data=b.BaseColor.ID;
-      });
-      s.Children=s.Children.filter(n=>n.Name.Data!=='Hover');
+    } else {
+      // The three native color controls also have their final wiring in the package.
+      assert.equal(b.ColorDrivers.Data[0]?.ColorDrive.Data,tint.ID,s.Name.Data);
     }
   }
   assert.equal(controls.size,0,'Button absent from record: '+[...controls.keys()]);

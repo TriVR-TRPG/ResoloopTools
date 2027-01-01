@@ -36,10 +36,6 @@
       "kind": "texture",
       "source": "../../shared/images/packer/ui-reset.png"
     },
-    "51fb4bdcdbb9db3d12110f9208cc57b3aa1ccfb910cb5b5bea8433f070fd9806": {
-      "kind": "texture",
-      "source": "../../shared/images/packer/ui-footsteps.png"
-    },
     "5059b8dfa55d1c259c695ae047ea03576ced07adb76dc98f64fb389712dcdec2": {
       "kind": "texture",
       "source": "../../shared/images/packer/ui-magnet.png"
@@ -190,28 +186,6 @@
     {
       "slot": {
         "key": "section-3",
-        "name": "CV",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-4",
         "name": "GRSSystem",
         "position": [
           0,
@@ -233,7 +207,7 @@
     },
     {
       "slot": {
-        "key": "section-5",
+        "key": "section-4",
         "name": "Assets",
         "position": [
           0,
@@ -255,7 +229,7 @@
     },
     {
       "slot": {
-        "key": "section-6",
+        "key": "section-5",
         "name": "SettingUI",
         "position": [
           0,
@@ -277,7 +251,7 @@
     },
     {
       "slot": {
-        "key": "section-7",
+        "key": "section-6",
         "name": "System",
         "position": [
           0,

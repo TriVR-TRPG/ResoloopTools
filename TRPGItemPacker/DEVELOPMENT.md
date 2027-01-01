@@ -13,7 +13,7 @@
 3. `scripts/Record.ps1` が UI の調整値と `SettingUI` のボタン配色を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
 4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。変数を各スコープの `DV/<変数名>` に集め、固定パスの読み取りを動的変数入力に統一します。連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
 5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。`-RecordOnly` の場合はここで終了します。
-6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と20枚の PNG をまとめてハッシュを検査します。Receive の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
+6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と19枚の PNG をまとめてハッシュを検査します。Receive の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab`、追従は `icons.pin` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
 
 ## ResoLoop での新規生成
 
@@ -21,7 +21,7 @@
 
 - `scripts/deploy.cjs` が `content/packer.json` のコピーに親と初期位置を設定し、画像の相対パスを調整して `../.work/TRPGItemPacker/packer-world-*.json` に書き出します。ResoLoop で型検証と差分確認を行い、`-Apply` 指定時に `resoloop apply` で生成します。基準データの外側の `Holder` は省きます。
 - `scripts/link.cjs` で ResoniteLink の型定義を取得します。残りのスロット・コンポーネントと ProtoFlux は、相互参照を解決できるよう新しい ID を割り当て、1回のバッチで追加します。`packdb:///` の各参照には ResoLoop が取り込んだ PNG の URL を使い、元の共有素材は本体内の `Assets/Record assets` に置きます。
-- Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。色選択の2ボタンは ResoniteLink で直接設定できない `OpenColorPicker` のメソッド接続を、同じ色フィールドを参照する `ButtonEditColorX` に置換します。
+- Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。色選択は両形式とも `ColorPicker` の `ButtonEditColorX` から `State.PanelColor.Main` を直接編集します。
 - 初回はバッチの参照先を読み戻して照合し、バージョン・アイコン・ポート・色選択・パネル拡張と ResoLoop の再差分を検査します。`.resoloop/packer-*.json` に接続先と親ごとの配置記録を保存します。再実行では同じ本体の構成を確認し、バッチを再送しません。改名や同名の複製でパスを一意に特定できないときは ID による読み取り検査だけを行います。
 - 配置は途中で失敗しても自動で巻き戻りません。再実行で同名の未完了個体を検出したら、階層と ID を照合し、別の親を指定して新規生成できます。各 JSON は本体の一部を定義しているため、配置には必ず `Deploy.ps1` を使います。
 
@@ -47,7 +47,7 @@
 
 ## 本体直下の編集機能
 
-`scripts/Pack.cs` は基準レコードの `Astra` を生成時に取り除き、各機能を本体直下に配置します。
+`scripts/Pack.cs` は基準レコードの `Astra` を生成時に取り除き、各機能を本体直下に配置します。空の `CV` と、参照がなく無効のままの `GRSSystem/Visual/TargetQuad` は取り除きます。実際の受け取り面は `Panel/OpenPanel/Surface/Quad` です。
 
 | Slot | 役割 |
 | --- | --- |
@@ -64,9 +64,9 @@
 
 完成品では `PackerEditor` の `FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `System/Driver.Layout/Slot outputs` の `ValueMultiDriver` を使います。
 
-全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
+全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 143]`、展開時 `[208, 416]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
 
-基準レコードの旧設定画面からは色設定だけを残します。`SettingUI/ColorSubMenu` の1枚の Canvas に、背景と背面ロゴ（`Backdrop`）、色選択・読込・保存（`Layout`）、説明文（`Color setting help`）を配置します。Canvas の `UnitScale` は 1、Slot の Scale は各軸 0.00065 です。`PackerColorLayout` の `EffectiveSize` と `NativePosition` が寸法と位置を駆動します。標準サイズは 320 × 200 で、幅を 280 にすると高さは最低 220 になります。右端は本体のローカル座標で X = −0.246 に固定します。
+色設定は `SettingUI/ColorSubMenu` の1枚の Canvas を使います。`PackerColorLayout` は設定値から最低高を適用し、0.65倍して整数に丸めた `EffectiveSize` を Canvas に渡します。標準の設定幅320では 208 × 130、幅280では 182 × 143 です。Canvas の原点は中央にあるため、`NativePosition` は丸めた幅に応じて中心の X を移動し、右端を本体のローカル座標 X = −0.246 に保ちます。Canvas の子孫はすべて位置ゼロ、回転なし、スケール等倍です。
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
@@ -96,7 +96,15 @@
 
 公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PL grid` の `GridLayout` 直下に PL1〜8 を番号順に配置します。設定幅280と320では2列4行で、セルの高さは設計値64、横幅は `ExpandWidthToFit` で調整します。`Config.UI.PublicWidth` が280未満でも、`PackerUIStyle` は幅280相当で表示します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
 
-色設定では `ColorSubMenu/Layout/Panel` がタイトルと読込・保存行の高さを決めます。ボタンが下の説明文まで伸びないよう、ボタンの `FlexibleHeight` は `-1` にします。
+色設定の `ColorSubMenu/Controls` は `VerticalLayout` で色選択ボタン、読込・保存行、説明文を並べます。上2行の高さは `LayoutElement` で指定し、残りの高さは説明文に割り当てます。`Color actions` は `HorizontalLayout` で `CVRead` と `CVWrite` を等幅にします。背景と背面ロゴは `Backdrop` に置きます。
+
+### パネル色とクラウド変数
+
+クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `Flux` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
+
+- **読込** は `Func.CV_userUIColorReadWrite` が `CVRead` の押下を受け、`StartAsyncTask` で `ReadValueCloudVariable<colorX>` を実行します。`OnDone` から `WriteDynamicValueVariable<colorX>` を呼び、取得した色を `TRPGItemPacker/State.PanelColor.Main` に書き込みます。`System/UIColorList` の `Drive.UIColors` が配色に反映します。
+- **保存** は `CVWrite` の押下で同じ DV の現在値を `WriteValueCloudVariable<colorX>` に渡します。同じユーザーの保存色は各個体で共通です。
+- **自動読込** は `OnLoaded.WriteuserUIColor` が `Static.NodesSlot` の親を確認し、`Panel/Nodes` の子が0件のときだけ実行します。親がまだ取得できない間は10更新ごとに再確認し、経過時間が2秒を超えたら打ち切ります。
 
 ## ルートの DV
 
@@ -133,7 +141,7 @@
 - `scripts/build.cjs` が操作パネルとサブパネルの行構成、寸法、Rect を `build/plan.json` に出力します。`scripts/Record.ps1` と `scripts/Pack.cs` が本体の既存ボタンと参照を保って行に配置します。ResoLoop で生成する階層は `build/world-tree.json` で確認できます。
 - `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。色のテーマは `Button.BaseColor` に接続し、背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
 - 生成時とワールド再検査時に、操作ボタンごとの `ButtonDynamicImpulseTrigger.PressedTag` と送信先を確認します。「全員に公開」は `Packer/PublicAll`、公開制限は `Packer/PublicRestricted` を同じ個体の `System` へ送信します。
-- 個人色は元のグループのクラウド変数 `G-1Nc5BgekFJQ.userUIColor` を参照します。設定の保存は既存の個人色にも影響します。接続先や権限が異なるグループへ移すときはこの設定を確認してください。
+- 接続先や権限が異なるグループへ移すときは[パネル色とクラウド変数](#パネル色とクラウド変数)の保存先を確認してください。
 
 ## 変更後にワールドで確認する項目
 

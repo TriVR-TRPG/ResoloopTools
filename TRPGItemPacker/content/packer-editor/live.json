@@ -36,10 +36,6 @@
       "kind": "texture",
       "source": "../../../shared/images/packer/ui-reset.png"
     },
-    "pe-ui-icon-footsteps": {
-      "kind": "texture",
-      "source": "../../../shared/images/packer/ui-footsteps.png"
-    },
     "pe-ui-icon-magnet": {
       "kind": "texture",
       "source": "../../../shared/images/packer/ui-magnet.png"
@@ -2200,7 +2196,7 @@
                               "key": "pe-follow-glyph-image",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Image",
                               "fields": {
-                                "Sprite": "$component:pe-ui-icon-footsteps-sprite",
+                                "Sprite": "$component:pe-ui-icon-pin-sprite",
                                 "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
                                 "InteractionTarget": false
@@ -7590,9 +7586,9 @@
               -0.03
             ],
             "scale": [
-              0.00065,
-              0.00065,
-              0.00065
+              0.001,
+              0.001,
+              0.001
             ]
           },
           "components": [
@@ -7602,8 +7598,8 @@
               "fields": {},
               "initialFields": {
                 "Size": [
-                  320,
-                  200
+                  208,
+                  130
                 ]
               }
             }
@@ -7733,12 +7729,12 @@
             },
             {
               "slot": {
-                "key": "pe-color-help",
-                "name": "Color setting help"
+                "key": "pe-color-controls",
+                "name": "Controls"
               },
               "components": [
                 {
-                  "key": "pe-color-help-rect",
+                  "key": "pe-color-controls-rect",
                   "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                   "fields": {
                     "AnchorMin": [
@@ -7750,30 +7746,414 @@
                       1
                     ],
                     "OffsetMin": [
-                      12,
-                      12
+                      0,
+                      0
                     ],
                     "OffsetMax": [
-                      -12,
-                      -132
+                      0,
+                      0
                     ]
                   }
                 },
                 {
-                  "key": "pe-color-help-text",
-                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "key": "pe-color-controls-layout",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
                   "fields": {
-                    "Content": "保存すると、次に取り出したときに保存した色が自動で適用されます。\n読込を押すと、保存した色に変更できます。",
-                    "Size": 14,
-                    "LineHeight": 0.9,
-                    "HorizontalAlign": "Left",
+                    "PaddingLeft": 7.8,
+                    "PaddingRight": 7.8,
+                    "PaddingTop": 7.8,
+                    "PaddingBottom": 7.8,
+                    "Spacing": 7.8,
+                    "HorizontalAlign": "Center",
                     "VerticalAlign": "Top",
-                    "InteractionTarget": false,
-                    "Font": "$component:pe-font-chain",
-                    "Materials": [
-                      "$component:pe-ui-text-material"
-                    ]
+                    "ForceExpandWidth": true,
+                    "ForceExpandHeight": false
                   }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-color-picker",
+                    "name": "ColorPicker"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-color-picker-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "pe-color-picker-metrics",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                      "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": -1,
+                        "MinHeight": 31.2,
+                        "PreferredHeight": 31.2,
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "pe-color-picker-text-slot",
+                        "name": "Text"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-color-picker-text-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              2.6,
+                              2.6
+                            ],
+                            "OffsetMax": [
+                              -2.6,
+                              -2.6
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pe-color-picker-text",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                          "fields": {
+                            "Content": "パネル色変更",
+                            "Size": 15.6,
+                            "HorizontalAlign": "Center",
+                            "VerticalAlign": "Middle",
+                            "InteractionTarget": false,
+                            "Font": "$component:pe-font-chain"
+                          }
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "pe-color-actions",
+                    "name": "Color actions"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-color-actions-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "pe-color-actions-layout",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+                      "fields": {
+                        "PaddingLeft": 0,
+                        "PaddingRight": 0,
+                        "PaddingTop": 0,
+                        "PaddingBottom": 0,
+                        "Spacing": 7.8,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "ForceExpandWidth": false,
+                        "ForceExpandHeight": true
+                      }
+                    },
+                    {
+                      "key": "pe-color-actions-metrics",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                      "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": -1,
+                        "MinHeight": 31.2,
+                        "PreferredHeight": 31.2,
+                        "FlexibleHeight": -1,
+                        "UseZeroMetrics": false
+                      }
+                    }
+                  ],
+                  "children": [
+                    {
+                      "slot": {
+                        "key": "pe-color-read",
+                        "name": "CVRead"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-color-read-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pe-color-read-metrics",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                          "fields": {
+                            "MinWidth": 0,
+                            "PreferredWidth": 0,
+                            "FlexibleWidth": 1,
+                            "MinHeight": -1,
+                            "PreferredHeight": -1,
+                            "FlexibleHeight": -1,
+                            "UseZeroMetrics": true
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-color-read-text-slot",
+                            "name": "Text"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-color-read-text-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  2.6,
+                                  2.6
+                                ],
+                                "OffsetMax": [
+                                  -2.6,
+                                  -2.6
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-color-read-text",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                              "fields": {
+                                "Content": "読込",
+                                "Size": 14.3,
+                                "HorizontalAlign": "Center",
+                                "VerticalAlign": "Middle",
+                                "InteractionTarget": false,
+                                "Font": "$component:pe-font-chain"
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-color-save",
+                        "name": "CVWrite"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-color-save-rect",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                          "fields": {
+                            "AnchorMin": [
+                              0,
+                              0
+                            ],
+                            "AnchorMax": [
+                              1,
+                              1
+                            ],
+                            "OffsetMin": [
+                              0,
+                              0
+                            ],
+                            "OffsetMax": [
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "key": "pe-color-save-metrics",
+                          "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                          "fields": {
+                            "MinWidth": 0,
+                            "PreferredWidth": 0,
+                            "FlexibleWidth": 1,
+                            "MinHeight": -1,
+                            "PreferredHeight": -1,
+                            "FlexibleHeight": -1,
+                            "UseZeroMetrics": true
+                          }
+                        }
+                      ],
+                      "children": [
+                        {
+                          "slot": {
+                            "key": "pe-color-save-text-slot",
+                            "name": "Text"
+                          },
+                          "components": [
+                            {
+                              "key": "pe-color-save-text-rect",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                              "fields": {
+                                "AnchorMin": [
+                                  0,
+                                  0
+                                ],
+                                "AnchorMax": [
+                                  1,
+                                  1
+                                ],
+                                "OffsetMin": [
+                                  2.6,
+                                  2.6
+                                ],
+                                "OffsetMax": [
+                                  -2.6,
+                                  -2.6
+                                ]
+                              }
+                            },
+                            {
+                              "key": "pe-color-save-text",
+                              "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                              "fields": {
+                                "Content": "保存",
+                                "Size": 14.3,
+                                "HorizontalAlign": "Center",
+                                "VerticalAlign": "Middle",
+                                "InteractionTarget": false,
+                                "Font": "$component:pe-font-chain"
+                              }
+                            }
+                          ],
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {
+                    "key": "pe-color-help",
+                    "name": "Color setting help"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-color-help-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "pe-color-help-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Content": "保存すると、次に取り出したときに保存した色が自動で適用されます。\n読込を押すと、保存した色に変更できます。",
+                        "Size": 9.1,
+                        "LineHeight": 0.9,
+                        "HorizontalAlign": "Left",
+                        "VerticalAlign": "Top",
+                        "InteractionTarget": false,
+                        "Font": "$component:pe-font-chain",
+                        "Materials": [
+                          "$component:pe-ui-text-material"
+                        ]
+                      }
+                    },
+                    {
+                      "key": "pe-color-help-metrics",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+                      "fields": {
+                        "MinWidth": -1,
+                        "PreferredWidth": -1,
+                        "FlexibleWidth": -1,
+                        "MinHeight": -1,
+                        "PreferredHeight": -1,
+                        "FlexibleHeight": 1,
+                        "UseZeroMetrics": false
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -10256,22 +10636,22 @@
             },
             {
               "slot": {
-                "key": "pe-ui-icon-footsteps",
-                "name": "footsteps"
+                "key": "pe-ui-icon-pin",
+                "name": "pin"
               },
               "components": [
                 {
-                  "key": "pe-ui-icon-footsteps-texture",
+                  "key": "pe-ui-icon-pin-texture",
                   "type": "[FrooxEngine]FrooxEngine.StaticTexture2D",
                   "fields": {
-                    "URL": "$asset:pe-ui-icon-footsteps"
+                    "URL": "resdb:///1ea641126f71ab2fecc42b9b55dbbe49eeed5007be24d396c2e13c55e6d4ccca.png"
                   }
                 },
                 {
-                  "key": "pe-ui-icon-footsteps-sprite",
+                  "key": "pe-ui-icon-pin-sprite",
                   "type": "[FrooxEngine]FrooxEngine.SpriteProvider",
                   "fields": {
-                    "Texture": "$component:pe-ui-icon-footsteps-texture",
+                    "Texture": "$component:pe-ui-icon-pin-texture",
                     "FixedSize": 8
                   }
                 }
