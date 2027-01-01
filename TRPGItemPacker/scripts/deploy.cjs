@@ -83,7 +83,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const panel = await section(find(root,'Panel'),3);
   const size = find(dv,'State.PanelSize');
   assert(!dv.children.some(s=>s.name.value==='Autor'));
-  assert(!dv.children.some(s=>['Config.UI.ColorSize','Config.UI.ColorMinimumHeights'].includes(s.name.value)));
+  assert.deepEqual(dv.children.map(s=>s.name.value).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
@@ -100,8 +100,14 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   for(const {name,scale,size,position} of plan.canvases){
     const canvas=find(ui,name);
     assert.deepEqual(canvas.scale.value,{x:scale[0],y:scale[1],z:scale[2]},name);
-    if(name==='操作パネル'||name==='ColorSubMenu')checkLayoutValue(part(canvas,'UIX.Canvas').members.Size.value,size,name);
-    if(name==='ColorSubMenu')assert.deepEqual(canvas.position.value,{x:position[0],y:position[1],z:position[2]},name);
+    const actualSize=part(canvas,'UIX.Canvas').members.Size.value;
+    if(name==='公開範囲'){
+      assert.equal(actualSize.x,size[0],name);
+      assert([104,370].includes(actualSize.y),name);
+    } else {
+      checkLayoutValue(actualSize,size,name);
+      assert.deepEqual(canvas.position.value,{x:position[0],y:position[1],z:position[2]},name);
+    }
   }
   for (const row of plan.rows) {
     if(row.textSize)checkLayoutValue(part(row.location.reduce(find,ui),'UIX.Text').members.Size.value,row.textSize,row.location.join('/'));
@@ -258,7 +264,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(pointer.filter(c=>c.members.Reference?.targetId===touch.id).length,2);
   let ports = 0;
   for (const m of manifest.modules) {
-    const mod = find(['PackerUIStyle','PackerColorLayout'].includes(m.module)?ui:system,m.module);
+    const mod = find(m.module==='PackerUIStyle'?ui:system,m.module);
     const bound = [];
     for (const slot of mod.children) {
       const match = /^(Input|Output):(?:\[.*?\])?(.+)$/.exec(slot.name.value);

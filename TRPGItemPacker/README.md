@@ -89,7 +89,7 @@ PL に一つでもチェックがあれば、担当者が不在でも「指定�
 [共通ルール](../AGENTS.md) に沿って [VERSION](VERSION) で開発版を管理します。V2.1 の基準ファイルは維持し、通常のビルドでは `TRPGItemPacker V2.1.0-dev` のように開発版の番号を付けます。
 
 - ロジックは `flux/packer-editor/*.pg` を編集します。例として `PackerUI.pg` の `FollowLabel` を変更し、再ビルドすると追従ボタンの文言が変わります。
-- 公開範囲と配置編集の幅・余白は `content/packer-editor/subpanel-layout.json`、色設定は `color-layout.json`、説明文は `color-help-node.cjs` で調整します。
+- サブメニューの設計寸法と余白は `content/packer-editor/subpanel-layout.json`、色設定は `color-layout.json`、説明文は `color-help-node.cjs` で調整します。公開範囲の寸法を変更する場合は `PackerUIStyle.pg` の展開時と折りたたみ時の値も合わせてください。
 - アイコンは [共通画像一覧](../shared/images.json) に定義しています。追従と Grab は `icons.pin` と `icons.grab` の ResDB URL を使い、ほかのアイコンは `masks` の [PNG](../shared/images/) を使います。図形から作り直す場合だけ `content/packer-editor/` の `make-icons.ps1` と `make-toolbar-icons.ps1` を実行してください。これらは既存 PNG を上書きします。
 - 変更後は目的に合わせて `Deploy.ps1` または `Build.ps1` を実行します。ビルドスクリプトの C# を編集した場合は新しい PowerShell プロセスで再実行してください。
 
@@ -121,7 +121,7 @@ node --test scripts/world.test.cjs
 | --- | --- |
 | [content/packer.json](content/packer.json) | 本体のルート、主要スロット、画像 |
 | [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `SettingUI`、`DV`、`System`、`Assets` の部分定義 |
-| [flux/packer-editor/live.json](flux/packer-editor/live.json) | 9 モジュールとポートの接続 |
+| [flux/packer-editor/live.json](flux/packer-editor/live.json) | 8 モジュールとポートの接続 |
 
 生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。
 

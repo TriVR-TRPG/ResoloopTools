@@ -20,7 +20,6 @@ where {
     SelectedMaxOffsets = DynamicVariableObjectInput<FrooxEngine.SyncFieldList<float3>>(VariableName="TRPGItemPacker/State.Selection.MaxOffsets").Value;
     UndoItems = DynamicVariableObjectInput<FrooxEngine.SyncRefList<FrooxEngine.Slot>>(VariableName="TRPGItemPacker/State.MoveSnapshot.Items").Value;
     UndoPositions = DynamicVariableObjectInput<FrooxEngine.SyncFieldList<float3>>(VariableName="TRPGItemPacker/State.MoveSnapshot.Positions").Value;
-    RecordNativeUndo = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Config.RecordNativeUndo").Value;
     sync GestureUser: User;
     sync Editing: bool;
     sync Moving: bool;
@@ -175,9 +174,14 @@ where {
         bind _cl3 = (MenuOffset <- pack(0.0,0.0,0.0)).OnWritten;
         SelectionCount <- 0;
     };
+    EndGesture = impulse {
+        bind _z0 = (Dragging <- false).OnWritten;
+        GestureUser <- NullUser;
+    };
+    // BEGIN native undo
     // Register before any position writes. Close the batch in the same impulse;
     // never leave a global Undo batch open across drag frames.
-    RecordPositions = If(Condition=RecordNativeUndo,OnTrue=CreateUndoBatch(
+    RecordPositions = CreateUndoBatch(
         Description=if Moving then "TRPGItemPacker: 選択アイテムを移動" else
             (if Layout == 0 then "TRPGItemPacker: 横整列" else
                 (if Layout == 1 then "TRPGItemPacker: 縦整列" else "TRPGItemPacker: Grid整列")),
@@ -187,7 +191,12 @@ where {
                 If(Condition=AND_Bool(GetParentSlot(TargetItem) == Items,GetSlotActive(TargetItem)),
                     OnTrue=CreateTransformUndoStep(Target=TargetItem,
                         SaveParent=false,SavePosition=true,SaveRotation=false,SaveScale=false));
-            }));
+            });
+    FinishGesture = impulse {
+        If(Condition=Moving,OnTrue=ClearMoveSnapshot);
+        EndGesture;
+    };
+    // END native undo
     SelectRectangle = impulse {
         ClearSelection;
         switch ForEachObject<_,Slot>(Collection=Children(Items),Reverse=false)
@@ -205,7 +214,6 @@ where {
     Align = impulse {
         RefreshSelection;
         If(Condition=N > 0,OnTrue=impulse {
-            If(Condition=RecordNativeUndo == false,OnTrue=Snapshot);
             RecordPositions;
             bind _a0 = (Columns <- if Layout == 0 then N else (if Layout == 1 then 1 else CeilToInt_Float(Sqrt_Float(Cast_int_To_float(N))))).OnWritten;
             switch For(Count=N,Reverse=false)
@@ -223,10 +231,6 @@ where {
                 }
                 | LoopEnd |> Measure;
         });
-    };
-    EndGesture = impulse {
-        bind _z0 = (Dragging <- false).OnWritten;
-        GestureUser <- NullUser;
     };
     CancelGesture = impulse {
         EndGesture;
@@ -268,16 +272,6 @@ where {
     }));
     DynamicImpulseReceiver(Tag="Packer/Grid",OnTriggered=If(Condition=AND_Bool(CanEdit,Dragging == false),OnTrue=impulse {
         bind _g0 = (Layout <- 2).OnWritten; Align;
-    }));
-    // Isolated fixture rollback only. Production uses Resonite's own Undo/Redo.
-    DynamicImpulseReceiver(Tag="Packer/Undo",OnTriggered=If(Condition=AND_Bool(RecordNativeUndo == false,AND_Bool(CanEdit,AND_Bool(UndoReady,Dragging == false))),OnTrue=impulse {
-        switch For(Count=U,Reverse=false)
-            | LoopIteration Step |> impulse {
-                OldItem = GetAtObject<_,Slot>(UndoItems,Step.Iteration);
-                If(Condition=AND_Bool(GetParentSlot(OldItem) == Items,GetSlotActive(OldItem)),
-                    OnTrue=SetLocalPosition(OldItem,GetAtValue<_,float3>(UndoPositions,Step.Iteration)));
-            }
-            | LoopEnd |> impulse { bind _u0 = (UndoReady <- false).OnWritten; Prune; Measure; };
     }));
     // Selection uses two discrete presses; only valid panel hover updates the preview.
     // Missing hover events preserve End, and releases do not complete the selection.
@@ -340,8 +334,7 @@ where {
                 });
             });
         });
-        If(Condition=AND_Bool(Moving,RecordNativeUndo),OnTrue=ClearMoveSnapshot);
-        EndGesture;
+        FinishGesture;
     }));
     DynamicImpulseReceiver(Tag="Packer/Reset",OnTriggered=If(Condition=IsLocalUser(HostUser()),OnTrue=Stop));
     // A hidden user cannot send the normal End/Select pair on handle release.

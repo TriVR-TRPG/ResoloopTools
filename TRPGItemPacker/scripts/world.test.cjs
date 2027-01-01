@@ -98,7 +98,6 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
 
 test('one grid places PL 1 through 8 in reading order with four equal-height rows',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
-  const cfg=require('../content/packer-editor/subpanel-layout.json');
   const grid=['pe-public-panel','pe-public-controls','pe-audience','pe-pc-grid']
     .reduce((s,key)=>s.children.find(c=>c.slot.key===key),ui);
   const fields=type=>grid.components.find(c=>c.type.endsWith('.UIX.'+type)).fields;
@@ -117,10 +116,8 @@ test('one grid places PL 1 through 8 in reading order with four equal-height row
   const panel=ui.children.find(n=>n.slot.key==='pe-public-panel');
   const controls=panel.children.find(n=>n.slot.key==='pe-public-controls');
   const {PaddingLeft,PaddingRight}=controls.components.find(c=>c.type.endsWith('.UIX.VerticalLayout')).fields;
-  for(const width of [cfg.minimumWidth,cfg.publicWidth]) {
-    const available=width*0.65-PaddingLeft-PaddingRight;
-    assert.equal(Math.floor(Math.fround((available+dx)/(w+dx))),2);
-  }
+  const width=panel.components.find(c=>c.type.endsWith('.UIX.Canvas')).initialFields.Size[0];
+  sameLength(2*w+dx,width-PaddingLeft-PaddingRight);
   sameLength(fields('LayoutElement').PreferredHeight,4*h+3*dy);
 });
 
@@ -163,14 +160,13 @@ test('color menu keeps the picker, help and cover on one fixed Canvas',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
   const panel=ui.children.find(s=>s.slot.name==='ColorSubMenu');
   const color=require('../content/packer-editor/color-layout.json');
-  const layout=require('../flux/packer-editor/live.json').modules.find(m=>m.name==='color-layout');
   const parts=s=>[...s.components,...(s.children||[]).flatMap(parts)];
   const canvases=parts(panel).filter(c=>c.type.endsWith('.UIX.Canvas'));
   assert.equal(canvases.length,1);
   assert.deepEqual(canvases[0].fields.Size,[208,130]);
   assert.deepEqual(panel.slot.position,color.position);
   assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
-  assert.deepEqual(Object.keys(layout.bindings).sort(),['EditCanvasSize','EditPosition']);
+  assert(!require('../flux/packer-editor/live.json').modules.some(m=>m.name==='color-layout'));
   assert.doesNotMatch(JSON.stringify(ui),/\$slot-member:pe-color-panel\.Position|\$member:pe-color-canvas\.Size/);
   const controls=panel.children.find(s=>s.slot.name==='Controls');
   const fields=(s,t)=>s.components.find(c=>c.type.endsWith('.UIX.'+t)).fields;
@@ -209,6 +205,16 @@ test('follow uses the shared Pin texture through its local sprite',()=>{
   assert.equal(texture.fields.URL,icons.pin);
   assert.equal(sprite.fields.Texture,'$component:'+texture.key);
   assert.equal(icon.components.find(c=>c.type.endsWith('.UIX.Image')).fields.Sprite,'$component:'+sprite.key);
+});
+
+test('edit menu uses the original fixed dimensions and anchor without a driver',()=>{
+  const scene=require('../content/packer-editor/live.json');
+  const ui=scene.children.find(n=>n.slot.name==='SettingUI');
+  const panel=ui.children.find(n=>n.slot.key==='pe-edit-panel');
+  assert.deepEqual(panel.components.find(c=>c.type.endsWith('.UIX.Canvas')).fields.Size,[208,47]);
+  assert.deepEqual(panel.slot.position,[-0.35,0.06535,-0.03]);
+  assert.doesNotMatch(JSON.stringify(scene),/\$slot-member:pe-edit-panel\.Position|\$member:pe-edit-canvas\.Size/);
+  assert.doesNotMatch(JSON.stringify(require('../flux/packer-editor/live.json')),/pe-edit-position|pe-edit-canvas\.Size/);
 });
 
 test('editor scene uses prefixed DV paths before packing into the template',()=>{

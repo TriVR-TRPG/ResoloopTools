@@ -26,9 +26,6 @@ foreach ($module in $plan.production) {
 }
 $source = Join-Path $root 'content/packer-editor'
 $color = Get-Content "$source/color-layout.json" -Raw | ConvertFrom-Json
-$side = Get-Content "$source/subpanel-layout.json" -Raw | ConvertFrom-Json
-$record.SetLayout('Subpanel layout','Public panel width',@($side.publicWidth))
-$record.SetLayout('Subpanel layout','Edit panel size',$side.editSize)
 $record.SetHelp($plan.help,$color.helpLineHeight)
 $record.RoundSprites($plan.roundSize)
 foreach ($canvas in $plan.canvases) {

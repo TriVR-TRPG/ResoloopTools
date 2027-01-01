@@ -456,22 +456,18 @@ public sealed class PackerRecord {
             var variable=AddPart(dest,"DynamicValueVariable<"+type+">",("VariableName","TRPGItemPacker/"+name));
             variable.Children["Value"]=Field(source,"Value");
         }
-        void Move(D parent,string slotName,string name,string type,string provider="ValueField") {
-            var source=Child(parent,slotName);
-            Publish(name,type,TakePart(source,"."+provider+"<"+type+">"));
-            if(Components(source).Any() || Slots(source).Any()) throw new InvalidDataException(slotName);
-            DropChild(parent,slotName);
-        }
-        Publish("Config.RecordNativeUndo","bool",TakePart(system,".ValueField<bool>"));
+        // Native Undo is unconditional. Discard the template's former switch.
+        TakePart(system,".ValueField<bool>");
         var placement=Child(system,"Placement");
         Publish("State.ResetPlacement","bool",TakePart(placement,".ValueField<bool>"));
         var sidebar=Child(system,"Driver.Sidebar");
-        Move(sidebar,"Dark text","Config.UI.DarkInk","colorX");
-        Move(sidebar,"Light text","Config.UI.LightInk","colorX");
+        foreach(var (slotName,key) in new[]{("Dark text","DarkInk"),("Light text","LightInk")}) {
+            var source=Child(sidebar,slotName);
+            Publish("Config.UI."+key,"colorX",TakePart(source,".ValueField<colorX>"));
+            if(Components(source).Any() || Slots(source).Any()) throw new InvalidDataException(slotName);
+            DropChild(sidebar,slotName);
+        }
         var state=Child(item,"State");
-        var sub=Child(state,"Subpanel layout");
-        Move(sub,"Public panel width","Config.UI.PublicWidth","float");
-        Move(sub,"Edit panel size","Config.UI.EditSize","float2","ValueMultiDriver");
         // Only list contents change. Publish each collection itself, keeping
         // a single backing SyncList for all readers and editing operations.
         void PublishList(D slot,string name) {
@@ -492,16 +488,11 @@ public sealed class PackerRecord {
         PublishList(Child(move,"Items"),"State.MoveSnapshot.Items");
         PublishList(Child(move,"Positions"),"State.MoveSnapshot.Positions");
 
-        // A single position target needs no intermediate driver or DV.
-        void BindPosition(D slot,string module,string port) {
-            var driver=TakePart(slot,".ValueMultiDriver<float3>");
-            var target=Entries(driver,"Drives").Cast<D>().Single();
-            var proxy=Components(Child(Child(system,module),"Output:"+port)).ElementAt(1);
-            Set(Field(Field(proxy,"Data"),"Drive"),"Data",Text(target["Data"]));
-        }
+        // Only the public panel moves when its PL rows appear.
         var audience=Child(state,"Public audience display");
-        BindPosition(audience,"PackerUIStyle","PublicPosition");
-        BindPosition(Child(sub,"Edit panel anchor"),"PackerColorLayout","EditPosition");
+        TakePart(audience,".ValueMultiDriver<float3>");
+        var position=Components(Child(Child(system,"PackerUIStyle"),"Output:PublicPosition")).ElementAt(1);
+        Set(Field(Field(position,"Data"),"Drive"),"Data",Id(Child(ui,"公開範囲"),"Position"));
         Entries(Child(sidebar,"public-gm visual"),"Components").AddRange(Components(audience));
         DropChild(item,"State");
 
@@ -635,12 +626,11 @@ public sealed class PackerRecord {
         Set(Field(theme,"Name"),"Data","Theme");
         var children=((L)ui["Children"]).Children;
         children.Add(theme);
-        // Keep presentation graphs on the always-active UI root. Their
-        // outputs must continue to update while individual menus are closed.
-        foreach(var name in new[]{"PackerUIStyle","PackerColorLayout"}) {
-            children.Add(Child(system,name));
-            DropChild(system,name);
-        }
+        // The public panel must update even while closed. The template's
+        // color/edit layout graph is obsolete because both canvases are fixed.
+        children.Add(Child(system,"PackerUIStyle"));
+        DropChild(system,"PackerUIStyle");
+        DropChild(system,"PackerColorLayout");
     }
     void ConsolidateAssets() {
         var assets=Child(item,"Assets");
@@ -988,16 +978,6 @@ public sealed class PackerRecord {
         Set(Field(image,"FlipHorizontally"),"Data",flip);
         Set(Field(image,"InteractionTarget"),"Data",interactive);
     }
-    public void SetLayout(string group,string name,double[] values) {
-        var slot=Child(Child(Child(item,"State"),group),name);
-        var value=Field(Field(Components(slot).Single(),"Data"),"Value");
-        if(values.Length==1) Set(value,"Data",values[0]);
-        else {
-            var list=(L)value["Data"];
-            if(values.Length!=list.Count) throw new InvalidDataException(name);
-            for(int i=0;i<values.Length;i++) list.Children[i]=new V(values[i]);
-        }
-    }
     public void Canvas(string name,double[] scale,double[] size,double[] position) {
         var slot=Child(ui,name);
         if(position!=null && position.Length==3) SetPosition(slot,position[0],position[1],position[2]);
@@ -1123,7 +1103,6 @@ public sealed class PackerRecord {
             "PackerPlacementScale"=>new[]{"ResetScale"},
             "PackerUI"=>new[]{"ResetPlacement","PL1","PL2","PL3","PL4","PL5","PL6","PL7","PL8"},
             "PackerUIStyle"=>new[]{"DarkInk","LightInk","PublicWidth"},
-            "PackerColorLayout"=>new[]{"Size","MinimumHeightRules","EditSize"},
             _=>Array.Empty<string>()
         })ports.Remove("Input:"+key);
         if(modified && (name=="PackerUI" || name=="PackerUIStyle")) ports.Remove("Input:GM");
@@ -1145,14 +1124,8 @@ public sealed class PackerRecord {
                 ports.Remove("Output:DisplayPL"+i);
             }
         }
-        if(name=="PackerColorLayout") {
-            ports.Remove("Output:BackgroundPosition");
-            ports.Remove("Output:NativePosition");
-            ports.Remove("Output:EffectiveSize");
-        }
         var expectedPorts=ports.Keys.ToHashSet();
         if(name=="PackerEditor") expectedPorts.Add("Output:NoGMAlert");
-        if(name=="PackerColorLayout") expectedPorts.Add("Output:EditCanvasSize");
         if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
@@ -1201,11 +1174,6 @@ public sealed class PackerRecord {
                 if(name=="PackerEditor" && Name(slot)=="Output:NoGMAlert") {
                     var alert=Child(ui,"NoGMAlert");
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(alert,"Active"));
-                    continue;
-                }
-                if(name=="PackerColorLayout" && Name(slot)=="Output:EditCanvasSize"){
-                    var canvas=Child(ui,"配置編集");
-                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(Component(canvas,".UIX.Canvas"),"Size"));
                     continue;
                 }
                 if(name=="PackerUI" && Name(slot)=="Input:BodyGrab"){

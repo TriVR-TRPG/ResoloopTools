@@ -12,7 +12,6 @@ out PublicPosition: float3
 where {
  DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.DarkInk").Value;
  LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.LightInk").Value;
- PublicWidth = DynamicVariableValueInput<float>(VariableName="TRPGItemPacker/Config.UI.PublicWidth").Value;
  Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/State.PanelColor.BG");
  OffFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,LightInk,0.88),1.0);
  OnFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,DarkInk,0.80),1.0);
@@ -23,7 +22,6 @@ where {
  PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
  PublicAll = PublicGM == false;
  // Keep the top and right edges fixed as the four PL rows appear.
- EffectiveWidth = Round_Float(ValueMax<float>(PublicWidth,280.0)*0.65);
- PublicSize = pack(EffectiveWidth,if PublicGM then 370.0 else 104.0);
- PublicPosition = pack(-0.35-(EffectiveWidth-208.0)*0.001*0.5,if PublicGM then 0.28595 else 0.41895,-0.03);
+ PublicSize = pack(208.0,if PublicGM then 370.0 else 104.0);
+ PublicPosition = pack(-0.35,if PublicGM then 0.28595 else 0.41895,-0.03);
 }

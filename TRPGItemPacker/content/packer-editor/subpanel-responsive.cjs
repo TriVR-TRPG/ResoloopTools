@@ -1,4 +1,3 @@
-const {slotOutput}=require('./controls.cjs');
 const cfg=require('./subpanel-layout.json'),F='[FrooxEngine]FrooxEngine.';
 const rect=(AnchorMin,AnchorMax,OffsetMin,OffsetMax)=>({AnchorMin,AnchorMax,OffsetMin,OffsetMax});
 const fill=rect([0,0],[1,1],[0,0],[0,0]);
@@ -68,7 +67,7 @@ function decorate(n,compact) {
  }
 }
 
-function configure({ui,drivers,assets,node,comp}) {
+function configure({ui,assets,node,comp}) {
  const {padding,gap}=cfg;
  const get=(n,k)=>n.children.find(c=>c.slot.key===k);
  const toolbar=get(ui,'pe-toolbar'), panel=get(ui,'pe-public-panel'), editor=get(ui,'pe-edit-panel');
@@ -123,9 +122,9 @@ function configure({ui,drivers,assets,node,comp}) {
   height(main('placement'),95),height(main('edit-open'),70)
  ],11,16,15,24)];
 
- // Size two cells for the narrow panel. Only the width expands at 320.
+ // Two equal columns at the fixed public panel width.
  const players=Array.from({length:8},(_,i)=>button(panel,'pl'+(i+1)));
- const cellWidth=(cfg.minimumWidth-2*padding-gap)/2, cellHeight=64;
+ const cellWidth=(cfg.publicWidth-2*padding-gap)/2, cellHeight=64;
  const gridHeight=4*cellHeight+3*gap;
  const plGrid=grid('pc-grid','PL grid',players,[cellWidth,cellHeight],[gap,gap]);
  const audience=group('audience','Audience',true,[
@@ -138,9 +137,6 @@ function configure({ui,drivers,assets,node,comp}) {
  editor.children=[get(editor,'pe-edit-backdrop'),pair('edit-controls','Selection actions',
   button(editor,'all'),button(editor,'clear'),gap,padding)];
 
- drivers.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
-  node('pe-edit-position-state','Edit panel anchor',slotOutput(comp,'pe-edit-position','float3','pe-edit-panel.Position'))
- ]));
  // Native color controls keep their references when Pack.cs places them in these rows.
  const color=require('./color-layout.json');
  const colorPanel=get(ui,'pe-color-panel');
@@ -165,7 +161,7 @@ function configure({ui,drivers,assets,node,comp}) {
  // Absorb the 0.4 unit rounding difference below the last control.
  get(toolbar,'pe-controls').components.find(c=>c.type===F+'UIX.VerticalLayout').fields.PaddingBottom=15.2;
  sizeCanvas(panel,[cfg.publicWidth,160]);
- sizeCanvas(editor,cfg.editSize);
+ sizeCanvas(editor);
  const icons=get(assets,'pe-ui-icons');
  for(const key of ['round-fill','round-border']){
   const sprite=get(icons,'pe-ui-icon-'+key).components.find(c=>c.type===F+'SpriteProvider');

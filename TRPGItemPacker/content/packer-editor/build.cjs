@@ -106,7 +106,7 @@ function preserveDriven(n){
 require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({workspace,toolbar,node,comp,button,ref,F,assets,iconAssets});
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
-require('./subpanel-responsive.cjs').configure({ui:workspace,drivers,assets,node,comp});
+require('./subpanel-responsive.cjs').configure({ui:workspace,assets,node,comp});
 const slotOutputs={
  Visible:['bool','pe-toolbar.IsActive'],
  NoGMAlert:['bool','pe-no-gm.IsActive'],
@@ -154,20 +154,15 @@ fixture.components.push({...comp('pe-test-camera','RenderTransformOverride',{
  Context:'RenderToAsset',PositionOverride:[0,-1000,0]
 }),initialFields:{Enabled:false}});
 fixture.components.push(comp('pe-test-space','DynamicVariableSpace',{SpaceName:'TRPGItemPacker',OnlyDirectBinding:true}));
-const sidebar=require('./subpanel-layout.json');
 function setting(key,name,type,value){
  return node(key+'-slot',name,[{key,type:F+'DynamicValueVariable<'+type+'>',
   fields:{VariableName:'TRPGItemPacker/'+name},initialFields:{Value:value}}]);
 }
-// Standalone probe uses its own undo snapshots. Production enables native undo.
 fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
  setting('pe-test-gm','State.CanViewOnlyGM','bool',false),
- setting('pe-native-undo','Config.RecordNativeUndo','bool',false),
  setting('pe-placement-enabled','State.ResetPlacement','bool',false),
  setting('pe-style-dark-ink','Config.UI.DarkInk','colorX',[0.045,0.045,0.045,1]),
  setting('pe-style-light-ink','Config.UI.LightInk','colorX',[0.98,0.98,0.98,1]),
- setting('pe-public-width','Config.UI.PublicWidth','float',sidebar.publicWidth),
- setting('pe-edit-size','Config.UI.EditSize','float2',sidebar.editSize),
  setting('pe-any-pc','State.HasSelectedPL','bool',false)
 );
 const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'State.Show.PL.'+(i+1),[
@@ -208,6 +203,17 @@ for(const mode of ['live','fixture']){
  require('./refine-ui.cjs').bindings(manifest,src,drive);
  manifest.modules.push({name:'panel-refresh',source:'PackerPanelRefresh.pg',module:'PackerPanelRefresh',bindings:{}});
  if(mode==='fixture'){
+  // Keep the probe's one-step rollback out of the native Undo history and the shipped graph.
+  const flux=path.join(project,'flux/packer-editor');
+  const core=manifest.modules.find(m=>m.name==='core');
+  const editor=fs.readFileSync(path.join(flux,core.source),'utf8');
+  const undo=fs.readFileSync(path.join(flux,'PackerUndoFixture.pginc'),'utf8');
+  const sections=editor.split(/    \/\/ BEGIN native undo[\s\S]*?    \/\/ END native undo/);
+  if(sections.length!==2)throw Error('Expected one native undo block in '+core.source);
+  core.module='PackerEditorFixture';
+  core.source='build/PackerEditorFixture.pg';
+  fs.mkdirSync(path.join(flux,'build'),{recursive:true});
+  fs.writeFileSync(path.join(flux,core.source),sections.join(undo).replace('module PackerEditor','module '+core.module));
   manifest.modules.push({name:'probe',source:'PackerProbe.pg',module:'PackerProbe',dependsOn:['core'],bindings:{Root:src('$slot:pe-logic'),Request:src('$member:pe-test-request.Value'),Tag:src('$member:pe-test-tag.Value'),Point:src('$member:pe-test-point.Value'),Ack:drive('$member:pe-test-ack.Value')}});
   manifest.modules.push({name:'resize-probe',source:'PackerPanelRefreshFixture.pg',module:'PackerPanelRefreshFixture',bindings:{Root:src('$slot:pe-test'),Size:drive('$member:pe-test-resize-size.Value'),Calls:drive('$member:pe-test-resize-count.Value')}});
  }

@@ -279,7 +279,6 @@ directDisplay('PackerUI','FollowActive',visuals.get('follow'),visualStates('foll
 directDisplay('PackerUIStyle','PublicAll',visuals.get('public-all'),visualStates('public-all'));
 directDisplay('PackerUIStyle','PublicGM',display,[...visualStates('public-gm'),audience.Active.ID,
   ...plGrid.Children.flatMap(s=>['UIX.Button','UIX.Checkbox'].map(t=>component(s,t).Enabled.ID))]);
-// Size and right-edge anchoring must use the same width even below the two-column threshold.
 const styleGraph=child(ui,'PackerUIStyle');
 function settingInput(graph,slot,key,type){
   const input=child(graph,slot),path=component(input,'GlobalValue<string>');
@@ -290,35 +289,34 @@ function settingInput(graph,slot,key,type){
   assert.equal(variable.VariableName.Data,path.Value.Data,key);
   return node.Value.ID;
 }
-function scaledInput(graph,round){
-  const nodes=graph.Children.flatMap(s=>s.Components.Data.map(c=>c.Data));
-  const mul=nodes.find(n=>n.ID===round.N.Data);
-  assert.equal(nodes.find(n=>n.ID===mul.B.Data).Value.Data,Math.fround(0.65),'Canvas unit conversion');
-  return mul.A.Data;
-}
-const requestedWidth=settingInput(styleGraph,'PublicWidth','Config.UI.PublicWidth','float');
-const effectiveWidth=component(child(styleGraph,'EffectiveWidth'),'Round_Float');
-const clamp=component(child(styleGraph,'ValueMax'),'ValueMax<float>');
-assert.equal(clamp.A.Data,requestedWidth);
-assert.equal(scaledInput(styleGraph,effectiveWidth),clamp.ID);
-assert.equal(styleGraph.Children.flatMap(s=>s.Components.Data).find(c=>c.Data.ID===clamp.B.Data).Data.Value.Data,
-  require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PL grid minimum width');
-assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
+assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
-const colorLayout=child(ui,'PackerColorLayout');
-assert(!dv.Children.some(s=>['Config.UI.ColorSize','Config.UI.ColorMinimumHeights'].includes(s.Name.Data)));
-function checkFixedColorPanel() {
-  const size=component(nativeColor,'UIX.Canvas').Size;
-  assert.deepEqual(size.Data,[208,130]);
-  assert.deepEqual(nativeColor.Position.Data,require('../content/packer-editor/color-layout.json').position);
-  assert(!references.includes(size.ID),'Unexpected reference to ColorSubMenu Canvas.Size');
-  assert(!references.includes(nativeColor.Position.ID),'Unexpected reference to ColorSubMenu.Position');
+assert(!ui.Children.some(s=>s.Name.Data==='PackerColorLayout'));
+function checkFixedPanels() {
+  for(const {name,size,position} of plan.canvases.filter(c=>['ColorSubMenu','配置編集'].includes(c.name))) {
+    const panel=child(ui,name);
+    const field=component(panel,'UIX.Canvas').Size;
+    assert.deepEqual(field.Data,size,name);
+    assert.deepEqual(panel.Position.Data,position,name);
+    assert(!references.includes(field.ID),'Unexpected reference to '+name+' Canvas.Size');
+    assert(!references.includes(panel.Position.ID),'Unexpected reference to '+name+'.Position');
+  }
 }
-checkFixedColorPanel();
-assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','Config.UI.EditSize','float2'));
-assert.equal(child(colorLayout,'Output:EditCanvasSize').Components.Data[1].Data.Drive.Data,component(child(ui,'配置編集'),'UIX.Canvas').Size.ID);
-assert(styleGraph.Children.some(s=>s.Components.Data.some(c=>
-  tree.Types[c.Type].endsWith('.ValueSub<float>') && c.Data.A.Data===effectiveWidth.ID)),'Public panel anchor width');
+checkFixedPanels();
+const publicPanel=child(ui,'公開範囲');
+assert.equal(child(styleGraph,'Output:PublicSize').Components.Data[1].Data.Drive.Data,component(publicPanel,'UIX.Canvas').Size.ID);
+assert.equal(child(styleGraph,'Output:PublicPosition').Components.Data[1].Data.Drive.Data,publicPanel.Position.ID);
+const styleNodes=new Map(styleGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+const publicSize=component(child(styleGraph,'PublicSize'),'Pack_Float2');
+const publicPosition=component(child(styleGraph,'PublicPosition'),'Pack_Float3');
+assert.equal(styleNodes.get(publicSize.X.Data).Value.Data,component(publicPanel,'UIX.Canvas').Size.Data[0]);
+assert.equal(styleNodes.get(publicPosition.X.Data).Value.Data,Math.fround(-0.35));
+for(const [field,expanded,collapsed] of [[publicSize.Y,370,104],[publicPosition.Y,0.28595,0.41895]]) {
+  const choice=styleNodes.get(field.Data);
+  assert.equal(choice.Condition.Data,component(child(styleGraph,'PublicGM'),'DynamicVariableValueInput<bool>').Value.ID);
+  assert.equal(styleNodes.get(choice.OnTrue.Data).Value.Data,Math.fround(expanded));
+  assert.equal(styleNodes.get(choice.OnFalse.Data).Value.Data,Math.fround(collapsed));
+}
 const receiveFace=component(receiveButton,'BooleanValueDriver<colorX>');
 const normalColors=component(child(theme,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
 const help=child(colorControls,'Color setting help');
@@ -328,7 +326,6 @@ assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
 settingInput(child(system,'PackerUI'),'AnyPL','State.HasSelectedPL','bool');
 settingInput(child(system,'PackerPlacementScale'),'ResetScale','State.ResetPlacement','bool');
 settingInput(child(system,'PackerUI'),'ResetPlacement','State.ResetPlacement','bool');
-settingInput(child(system,'PackerEditor'),'RecordNativeUndo','Config.RecordNativeUndo','bool');
 const grab=component(item,'Grabbable');
 for(const [button,field] of [[grabButton,grab.Enabled],[receiveButton,grab.Receivable]]) {
   assert.equal(component(button,'UIX.Checkbox').TargetState.Data,field.ID);
@@ -370,10 +367,6 @@ assert.equal(child(followDV,'Static.Cleanup').Components.Data[0].Data.Reference.
 // Shared editing must work without a user reference between gestures.
 const editor=child(system,'PackerEditor');
 verifyEditorLists(dv,editor,tree.Types);
-for(const [graph,output,target] of [
-  [styleGraph,'PublicPosition',child(ui,'公開範囲')],
-  [colorLayout,'EditPosition',child(ui,'配置編集')]
-])assert.equal(child(graph,'Output:'+output).Components.Data[1].Data.Drive.Data,target.Position.ID,output);
 const frame=child(ui,'Selection rectangle');
 const warning=child(ui,'NoGMAlert');
 assert(!ui.Children.some(s=>s.Name.Data==='NoConfigAlert'));
@@ -388,6 +381,13 @@ const editorParts=editor.Children.flatMap(s=>s.Components.Data);
 const nodes=new Map(editorParts.map(c=>[c.Data.ID,c.Data]));
 const editorTypes=new Map(editorParts.map(c=>[c.Data.ID,tree.Types[c.Type]]));
 const node=name=>child(editor,name).Components.Data[0].Data;
+const recordPositions=component(child(editor,'RecordPositions'),'CreateUndoBatch');
+assert.equal([...nodes.values()].filter(n=>n.Calls?.Data[0]?.Data===recordPositions.ID).length,2,
+  'Move and align must both start by recording native Undo');
+const undoStep=component(child(editor,'CreateTransformUndoStep'),'CreateTransformUndoStep');
+assert.equal(undoStep.Target.Data,node('TargetItem').ID);
+for(const key of ['SaveParent','SavePosition','SaveRotation','SaveScale'])
+  assert.equal(nodes.get(undoStep[key].Data).Value.Data,key==='SavePosition',key);
 // A missing GM may show the alert, but cannot enable the toolbar or settings.
 const visible=component(child(editor,'Visible'),'Operators.AND_Bool');
 assert.equal(component(child(editor,'Output:Visible'),'ValueFieldDrive<bool>').Value.Data,visible.ID);
@@ -436,6 +436,7 @@ assert(moveIf && [...nodes.values()].some(n=>n.OnTrue?.Data===moveIf.ID && n.OnF
 const actions=new Set(['All','Clear','Move','Horizontal','Vertical','Grid'].map(k=>'Packer/'+k));
 for (const receiver of nodes.values()) {
   const tag=nodes.get(receiver.Tag?.Data)?.Value?.Data;
+  assert.notEqual(tag,'Packer/Undo','Test rollback should not ship');
   if (!actions.delete(tag)) continue;
   const condition=nodes.get(nodes.get(receiver.OnTriggered.Data).Condition.Data);
   assert(condition===canEdit || condition.A.Data===canEdit.ID,tag);
@@ -547,7 +548,7 @@ assert.equal(component(child(uiGraph,'Valid'),'GetSlotActive').Instance.Data,
   child(uiGraph,'Input:[Elem]Sidebar').Components.Data[0].Data.ID);
 const inputs=new Set();
 for(const m of manifest.modules){
-  const mod=child(['PackerUIStyle','PackerColorLayout'].includes(m.module)?ui:system,m.module);
+  const mod=child(m.module==='PackerUIStyle'?ui:system,m.module);
   const bound=[];
   for (const n of mod.Children){
     const match=/^(Input|Output):(?:\[.*?\])?(.+)$/.exec(n.Name.Data);
@@ -614,7 +615,7 @@ for (const s of [...item.Children,open,child(open,'Surface'),child(open,'Collaps
   assert.deepEqual(s.Position.Data,[0,0,0],s.Name.Data+' origin');
 }
 assert.deepEqual(quad.Position.Data,child(open,'Border').Position.Data,'Receiver and border centers');
-checkFixedColorPanel();
+checkFixedPanels();
 checkColorTransform(nativeColor);
 for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1],Scale:[1,1,1]})) {
   for(const section of [system,dv,child(item,'Assets')])
@@ -678,7 +679,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:40},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:37},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

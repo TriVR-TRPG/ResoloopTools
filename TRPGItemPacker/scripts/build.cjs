@@ -20,7 +20,7 @@ function run(...args) {
 require('../content/packer-editor/build.cjs');
 const scene = content+'/'+mode+'.json', manifest = flux+'/'+mode+'.json';
 const definition = read(scene), modules = read(manifest).modules;
-assert.equal(modules.length,fixture ? 11 : 9);
+assert.equal(modules.length,fixture ? 10 : 8);
 const images=Object.entries(definition.assets).map(([key,asset])=>{
   const file=path.join(content,asset.source);
   assert.ok(fs.statSync(file).size>0,file);
@@ -35,14 +35,17 @@ if (checked.issueCount) console.warn([...new Set(checked.issues.map(x=>x.code))]
 run('flux','validate-manifest',manifest,'--brief');
 if (!process.argv.includes('--validate-only')) {
   fs.mkdirSync('build',{recursive:true});
-  for (const m of modules) {
+  // A fixture build also packages the production record. Compile both editor variants.
+  const liveModules=read(flux+'/live.json').modules;
+  const extra=modules.filter(m=>!liveModules.some(live=>live.module===m.module));
+  for (const m of [...liveModules,...extra]) {
     const output = 'build/'+m.module+'.brson';
     run('flux','build',flux+'/'+m.source,'--project',flux,'--out',output);
     assert.ok(fs.statSync(output).size>0,output);
     console.log(output,fs.statSync(output).size,'bytes');
   }
   const baseline=read('base/modules.json');
-  const production=read(flux+'/live.json').modules.map(m=>{
+  const production=liveModules.map(m=>{
     const pg=fs.readFileSync(flux+'/'+m.source,'utf8').replaceAll('\r\n','\n');
     assert.ok(baseline[m.module],m.module);
     return {name:m.module,modified:crypto.createHash('sha256').update(pg).digest('hex')!==baseline[m.module]};

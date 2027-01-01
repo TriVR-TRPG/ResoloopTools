@@ -236,21 +236,6 @@
       }
     },
     {
-      "name": "color-layout",
-      "source": "PackerColorLayout.pg",
-      "module": "PackerColorLayout",
-      "bindings": {
-        "EditPosition": {
-          "mode": "drive",
-          "target": "$member:pe-edit-position.Value"
-        },
-        "EditCanvasSize": {
-          "mode": "drive",
-          "target": "$member:pe-edit-canvas.Size"
-        }
-      }
-    },
-    {
       "name": "panel-refresh",
       "source": "PackerPanelRefresh.pg",
       "module": "PackerPanelRefresh",

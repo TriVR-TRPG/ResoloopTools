@@ -72,7 +72,8 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  for(const n of toolbar.children)for(const c of n.components||[])if(c.type===F+'UIX.Text'){c.fields.Size=19;c.fields.HorizontalAlign='Left';}
  const editOpen=button(['edit-open','配置編集','EditPanel']);toolbar.children.push(editOpen);
  const publicPanel=workspace.children.find(n=>key(n)==='pe-public-panel');
- const editor=node('pe-edit-panel','配置編集',[comp('pe-edit-canvas','UIX.Canvas')],[all,clear]);
+ const {editSize,editPosition}=require('./subpanel-layout.json');
+ const editor=node('pe-edit-panel','配置編集',[comp('pe-edit-canvas','UIX.Canvas',{Size:editSize})],[all,clear],{position:editPosition});
  // Use the same theme output as the selected mode, with no button events.
  const fixedGM=get(publicPanel,'pe-public-fixed');
  fixedGM.components.push(comp('pe-public-fixed-face','UIX.Image',{
@@ -150,8 +151,4 @@ module.exports.bindings=function(manifest,src,drive){
  bindings.PublicSize=drive('$member:pe-public-canvas.Size');
  bindings.PublicPosition=drive('$member:pe-public-position.Value');
  manifest.modules.push({name:'ui-style',source:'PackerUIStyle.pg',module:'PackerUIStyle',bindings});
- manifest.modules.push({name:'color-layout',source:'PackerColorLayout.pg',module:'PackerColorLayout',bindings:{
-  EditPosition:drive('$member:pe-edit-position.Value'),
-  EditCanvasSize:drive('$member:pe-edit-canvas.Size')
- }});
 };

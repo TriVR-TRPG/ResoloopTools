@@ -8,7 +8,7 @@
 - [本体の元データ](https://assets.resonite.com/33a77817addec0e918d6a762ea91cac593532433eaf8320b421f4478fd8f01a9)
 - SHA-256 `33a77817addec0e918d6a762ea91cac593532433eaf8320b421f4478fd8f01a9`
 
-1. `scripts/build.cjs` が UI とポートの定義を生成し、ResoLoop で検証します。Flux-SDK を使って全9モジュールを毎回コンパイルします。
+1. `scripts/build.cjs` が UI とポートの定義を生成し、ResoLoop で検証します。Flux-SDK を使って本体の8モジュールを毎回コンパイルします。
 2. `base/modules.json` は基準の .pg ファイルの SHA-256 一覧です。改行を LF に揃えて比較します。未変更のモジュールはノード名と型を照合して本体の配置とプロキシを保持します。変更したものは `scripts/Pack.cs` が SDK 出力の ID と型番号を割り当て直し、同名ポートに元の参照をつなぎます。パネル拡張用の直接接続も保持します。
 3. `scripts/Record.ps1` が UI の調整値と `SettingUI` のボタン配色を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
 4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。変数を各スコープの `DV/<変数名>` に集め、固定パスの読み取りを動的変数入力に統一します。連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
@@ -41,9 +41,8 @@
 | PackerPanelRefresh.pg | 選択解除後のパネル拡張 |
 | PackerUI.pg | サブメニュー、公開設定、追従、ラベル |
 | PackerUIStyle.pg | 色とコントラスト、公開欄の開閉と表示 |
-| PackerColorLayout.pg | 配置編集のサイズ・位置。基準レコードとの対応のためモジュール名を維持 |
 
-テスト専用の `PackerProbe.pg` と `PackerPanelRefreshFixture.pg` は `-Fixture` のときだけコンパイルされます。テスト入力の LocalUpdate は本体に含まれません。
+本体では移動・整列を常に操作した利用者の標準 Undo 履歴に記録します。`-Fixture` では利用者の履歴を変更せずにテストするため、`PackerEditor.pg` の標準 Undo 部分を `PackerUndoFixture.pginc` に差し替えた `build/PackerEditorFixture.pg` もコンパイルします。テスト用の `Packer/Undo` は直前の位置を復元します。パッケージは常に本体用の `PackerEditor` を使います。テスト入力用の `PackerProbe.pg` と `PackerPanelRefreshFixture.pg` もテスト専用です。
 
 ## 本体直下の編集機能
 
@@ -56,7 +55,7 @@
 | `System` | 本体と配置編集の ProtoFlux、公開判定、カラーの読込・保存、追従用のひな型と後片付け |
 | `Assets` | 本体と編集機能の画像、フォント、マテリアル |
 
-基準レコードの `Flux` 配下の処理は `System` 直下にまとめます。表示だけを制御する `PackerUIStyle` と `PackerColorLayout` は、常に有効な `SettingUI` 直下に置きます。複数のボタンで共有する色は `SettingUI/Theme` にまとめます。
+基準レコードの `Flux` 配下の処理は `System` 直下にまとめます。表示だけを制御する `PackerUIStyle` は、常に有効な `SettingUI` 直下に置きます。複数のボタンで共有する色は `SettingUI/Theme` にまとめます。
 
 操作パネルやボードのタイトル、警告を含むすべての文字は `Assets/Fonts/UI font chain` を参照します。メイン書体と5つの代替書体をこの順に検索します。残る3枚のテクスチャは、それぞれ対応する `Assets/QuadCrossMaterial`、`Assets/CollapseToggle`、`Assets/SliderMaterial` に置きます。参照のない旧UI素材は取り除き、`Record assets` は生成しません。
 
@@ -68,7 +67,7 @@
 
 完成品では `PackerEditor` の `FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `SettingUI/操作パネル/Controls/uix-button--pe-edit-open` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `ValueField` と `ValueDriver` でSlotのフィールドに接続します。
 
-全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 104]`、展開時 `[208, 370]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
+全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定は `Scale = (0.001, 0.001, 0.001)` です。生成時に設計寸法を0.65倍して丸めます。操作パネルは `[208, 556]` で、接続線の中心位置を維持するために下余白を調整しています。配置編集のサイズは `[208, 47]`、位置は `[-0.35, 0.06535, -0.03]` に固定します。
 
 色設定は `SettingUI/ColorSubMenu` の1枚の Canvas を使います。生成時に [color-layout.json](content/packer-editor/color-layout.json) の設計寸法から `Canvas.Size` を `[208, 130]` に、スロットの `Position` を `[-0.35, 0.5145, -0.03]` に設定します。どちらも固定値で、実行時の配線はありません。開閉はスロットの `Active` で切り替えます。Canvas の子孫はすべて位置ゼロ、回転なし、スケール等倍です。
 
@@ -100,7 +99,7 @@
 4. `PackerEditor.Visible` は閲覧者の盤面が表示され、開いていて、`Panel/Nodes` が存在するときに有効です。この出力を `SettingUI/操作パネル` の `Active` に直接つなぎます。`PackerUI` は `sync SubMenu: int` で開閉状態を個体ごとに同期します。0 は通常表示（編集中は配置編集）、1 は色設定、2 は公開範囲です。どの場合も閲覧者ごとに操作パネルの表示判定を通します。
 5. 親の `SettingUI` は常に有効にし、`PackerEditor.NoGMAlert` が `SettingUI/NoGMAlert` を独立して駆動します。公開制限中に PL の指定がなく、`World/TRPG.IsGM.Any` が false または未定義のときは、警告だけが全員に表示されます。`State.HasSelectedPL` は保存済みチェック8個の論理和で、指定 PL が不在でも有効です。公開範囲のラベルにもこの値を使います。
 
-公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PL grid` の `GridLayout` 直下に PL1〜8 を番号順に配置します。設定幅280と320では2列4行で、セルの高さは設計値64、横幅は `ExpandWidthToFit` で調整します。`Config.UI.PublicWidth` が280未満でも、`PackerUIStyle` は幅280相当で表示します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
+公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`PackerUIStyle` は幅208、X = −0.35、Z = −0.03 を保ち、折りたたみ時は高さ104、Y = 0.41895、展開時は高さ370、Y = 0.28595 に切り替えます。`Audience/PL grid` の `GridLayout` 直下に PL1〜8 を番号順に2列4行で配置します。
 
 色設定の `ColorSubMenu/Controls` は `VerticalLayout` で色選択ボタン、読込・保存行、説明文を並べます。上2行の高さは `LayoutElement` で指定し、残りの高さは説明文に割り当てます。`Color actions` は `HorizontalLayout` で `CVRead` と `CVWrite` を等幅にします。背景と背面ロゴは `Backdrop` に置きます。
 
@@ -116,15 +115,13 @@
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
 
-本体の `DV/` 直下には `TRPGItemPacker/` の42定義（State 30、Static 5、Config 7）があります。以下の表では `TRPGItemPacker/` を省略しています。
+本体の `DV/` 直下には `TRPGItemPacker/` の37定義（State 30、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
 
 | 変数 | 役割 |
 | --- | --- |
 | `Static.ToolName`、`Static.Version`、`Static.PublishedAt` | 既定名の組み立てと公開版の生成日時 |
 | `Static.NodesSlot`、`Static.RootSlot` | GripSnap の境界計算、配置時の処理、サムネイル用カメラ |
-| `Config.RecordNativeUndo` | 標準 Undo への記録 |
-| `Config.UI.DarkInk`、`Config.UI.LightInk` | 背景色に応じて選択する文字色 |
-| `Config.UI.PublicWidth`、`Config.UI.EditSize` | 公開範囲の幅、配置編集の寸法 |
+| `Config.UI.DarkInk`、`Config.UI.LightInk` | 背景色に応じて選択する文字色と、ボタン・区切り線の配色に使う基準色 |
 | `State.NameFullText`、`State.Title` | `DV/State.NameFullText` の `MultiValueTextFormatDriver` が組み立てた既定名と、利用者が入力したタイトル |
 | `State.ResetPlacement`、`State.IsShow` | 受け取ったアイテムの等倍化、GRS の配置ガイドの表示 |
 | `State.Camera.RenderAllowed` | 保存時の撮影除外判定の結果 |
@@ -157,7 +154,7 @@
 - 追従中の本体を同じ中継スロットの直下に複製する。複製の初期化時に実際の親の `PackerFollow/Static.Owner` を確認し、複製だけが中継スロットの外に出る。追従先を動かしても複製の位置が変わらず、元の本体は追従を続けることを確認する。
 - 新規生成した本体と子孫の `Slot.Tag` がすべて `null` であることを確認する。`Pack.cs` で保存前にスロットのタグを消し、操作に使うコンポーネントの `Tag` は維持する。
 
-- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。公開範囲は幅280と320でPLが2列に並び、配置編集は2ボタンが等幅になることを確認する。色設定は開閉前後でサイズと位置が変わらず、説明文とボタンが重ならないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
+- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。公開範囲は展開時にPLが2列に並び、折りたたんでも幅と上端が変わらないことを確認する。配置編集は2ボタンが等幅で、色設定は説明文とボタンが重ならず、どちらも開閉前後でサイズと位置が変わらないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
 - 操作パネルの背面にロゴが正しい向きで表示され、表側の操作に干渉しないことを確認する。タイトルを変更し、開閉しても保持されることを確認する。
 - 1点目の後にレーザーが一度アイテムに当たっても最後の選択枠が残り、2点目に円形メニューが出る。余白のクリックで選択が解除される。
 - 中央の移動、横・縦・Grid 整列、Undo、解除後のパネル拡張を確認する。19個の Grid は 5 列で下段に空きを残す。形状のないSlotだけを選択して解除した場合は、`GripSnap` が空の境界を検出し、`ScaleSlider.Position` を変更しないことも確認する。
