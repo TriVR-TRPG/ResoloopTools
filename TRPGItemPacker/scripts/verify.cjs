@@ -168,14 +168,14 @@ assert.deepEqual(colorControls.Children.map(s=>s.Name.Data),['ColorPicker','Colo
 assert.equal(component(colorControls,'UIX.VerticalLayout').VerticalAlign.Data,'Top');
 const picker=child(colorControls,'ColorPicker');
 assert.equal(partsIn(nativeColor,'ButtonEditColorX').length,1);
-assert.equal(component(picker,'ButtonEditColorX').Target.Data,component(child(dv,'State.PanelColor.Main'),'DynamicValueVariable<colorX>').Value.ID);
+assert.equal(component(picker,'ButtonEditColorX').Target.Data,component(child(dv,'Config.PanelColor.Main'),'DynamicValueVariable<colorX>').Value.ID);
 assert.equal(component(picker,'UIX.Button').SendSlotEvents.Data,true);
 assert.equal(component(child(picker,'Text'),'UIX.Text').InteractionTarget.Data,false);
 const colorActions=child(colorControls,'Color actions');
 const colorEvents=system.Children.find(s=>s.Name.Data.includes('Func.CV_userUIColorReadWrite'));
 // Both load paths use the local user's cloud variable and publish the result to this item.
 const loadColors=system.Children.find(s=>s.Name.Data.includes('OnLoaded.WriteuserUIColor'));
-function checkCloudColors(graph) {
+function checkCloudColors(graph,prepared=false) {
   const [user]=partsIn(graph,'LocalUser');
   const [owner]=partsIn(graph,'UserUserID');
   assert.equal(owner.User.Data,user.ID);
@@ -184,9 +184,18 @@ function checkCloudColors(graph) {
   const [apply]=partsIn(graph,'WriteDynamicValueVariable<colorX>');
   assert.equal(read.OnDone.Data,apply.ID);
   assert.equal(apply.Value.Data,read.Value.ID);
-  assert.equal(paths.get(apply.Path.Data),'TRPGItemPacker/State.PanelColor.Main');
+  assert.equal(paths.get(apply.Path.Data),'TRPGItemPacker/Config.PanelColor.Main');
   const writes=partsIn(graph,'WriteValueCloudVariable<colorX>');
   assert.equal(writes.length,graph===colorEvents?1:0);
+  if(graph===colorEvents){
+    // The package reads a path. ResoLoop converts it to a direct DV input.
+    const [current]=partsIn(graph,prepared?'DynamicVariableValueInput<colorX>':'ReadDynamicValueVariable<colorX>');
+    const source=prepared
+      ? partsIn(graph,'GlobalValue<string>').find(c=>c.ID===current.VariableName.Data).Value.Data
+      : paths.get(current.Path.Data);
+    assert.equal(source,'TRPGItemPacker/Config.PanelColor.Main');
+    assert.equal(writes[0].Value.Data,current.Value.ID);
+  }
   for(const node of [read,...writes]){
     assert.equal(node.VariableOwnerId.Data,owner.ID);
     assert.equal(paths.get(node.Path.Data),'G-1Nc5BgekFJQ.userUIColor');
@@ -224,7 +233,7 @@ function checkTheme(slot) {
   const parts=slot.Components.Data;
   for(const c of parts.filter(c=>tree.Types[c.Type].endsWith('.DynamicValueVariableDriver<colorX>'))) {
     const path=c.Data.VariableName.Data;
-    if(!path.startsWith('TRPGItemPacker/State.PanelColor.'))continue;
+    if(!/^TRPGItemPacker\/(Config|State)\.PanelColor\./.test(path))continue;
     const target=c.Data.Target.Data;
     assert(parts.some(p=>Object.values(p.Data).some(f=>f?.ID===target)),'Non-local color drive on '+slot.Name.Data);
     assert(!themeTargets.has(target),'Duplicate color drive on '+slot.Name.Data);
@@ -236,7 +245,7 @@ checkTheme(ui);
 for(const {name} of plan.canvases) {
   const front=child(child(ui,name),'Backdrop');
   for(const side of [front,child(front,'Rear cover')]) {
-    assert.equal(themeTargets.get(component(side,'UIX.Image').Tint.ID),'TRPGItemPacker/State.PanelColor.Main',name);
+    assert.equal(themeTargets.get(component(side,'UIX.Image').Tint.ID),'TRPGItemPacker/Config.PanelColor.Main',name);
   }
 }
 assert.deepEqual(gmFace.Tint.Data,[...plan.ink.DarkInk,'sRGB']);
@@ -301,14 +310,15 @@ function settingInput(graph,slot,key,type){
   assert.equal(variable.VariableName.Data,path.Value.Data,key);
   return node.Value.ID;
 }
-assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
+assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),
+  ['Config.PanelColor.Main','Config.UI.DarkInk','Config.UI.LightInk']);
 for(const key of ['DarkInk','LightInk']){
   settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
   const ink=component(child(dv,'Config.UI.'+key),'DynamicValueVariable<colorX>');
   assert.deepEqual(ink.Value.Data,[...plan.ink[key],'sRGB'],key);
 }
-settingInput(styleGraph,'Main','State.PanelColor.Main','colorX');
-assert(!dv.Children.some(s=>/^State\.PanelColor\.(BG|BodyInk|LineInk|OnlyChroma|OffFace|OnFace)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
+settingInput(styleGraph,'Main','Config.PanelColor.Main','colorX');
+assert(!dv.Children.some(s=>/^State\.PanelColor\.(Main|BG|BodyInk|LineInk|OnlyChroma|OffFace|OnFace)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
 const themePaths=new Map(partsIn(styleGraph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));
 const writes=partsIn(styleGraph,'WriteDynamicValueVariable<colorX>').map(c=>themePaths.get(c.Path.Data));
 const foreground='TRPGItemPacker/State.PanelColor.TextMain';
@@ -695,7 +705,7 @@ console.log('Verified',ids.size,'IDs,',references.length,'references,',inputs.si
 // The package record is only the input to the ResoLoop build. Check the
 // actual graph again after replacing the native controls and variable nodes.
 prepare(tree,require('../content/packer-editor/live.json'));
-checkCloudColors(colorEvents);
+checkCloudColors(colorEvents,true);
 checkCloudColors(loadColors);
 verifyTitleEditor();
 verifyButtonImpulses(ui,system.ID,tree.Types);

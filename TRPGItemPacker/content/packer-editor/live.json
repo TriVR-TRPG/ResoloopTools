@@ -163,7 +163,7 @@
                   "key": "pe-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                    "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                     "Target": "$member:pe-backdrop-image.Tint",
                     "DefaultValue": [
                       0.4,
@@ -201,7 +201,7 @@
                       "key": "pe-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                         "Target": "$member:pe-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.4,
@@ -5068,7 +5068,7 @@
                   "key": "pe-public-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                    "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                     "Target": "$member:pe-public-backdrop-image.Tint",
                     "DefaultValue": [
                       0.4,
@@ -5106,7 +5106,7 @@
                       "key": "pe-public-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                         "Target": "$member:pe-public-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.4,
@@ -8213,7 +8213,7 @@
                   "key": "pe-edit-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                    "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                     "Target": "$member:pe-edit-backdrop-image.Tint",
                     "DefaultValue": [
                       0.67,
@@ -8251,7 +8251,7 @@
                       "key": "pe-edit-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                         "Target": "$member:pe-edit-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.67,
@@ -8952,7 +8952,7 @@
                   "key": "pe-color-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                    "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                     "Target": "$member:pe-color-backdrop-image.Tint",
                     "DefaultValue": [
                       0.67,
@@ -8990,7 +8990,7 @@
                       "key": "pe-color-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
+                        "VariableName": "TRPGItemPacker/Config.PanelColor.Main",
                         "Target": "$member:pe-color-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.67,

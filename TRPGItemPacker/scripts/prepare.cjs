@@ -100,12 +100,12 @@ function prepare(tree,definition) {
     const name=path.Data.Value.Data;
     // The proxy and its cleanup target are created at runtime.
     if (name==='PackerFollow/Static.Owner' || name==='PackerFollow/Static.Cleanup') continue;
-    assert(['TRPGItemPacker/State.NameFullText','TRPGItemPacker/State.PanelColor.Main'].includes(name),name);
+    assert(['TRPGItemPacker/State.NameFullText','TRPGItemPacker/Config.PanelColor.Main'].includes(name),name);
     input(c,name==='TRPGItemPacker/State.NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
     drop(owner.get(path));
     drop(owner.get(source));
   }
-  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/State.PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
+  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/Config.PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
   references(main.Data.Value.ID,(v,c)=>{
     if (type(c)!=='ProtoFlux.GlobalReference<IValue<colorX>>') return;
     const source=owner.get(c).Components.Data.find(n=>n.Data.Source?.Data===c.Data.ID);

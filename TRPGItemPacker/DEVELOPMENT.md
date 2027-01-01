@@ -21,7 +21,7 @@
 
 - `scripts/deploy.cjs` が `content/packer.json` のコピーに親と初期位置を設定し、画像の相対パスを調整して `../.work/TRPGItemPacker/packer-world-*.json` に書き出します。ResoLoop で型検証と差分確認を行い、`-Apply` 指定時に `resoloop apply` で生成します。基準データの外側の `Holder` は省きます。
 - `scripts/link.cjs` で ResoniteLink の型定義を取得します。残りのスロット・コンポーネントと ProtoFlux は、相互参照を解決できるよう新しい ID を割り当て、1回のバッチで追加します。`packdb:///` の各参照には ResoLoop が取り込んだ PNG の URL を使い、フォントとパネル用テクスチャは配布パッケージと同じ `Assets` 内の定義を使います。
-- Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。色選択は両形式とも `ColorPicker` の `ButtonEditColorX` から `State.PanelColor.Main` を直接編集します。
+- Canvas 自身の RectTransform と BoxCollider はエンジンに作らせます。ボタンは Image より先に追加し、色制御の二重登録を防ぎます。色選択は両形式とも `ColorPicker` の `ButtonEditColorX` から `Config.PanelColor.Main` を直接編集します。
 - 初回はバッチの参照先を読み戻して照合し、バージョン・アイコン・ポート・色選択・パネル拡張と ResoLoop の再差分を検査します。`.resoloop/packer-*.json` に接続先と親ごとの配置記録を保存します。再実行では同じ本体の構成を確認し、バッチを再送しません。改名や同名の複製でパスを一意に特定できないときは ID による読み取り検査だけを行います。
 - 配置は途中で失敗しても自動で巻き戻りません。再実行で同名の未完了個体を検出したら、階層と ID を照合し、別の親を指定して新規生成できます。各 JSON は本体の一部を定義しているため、配置には必ず `Deploy.ps1` を使います。
 
@@ -57,7 +57,7 @@
 
 基準レコードの `Flux` 配下の処理は `System` 直下にまとめます。表示を制御する `PackerUIStyle` は、常に有効な `UI` 直下に置きます。
 
-各 UI 要素の `DynamicValueVariableDriver<colorX>` は、`State.PanelColor.*` の色を同じスロット内の対象フィールドに反映します。たとえば PL1 のボタンでは、通常色と選択色をそれぞれ `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` に渡します。
+各 UI 要素の `DynamicValueVariableDriver<colorX>` は、背景には `Config.PanelColor.Main`、見出しには `State.PanelColor.TextMain` を使います。たとえば PL1 のボタンの背景では、`Config.UI.LightInk` と `Config.UI.DarkInk` をそれぞれ `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` に渡します。
 
 操作パネルやボードのタイトル、警告を含むすべての文字は `Assets/Fonts/UI font chain` を参照します。メイン書体と5つの代替書体をこの順に検索します。残る3枚のテクスチャは、それぞれ対応する `Assets/QuadCrossMaterial`、`Assets/CollapseToggle`、`Assets/SliderMaterial` に置きます。参照のない旧UI素材は取り除き、`Record assets` は生成しません。
 
@@ -107,11 +107,12 @@
 
 ### パネル色とクラウド変数
 
-色の基準は `TRPGItemPacker/State.PanelColor.Main` です。操作パネルと3つのサブメニューは、表裏ともにこの値をそのまま背景色に使います。旧 `State.PanelColor.BG` は `Main` に、旧 `BodyInk` と `LineInk` は `TextMain` に統合しました。
+パネルの基準色は `TRPGItemPacker/Config.PanelColor.Main` です。カラーピッカーで選んだ色とクラウドから読み込んだ色は、どちらもこの設定に反映します。操作パネルと3つのサブメニューは、表裏ともにこの値をそのまま背景色に使います。基準色から計算する色は `State.PanelColor.*` に置きます。
 
 - `System/UIColorList` の `Drive.UIColors` は `Main` から格子、枠、文字の輪郭などの色を作ります。格子は `ColorXSetAlpha` でアルファを 0.26 に固定し、`Assets/QuadCrossMaterial` の `UnlitMaterial.TintColor` に直接渡します。開閉時の盤面と取っ手はこのマテリアルを共有します。
 - `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に `TextMain` を更新します。背景の相対輝度が0.179を超えれば暗色、それ以外は明色を選びます。
 - 盤面のタイトルは開閉どちらの状態でも `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
+- `TextOutline` は基準色の色相と彩度を保ち、HSV の明度を 1 にした色です。`Assets/TitleColor` と `Assets/TextColor` ではタイトルと GM 不在時の警告の輪郭に、`Assets/SliderMaterial` では盤面サイズ変更スライダーの本体に使います。
 - GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
 
 操作パネルとサブメニューでは、OFF は `LightInk` の背景に `DarkInk` の文字とアイコン、ON はその逆です。19個の切り替えボタンでは、各ボタンとラベルの `DynamicValueVariableDriver<colorX>` が `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` にこの2色を渡します。パネル色を変えてもボタンの配色は変わりません。円形メニューは独自の配色を維持します。
@@ -127,7 +128,7 @@
 
 クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `System` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
 
-- **読込** は `System/Func.CV_userUIColorReadWrite` が `CVRead` の押下を受け、`StartAsyncTask` で `ReadValueCloudVariable<colorX>` を実行します。`OnDone` から `WriteDynamicValueVariable<colorX>` を呼び、取得した色を `TRPGItemPacker/State.PanelColor.Main` に書き込みます。
+- **読込** は `System/Func.CV_userUIColorReadWrite` が `CVRead` の押下を受け、`StartAsyncTask` で `ReadValueCloudVariable<colorX>` を実行します。`OnDone` から `WriteDynamicValueVariable<colorX>` を呼び、取得した色を `TRPGItemPacker/Config.PanelColor.Main` に書き込みます。
 - **保存** は `CVWrite` の押下で同じ DV の現在値を `WriteValueCloudVariable<colorX>` に渡します。同じユーザーの保存色は各個体で共通です。
 - **自動読込** は `System/OnLoaded.WriteuserUIColor` が `Static.NodesSlot` の親を確認し、`Panel/Nodes` の子が0件のときだけ実行します。親がまだ取得できない間は10更新ごとに再確認し、経過時間が2秒を超えたら打ち切ります。
 
@@ -146,14 +147,15 @@
 
 ## ルートの DV
 
-生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
+生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行時の状態や計算結果、`Static.` は固定値・固定参照、`Config.` は Inspector や色設定で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
 
-本体の `DV/` 直下には `TRPGItemPacker/` の35定義（State 28、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
+本体の `DV/` 直下には `TRPGItemPacker/` の35定義（State 27、Static 5、Config 3）があります。以下の表では `TRPGItemPacker/` を省略しています。
 
 | 変数 | 役割 |
 | --- | --- |
 | `Static.ToolName`、`Static.Version`、`Static.PublishedAt` | 既定名の組み立てと公開版の生成日時 |
 | `Static.NodesSlot`、`Static.RootSlot` | 配置編集と受け取り時の座標基準、GripSnap の境界計算、サムネイル用カメラ |
+| `Config.PanelColor.Main` | カラーピッカーとクラウド変数の読み書き、4枚の Canvas の表裏の背景色 |
 | `Config.UI.DarkInk`、`Config.UI.LightInk` | ボタンと GM 固定行の背景・文字・アイコンに使う暗色と明色。パネルの背景に応じて `TextMain` にもどちらかを使用 |
 | `State.NameFullText`、`State.Title` | `DV/State.NameFullText` の `MultiValueTextFormatDriver` が組み立てた既定名と、利用者が入力したタイトル |
 | `State.ResetPlacement`、`State.IsShow` | 受け取ったアイテムの等倍化、GRS の配置ガイドの表示 |
@@ -161,7 +163,6 @@
 | `State.PanelSize`、`State.PanelCenterPosition` | 盤面、枠、カメラの位置や大きさ |
 | `State.IsPanelOpen`、`State.IsHiddenFromCamera` | 盤面の開閉と撮影除外 |
 | `State.CanViewOnlyGM`、`State.HasSelectedPL` | 公開制限のオン・オフと、PL を一つ以上指定しているか |
-| `State.PanelColor.Main` | カラーピッカーとクラウド変数の読み書き、4枚の Canvas の表裏の背景色 |
 | `State.PanelColor.EmissiveColor` | 盤面と取っ手の枠、物体との交差部分の発光色 |
 | `State.PanelColor.TextMain` | 警告、UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
 | `State.PanelColor.TextOutline` | 盤面のタイトルと警告の輪郭色、サイズ変更用スライダーの色 |

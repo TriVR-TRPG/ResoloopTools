@@ -170,7 +170,7 @@ fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
   VariableName:'TRPGItemPacker/Static.NodesSlot',Reference:'$slot:pe-test-items'})]),
  setting('pe-test-gm','State.CanViewOnlyGM','bool',false),
  setting('pe-placement-enabled','State.ResetPlacement','bool',false),
- setting('pe-test-main-color','State.PanelColor.Main','colorX',[0.4,0.43,0.4,1]),
+ setting('pe-test-main-color','Config.PanelColor.Main','colorX',[0.4,0.43,0.4,1]),
  setting('pe-any-pc','State.HasSelectedPL','bool',false)
 );
 const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'State.Show.PL.'+(i+1),[

@@ -789,7 +789,7 @@ public sealed class PackerRecord {
             var scoped=key switch {
                 "NodesSlot" or "RootSlot" => "Static."+key,
                 "isPanelOpen" => "State.IsPanelOpen",
-                "PanelColor.BG" => "State.PanelColor.Main",
+                "PanelColor.Main" or "PanelColor.BG" => "Config.PanelColor.Main",
                 "isHiddenFromCamera" => "State.IsHiddenFromCamera",
                 "canViewOnlyGM" => "State.CanViewOnlyGM",
                 "Title" or "NameFullText" or "PanelSize" or "PanelCenterPosition" => "State."+key,

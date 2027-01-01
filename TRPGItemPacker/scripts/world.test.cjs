@@ -393,7 +393,7 @@ test('all four UI canvases use the same main color on both sides',()=>{
     for(const side of [front,child(front,'Rear cover')]){
       const image=side.components.find(c=>c.type.endsWith('.UIX.Image'));
       const driver=side.components.find(c=>c.type.endsWith('.DynamicValueVariableDriver<colorX>'));
-      assert.equal(driver.fields.VariableName,'TRPGItemPacker/State.PanelColor.Main');
+      assert.equal(driver.fields.VariableName,'TRPGItemPacker/Config.PanelColor.Main');
       assert.equal(driver.fields.Target,'$member:'+image.key+'.Tint');
     }
   }

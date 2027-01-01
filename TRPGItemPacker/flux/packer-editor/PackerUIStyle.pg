@@ -7,7 +7,7 @@ out PublicPosition: float3
 where {
  DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.DarkInk").Value;
  LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.LightInk").Value;
- Main = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/State.PanelColor.Main").Value;
+ Main = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.PanelColor.Main").Value;
  LinearRGB = Unpack_Color(ColorXToProfile(Main,ColorProfile.Linear));
  RelativeLuminance = LinearRGB.R*0.2126+LinearRGB.G*0.7152+LinearRGB.B*0.0722;
  TextMain = if RelativeLuminance > 0.179 then DarkInk else LightInk;

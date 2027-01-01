@@ -83,7 +83,8 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const panel = await section(find(root,'Panel'),3);
   const size = find(dv,'State.PanelSize');
   assert(!dv.children.some(s=>s.name.value==='Autor'));
-  assert.deepEqual(dv.children.map(s=>s.name.value).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
+  assert.deepEqual(dv.children.map(s=>s.name.value).filter(n=>n.startsWith('Config.')).sort(),
+    ['Config.PanelColor.Main','Config.UI.DarkInk','Config.UI.LightInk']);
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
@@ -102,7 +103,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     const front=find(canvas,'Backdrop');
     for(const side of [front,find(front,'Rear cover')]) {
       const driver=part(side,'DynamicValueVariableDriver<colorX>').members;
-      assert.equal(driver.VariableName.value,'TRPGItemPacker/State.PanelColor.Main',name);
+      assert.equal(driver.VariableName.value,'TRPGItemPacker/Config.PanelColor.Main',name);
       assert.equal(driver.Target.targetId,part(side,'UIX.Image').members.Tint.id,name);
     }
     assert.deepEqual(canvas.scale.value,{x:scale[0],y:scale[1],z:scale[2]},name);
@@ -225,7 +226,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(root,'System'),2);
-  assert(!dv.children.some(s=>/^State\.PanelColor\.(OnlyChroma|OffFace|OnFace)$/.test(s.name.value)));
+  assert(!dv.children.some(s=>/^State\.PanelColor\.(Main|OnlyChroma|OffFace|OnFace)$/.test(s.name.value)));
   const grid=find(assets,'QuadCrossMaterial');
   assert(!grid.components.some(c=>c.componentType.endsWith('.DynamicValueVariableDriver<colorX>')));
   const gridTint=part(grid,'UnlitMaterial').members.TintColor;
@@ -366,7 +367,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.deepEqual(checked,{buttons:28,checkboxes:13},'Missing controls on deployed packer');
   console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');
   const colorPicker=find(find(colors,'Controls'),'ColorPicker');
-  const colorValue=part(find(dv,'State.PanelColor.Main'),'DynamicValueVariable<colorX>').members.Value;
+  const colorValue=part(find(dv,'Config.PanelColor.Main'),'DynamicValueVariable<colorX>').members.Value;
   assert.equal(countType(colors,'ButtonEditColorX'),1);
   assert.equal(part(colorPicker,'ButtonEditColorX').members.Target.targetId,colorValue.id);
   for(const slot of worldSlots(colors)){
