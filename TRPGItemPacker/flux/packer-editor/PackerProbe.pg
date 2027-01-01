@@ -9,6 +9,7 @@ out Ack: int
 where {
     sync Seen: int;
     Ack = Seen;
+    OnStart(OnlyHost=true,Trigger=SetSlotActiveSelf(FindChildByName(Root,"Templates",false,false,1),false));
     LocalUpdate(If(Condition=AND_Bool(IsLocalUser(HostUser()),Request != Seen),OnTrue=impulse {
         Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
         If(Condition=Tag == "Packer/TestHide",OnTrue=SetSlotActiveSelf(Panel,false));

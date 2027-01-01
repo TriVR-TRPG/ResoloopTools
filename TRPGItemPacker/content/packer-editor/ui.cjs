@@ -44,5 +44,6 @@ module.exports.bindings=function(manifest,src,drive){
  const b={EditingActive:src('$member:pe-edit-open-visual-state.Value'),Root:src('$slot:pe-logic'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content')};
  b.FollowCleanup=drive('$member:pe-follow-cleanup.DestroyTarget');
  b.BodyGrab=src('$member:pe-body-grab.Reference');
+ b.Template=src('$slot:pe-follow-template');
  manifest.modules.push({name:'ui',dependsOn:['ui-style','core'],source:'PackerUI.pg',module:'PackerUI',bindings:b});
 };

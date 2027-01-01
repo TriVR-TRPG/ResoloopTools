@@ -351,7 +351,10 @@ assert.equal(child(uiGraph,'Input:EditingActive').Components.Data[1].Data.Refere
 assert.equal(child(uiGraph,'Input:BodyGrab').Components.Data[1].Data.Reference.Data,bodyGrab.ID);
 const held=component(child(uiGraph,'Held'),'IsGrabbableGrabbed');
 assert(!uiGraph.Children.some(s=>s.Components.Data.some(c=>/\.Actions\.(Local)?Update$/.test(tree.Types[c.Type]))));
-const template=child(system,'Follow template'),vp=component(template,'VirtualParent');
+const templates=child(system,'Templates');
+const template=child(templates,'Follow template'),vp=component(template,'VirtualParent');
+assert.equal(templates.Active.Data,false);
+assert.equal(template.Active.Data,true);
 assert(component(template,'DestroyWithoutChildren'));
 const cleanup=component(system,'DestroyProxy');
 assert.equal(cleanup.DestroyTarget.Data,null);
@@ -445,9 +448,13 @@ assert.equal(actions.size,0,'Missing shared controls: '+[...actions]);
 const uiNodes=new Map(uiGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
 assert([...uiNodes.values()].some(n=>n.Value?.Data==='公開範囲\nGM＋指定PL'));
 const systemInput=child(uiGraph,'Input:[Elem]Root').Components.Data[0].Data.ID;
-const lookup=component(child(uiGraph,'Template'),'FindChildByName');
-assert.equal(lookup.Instance.Data,systemInput);
-assert.equal(uiNodes.get(lookup.Name.Data).Value.Data,template.Name.Data);
+const templateInput=child(uiGraph,'Input:[Elem]Template');
+assert.equal(templateInput.Components.Data[1].Data.Reference.Data,template.ID);
+assert.equal(component(child(uiGraph,'Copy'),'DuplicateSlot').Template.Data,templateInput.Components.Data[0].Data.ID);
+const anchorWrites=partsIn(uiGraph,'WriteDynamicObjectVariable<[FrooxEngine]FrooxEngine.Slot>');
+assert.deepEqual(anchorWrites.map(n=>n.Target.Data).sort(),
+  ['Pending','FollowProxy'].map(name=>child(uiGraph,name).Components.Data[0].Data.ID).sort());
+for(const write of anchorWrites) assert.equal(uiNodes.get(write.Path.Data).Value.Data,'PackerFollow/State.Anchor');
 assert.equal(component(child(uiGraph,'Item'),'GetParentSlot').Instance.Data,systemInput);
 // Both cleanup paths must target the DV reference remapped by DuplicateSlot.
 const proxyDV=child(uiGraph,'ProxyDV').Components.Data[0].Data;
@@ -538,7 +545,7 @@ for(const input of [child(uiGraph,'GM'),child(child(ui,'PackerUIStyle'),'PublicG
 }
 for(const [tag,value] of [['Packer/PublicAll',false],['Packer/PublicRestricted',true]]) {
   const write=onImpulse(uiNodes,tag);
-  assert.equal(write.Target.Data,component(child(uiGraph,'Item'),'GetParentSlot').ID);
+  assert.equal(write.Target.Data,null);
   assert.equal(uiNodes.get(write.Path.Data).Value.Data,gmKey);
   assert.equal(uiNodes.get(write.Value.Data).Value.Data,value,tag);
 }
@@ -636,8 +643,8 @@ function inspect(s,space,spaceName) {
   if(get('UIX.Canvas'))assert(get('UIX.Canvas').Size.Data.every(Number.isInteger),s.Name.Data+' canvas size');
   const binding=get('DynamicVariableSpace');
   if (binding) {
-    space=child(s,'DV');
     spaceName=binding.SpaceName.Data;
+    space=spaceName==='RedprintPack'?s:child(s,'DV');
   }
   if (get('ObjectRoot')) assert.deepEqual(s.Scale.Data,[1,1,1]);
   if (get('Grabbable')) assert.equal(get('Grabbable').Scalable.Data,true);
@@ -657,7 +664,7 @@ function inspect(s,space,spaceName) {
     if (variable.test(name)) {
       const [prefix,key]=c.Data.VariableName.Data.split('/');
       assert.equal(prefix,spaceName,'DV space for '+key);
-      assert.equal(child(space,key).ID,s.ID,key);
+      assert.equal(spaceName==='RedprintPack'?space.ID:child(space,key).ID,s.ID,key);
       if (space===dv) rootDefinitions[prefix]=(rootDefinitions[prefix]||0)+1;
       if (c.Data.Value) values.add(c.Data.Value.ID);
       definitions++;

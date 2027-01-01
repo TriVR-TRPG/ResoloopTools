@@ -9133,115 +9133,124 @@
         },
         {
           "slot": {
-            "key": "pe-follow-template",
-            "name": "Follow template"
+            "key": "pe-templates",
+            "name": "Templates"
           },
-          "components": [
-            {
-              "key": "pe-follow-space",
-              "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
-              "fields": {
-                "SpaceName": "PackerFollow",
-                "OnlyDirectBinding": true
-              }
-            },
-            {
-              "key": "pe-follow-empty",
-              "type": "[FrooxEngine]FrooxEngine.DestroyWithoutChildren",
-              "fields": {}
-            },
-            {
-              "key": "pe-virtual-parent",
-              "type": "[FrooxEngine]FrooxEngine.VirtualParent",
-              "fields": {
-                "_targetPos": "$slot-member:pe-follow-template.Position",
-                "_targetRot": "$slot-member:pe-follow-template.Rotation",
-                "_targetScl": "$slot-member:pe-follow-template.Scale",
-                "LocalPosition": [
-                  0,
-                  0,
-                  0
-                ],
-                "LocalRotation": [
-                  0,
-                  0,
-                  0,
-                  1
-                ],
-                "LocalScale": [
-                  1,
-                  1,
-                  1
-                ]
-              }
-            }
-          ],
+          "components": [],
           "children": [
             {
               "slot": {
-                "key": "pe-follow-dv",
-                "name": "DV"
+                "key": "pe-follow-template",
+                "name": "Follow template"
               },
               "components": [
                 {
-                  "key": "pe-follow-stop",
-                  "type": "[FrooxEngine]FrooxEngine.DestroyProxy",
+                  "key": "pe-follow-space",
+                  "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
                   "fields": {
-                    "DestroyTarget": "$component:pe-virtual-parent"
+                    "SpaceName": "PackerFollow",
+                    "OnlyDirectBinding": true
+                  }
+                },
+                {
+                  "key": "pe-follow-empty",
+                  "type": "[FrooxEngine]FrooxEngine.DestroyWithoutChildren",
+                  "fields": {}
+                },
+                {
+                  "key": "pe-virtual-parent",
+                  "type": "[FrooxEngine]FrooxEngine.VirtualParent",
+                  "fields": {
+                    "_targetPos": "$slot-member:pe-follow-template.Position",
+                    "_targetRot": "$slot-member:pe-follow-template.Rotation",
+                    "_targetScl": "$slot-member:pe-follow-template.Scale",
+                    "LocalPosition": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "LocalRotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "LocalScale": [
+                      1,
+                      1,
+                      1
+                    ]
                   }
                 }
               ],
               "children": [
                 {
                   "slot": {
-                    "key": "pe-follow-anchor",
-                    "name": "State.Anchor"
+                    "key": "pe-follow-dv",
+                    "name": "DV"
                   },
                   "components": [
                     {
-                      "key": "pe-follow-binding",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+                      "key": "pe-follow-stop",
+                      "type": "[FrooxEngine]FrooxEngine.DestroyProxy",
                       "fields": {
-                        "VariableName": "PackerFollow/State.Anchor",
-                        "TargetReference": "$member:pe-virtual-parent.OverrideParent"
+                        "DestroyTarget": "$component:pe-virtual-parent"
                       }
                     }
                   ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-follow-owner",
-                    "name": "Static.Owner"
-                  },
-                  "components": [
+                  "children": [
                     {
-                      "key": "pe-follow-owner-ref",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
-                      "fields": {
-                        "VariableName": "PackerFollow/Static.Owner",
-                        "Reference": "$slot:pe-logic"
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-follow-cleanup-slot",
-                    "name": "Static.Cleanup"
-                  },
-                  "components": [
+                      "slot": {
+                        "key": "pe-follow-anchor",
+                        "name": "State.Anchor"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-follow-binding",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+                          "fields": {
+                            "VariableName": "PackerFollow/State.Anchor",
+                            "TargetReference": "$member:pe-virtual-parent.OverrideParent"
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
                     {
-                      "key": "pe-follow-cleanup-ref",
-                      "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
-                      "fields": {
-                        "VariableName": "PackerFollow/Static.Cleanup",
-                        "Reference": "$slot:pe-follow-dv"
-                      }
+                      "slot": {
+                        "key": "pe-follow-owner",
+                        "name": "Static.Owner"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-follow-owner-ref",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                          "fields": {
+                            "VariableName": "PackerFollow/Static.Owner",
+                            "Reference": "$slot:pe-logic"
+                          }
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "slot": {
+                        "key": "pe-follow-cleanup-slot",
+                        "name": "Static.Cleanup"
+                      },
+                      "components": [
+                        {
+                          "key": "pe-follow-cleanup-ref",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+                          "fields": {
+                            "VariableName": "PackerFollow/Static.Cleanup",
+                            "Reference": "$slot:pe-follow-dv"
+                          }
+                        }
+                      ],
+                      "children": []
                     }
-                  ],
-                  "children": []
+                  ]
                 }
               ]
             }

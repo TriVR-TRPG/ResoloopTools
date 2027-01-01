@@ -137,6 +137,10 @@ test('direct binding requires qualified DV names on drivers and connected Flux s
     {id:'path',componentType:'ValueObjectInput<string>',members:{Value:path}}
   ]};
   verifyDynamicBindings(root);
+  const write=root.components.find(c=>c.componentType.includes('WriteDynamic'));
+  write.members.Target={targetId:'redundant'};
+  assert.throws(()=>verifyDynamicBindings(root),/Unexpected local write target/);
+  write.members.Target.targetId=null;
   for (const field of [name,driver,input,path]) {
     field.value='isPanelOpen';
     assert.throws(()=>verifyDynamicBindings(root),/Space\/Name/);
@@ -154,6 +158,20 @@ test('direct binding requires qualified DV names on drivers and connected Flux s
   name.value=path.value;
   direct.value=false;
   assert.throws(()=>verifyDynamicBindings(root),/OnlyDirectBinding/);
+});
+
+test('RedprintPack metadata stays on the scope slot without a DV directory',()=>{
+  const f='[FrooxEngine]FrooxEngine.';
+  const binding={componentType:f+'DynamicVariableSpace',members:{SpaceName:{value:'RedprintPack'},OnlyDirectBinding:{value:true}}};
+  const variables=['Name','Color','ParentRedprint','PackTitle'].map(k=>({
+    componentType:f+'DynamicValueVariable<string>',members:{VariableName:{value:'RedprintPack/'+k}}
+  }));
+  const root={components:[binding,...variables],children:[]};
+  verifyDynamicBindings(root);
+  root.children.push({name:{value:'DV'}});
+  assert.throws(()=>verifyDynamicBindings(root),/Unexpected DV directory/);
+  root.children[0]={name:{value:'Other'},components:[root.components.pop()]};
+  assert.throws(()=>verifyDynamicBindings(root),/metadata must be on the space slot/);
 });
 
 test('color menu keeps the picker, help and cover on one fixed Canvas',()=>{
@@ -240,7 +258,9 @@ test('editor modules and follow cleanup share the System slot directly under the
   for(const m of manifest.modules){
     if(m.bindings.Root) assert.equal(m.bindings.Root.target,target,m.module);
   }
-  const owner=child(child(child(system,'Follow template'),'DV'),'Static.Owner');
+  const template=child(child(system,'Templates'),'Follow template');
+  assert.equal(manifest.modules.find(m=>m.module==='PackerUI').bindings.Template.target,'$slot:'+template.slot.key);
+  const owner=child(child(template,'DV'),'Static.Owner');
   assert.equal(owner.components[0].fields.Reference,target);
   assert(system.components.some(c=>c.type.endsWith('.DestroyProxy')));
 });

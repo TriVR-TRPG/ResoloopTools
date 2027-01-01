@@ -311,7 +311,11 @@ public sealed class PackerRecord {
         Set(Field(grab,"ReparentOnRelease"),"Data",true);
         AddPart(system,"ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>",("Reference",Text(grab["ID"])));
         var prototype=Child(Child(Child(item,"Assets"),"Sidebar icons"),"pipette");
-        var proxy=Leaf(system,prototype,"Follow template",false);
+        // Only the container is inactive. A copy under WorldParent starts active.
+        var templates=Leaf(system,prototype,"Templates",false);
+        Set(Field(templates,"Active"),"Data",false);
+        var proxy=Leaf(templates,prototype,"Follow template",false);
+        Set(Field(proxy,"Active"),"Data",true);
         AddPart(system,"DestroyProxy",("DestroyTarget",null));
         AddPart(proxy,"DestroyWithoutChildren");
         AddPart(proxy,"DynamicVariableSpace",("SpaceName","PackerFollow"),("OnlyDirectBinding",true));
@@ -398,6 +402,8 @@ public sealed class PackerRecord {
         Set(Field(mask,"OnTrue"),"Data",Text(Field(less,"B")["Data"]));
         Set(Field(mask,"OnFalse"),"Data",Text(Field(less,"A")["Data"]));
         var writer=Component(Child(grip,"WriteDynamicValueVariable`1"),".WriteDynamicValueVariable<float3>");
+        // The root input is shared with the bounds calculation. Keep the reader.
+        Set(Field(writer,"Target"),"Data",null);
         Set(Field(writer,"Value"),"Data",Text(mask["ID"]));
         Set(Field(grip,"Name"),"Data",Name(grip).Replace("(36 Nodes)","(38 Nodes)"));
     }
@@ -570,9 +576,26 @@ public sealed class PackerRecord {
         var flux=Child(item,"Flux");
         ((L)system["Children"]).Children.AddRange(Slots(flux));
         DropChild(item,"Flux");
+        RemoveLocalWriteTargets();
         ConfigureSlotDefaults(Field(tree,"Object"));
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
         Load(path);
+    }
+    void RemoveLocalWriteTargets() {
+        // These native graphs write to this packer's space. Remove only the
+        // ElementSource belonging to the writer, not the reader in the CV graph.
+        foreach(var name in new[]{"Func.TogglePanel","Func.CV_userUIColorReadWrite","OnLoaded.WriteuserUIColor"}) {
+            var graph=Slots(system).Single(s=>Name(s).Contains(">"+name+"<"));
+            var writer=Components(Child(graph,"WriteDynamicValueVariable`1")).Single(c=>
+                TypeOf(c,types).Contains(".Variables.WriteDynamicValueVariable<"));
+            var target=Field(Field(writer,"Data"),"Target");
+            var source=Slots(graph).Single(s=>Components(s).Any(c=>
+                TypeOf(c,types).Contains(".ElementSource<") && Text(Field(c,"Data")["ID"])==Text(target["Data"])));
+            Set(target,"Data",null);
+            ((L)graph["Children"]).Children.Remove(source);
+            var count=Slots(graph).Count();
+            Set(Field(graph,"Name"),"Data",Name(graph).Replace($"({count+1} Nodes)",$"({count} Nodes)"));
+        }
     }
     void OrganizePresentation() {
         var theme=Child(system,"Driver.Sidebar");
@@ -1126,7 +1149,7 @@ public sealed class PackerRecord {
         }
         var expectedPorts=ports.Keys.ToHashSet();
         if(name=="PackerEditor") expectedPorts.Add("Output:NoGMAlert");
-        if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
+        if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab","Input:[Elem]Template"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
         if(!modified) {
@@ -1174,6 +1197,11 @@ public sealed class PackerRecord {
                 if(name=="PackerEditor" && Name(slot)=="Output:NoGMAlert") {
                     var alert=Child(ui,"NoGMAlert");
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(alert,"Active"));
+                    continue;
+                }
+                if(name=="PackerUI" && Name(slot)=="Input:[Elem]Template"){
+                    var template=Child(Child(system,"Templates"),"Follow template");
+                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Reference"),"Data",Text(template["ID"]));
                     continue;
                 }
                 if(name=="PackerUI" && Name(slot)=="Input:BodyGrab"){

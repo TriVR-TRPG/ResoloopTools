@@ -11,7 +11,7 @@
 1. `scripts/build.cjs` が UI とポートの定義を生成し、ResoLoop で検証します。Flux-SDK を使って本体の8モジュールを毎回コンパイルします。
 2. `base/modules.json` は基準の .pg ファイルの SHA-256 一覧です。改行を LF に揃えて比較します。未変更のモジュールはノード名と型を照合して本体の配置とプロキシを保持します。変更したものは `scripts/Pack.cs` が SDK 出力の ID と型番号を割り当て直し、同名ポートに元の参照をつなぎます。パネル拡張用の直接接続も保持します。
 3. `scripts/Record.ps1` が UI の調整値と `SettingUI` のボタン配色を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
-4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。変数を各スコープの `DV/<変数名>` に集め、固定パスの読み取りを動的変数入力に統一します。連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
+4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。`RedprintPack` の変数だけはスペースのスロットに直接置き、他の変数は各スコープの `DV/<変数名>` に集めます。固定パスの読み取りを動的変数入力に統一し、連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
 5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。`-RecordOnly` の場合はここで終了します。
 6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と19枚の PNG をまとめてハッシュを検査します。Receive の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab`、追従は `icons.pin` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
 
@@ -111,6 +111,12 @@
 - **保存** は `CVWrite` の押下で同じ DV の現在値を `WriteValueCloudVariable<colorX>` に渡します。同じユーザーの保存色は各個体で共通です。
 - **自動読込** は `System/OnLoaded.WriteuserUIColor` が `Static.NodesSlot` の親を確認し、`Panel/Nodes` の子が0件のときだけ実行します。親がまだ取得できない間は10更新ごとに再確認し、経過時間が2秒を超えたら打ち切ります。
 
+## DV の配置と書き込み先
+
+`RedprintPack` では `Color`、`ParentRedprint`、`Name`、`PackTitle` の4つをそれぞれの `DynamicVariableSpace` と同じスロットに置きます。このスペースには `DV` スロットを作りません。
+
+`WriteDynamicValueVariable` と `WriteDynamicObjectVariable` は、ノードから変数名だけで書き込める場合に `Target` を空にします。公開範囲の切り替え、パネルの開閉、GripSnap のサイズ更新、パネル色の手動・自動読み込みが該当します。追従時の `PackerFollow/State.Anchor` には、開始時に `Pending`、解除時に `FollowProxy` を指定して複製先を区別します。
+
 ## ルートの DV
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
@@ -167,7 +173,7 @@
 - `Panel/OpenPanel/Surface/Quad` の `MeshCollider` を受け取りと範囲選択で共有する。配置編集で `TouchButton.Enabled` だけが切り替わり、余白からは範囲選択、カード上からは直接掴む操作ができることを確認する。
 - Receive を OFF、ON と切り替え、本体の `Grabbable.Receivable` と表示が連動し、Grab と Snap の状態が変わらないことを確認する。複製後は元の個体と別々に操作する。
 - Snap を OFF、ON と切り替え、同じ Quad の `GrabbableReceiverSurface.Enabled` が連動することを確認する。`MultiBoolConditionDriver` の最初の条件は `uix-button--pe-snap` の `Checkbox.TargetState` と同じ値を参照する。複製でも元の個体と独立して切り替わることを確認する。
-- 配置時の等倍化と Snap を切り替える。追従開始時は `System/Follow template` の複製が元の親の下にあり、`VirtualParent` の3つの駆動先が複製自身の位置・回転・スケールになっていることを確認する。ユーザーが移動しても本体がユーザー階層に入らず、追従停止・切断後は本体が残り、一時スロットが片付くことを確認する。
+- 配置時の等倍化と Snap を切り替える。複製元は非アクティブな `System/Templates` の下に置き、複製元自身の `Active` はオンに保つ。追従開始時は `Follow template` の複製が元の親の下で有効になり、`VirtualParent` の3つの駆動先が複製自身の位置・回転・スケールになっていることを確認する。ユーザーが移動しても本体がユーザー階層に入らず、追従停止・切断後は本体が残り、一時スロットが片付くことを確認する。
 - `PackerFollow/State.Anchor` は複製の `OverrideParent` を参照する。`PackerFollow/Static.Owner` は本体直下の `System` を指す。実行時に作った複製の所有者を確認してから、親の復元と一時スロットの削除を行う。追従中に本体を複製し、複製側の追従操作が元の個体に干渉しないことを確認する。
 - `PackerFollow/Static.Cleanup` が複製自身の `DV` を指すことを確認する。中継スロット直下の先頭に別の `DV` を追加し、追従 OFF と本体削除の両方で追加した `DV` とその子が残ることを確認する。
 - 追従中に中継スロット直下へ別の親を作り、その下へ本体を移す。新しい親子関係を保ったまま追従が止まり、元の `DV` と `VirtualParent` が消えることを確認する。最後の子を取り出すと中継も消える。元の `DV` 内へ本体を移した場合は、削除前に本体が追従開始前の親へ戻ることを確認する。

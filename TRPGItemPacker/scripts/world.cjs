@@ -221,6 +221,13 @@ function verifyDynamicBindings(root,types) {
       const data=members(binding);
       space=value(data.SpaceName);
       assert.equal(value(data.OnlyDirectBinding),true,'OnlyDirectBinding on '+space);
+      if(space==='RedprintPack') {
+        const children=types?slot.Children:slot.children||[];
+        assert(!children.some(s=>(types?s.Name.Data:s.name.value)==='DV'),'Unexpected DV directory on RedprintPack');
+        const metadata=parts.map(members).filter(m=>m.VariableName).map(m=>value(m.VariableName));
+        assert.deepEqual(metadata.sort(),['Color','Name','PackTitle','ParentRedprint'].map(k=>'RedprintPack/'+k),
+          'RedprintPack metadata must be on the space slot');
+      }
     }
     for(const c of parts) {
       byId.set(types?c.Data.ID:c.id,c);
@@ -241,6 +248,11 @@ function verifyDynamicBindings(root,types) {
       const source=byId.get(types?input.Data:input.targetId);
       assert(source,'Missing DV name input on '+type);
       name=value(members(source).Value);
+      if(type.includes('.Variables.WriteDynamic')) {
+        const target=types?data.Target.Data:data.Target?.targetId;
+        if(name.startsWith('TRPGItemPacker/')) assert(!target,'Unexpected local write target for '+name);
+        if(name==='PackerFollow/State.Anchor') assert(target,'Missing proxy write target for '+name);
+      }
     } else continue;
     assert.match(name,/^[^/]+\/[^/]+$/,'Expected Space/Name on '+type+': '+name);
     if (/^(TRPGItemPacker|PackerFollow)\//.test(name))

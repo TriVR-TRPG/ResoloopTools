@@ -223,7 +223,12 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(bodyGrab.targetId,grab.id);
   const grabPort=find(find(system,'PackerUI'),'Input:BodyGrab');
   assert.equal(grabPort.components[1].members.Reference.targetId,bodyGrab.id);
-  const template = await section(find(system,'Follow template'),2);
+  const templates=find(system,'Templates');
+  assert.equal(templates.isActive.value,false);
+  const template = await section(find(templates,'Follow template'),2);
+  assert.equal(template.isActive.value,true);
+  const templatePort=find(find(system,'PackerUI'),'Input:[Elem]Template');
+  assert.equal(templatePort.components[1].members.Reference.targetId,template.id);
   const vp = part(template,'VirtualParent').members;
   part(template,'DestroyWithoutChildren');
   const cleanup=part(system,'DestroyProxy').members.DestroyTarget;

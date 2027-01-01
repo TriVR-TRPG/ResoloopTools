@@ -58,7 +58,12 @@ function prepare(tree,definition) {
     for (const n of s.Children) scan(n,s,path+'/'+n.Name.Data,canvas||get(s,'UIX.Canvas'));
   }
   scan(item,null,'',false);
-  const drop=s=>{const p=parent.get(s);p.Children=p.Children.filter(n=>n!==s);};
+  function drop(s) {
+    const p=parent.get(s);
+    p.Children=p.Children.filter(n=>n!==s);
+    if(get(p,'DynamicVariableSpace')?.Data.SpaceName.Data==='RedprintPack')
+      p.Name.Data=p.Name.Data.replace(/\(\d+ Nodes\)$/, '('+p.Children.length+' Nodes)');
+  }
   function remove(c) {
     const list=owner.get(c).Components.Data;
     const i=list.indexOf(c);
@@ -110,16 +115,20 @@ function prepare(tree,definition) {
   });
 
   // Continuous Flux drives publish computed fields via DynamicField. Stored
-  // variables remain editable. Module, port and packed-node scopes repeat
-  // names, so they must each keep their own DV directory.
+  // variables remain editable. Redprint metadata belongs on the pack's
+  // own space slot. Other scopes each have their own DV directory.
   const computed=new Set(components.filter(c=>type(c).includes('FieldDriveBase<')&&c.Data.Drive)
     .map(c=>c.Data.Drive.Data));
-  for (const s of slots) if (get(s,'DynamicVariableSpace')) child(s,'DV');
+  const directory=new Map();
+  for (const s of slots) {
+    const space=get(s,'DynamicVariableSpace');
+    if(space && space.Data.SpaceName.Data!=='RedprintPack') directory.set(s,child(s,'DV'));
+  }
   for (const c of components.filter(c=>variable.test(type(c)))) {
     const name=c.Data.VariableName.Data;
     let root=owner.get(c);
     while (!get(root,'DynamicVariableSpace')) root=parent.get(root);
-    const dest=child(child(root,'DV'),name.split('/').at(-1));
+    const dest=directory.has(root)?child(directory.get(root),name.split('/').at(-1)):root;
     if (dest!==owner.get(c)) {
       remove(c);
       dest.Components.Data.push(c);

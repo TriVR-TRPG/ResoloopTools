@@ -190,6 +190,10 @@
           "mode": "source",
           "target": "$member:pe-body-grab.Reference"
         },
+        "Template": {
+          "mode": "source",
+          "target": "$slot:pe-follow-template"
+        },
         "EditVisible": {
           "mode": "drive",
           "target": "$member:pe-edit-visible.Value"

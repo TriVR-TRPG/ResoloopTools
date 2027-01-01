@@ -96,7 +96,8 @@ const follow=node('pe-follow-template','Follow template',[
  node('pe-follow-cleanup-slot','Static.Cleanup',[comp('pe-follow-cleanup-ref','DynamicReferenceVariable<'+F+'Slot>',{
   VariableName:'PackerFollow/Static.Cleanup',Reference:'$slot:pe-follow-dv'})])
 ])]);
-system.children.push(follow);
+// The packed record disables this parent. The standalone probe does so on start.
+system.children.push(node('pe-templates','Templates',[],[follow]));
 system.components.push(comp('pe-body-grab','ReferenceField<'+F+'Grabbable>'));
 system.components.push(comp('pe-follow-cleanup','DestroyProxy'));
 function preserveDriven(n){
