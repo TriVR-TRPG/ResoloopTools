@@ -300,35 +300,42 @@ public sealed class PackerRecord {
         PruneDrivers(panel);
     }
     void SimplifyPanelColors() {
-        // Main already supplies BG. PackerUIStyle now computes TextMain
-        // for the title, warning and UI, replacing the template's Main * 0.5.
+        // Keep the template's additive title and outline. Only the warning
+        // needs the UI's contrasting TextMain with alpha blending.
+        var assets=Child(item,"Assets");
+        var text=Child(assets,"TextColor");
+        var title=Leaf(assets,text,"TitleColor",true);
+        var material=Component(title,".TextUnlitMaterial");
+        var tint=Id(material,"TintColor");
+        var tintDriver=Components(title).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariableDriver<colorX>") &&
+            Text(Field(Field(c,"Data"),"Target")["Data"])==tint);
+        Entries(title,"Components").Remove(tintDriver);
+        foreach(var mode in new[]{"OpenPanel","ClosePanel"}) {
+            var slot=Child(Child(Child(item,"Panel"),mode),"Title");
+            var renderer=Component(slot,".TextRenderer");
+            Set((D)Entries(renderer,"Materials").Single(),"Data",Text(material["ID"]));
+        }
+        Set(Field(Component(text,".TextUnlitMaterial"),"BlendMode"),"Data","Alpha");
+
+        // Main already supplies BG. Route the existing Main * 0.5 straight
+        // to the title material, without adding a separate title variable.
         var colors=Child(Child(item,"DV"),"UIColorList");
         var graph=Slots(colors).Single(s=>Name(s).Contains(">Drive.UIColors<"));
         var nodes=((L)graph["Children"]).Children;
         var before=nodes.Count;
-        D RemoveSource(D input,string suffix) {
-            var source=Slots(graph).Single(s=>Components(s).Any(c=>TypeOf(c,types).EndsWith(suffix) &&
-                Text(Field(c,"Data")["ID"])==Text(input["Data"])));
-            nodes.Remove(source);
-            return Component(source,suffix);
-        }
         foreach(var name in new[]{"PanelColor.BG","PanelColor.TextMain"}) {
             var variable=Components(colors).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariable<colorX>") &&
                 Text(Field(Field(c,"Data"),"VariableName")["Data"])==name);
             var field=Id(Field(variable,"Data"),"Value");
             var drive=Slots(graph).Single(s=>Components(s).Any(c=>
                 TypeOf(c,types).EndsWith(".FieldDriveBase<colorX>+Proxy") && Text(Field(Field(c,"Data"),"Drive")["Data"])==field));
-            if(name=="PanelColor.TextMain") {
-                var multiply=RemoveSource(Field(Component(drive,".ValueFieldDrive<colorX>"),"Value"),".Mul_ColorX_Float");
-                RemoveSource(Field(multiply,"B"),".ValueInput<float>");
-            }
+            if(name=="PanelColor.TextMain")
+                Set(Field(Component(drive,".FieldDriveBase<colorX>+Proxy"),"Drive"),"Data",tint);
+            else
+                nodes.Remove(drive);
             Entries(colors,"Components").Remove(variable);
-            nodes.Remove(drive);
         }
         Set(Field(graph,"Name"),"Data",Name(graph).Replace($"({before} Nodes)",$"({nodes.Count} Nodes)"));
-        // Additive blending would make the dark foreground disappear on bright surfaces.
-        var text=Component(Child(Child(item,"Assets"),"TextColor"),".TextUnlitMaterial");
-        Set(Field(text,"BlendMode"),"Data","Alpha");
     }
     D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
         var component=new D();

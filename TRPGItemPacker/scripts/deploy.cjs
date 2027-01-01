@@ -182,9 +182,21 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const controls=find(find(ui,'操作パネル'),'Controls');
   const foreground='TRPGItemPacker/State.PanelColor.TextMain';
   const textColor=find(assets,'TextColor');
-  const material=part(textColor,'TextUnlitMaterial').members;
+  const warningMaterial=part(textColor,'TextUnlitMaterial');
+  const material=warningMaterial.members;
   assert.equal(material.BlendMode.value,'Alpha');
   assert(textColor.components.some(c=>c.members.VariableName?.value===foreground && c.members.Target?.targetId===material.TintColor.id));
+  assert.equal(part(find(ui,'NoGMAlert'),'TextRenderer').members.Materials.elements[0].targetId,warningMaterial.id);
+  const titleColor=find(assets,'TitleColor');
+  const titleMaterial=part(titleColor,'TextUnlitMaterial');
+  assert.equal(titleMaterial.members.BlendMode.value,'Additive');
+  const outline=part(titleColor,'DynamicValueVariableDriver<colorX>').members;
+  assert.equal(outline.VariableName.value,'TRPGItemPacker/State.PanelColor.TextOutline');
+  assert.equal(outline.Target.targetId,titleMaterial.members.OutlineColor.id);
+  for(const mode of ['OpenPanel','ClosePanel']){
+    const renderer=part(find(find(panel,mode),'Title'),'TextRenderer');
+    assert.equal(renderer.members.Materials.elements[0].targetId,titleMaterial.id);
+  }
   const divider=part(find(assets,'Dividers'),'UI_UnlitMaterial');
   assert.equal(Math.fround(divider.members.Tint.value.a),Math.fround(0.22));
   const lines=controls.children.filter(s=>s.name.value.startsWith('Divider '));

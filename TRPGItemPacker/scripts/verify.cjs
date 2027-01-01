@@ -65,10 +65,6 @@ for(const [key,value] of Object.entries({ToolName:'TRPGItemPacker',Version:plan.
   assert.equal(field.VariableName.Data,'TRPGItemPacker/Static.'+key);
   assert.equal(field.Value.Data,value);
 }
-for(const mode of ['OpenPanel','ClosePanel']){
-  const title=child(child(child(item,'Panel'),mode),'Title');
-  assert.equal(component(title,'TextRenderer').NullText.Data,plan.itemName);
-}
 const ui=child(item,'UI');
 const back=child(child(child(ui,'操作パネル'),'Backdrop'),'Rear cover');
 const logo=child(back,'trivrLogo'), image=component(logo,'UIX.Image');
@@ -329,7 +325,25 @@ assert.equal(textMaterial.BlendMode.Data,'Alpha');
 const textDrives=partsIn(textColor,'DynamicValueVariableDriver<colorX>');
 assert.equal(textDrives.find(d=>d.Target.Data===textMaterial.TintColor.ID).VariableName.Data,foreground);
 assert.equal(textDrives.find(d=>d.Target.Data===textMaterial.OutlineColor.ID).VariableName.Data,'TRPGItemPacker/State.PanelColor.TextOutline');
-for(const text of partsIn(item,'TextRenderer'))assert.equal(text.Materials.Data[0].Data,textMaterial.ID);
+assert.equal(component(child(ui,'NoGMAlert'),'TextRenderer').Materials.Data[0].Data,textMaterial.ID);
+const titleColor=child(assetsRoot,'TitleColor');
+const titleMaterial=component(titleColor,'TextUnlitMaterial');
+assert.equal(titleMaterial.BlendMode.Data,'Additive');
+assert.deepEqual(partsIn(titleColor,'DynamicValueVariableDriver<colorX>').map(d=>[d.Target.Data,d.VariableName.Data]),
+  [[titleMaterial.OutlineColor.ID,'TRPGItemPacker/State.PanelColor.TextOutline']]);
+for(const mode of ['OpenPanel','ClosePanel']){
+  const title=component(child(child(child(item,'Panel'),mode),'Title'),'TextRenderer');
+  assert.equal(title.NullText.Data,plan.itemName);
+  assert.equal(title.Materials.Data[0].Data,titleMaterial.ID);
+}
+const colorGraph=child(system,'UIColorList').Children.find(s=>s.Name.Data.includes('>Drive.UIColors<'));
+const titleDrive=colorGraph.Children.find(s=>
+  partsIn(s,'FieldDriveBase<colorX>+Proxy').some(p=>p.Drive.Data===titleMaterial.TintColor.ID));
+assert(titleDrive,'Missing title tint drive');
+const titleSource=component(titleDrive,'ValueFieldDrive<colorX>').Value.Data;
+const titleTint=partsIn(colorGraph,'Mul_ColorX_Float').find(c=>c.ID===titleSource);
+assert(partsIn(colorGraph,'HSV_ToColorX').some(c=>c.ID===titleTint.A.Data));
+assert.equal(partsIn(colorGraph,'ValueInput<float>').find(c=>c.ID===titleTint.B.Data).Value.Data,0.5);
 const dividerMaterial=component(child(assetsRoot,'Dividers'),'UI_UnlitMaterial');
 assert.deepEqual(dividerMaterial.Tint.Data,[1,1,1,Math.fround(0.22),'sRGB']);
 const dividers=controls.Children.filter(s=>s.Name.Data.startsWith('Divider '));

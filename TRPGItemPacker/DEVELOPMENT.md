@@ -111,7 +111,8 @@
 
 - `System/UIColorList` の `Drive.UIColors` は `Main` から盤面の十字、枠、文字の輪郭などの色を作ります。
 - `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に3色を計算し、`DynamicValueVariable<colorX>` に書き込みます。`OffFace` は基準色に明色を88%、`OnFace` は暗色を80%混ぜた不透明色です。`TextMain` は背景の相対輝度が0.179を超えれば暗色、それ以外は明色です。
-- タイトルと GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
+- 盤面のタイトルは開閉どちらの状態でも `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
+- GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
 
 クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `System` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
 
@@ -151,7 +152,7 @@
 | `State.CanViewOnlyGM`、`State.HasSelectedPL` | 公開制限のオン・オフと、PL を一つ以上指定しているか |
 | `State.PanelColor.Main` | カラーピッカーとクラウド変数の読み書き、4枚の Canvas の表裏の背景色 |
 | `State.PanelColor.OnlyChroma`、`State.PanelColor.EmissiveColor` | 盤面の十字や枠などのマテリアル |
-| `State.PanelColor.TextMain` | 盤面のタイトル、警告、UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
+| `State.PanelColor.TextMain` | 警告、UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
 | `State.PanelColor.TextOutline` | 盤面のタイトルと警告の輪郭色、サイズ変更用スライダーの色 |
 | `State.PanelColor.OffFace`、`State.PanelColor.OnFace` | ボタンの通常色と選択色。固定の GM 行にも選択色を使う |
 | `State.Selection`、`State.Selection.MinOffsets`、`State.Selection.MaxOffsets` | 選択中のアイテムとその境界 |
