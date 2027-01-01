@@ -104,7 +104,7 @@ function preserveDriven(n){
  for(const child of n.children||[])preserveDriven(child);
 }
 require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
-require('./refine-ui.cjs')({workspace,drivers,toolbar,node,comp,button,ref,F,assets,iconAssets});
+require('./refine-ui.cjs')({workspace,toolbar,node,comp,button,ref,F,assets,iconAssets});
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({ui:workspace,drivers,assets,node,comp});
 const slotOutputs={
@@ -154,7 +154,7 @@ fixture.components.push({...comp('pe-test-camera','RenderTransformOverride',{
  Context:'RenderToAsset',PositionOverride:[0,-1000,0]
 }),initialFields:{Enabled:false}});
 fixture.components.push(comp('pe-test-space','DynamicVariableSpace',{SpaceName:'TRPGItemPacker',OnlyDirectBinding:true}));
-const sidebar=require('./subpanel-layout.json'),color=require('./color-layout.json');
+const sidebar=require('./subpanel-layout.json');
 function setting(key,name,type,value){
  return node(key+'-slot',name,[{key,type:F+'DynamicValueVariable<'+type+'>',
   fields:{VariableName:'TRPGItemPacker/'+name},initialFields:{Value:value}}]);
@@ -168,8 +168,6 @@ fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
  setting('pe-style-light-ink','Config.UI.LightInk','colorX',[0.98,0.98,0.98,1]),
  setting('pe-public-width','Config.UI.PublicWidth','float',sidebar.publicWidth),
  setting('pe-edit-size','Config.UI.EditSize','float2',sidebar.editSize),
- setting('pe-color-request-size','Config.UI.ColorSize','float2',color.size),
- setting('pe-color-minimum-heights','Config.UI.ColorMinimumHeights','float3',color.minimumHeightRules),
  setting('pe-any-pc','State.HasSelectedPL','bool',false)
 );
 const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'State.Show.PL.'+(i+1),[

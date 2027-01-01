@@ -41,7 +41,7 @@
 | PackerPanelRefresh.pg | 選択解除後のパネル拡張 |
 | PackerUI.pg | サブメニュー、公開設定、追従、ラベル |
 | PackerUIStyle.pg | 色とコントラスト、公開欄の開閉と表示 |
-| PackerColorLayout.pg | 色設定と配置編集のサイズ・位置 |
+| PackerColorLayout.pg | 配置編集のサイズ・位置。基準レコードとの対応のためモジュール名を維持 |
 
 テスト専用の `PackerProbe.pg` と `PackerPanelRefreshFixture.pg` は `-Fixture` のときだけコンパイルされます。テスト入力の LocalUpdate は本体に含まれません。
 
@@ -70,7 +70,7 @@
 
 全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 104]`、展開時 `[208, 370]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
 
-色設定は `SettingUI/ColorSubMenu` の1枚の Canvas を使います。`PackerColorLayout` は設定値から最低高を適用し、0.65倍して整数に丸めた `EffectiveSize` を Canvas に渡します。標準の設定幅320では 208 × 130、幅280では 182 × 143 です。Canvas の原点は中央にあるため、`NativePosition` は丸めた幅に応じて中心の X を移動し、右端を本体のローカル座標 X = −0.246 に保ちます。中心の X は `−0.246 − EffectiveSize.X × 0.001 ÷ 2` で、設定幅320では −0.350、280では −0.337 です。Y は 0.5145、Z は −0.03 で固定されます。色変更や開閉で位置は変わりません。Canvas の子孫はすべて位置ゼロ、回転なし、スケール等倍です。
+色設定は `SettingUI/ColorSubMenu` の1枚の Canvas を使います。生成時に [color-layout.json](content/packer-editor/color-layout.json) の設計寸法から `Canvas.Size` を `[208, 130]` に、スロットの `Position` を `[-0.35, 0.5145, -0.03]` に設定します。どちらも固定値で、実行時の配線はありません。開閉はスロットの `Active` で切り替えます。Canvas の子孫はすべて位置ゼロ、回転なし、スケール等倍です。
 
 [subpanel-responsive.cjs](content/packer-editor/subpanel-responsive.cjs) で、操作パネルと公開範囲の `Controls` を `VerticalLayout` で構成します。行高は `LayoutElement`、横並びのボタンは `HorizontalLayout` と `FlexibleWidth` で指定します。配置編集の `Selection actions` も同じ2列の構成です。背景と背面ロゴはレイアウトの外に置き、接続線は対応するボタンに追従させます。
 
@@ -124,7 +124,7 @@
 | `Static.NodesSlot`、`Static.RootSlot` | GripSnap の境界計算、配置時の処理、サムネイル用カメラ |
 | `Config.RecordNativeUndo` | 標準 Undo への記録 |
 | `Config.UI.DarkInk`、`Config.UI.LightInk` | 背景色に応じて選択する文字色 |
-| `Config.UI.ColorSize`、`Config.UI.ColorMinimumHeights`、`Config.UI.PublicWidth`、`Config.UI.EditSize` | 色設定の寸法と最低高さの条件、公開範囲の幅、配置編集の寸法 |
+| `Config.UI.PublicWidth`、`Config.UI.EditSize` | 公開範囲の幅、配置編集の寸法 |
 | `State.NameFullText`、`State.Title` | `DV/State.NameFullText` の `MultiValueTextFormatDriver` が組み立てた既定名と、利用者が入力したタイトル |
 | `State.ResetPlacement`、`State.IsShow` | 受け取ったアイテムの等倍化、GRS の配置ガイドの表示 |
 | `State.Camera.RenderAllowed` | 保存時の撮影除外判定の結果 |
@@ -157,7 +157,7 @@
 - 追従中の本体を同じ中継スロットの直下に複製する。複製の初期化時に実際の親の `PackerFollow/Static.Owner` を確認し、複製だけが中継スロットの外に出る。追従先を動かしても複製の位置が変わらず、元の本体は追従を続けることを確認する。
 - 新規生成した本体と子孫の `Slot.Tag` がすべて `null` であることを確認する。`Pack.cs` で保存前にスロットのタグを消し、操作に使うコンポーネントの `Tag` は維持する。
 
-- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。幅280と320で公開範囲を切り替え、PLが2列で表示されること、配置編集の2ボタンが等幅になること、色設定で説明文とボタンが重ならないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
+- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。公開範囲は幅280と320でPLが2列に並び、配置編集は2ボタンが等幅になることを確認する。色設定は開閉前後でサイズと位置が変わらず、説明文とボタンが重ならないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
 - 操作パネルの背面にロゴが正しい向きで表示され、表側の操作に干渉しないことを確認する。タイトルを変更し、開閉しても保持されることを確認する。
 - 1点目の後にレーザーが一度アイテムに当たっても最後の選択枠が残り、2点目に円形メニューが出る。余白のクリックで選択が解除される。
 - 中央の移動、横・縦・Grid 整列、Undo、解除後のパネル拡張を確認する。19個の Grid は 5 列で下段に空きを残す。形状のないSlotだけを選択して解除した場合は、`GripSnap` が空の境界を検出し、`ScaleSlider.Position` を変更しないことも確認する。

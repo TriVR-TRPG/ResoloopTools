@@ -8231,8 +8231,7 @@
             {
               "key": "pe-color-canvas",
               "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
-              "fields": {},
-              "initialFields": {
+              "fields": {
                 "Size": [
                   208,
                   130
@@ -8963,28 +8962,6 @@
           },
           "components": [],
           "children": [
-            {
-              "slot": {
-                "key": "pe-color-layout-native-anchor",
-                "name": "Color panel anchor"
-              },
-              "components": [
-                {
-                  "key": "pe-color-layout-native-position",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<float3>",
-                  "fields": {}
-                },
-                {
-                  "key": "pe-color-layout-native-position-driver",
-                  "type": "[FrooxEngine]FrooxEngine.ValueDriver<float3>",
-                  "fields": {
-                    "ValueSource": "$member:pe-color-layout-native-position.Value",
-                    "DriveTarget": "$slot-member:pe-color-panel.Position"
-                  }
-                }
-              ],
-              "children": []
-            },
             {
               "slot": {
                 "key": "pe-subpanel-layout",

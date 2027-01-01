@@ -1,6 +1,6 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
 const {slotOutput}=require('./controls.cjs');
-module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets,iconAssets}){
+module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAssets}){
  const names=['pipette','camera-off','hand','receive','reset','pin','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
  const {mask,grabIcon,pinIcon}=require('./target.cjs');
  function texture(id){
@@ -127,13 +127,11 @@ module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets
  // The native picker and read/write controls join this Canvas when packing.
  const color=require('./color-layout.json');
  const colorPanel=node('pe-color-panel','ColorSubMenu',[
-  comp('pe-color-canvas','UIX.Canvas')
+  comp('pe-color-canvas','UIX.Canvas',{Size:color.size})
  ],[],{position:color.position});
  surface(colorPanel,'pe-color-backdrop');
  workspace.children.push(colorPanel);
  bodyTargets.push('$member:pe-color-help-text.Color');
- drivers.children.push(node('pe-color-layout-native-anchor','Color panel anchor',
-  slotOutput(comp,'pe-color-layout-native-position','float3','pe-color-panel.Position')));
  visuals.children.push(node('pe-style-body','Text contrast',[comp('pe-style-body-ink','ValueMultiDriver<colorX>',{Drives:bodyTargets})]));
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
  // Only restricted mode shows the stored PL selection.
@@ -152,6 +150,8 @@ module.exports.bindings=function(manifest,src,drive){
  bindings.PublicSize=drive('$member:pe-public-canvas.Size');
  bindings.PublicPosition=drive('$member:pe-public-position.Value');
  manifest.modules.push({name:'ui-style',source:'PackerUIStyle.pg',module:'PackerUIStyle',bindings});
- manifest.modules.push({name:'color-layout',source:'PackerColorLayout.pg',module:'PackerColorLayout',bindings:{NativePosition:drive('$member:pe-color-layout-native-position.Value')}});
- require('./subpanel-responsive.cjs').bindings(manifest);
+ manifest.modules.push({name:'color-layout',source:'PackerColorLayout.pg',module:'PackerColorLayout',bindings:{
+  EditPosition:drive('$member:pe-edit-position.Value'),
+  EditCanvasSize:drive('$member:pe-edit-canvas.Size')
+ }});
 };

@@ -445,9 +445,6 @@ public sealed class PackerRecord {
         AddPart(title,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/Config.UI.DarkInk"),("Target",Text(color["Data"])));
         TakePart(title,".ValueMultiDriver<colorX>");
         TakePart(title,".ValueCopy<colorX>");
-        // Canvas sizes are driven directly by PackerColorLayout.
-        var layout=Child(state,"Color panel layout");
-        TakePart(layout,".ValueMultiDriver<float2>");
     }
     void PublishEditorSettings() {
         var dv=Child(item,"DV");
@@ -472,9 +469,6 @@ public sealed class PackerRecord {
         Move(sidebar,"Dark text","Config.UI.DarkInk","colorX");
         Move(sidebar,"Light text","Config.UI.LightInk","colorX");
         var state=Child(item,"State");
-        var layout=Child(state,"Color panel layout");
-        Move(layout,"Requested size","Config.UI.ColorSize","float2");
-        Move(layout,"Minimum heights","Config.UI.ColorMinimumHeights","float3");
         var sub=Child(state,"Subpanel layout");
         Move(sub,"Public panel width","Config.UI.PublicWidth","float");
         Move(sub,"Edit panel size","Config.UI.EditSize","float2","ValueMultiDriver");
@@ -507,7 +501,6 @@ public sealed class PackerRecord {
         }
         var audience=Child(state,"Public audience display");
         BindPosition(audience,"PackerUIStyle","PublicPosition");
-        BindPosition(Child(layout,"Native color anchor"),"PackerColorLayout","NativePosition");
         BindPosition(Child(sub,"Edit panel anchor"),"PackerColorLayout","EditPosition");
         Entries(Child(sidebar,"public-gm visual"),"Components").AddRange(Components(audience));
         DropChild(item,"State");
@@ -1152,12 +1145,14 @@ public sealed class PackerRecord {
                 ports.Remove("Output:DisplayPL"+i);
             }
         }
+        if(name=="PackerColorLayout") {
+            ports.Remove("Output:BackgroundPosition");
+            ports.Remove("Output:NativePosition");
+            ports.Remove("Output:EffectiveSize");
+        }
         var expectedPorts=ports.Keys.ToHashSet();
         if(name=="PackerEditor") expectedPorts.Add("Output:NoGMAlert");
-        if(name=="PackerColorLayout") {
-            expectedPorts.Remove("Output:BackgroundPosition");
-            expectedPorts.Add("Output:EditCanvasSize");
-        }
+        if(name=="PackerColorLayout") expectedPorts.Add("Output:EditCanvasSize");
         if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
             throw new InvalidDataException(name+" changed its ports. Update the native template and bindings together.");
@@ -1208,12 +1203,8 @@ public sealed class PackerRecord {
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(alert,"Active"));
                     continue;
                 }
-                if(name=="PackerColorLayout" && Name(slot).EndsWith("Size") && Name(slot).StartsWith("Output:")){
-                    var canvas=Name(slot) switch {
-                        "Output:EffectiveSize"=>Child(ui,"ColorSubMenu"),
-                        "Output:EditCanvasSize"=>Child(ui,"配置編集"),
-                        _=>throw new InvalidDataException(Name(slot))
-                    };
+                if(name=="PackerColorLayout" && Name(slot)=="Output:EditCanvasSize"){
+                    var canvas=Child(ui,"配置編集");
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(Component(canvas,".UIX.Canvas"),"Size"));
                     continue;
                 }

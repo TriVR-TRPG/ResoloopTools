@@ -83,6 +83,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const panel = await section(find(root,'Panel'),3);
   const size = find(dv,'State.PanelSize');
   assert(!dv.children.some(s=>s.name.value==='Autor'));
+  assert(!dv.children.some(s=>['Config.UI.ColorSize','Config.UI.ColorMinimumHeights'].includes(s.name.value)));
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
@@ -96,10 +97,11 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     } else if(typeof expected==='number') assert.equal(Math.fround(actual),Math.fround(expected),key);
     else assert.equal(actual,expected,key);
   };
-  for(const {name,scale,size} of plan.canvases){
+  for(const {name,scale,size,position} of plan.canvases){
     const canvas=find(ui,name);
     assert.deepEqual(canvas.scale.value,{x:scale[0],y:scale[1],z:scale[2]},name);
-    if(name==='操作パネル')checkLayoutValue(part(canvas,'UIX.Canvas').members.Size.value,size,name);
+    if(name==='操作パネル'||name==='ColorSubMenu')checkLayoutValue(part(canvas,'UIX.Canvas').members.Size.value,size,name);
+    if(name==='ColorSubMenu')assert.deepEqual(canvas.position.value,{x:position[0],y:position[1],z:position[2]},name);
   }
   for (const row of plan.rows) {
     if(row.textSize)checkLayoutValue(part(row.location.reduce(find,ui),'UIX.Text').members.Size.value,row.textSize,row.location.join('/'));

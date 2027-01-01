@@ -1,20 +1,10 @@
-// Local presentation only. Keep both Canvas right edges fixed as width changes.
+// Keep the template module name. Only the edit panel needs dynamic sizing.
 module PackerColorLayout
-out NativePosition: float3
 out EditPosition: float3
-out EffectiveSize: float2
 out EditCanvasSize: float2
 where {
- Size = DynamicVariableValueInput<float2>(VariableName="TRPGItemPacker/Config.UI.ColorSize").Value;
- MinimumHeightRules = DynamicVariableValueInput<float3>(VariableName="TRPGItemPacker/Config.UI.ColorMinimumHeights").Value;
  EditSize = DynamicVariableValueInput<float2>(VariableName="TRPGItemPacker/Config.UI.EditSize").Value;
- Width = Unpack_Float2(Round_Float2(Size));
- Rules = Unpack_Float3(MinimumHeightRules);
- MinimumHeight = if Width.X < Rules.X then Rules.Z else Rules.Y;
- DesignSize = pack(Width.X,if Width.Y < MinimumHeight then Ceil_Float(MinimumHeight) else Width.Y);
- EffectiveSize = Round_Float2(DesignSize*0.65);
  EditCanvasSize = Round_Float2(EditSize*0.65);
  // Fix the edge facing the toolbar using the actual rounded Canvas width.
- NativePosition = pack(-0.35-(Unpack_Float2(EffectiveSize).X-208.0)*0.001*0.5,0.5145,-0.03);
  EditPosition = pack(-0.35-(Unpack_Float2(EditCanvasSize).X-208.0)*0.001*0.5,0.06535,-0.03);
 }

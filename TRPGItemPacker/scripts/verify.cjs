@@ -306,14 +306,17 @@ assert.equal(styleGraph.Children.flatMap(s=>s.Components.Data).find(c=>c.Data.ID
 assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
 const colorLayout=child(ui,'PackerColorLayout');
-settingInput(colorLayout,'MinimumHeightRules','Config.UI.ColorMinimumHeights','float3');
-assert.equal(component(child(colorLayout,'Round_Float2'),'Round_Float2').N.Data,settingInput(colorLayout,'Size','Config.UI.ColorSize','float2'));
-assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EffectiveSize'),'Round_Float2')),component(child(colorLayout,'DesignSize'),'Pack_Float2').ID);
-assert(!colorLayout.Children.some(s=>s.Name.Data.startsWith('Output:Background')));
-assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','Config.UI.EditSize','float2'));
-for(const [key,canvas] of [['EditCanvasSize',child(ui,'配置編集')],['EffectiveSize',nativeColor]]){
-  assert.equal(child(colorLayout,'Output:'+key).Components.Data[1].Data.Drive.Data,component(canvas,'UIX.Canvas').Size.ID);
+assert(!dv.Children.some(s=>['Config.UI.ColorSize','Config.UI.ColorMinimumHeights'].includes(s.Name.Data)));
+function checkFixedColorPanel() {
+  const size=component(nativeColor,'UIX.Canvas').Size;
+  assert.deepEqual(size.Data,[208,130]);
+  assert.deepEqual(nativeColor.Position.Data,require('../content/packer-editor/color-layout.json').position);
+  assert(!references.includes(size.ID),'Unexpected reference to ColorSubMenu Canvas.Size');
+  assert(!references.includes(nativeColor.Position.ID),'Unexpected reference to ColorSubMenu.Position');
 }
+checkFixedColorPanel();
+assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','Config.UI.EditSize','float2'));
+assert.equal(child(colorLayout,'Output:EditCanvasSize').Components.Data[1].Data.Drive.Data,component(child(ui,'配置編集'),'UIX.Canvas').Size.ID);
 assert(styleGraph.Children.some(s=>s.Components.Data.some(c=>
   tree.Types[c.Type].endsWith('.ValueSub<float>') && c.Data.A.Data===effectiveWidth.ID)),'Public panel anchor width');
 const receiveFace=component(receiveButton,'BooleanValueDriver<colorX>');
@@ -368,7 +371,7 @@ assert.equal(child(followDV,'Static.Cleanup').Components.Data[0].Data.Reference.
 const editor=child(system,'PackerEditor');
 verifyEditorLists(dv,editor,tree.Types);
 for(const [graph,output,target] of [
-  [styleGraph,'PublicPosition',child(ui,'公開範囲')],[colorLayout,'NativePosition',nativeColor],
+  [styleGraph,'PublicPosition',child(ui,'公開範囲')],
   [colorLayout,'EditPosition',child(ui,'配置編集')]
 ])assert.equal(child(graph,'Output:'+output).Components.Data[1].Data.Drive.Data,target.Position.ID,output);
 const frame=child(ui,'Selection rectangle');
@@ -611,7 +614,7 @@ for (const s of [...item.Children,open,child(open,'Surface'),child(open,'Collaps
   assert.deepEqual(s.Position.Data,[0,0,0],s.Name.Data+' origin');
 }
 assert.deepEqual(quad.Position.Data,child(open,'Border').Position.Data,'Receiver and border centers');
-assert.deepEqual(nativeColor.Position.Data,require('../content/packer-editor/color-layout.json').position);
+checkFixedColorPanel();
 checkColorTransform(nativeColor);
 for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1],Scale:[1,1,1]})) {
   for(const section of [system,dv,child(item,'Assets')])
@@ -675,7 +678,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:42},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:40},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

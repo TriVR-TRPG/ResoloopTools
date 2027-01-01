@@ -240,14 +240,6 @@
       "source": "PackerColorLayout.pg",
       "module": "PackerColorLayout",
       "bindings": {
-        "NativePosition": {
-          "mode": "drive",
-          "target": "$member:pe-color-layout-native-position.Value"
-        },
-        "EffectiveSize": {
-          "mode": "drive",
-          "target": "$member:pe-color-canvas.Size"
-        },
         "EditPosition": {
           "mode": "drive",
           "target": "$member:pe-edit-position.Value"

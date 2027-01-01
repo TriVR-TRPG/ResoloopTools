@@ -160,7 +160,7 @@ function configure({ui,drivers,assets,node,comp}) {
   height(actions,color.actionRowHeight),
   metrics(require('./color-help-node.cjs'),{FlexibleHeight:1})
  ],color.gap,color.padding,color.padding));
- sizeCanvas(colorPanel,color.size);
+ sizeCanvas(colorPanel);
  sizeCanvas(toolbar);
  // Absorb the 0.4 unit rounding difference below the last control.
  get(toolbar,'pe-controls').components.find(c=>c.type===F+'UIX.VerticalLayout').fields.PaddingBottom=15.2;
@@ -172,12 +172,4 @@ function configure({ui,drivers,assets,node,comp}) {
   sprite.fields.FixedSize=canvasUnits(sprite.fields.FixedSize);
  }
 }
-function bindings(manifest){
- const layout=manifest.modules.find(m=>m.name==='color-layout');
- Object.assign(layout.bindings,{
-  EffectiveSize:{mode:'drive',target:'$member:pe-color-canvas.Size'},
-  EditPosition:{mode:'drive',target:'$member:pe-edit-position.Value'},
-  EditCanvasSize:{mode:'drive',target:'$member:pe-edit-canvas.Size'}
- });
-}
-module.exports={configure,bindings};
+module.exports={configure};

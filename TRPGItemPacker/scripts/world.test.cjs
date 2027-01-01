@@ -159,7 +159,7 @@ test('direct binding requires qualified DV names on drivers and connected Flux s
   assert.throws(()=>verifyDynamicBindings(root),/OnlyDirectBinding/);
 });
 
-test('color layout drives the picker, help and cover on a single Canvas',()=>{
+test('color menu keeps the picker, help and cover on one fixed Canvas',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
   const panel=ui.children.find(s=>s.slot.name==='ColorSubMenu');
   const color=require('../content/packer-editor/color-layout.json');
@@ -167,11 +167,11 @@ test('color layout drives the picker, help and cover on a single Canvas',()=>{
   const parts=s=>[...s.components,...(s.children||[]).flatMap(parts)];
   const canvases=parts(panel).filter(c=>c.type.endsWith('.UIX.Canvas'));
   assert.equal(canvases.length,1);
-  assert.deepEqual(canvases[0].initialFields.Size,color.size.map(x=>Math.round(x*0.65)));
+  assert.deepEqual(canvases[0].fields.Size,[208,130]);
   assert.deepEqual(panel.slot.position,color.position);
   assert.deepEqual(panel.slot.scale,[0.001,0.001,0.001]);
-  assert.equal(layout.bindings.EffectiveSize.target,'$member:'+canvases[0].key+'.Size');
-  assert(!layout.bindings.BackgroundSize && !layout.bindings.BackgroundPosition);
+  assert.deepEqual(Object.keys(layout.bindings).sort(),['EditCanvasSize','EditPosition']);
+  assert.doesNotMatch(JSON.stringify(ui),/\$slot-member:pe-color-panel\.Position|\$member:pe-color-canvas\.Size/);
   const controls=panel.children.find(s=>s.slot.name==='Controls');
   const fields=(s,t)=>s.components.find(c=>c.type.endsWith('.UIX.'+t)).fields;
   const column=fields(controls,'VerticalLayout');
