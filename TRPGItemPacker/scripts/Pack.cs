@@ -83,14 +83,19 @@ public sealed class PackerRecord {
     void RemovePublicHeader() {
         var panel=Child(ui,"公開範囲");
         var sidebar=Child(system,"Driver.Sidebar");
-        foreach(var (name,theme) in new[]{("pe-public-title","Text contrast"),
-                                         ("uix-button--pe-public-close","Normal button theme")}) {
-            var ids=Definitions(Child(panel,name)).ToHashSet();
-            var drives=Entries(Component(Child(sidebar,theme),".ValueMultiDriver<colorX>"),"Drives");
-            if(drives.RemoveAll(d=>ids.Contains(Text(((D)d)["Data"])))!=1)
-                throw new InvalidDataException("Unexpected public header drive: "+name);
-            DropChild(panel,name);
-        }
+        var ids=Definitions(Child(panel,"pe-public-title")).ToHashSet();
+        var drives=Entries(Component(Child(sidebar,"Text contrast"),".ValueMultiDriver<colorX>"),"Drives");
+        if(drives.RemoveAll(d=>ids.Contains(Text(((D)d)["Data"])))!=1)
+            throw new InvalidDataException("Unexpected public header drive");
+        DropChild(panel,"pe-public-title");
+        DropChild(panel,"uix-button--pe-public-close");
+    }
+    static L ButtonFace(bool selected) {
+        var v=selected ? 0f : 1f;
+        var color=new L();
+        foreach(var channel in new[]{v,v,v,1f}) color.Children.Add(new V(channel));
+        color.Children.Add(new V("sRGB"));
+        return color;
     }
     void SimplifyAudience() {
         var state=Child(item,"State");
@@ -107,19 +112,14 @@ public sealed class PackerRecord {
         DropChild(row,"Hover");
         Entries(row,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".UIX.Button") ||
             TypeOf((D)c,types).EndsWith(".ButtonDynamicImpulseTrigger"));
-        // Reuse the active theme drive and foreground without a clickable button.
+        // The non-interactive GM row always uses the selected appearance.
         var background=Component(row,".UIX.Image");
         Set(Field(background,"InteractionTarget"),"Data",false);
         var visual=Child(sidebar,"public-pl visual");
         var ink=Component(Child(visual,"Ink"),".BooleanValueDriver<colorX>");
         Field(Component(label,".UIX.Text"),"Color").Children["Data"]=Field(ink,"TrueValue")["Data"];
         Field(Component(Child(row,"Icon"),".UIX.Image"),"Tint").Children["Data"]=Field(ink,"TrueValue")["Data"];
-        List<N> Colors(D slot) => Entries(Component(slot,".ValueMultiDriver<colorX>"),"Drives");
-        var face=Component(Child(visual,"Face"),".BooleanValueDriver<colorX>");
-        Colors(Child(sidebar,"Normal button theme")).RemoveAll(n=>Text(((D)n)["Data"])==Id(face,"FalseValue"));
-        var active=Colors(Child(sidebar,"Active button theme")).Cast<D>().Single(n=>Text(n["Data"])==Id(face,"TrueValue"));
-        Set(active,"Data",Id(background,"Tint"));
-        Field(background,"Tint").Children["Data"]=Field(face,"TrueValue")["Data"];
+        Field(background,"Tint").Children["Data"]=ButtonFace(true);
         DropChild(sidebar,"public-pl visual");
         DropChild(sidebar,"public-pl");
 
@@ -248,9 +248,6 @@ public sealed class PackerRecord {
         Field(click,"Pressed").Children["Data"]=Field(Component(read,".UIX.Button"),"Pressed")["Data"];
         Entries(click,"ColorDrivers").Clear();
         AddPart(button,"ButtonEditColorX",("Target",Text(target["Data"])),("Continuous",true),("Alpha",true),("HDR",true));
-        var themes=Child(Child(system,"Driver.Sidebar"),"normal for native color panel");
-        var unused=Id(Component(image,".UIX.Image"),"Tint");
-        Entries(Component(themes,".ValueMultiDriver<colorX>"),"Drives").RemoveAll(n=>Text(((D)n)["Data"])==unused);
         DropChild(color,"Layout");
         Entries(color,"Components").RemoveAll(c=>TypeOf((D)c,types).EndsWith(".DynamicValueVariableDriver<colorX>"));
         TakePart(color,".ValueMultiDriver<colorX>");
@@ -504,9 +501,7 @@ public sealed class PackerRecord {
         }
         Targets("Text contrast").AddRange(lines);
         DropChild(sidebar,"Dividers");
-        Targets("Normal button theme").AddRange(Targets("normal for native color panel"));
-        DropChild(sidebar,"normal for native color panel");
-        Include("Normal button theme",Child(state,"Public audience display"));
+        TakePart(Child(state,"Public audience display"),".ValueCopy<colorX>");
         Include("Text contrast",Child(Child(ui,"ColorSubMenu"),"Color setting help"));
         var title=Child(sidebar,"title for native color panel");
         var color=Entries(Component(title,".ValueMultiDriver<colorX>"),"Drives").Cast<D>().Single();
@@ -573,7 +568,7 @@ public sealed class PackerRecord {
         AddPart(camera,"DynamicField<bool>",("VariableName","TRPGItemPacker/State.Camera.RenderAllowed"),
             ("TargetField",Id(Field(render,"Data"),"Value")));
     }
-    // Store the same theme -> BaseColor -> face chain in both formats.
+    // The button applies hover and press feedback to its own BaseColor.
     public void StyleButtons(string mode,double[] normal,double[] highlight,double[] press,double[] disabled) {
         var targets=new Dictionary<string,string>();
         void Style(D slot) {
@@ -583,7 +578,7 @@ public sealed class PackerRecord {
                 var arc=Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.OutlinedArc"));
                 var tint=arc ? Field(Component(slot,".UIX.OutlinedArc"),"FillColor")
                              : Field(Component(slot,".UIX.Image"),"Tint");
-                Field(button,"BaseColor").Children["Data"]=tint["Data"];
+                if(arc) Field(button,"BaseColor").Children["Data"]=tint["Data"];
                 targets.Add(Text(tint["ID"]),Id(button,"BaseColor"));
                 var entry=new D();
                 Set(entry,"ID",NewId());
@@ -665,12 +660,16 @@ public sealed class PackerRecord {
         var buttons=Slots(theme).Where(s=>Name(s).EndsWith(suffix))
             .ToDictionary(s=>"uix-button--pe-"+Name(s)[..^suffix.Length]);
         void Attach(D slot) {
+            bool selected=false;
             if(buttons.Remove(Name(slot),out var visual)) {
                 DropChild(theme,Name(visual));
-                // Preserve the checkbox, output and theme field IDs. Keep
-                // the state and base color on the button, the ink on its label.
+                // Keep the state and base color on the button, the ink on its label.
                 Entries(slot,"Components").AddRange(Components(visual));
                 Entries(slot,"Components").AddRange(Components(Child(visual,"Face")));
+                var face=Component(slot,".BooleanValueDriver<colorX>");
+                Field(face,"FalseValue").Children["Data"]=ButtonFace(false);
+                Field(face,"TrueValue").Children["Data"]=ButtonFace(true);
+                selected=Convert.ToBoolean(((V)Field(face,"State")["Data"]).Value);
                 var label=Child(slot,Name(slot).Substring("uix-button--".Length)+"-label");
                 var ink=Child(visual,"Ink");
                 var colors=Component(ink,".ValueMultiDriver<colorX>");
@@ -685,6 +684,13 @@ public sealed class PackerRecord {
                     TakePart(ink,".ValueMultiDriver<colorX>");
                 }
                 Entries(label,"Components").AddRange(Components(ink));
+            }
+            // Seed the saved face as well as the driver. The radial menu uses
+            // OutlinedArc instead of Image and retains its own color scheme.
+            if(Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.Button")) &&
+               Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.Image"))) {
+                Field(Component(slot,".UIX.Button"),"BaseColor").Children["Data"]=ButtonFace(selected);
+                Field(Component(slot,".UIX.Image"),"Tint").Children["Data"]=ButtonFace(selected);
             }
             foreach(var child in Slots(slot)) Attach(child);
         }
@@ -707,7 +713,7 @@ public sealed class PackerRecord {
             DropChild(theme,Name(skin));
             Entries(Child(controls,"Color actions"),"Components").AddRange(Components(skin));
         }
-        PublishTheme(theme);
+        PublishTextColor(theme);
         DropChild(system,"Driver.Sidebar");
         var children=((L)ui["Children"]).Children;
         // The public panel must update even while closed. The template's
@@ -716,30 +722,26 @@ public sealed class PackerRecord {
         DropChild(system,"PackerUIStyle");
         DropChild(system,"PackerColorLayout");
     }
-    void PublishTheme(D theme) {
+    void PublishTextColor(D theme) {
         // Resolve the template's field IDs after moving each button's visual
         // components. The resulting record has no shared list of UI targets.
         var dv=Child(item,"DV");
         var prototype=Child(Child(Child(item,"Assets"),"Sidebar icons"),"pipette");
-        var targets=new Dictionary<string,string>();
-        foreach(var (source,key) in new[]{("Normal button theme","OffFace"),("Active button theme","OnFace"),
-                                         ("Text contrast","TextMain")}) {
-            var colors=Component(Child(theme,source),".ValueMultiDriver<colorX>");
-            var name="State.PanelColor."+key;
-            var path="TRPGItemPacker/"+name;
-            var variable=AddPart(Leaf(dv,prototype,name,false),"DynamicValueVariable<colorX>",("VariableName",path));
-            variable.Children["Value"]=Field(colors,"Value");
-            foreach(var target in Entries(colors,"Drives").Cast<D>()) targets.Add(Text(target["Data"]),path);
-        }
+        const string name="State.PanelColor.TextMain";
+        const string path="TRPGItemPacker/"+name;
+        var colors=Component(Child(theme,"Text contrast"),".ValueMultiDriver<colorX>");
+        var variable=AddPart(Leaf(dv,prototype,name,false),"DynamicValueVariable<colorX>",("VariableName",path));
+        variable.Children["Value"]=Field(colors,"Value");
+        var targets=Entries(colors,"Drives").Cast<D>().Select(t=>Text(t["Data"])).ToHashSet();
         void Bind(D slot) {
             foreach(var c in Components(slot).ToList())
                 foreach(var field in Field(c,"Data").Children.Values.OfType<D>())
-                    if(field.ContainsKey("ID") && field["ID"] is V id && id.Value is string target && targets.Remove(target,out var path))
+                    if(field.ContainsKey("ID") && field["ID"] is V id && id.Value is string target && targets.Remove(target))
                         AddPart(slot,"DynamicValueVariableDriver<colorX>",("VariableName",path),("Target",target));
             foreach(var child in Slots(slot)) Bind(child);
         }
         Bind(ui);
-        if(targets.Count>0) throw new InvalidDataException("Missing UI target for "+targets.Values.First());
+        if(targets.Count>0) throw new InvalidDataException("Missing UI target for "+path);
     }
     void ConsolidateAssets() {
         var assets=Child(item,"Assets");
@@ -985,7 +987,7 @@ public sealed class PackerRecord {
         var grab=Component(item,".Grabbable");
         ids.Add(Id(grab,"Enabled"),Id(grab,"Receivable"));
         var receive=CopySlot(panel,button,"uix-button--pe-receivable",true,ids);
-        var style=CopySlot(sidebar,visual,"receivable visual",true,ids);
+        CopySlot(sidebar,visual,"receivable visual",true,ids);
         CopySlot(icons,icon,"receive",true,ids);
 
         var label=Child(receive,"pe-grab-label");
@@ -998,14 +1000,6 @@ public sealed class PackerRecord {
         Set(Field(driver,"FalseValue"),"Data","Receive OFF");
         var follow=Child(Child(panel,"uix-button--pe-follow"),"pe-follow-label");
         Set(Field(Component(follow,".UIX.Text"),"HorizontalAlign"),"Data","Center");
-
-        var face=Component(Child(style,"Face"),".BooleanValueDriver<colorX>");
-        foreach(var (name,key) in new[]{("Normal button theme","FalseValue"),("Active button theme","TrueValue")}) {
-            var entry=new D();
-            Set(entry,"ID",NewId());
-            Set(entry,"Data",Id(face,key));
-            Entries(Component(Child(sidebar,name),".ValueMultiDriver<colorX>"),"Drives").Add(entry);
-        }
     }
     // Keep the engine's serialized component defaults. Each new leaf owns fresh IDs.
     D Leaf(D parent,D prototype,string name,bool keepComponents) {

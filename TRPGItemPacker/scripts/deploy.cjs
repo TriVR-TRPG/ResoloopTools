@@ -137,7 +137,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const publicControls=find(find(ui,'公開範囲'),'Controls');
   const fixed=find(find(publicControls,'Audience'),'pe-public-fixed');
   assert.equal(fixed.children.length,2);
-  assert.equal(fixed.components.length,4);
+  assert.equal(fixed.components.length,3);
   part(fixed,'UIX.LayoutElement');
   part(fixed,'UIX.RectTransform');
   const face=part(fixed,'UIX.Image').members;
@@ -225,7 +225,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(root,'System'),2);
-  assert(!dv.children.some(s=>s.name.value==='State.PanelColor.OnlyChroma'));
+  assert(!dv.children.some(s=>/^State\.PanelColor\.(OnlyChroma|OffFace|OnFace)$/.test(s.name.value)));
   const grid=find(assets,'QuadCrossMaterial');
   assert(!grid.components.some(c=>c.componentType.endsWith('.DynamicValueVariableDriver<colorX>')));
   const gridTint=part(grid,'UnlitMaterial').members.TintColor;
@@ -255,11 +255,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert(!system.children.some(s=>s.name.value==='Driver.Sidebar'));
   assert(!ui.children.some(n=>n.name.value==='Theme'));
   const restricted=find(publicControls,'uix-button--pe-public-gm');
-  const onColor=part(restricted,'BooleanValueDriver<colorX>').members.TrueValue;
-  for(const [slot,field] of [[fixed,face.Tint],[restricted,onColor]]) {
-    assert(slot.components.some(c=>c.componentType.endsWith('.DynamicValueVariableDriver<colorX>') &&
-      c.members.VariableName.value==='TRPGItemPacker/State.PanelColor.OnFace' && c.members.Target.targetId===field.id));
-  }
+  assert.deepEqual(face.Tint.value,{r:0,g:0,b:0,a:1,profile:'sRGB'});
   assert.deepEqual(label.Color.value,part(find(restricted,'pe-public-gm-label'),'BooleanValueDriver<colorX>').members.TrueValue.value);
   const grab=part(root,'Grabbable');
   assert(grab.members.ReparentOnRelease.value);

@@ -1,4 +1,4 @@
-// Shared colors are derived on the host. Each UI element binds to its own DV.
+// The host selects the foreground for panel text, links and dividers.
 module PackerUIStyle
 out PublicAll: bool
 out PublicGM: bool
@@ -8,20 +8,14 @@ where {
  DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.DarkInk").Value;
  LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.LightInk").Value;
  Main = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/State.PanelColor.Main").Value;
- OffFace = ColorXSetAlpha(ValueLerp<colorX>(Main,LightInk,0.88),1.0);
- OnFace = ColorXSetAlpha(ValueLerp<colorX>(Main,DarkInk,0.80),1.0);
  LinearRGB = Unpack_Color(ColorXToProfile(Main,ColorProfile.Linear));
  RelativeLuminance = LinearRGB.R*0.2126+LinearRGB.G*0.7152+LinearRGB.B*0.0722;
  TextMain = if RelativeLuminance > 0.179 then DarkInk else LightInk;
- ApplyTheme = impulse {
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.OffFace",Value=OffFace);
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.OnFace",Value=OnFace);
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.TextMain",Value=TextMain);
- };
- OnStart(OnlyHost=true,Trigger=ApplyTheme);
- FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=Main,OnChanged=ApplyTheme);
- FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=DarkInk,OnChanged=ApplyTheme);
- FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=LightInk,OnChanged=ApplyTheme);
+ ApplyText = WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.TextMain",Value=TextMain);
+ OnStart(OnlyHost=true,Trigger=ApplyText);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=Main,OnChanged=ApplyText);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=DarkInk,OnChanged=ApplyText);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=LightInk,OnChanged=ApplyText);
  PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
  PublicAll = PublicGM == false;
  // Keep the top and right edges fixed as the four PL rows appear.

@@ -107,10 +107,7 @@ function preserveDriven(n){
 }
 require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({workspace,toolbar,node,comp,button,ref,F,assets,iconAssets});
-for(const [key,color] of Object.entries({
- OffFace:[0.94,0.94,0.94,1],OnFace:[0.18,0.18,0.18,1],
- TextMain:[0.045,0.045,0.045,1]
-}))dv.children.push(setting('pe-theme-'+key,'State.PanelColor.'+key,'colorX',color));
+dv.children.push(setting('pe-theme-TextMain','State.PanelColor.TextMain','colorX',[0.045,0.045,0.045,1]));
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({ui:workspace,assets,node,comp});
 const slotOutputs={

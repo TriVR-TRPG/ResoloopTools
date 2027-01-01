@@ -11,7 +11,8 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  }
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
  assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:texture(id)}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
- const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1];
+ const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1];
+ const white=[1,1,1,1],black=[0,0,0,1];
  function theme(n,name,member){
   n.components.push({...comp(key(n)+'-theme-'+name,'DynamicValueVariableDriver<colorX>',{
    VariableName:'TRPGItemPacker/State.PanelColor.'+name,Target:'$member:'+member
@@ -41,7 +42,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  }
  function styleButton(n,id,{tile=false,drives=null,direct=false,labelSize=22,iconId=null}={}){
   const k=key(n);
-  const face=n.components.find(c=>c.key===k+'-face');Object.assign(face.fields,spriteFields,{Tint:off});
+  const face=n.components.find(c=>c.key===k+'-face');Object.assign(face.fields,spriteFields);
   const textNode=n.children.find(c=>key(c)===k+'-label');if(textNode){textNode.components[1].fields.Size=labelSize;textNode.components[1].fields.HorizontalAlign=tile||!iconId?'Center':'Left';}
   const inkTargets=textNode?['$member:'+k+'-label-text.Color']:[];
   if(iconId){const ico=icon(k+'-glyph',iconId);n.children.push(ico);inkTargets.push('$member:'+k+'-glyph-image.Tint');}
@@ -49,15 +50,13 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
   if(id==='placement')inkTargets.push('$member:pe-placement-help-text.Color');
   const check=n.components.some(c=>c.type===F+'UIX.Checkbox');
   if(check||drives||direct){
-   theme(n,'OffFace',k+'-visual-face.FalseValue');
-   theme(n,'OnFace',k+'-visual-face.TrueValue');
    const states=drives||[];
    states.push('$member:'+k+'-visual-face.State','$member:'+k+'-visual-ink-driver.State');
    if(check&&id!=='placement')states.push('$member:'+k+'-label-driver.State');
    if(id==='edit-open')states.push('$member:pe-touch.Enabled');
    if(!drives)n.components.push(comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:states}));
    n.components.push(comp(k+'-visual-face','BooleanValueDriver<colorX>',{
-    TargetField:'$member:uix-button--'+k+'-button.BaseColor'
+    TargetField:'$member:uix-button--'+k+'-button.BaseColor',FalseValue:white,TrueValue:black
    }));
    // Drive a text-only label directly. Share its color when icons or hints
    // must follow the same state.
@@ -69,7 +68,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
    delete face.fields.Tint;
    for(const child of n.children||[])for(const c of child.components||[])if(inkTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;else if(inkTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;
   }
-  else {theme(n,'OffFace','uix-button--'+k+'-button.BaseColor');delete face.fields.Tint;}
+  else face.fields.Tint=white;
   n.children.unshift(node(k+'-border','Border',[comp(k+'-border-rect','UIX.RectTransform'),comp(k+'-border-image','UIX.Image',{Sprite:ref('pe-ui-icon-round-border-sprite'),NineSliceSizing:'FixedSize',PreserveAspect:false,Material:null,InteractionTarget:false,Tint:[0.05,0.05,0.05,0.26]})]));
  }
  const all=get(toolbar,'pe-all'),clear=get(toolbar,'pe-clear');
@@ -84,12 +83,11 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  const publicPanel=workspace.children.find(n=>key(n)==='pe-public-panel');
  const {editSize,editPosition}=require('./subpanel-layout.json');
  const editor=node('pe-edit-panel','配置編集',[comp('pe-edit-canvas','UIX.Canvas',{Size:editSize})],[all,clear],{position:editPosition});
- // Use the same theme output as the selected mode, with no button events.
+ // The fixed GM row always looks selected.
  const fixedGM=get(publicPanel,'pe-public-fixed');
  fixedGM.components.push(comp('pe-public-fixed-face','UIX.Image',{
-  ...spriteFields,Material:ref('pe-face-material'),InteractionTarget:false
+  ...spriteFields,Material:ref('pe-face-material'),InteractionTarget:false,Tint:black
  }));
- theme(fixedGM,'OnFace','pe-public-fixed-face.Tint');
  fixedGM.children.push(icon('pe-public-fixed-glyph','shield',light));
  surface(editor,'pe-edit-backdrop');
  workspace.children.push(editor);

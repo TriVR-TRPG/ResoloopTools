@@ -206,7 +206,7 @@ const gmRow=child(audience,'pe-public-fixed');
 const shield=component(child(gmRow,'Icon'),'UIX.Image');
 const gmLabel=component(child(gmRow,'pe-public-fixed-label'),'UIX.Text');
 const gmFace=component(gmRow,'UIX.Image');
-assert.equal(gmRow.Components.Data.length,4);
+assert.equal(gmRow.Components.Data.length,3);
 assert(component(gmRow,'UIX.LayoutElement'));
 assert(component(gmRow,'UIX.RectTransform'));
 assert.equal(gmFace.InteractionTarget.Data,false);
@@ -239,9 +239,7 @@ for(const {name} of plan.canvases) {
     assert.equal(themeTargets.get(component(side,'UIX.Image').Tint.ID),'TRPGItemPacker/State.PanelColor.Main',name);
   }
 }
-for(const target of [gmFace.Tint.ID,component(display,'BooleanValueDriver<colorX>').TrueValue.ID]) {
-  assert.equal(themeTargets.get(target),'TRPGItemPacker/State.PanelColor.OnFace');
-}
+assert.deepEqual(gmFace.Tint.Data,[0,0,0,1,'sRGB']);
 assert.deepEqual(gmLabel.Color.Data,component(child(display,'pe-public-gm-label'),'BooleanValueDriver<colorX>').TrueValue.Data);
 const hand=child(child(child(item,'Assets'),'Sidebar icons'),'hand');
 const grabTexture=component(hand,'StaticTexture2D');
@@ -306,18 +304,16 @@ function settingInput(graph,slot,key,type){
 assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
 settingInput(styleGraph,'Main','State.PanelColor.Main','colorX');
-assert(!dv.Children.some(s=>/^State\.PanelColor\.(BG|BodyInk|LineInk|OnlyChroma)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
+assert(!dv.Children.some(s=>/^State\.PanelColor\.(BG|BodyInk|LineInk|OnlyChroma|OffFace|OnFace)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
 const themePaths=new Map(partsIn(styleGraph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));
 const writes=partsIn(styleGraph,'WriteDynamicValueVariable<colorX>').map(c=>themePaths.get(c.Path.Data));
-for(const [key,count] of Object.entries({OffFace:25,OnFace:20,TextMain:12})) {
-  const name='State.PanelColor.'+key,path='TRPGItemPacker/'+name;
-  assert.equal(component(child(dv,name),'DynamicValueVariable<colorX>').VariableName.Data,path);
-  assert.equal(writes.filter(p=>p===path).length,1,path);
-  assert.equal([...themeTargets.values()].filter(p=>p===path).length,count,path);
-}
-assert.equal(partsIn(styleGraph,'FireOnValueChange<colorX>').length,3);
 const foreground='TRPGItemPacker/State.PanelColor.TextMain';
-const textValue=component(child(dv,'State.PanelColor.TextMain'),'DynamicValueVariable<colorX>').Value;
+const textVariable=component(child(dv,'State.PanelColor.TextMain'),'DynamicValueVariable<colorX>');
+assert.equal(textVariable.VariableName.Data,foreground);
+assert.deepEqual(writes,[foreground]);
+assert.equal([...themeTargets.values()].filter(p=>p===foreground).length,12);
+assert.equal(partsIn(styleGraph,'FireOnValueChange<colorX>').length,3);
+const textValue=textVariable.Value;
 assert(!partsIn(item,'FieldDriveBase<colorX>+Proxy').some(d=>d.Drive.Data===textValue.ID),'Competing text color drive');
 const textColor=child(assetsRoot,'TextColor');
 const textMaterial=component(textColor,'TextUnlitMaterial');
@@ -389,11 +385,8 @@ for(const [field,expanded,collapsed] of [[publicSize.Y,370,104],[publicPosition.
   assert.equal(styleNodes.get(choice.OnTrue.Data).Value.Data,Math.fround(expanded));
   assert.equal(styleNodes.get(choice.OnFalse.Data).Value.Data,Math.fround(collapsed));
 }
-const receiveFace=component(receiveButton,'BooleanValueDriver<colorX>');
 const help=child(colorControls,'Color setting help');
 assert.equal(themeTargets.get(component(help,'UIX.Text').Color.ID),foreground);
-assert.equal(themeTargets.get(receiveFace.FalseValue.ID),'TRPGItemPacker/State.PanelColor.OffFace');
-assert.equal(themeTargets.get(receiveFace.TrueValue.ID),'TRPGItemPacker/State.PanelColor.OnFace');
 settingInput(child(system,'PackerUI'),'AnyPL','State.HasSelectedPL','bool');
 settingInput(child(system,'PackerPlacementScale'),'ResetScale','State.ResetPlacement','bool');
 settingInput(child(system,'PackerUI'),'ResetPlacement','State.ResetPlacement','bool');
@@ -788,7 +781,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:37},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:35},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

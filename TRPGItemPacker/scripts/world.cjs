@@ -432,20 +432,27 @@ function verifyButtonPresentation(ui,types) {
   const part=(s,type)=>one(members(s,type),name(s)+' '+type);
   const id=f=>types?f.ID:f.id;
   const target=f=>types?f.Data:f.targetId;
+  const checkFace=(field,v,label)=>assert.deepEqual(types?field.Data:field.value,
+    types?[v,v,v,1,'sRGB']:{r:v,g:v,b:v,a:1,profile:'sRGB'},label);
   const buttons=new Map();
+  let actions=0;
   for (const s of types?descendants(ui):worldSlots(ui)) {
-    if (!name(s).startsWith('uix-button--pe-')) continue;
+    if (!members(s,'UIX.Button').length || !members(s,'UIX.Image').length) continue;
     assert(!children(s).some(n=>name(n)==='Visual'),name(s)+' redundant Visual');
-    if (!members(s,'BooleanValueDriver<colorX>').length) continue;
+    const base=part(s,'UIX.Button').BaseColor;
+    assert.equal(members(s,'DynamicValueVariableDriver<colorX>').length,0,name(s)+' fixed colors');
+    if (!members(s,'BooleanValueDriver<colorX>').length) {
+      checkFace(base,1,name(s)+' action');
+      actions++;
+      continue;
+    }
     const key=name(s).slice('uix-button--pe-'.length);
     assert(!buttons.has(key),key);
     buttons.set(key,s);
     const face=part(s,'BooleanValueDriver<colorX>');
-    assert.equal(target(face.TargetField),id(part(s,'UIX.Button').BaseColor),key+' background');
-    for(const [field,color] of [['FalseValue','OffFace'],['TrueValue','OnFace']]) {
-      const driver=one(members(s,'DynamicValueVariableDriver<colorX>').filter(d=>target(d.Target)===id(face[field])),key+' '+field);
-      assert.equal(types?driver.VariableName.Data:driver.VariableName.value,'TRPGItemPacker/State.PanelColor.'+color);
-    }
+    assert.equal(target(face.TargetField),id(base),key+' background');
+    checkFace(face.FalseValue,1,key+' OFF');
+    checkFace(face.TrueValue,0,key+' ON');
     const label=one(children(s).filter(n=>name(n)==='pe-'+key+'-label'),key+' label');
     const ink=part(label,'BooleanValueDriver<colorX>');
     const expected=[id(part(label,'UIX.Text').Color)];
@@ -463,6 +470,7 @@ function verifyButtonPresentation(ui,types) {
     }
   }
   assert.equal(buttons.size,19);
+  assert.equal(actions,6);
   return buttons;
 }
 // An impulse can have a valid local target but invoke a different action.

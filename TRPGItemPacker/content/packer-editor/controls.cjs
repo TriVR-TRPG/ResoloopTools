@@ -1,4 +1,4 @@
-// The theme owns BaseColor. Only the local button drives its background.
+// The button applies hover and press feedback to its own BaseColor.
 function driver(ColorDrive) {
   return {ColorDrive,TintColorMode:'Additive',NormalColor:[0,0,0,0],
     HighlightColor:[-0.08,0.08,0.22,0],PressColor:[-0.24,0.01,0.12,0],

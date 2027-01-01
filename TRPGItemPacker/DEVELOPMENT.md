@@ -110,18 +110,18 @@
 色の基準は `TRPGItemPacker/State.PanelColor.Main` です。操作パネルと3つのサブメニューは、表裏ともにこの値をそのまま背景色に使います。旧 `State.PanelColor.BG` は `Main` に、旧 `BodyInk` と `LineInk` は `TextMain` に統合しました。
 
 - `System/UIColorList` の `Drive.UIColors` は `Main` から格子、枠、文字の輪郭などの色を作ります。格子は `ColorXSetAlpha` でアルファを 0.26 に固定し、`Assets/QuadCrossMaterial` の `UnlitMaterial.TintColor` に直接渡します。開閉時の盤面と取っ手はこのマテリアルを共有します。
-- `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に3色を計算し、`DynamicValueVariable<colorX>` に書き込みます。`OffFace` は基準色に明色を88%、`OnFace` は暗色を80%混ぜた不透明色です。`TextMain` は背景の相対輝度が0.179を超えれば暗色、それ以外は明色です。
+- `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に `TextMain` を更新します。背景の相対輝度が0.179を超えれば暗色、それ以外は明色を選びます。
 - 盤面のタイトルは開閉どちらの状態でも `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
 - GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
 
-ボタンの背景色は各要素の `DynamicValueVariableDriver<colorX>` が受け取ります。状態を持つ19個のボタンでは、`BooleanValueDriver<colorX>` が通常時の `OffFace` と選択中の `OnFace` を切り替え、`Button.BaseColor` に渡します。文字とアイコンには別の色を使います。
+操作パネルとサブメニューのボタン背景は、パネル色にかかわらず OFF が白、ON が黒です。状態を持つ19個のボタンは `BooleanValueDriver<colorX>` の `FalseValue` に白、`TrueValue` に黒を持ち、`Button.BaseColor` を切り替えます。文字とアイコンには別の色を使います。円形メニューは独自の配色を維持します。
 
 | 背景色 | 使用箇所 |
 |---|---|
 | 状態で切り替え（操作パネルの9個） | 色設定、撮影除外、公開範囲、Grab、Receive、追従、Snap、配置時等倍、配置編集 |
 | 状態で切り替え（公開範囲の10個） | 全員に公開、公開範囲を制限する、PL 1〜8 |
-| `OffFace` 固定（6個） | Reset Scale、全選択、解除、パネル色変更、読込、保存の `Button.BaseColor` |
-| `OnFace` 固定（1個） | 公開範囲の GM 固定行の `Image.Tint` |
+| 白固定（6個） | Reset Scale、全選択、解除、パネル色変更、読込、保存の `Button.BaseColor` |
+| 黒固定（1個） | 公開範囲の GM 固定行の `Image.Tint` |
 
 クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `System` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
 
@@ -146,13 +146,13 @@
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
 
-本体の `DV/` 直下には `TRPGItemPacker/` の37定義（State 30、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
+本体の `DV/` 直下には `TRPGItemPacker/` の35定義（State 28、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
 
 | 変数 | 役割 |
 | --- | --- |
 | `Static.ToolName`、`Static.Version`、`Static.PublishedAt` | 既定名の組み立てと公開版の生成日時 |
 | `Static.NodesSlot`、`Static.RootSlot` | 配置編集と受け取り時の座標基準、GripSnap の境界計算、サムネイル用カメラ |
-| `Config.UI.DarkInk`、`Config.UI.LightInk` | 背景色に応じて選択する文字色と、ボタン・区切り線の配色に使う基準色 |
+| `Config.UI.DarkInk`、`Config.UI.LightInk` | 背景に応じて選ぶ `TextMain` の暗色と明色。パネル色変更ボタンの文字には暗色を使用 |
 | `State.NameFullText`、`State.Title` | `DV/State.NameFullText` の `MultiValueTextFormatDriver` が組み立てた既定名と、利用者が入力したタイトル |
 | `State.ResetPlacement`、`State.IsShow` | 受け取ったアイテムの等倍化、GRS の配置ガイドの表示 |
 | `State.Camera.RenderAllowed` | 保存時の撮影除外判定の結果 |
@@ -163,7 +163,6 @@
 | `State.PanelColor.EmissiveColor` | 盤面と取っ手の枠、物体との交差部分の発光色 |
 | `State.PanelColor.TextMain` | 警告、UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
 | `State.PanelColor.TextOutline` | 盤面のタイトルと警告の輪郭色、サイズ変更用スライダーの色 |
-| `State.PanelColor.OffFace`、`State.PanelColor.OnFace` | ボタンの通常色と選択色。固定の GM 行にも選択色を使う |
 | `State.Selection`、`State.Selection.MinOffsets`、`State.Selection.MaxOffsets` | 選択中のアイテムとその境界 |
 | `State.MoveSnapshot.Items`、`State.MoveSnapshot.Positions` | 移動前のアイテムと座標の組 |
 | `State.Show.PL.1` ～ `State.Show.PL.8` | PL ごとの公開設定と現在の閲覧者の所属を組み合わせた結果 |
@@ -177,7 +176,7 @@
 - 通常の変更では `base/` を更新しません。ハッシュだけを更新すると編集したモジュールが未変更扱いになります。基準版を変更するときは本体、SHA-256、ソース一覧、配線の対応をセットで見直してください。
 - 現在のビルドは既存のモジュール境界を使います。ポート名や型の変更、モジュール新設には本体との接続も更新してください。公開範囲の表示は PL です。playerConfig から所属を読むキーは `World/TRPG.IsPL.n`、判定結果は本体内の `TRPGItemPacker/State.Show.PL.n` です。
 - `scripts/build.cjs` が操作パネルとサブパネルの行構成、寸法、Rect を `build/plan.json` に出力します。`scripts/Record.ps1` と `scripts/Pack.cs` が本体の既存ボタンと参照を保って行に配置します。ResoLoop で生成する階層は `build/world-tree.json` で確認できます。
-- `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。色のテーマは `Button.BaseColor` に接続し、背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
+- `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
 - 生成時とワールド再検査時に、操作ボタンごとの `ButtonDynamicImpulseTrigger.PressedTag` と送信先を確認します。「全員に公開」は `Packer/PublicAll`、公開制限は `Packer/PublicRestricted` を同じ個体の `System` へ送信します。
 - 接続先や権限が異なるグループへ移すときは[パネル色とクラウド変数](#パネル色とクラウド変数)の保存先を確認してください。
 
