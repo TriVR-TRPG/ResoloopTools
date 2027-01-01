@@ -120,7 +120,7 @@ node --test scripts/world.test.cjs
 | 定義 | 内容 |
 | --- | --- |
 | [content/packer.json](content/packer.json) | 本体のルート、主要スロット、画像 |
-| [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `SettingUI`、`DV`、`System`、`Assets` の部分定義 |
+| [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `UI`、`DV`、`System`、`Assets` の部分定義 |
 | [flux/packer-editor/live.json](flux/packer-editor/live.json) | 8 モジュールとポートの接続 |
 
 生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。

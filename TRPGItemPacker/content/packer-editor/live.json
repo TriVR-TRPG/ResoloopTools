@@ -105,7 +105,7 @@
     {
       "slot": {
         "key": "pe-work",
-        "name": "SettingUI"
+        "name": "UI"
       },
       "components": [],
       "children": [
@@ -349,6 +349,17 @@
                       }
                     },
                     {
+                      "key": "pe-appearance-heading-theme-BodyInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "Target": "$member:pe-appearance-heading-text.Color"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
                       "key": "pe-appearance-heading-metrics",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
@@ -502,6 +513,28 @@
                             "PressedTag": "Packer/Color",
                             "ExcludeDisabled": true
                           }
+                        },
+                        {
+                          "key": "pe-color-theme-OffFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "Target": "$member:pe-color-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-color-theme-OnFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "Target": "$member:pe-color-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "pe-color-visual-face",
@@ -762,6 +795,17 @@
                                 "Material": null,
                                 "InteractionTarget": false
                               }
+                            },
+                            {
+                              "key": "pe-submenu-link-color-theme-BodyInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                                "Target": "$member:pe-submenu-link-color-image.Tint"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -850,6 +894,28 @@
                           "fields": {
                             "CheckVisual": "$member:pe-camera-visual-state.Value"
                           }
+                        },
+                        {
+                          "key": "pe-camera-theme-OffFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "Target": "$member:pe-camera-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-camera-theme-OnFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "Target": "$member:pe-camera-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "pe-camera-visual-state",
@@ -1088,6 +1154,17 @@
                       }
                     },
                     {
+                      "key": "pe-divider-685-theme-LineInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.LineInk",
+                        "Target": "$member:pe-divider-685-image.Tint"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
                       "key": "pe-divider-685-metrics",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
@@ -1146,6 +1223,17 @@
                         "ParseRichText": true,
                         "Font": "$component:pe-font-chain"
                       }
+                    },
+                    {
+                      "key": "pe-visibility-heading-theme-BodyInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "Target": "$member:pe-visibility-heading-text.Color"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-visibility-heading-metrics",
@@ -1243,6 +1331,28 @@
                         "PressedTag": "Packer/Public",
                         "ExcludeDisabled": true
                       }
+                    },
+                    {
+                      "key": "pe-public-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:pe-public-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-public-theme-OnFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "Target": "$member:pe-public-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-public-visual-face",
@@ -1505,6 +1615,17 @@
                             "Material": null,
                             "InteractionTarget": false
                           }
+                        },
+                        {
+                          "key": "pe-submenu-link-public-theme-BodyInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                            "Target": "$member:pe-submenu-link-public-image.Tint"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -1550,6 +1671,17 @@
                         "InteractionTarget": false,
                         "Material": null
                       }
+                    },
+                    {
+                      "key": "pe-divider-558-theme-LineInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.LineInk",
+                        "Target": "$member:pe-divider-558-image.Tint"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-divider-558-metrics",
@@ -1610,6 +1742,17 @@
                         "ParseRichText": true,
                         "Font": "$component:pe-font-chain"
                       }
+                    },
+                    {
+                      "key": "pe-panel-heading-theme-BodyInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "Target": "$member:pe-panel-heading-text.Color"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-panel-heading-metrics",
@@ -1766,6 +1909,28 @@
                           "fields": {
                             "CheckVisual": "$member:pe-grab-visual-state.Value"
                           }
+                        },
+                        {
+                          "key": "pe-grab-theme-OffFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "Target": "$member:pe-grab-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-grab-theme-OnFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "Target": "$member:pe-grab-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "pe-grab-visual-state",
@@ -2030,6 +2195,28 @@
                           "fields": {
                             "CheckVisual": "$member:pe-receivable-visual-state.Value"
                           }
+                        },
+                        {
+                          "key": "pe-receivable-theme-OffFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "Target": "$member:pe-receivable-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-receivable-theme-OnFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "Target": "$member:pe-receivable-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "pe-receivable-visual-state",
@@ -2298,6 +2485,28 @@
                           }
                         },
                         {
+                          "key": "pe-follow-theme-OffFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "Target": "$member:pe-follow-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-follow-theme-OnFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "Target": "$member:pe-follow-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
                           "key": "pe-follow-visual-state",
                           "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                           "fields": {
@@ -2552,6 +2761,17 @@
                             "PressedTag": "Packer/ResetScale",
                             "ExcludeDisabled": true
                           }
+                        },
+                        {
+                          "key": "pe-reset-scale-theme-OffFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "Target": "$member:uix-button--pe-reset-scale-button.BaseColor"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": [
@@ -2731,6 +2951,17 @@
                       }
                     },
                     {
+                      "key": "pe-divider-312-theme-LineInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.LineInk",
+                        "Target": "$member:pe-divider-312-image.Tint"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
                       "key": "pe-divider-312-metrics",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
@@ -2789,6 +3020,17 @@
                         "ParseRichText": true,
                         "Font": "$component:pe-font-chain"
                       }
+                    },
+                    {
+                      "key": "pe-items-heading-theme-BodyInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "Target": "$member:pe-items-heading-text.Color"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-items-heading-metrics",
@@ -2884,6 +3126,28 @@
                       "fields": {
                         "CheckVisual": "$member:pe-snap-visual-state.Value"
                       }
+                    },
+                    {
+                      "key": "pe-snap-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:pe-snap-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-snap-theme-OnFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "Target": "$member:pe-snap-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-snap-visual-state",
@@ -3161,6 +3425,28 @@
                       "fields": {
                         "CheckVisual": "$member:pe-placement-visual-state.Value"
                       }
+                    },
+                    {
+                      "key": "pe-placement-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:pe-placement-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-placement-theme-OnFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "Target": "$member:pe-placement-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-placement-visual-state",
@@ -3482,6 +3768,28 @@
                       }
                     },
                     {
+                      "key": "pe-edit-open-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:pe-edit-open-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-edit-open-theme-OnFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "Target": "$member:pe-edit-open-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
                       "key": "pe-edit-open-visual-state",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
@@ -3751,6 +4059,17 @@
                             "Material": null,
                             "InteractionTarget": false
                           }
+                        },
+                        {
+                          "key": "pe-submenu-link-edit-theme-BodyInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                            "Target": "$member:pe-submenu-link-edit-image.Tint"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -4872,6 +5191,28 @@
                       }
                     },
                     {
+                      "key": "pe-public-all-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:pe-public-all-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-public-all-theme-OnFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "Target": "$member:pe-public-all-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
                       "key": "pe-public-all-visual-state",
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
@@ -5137,6 +5478,28 @@
                         "PressedTag": "Packer/PublicRestricted",
                         "ExcludeDisabled": true
                       }
+                    },
+                    {
+                      "key": "pe-public-gm-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:pe-public-gm-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-public-gm-theme-OnFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "Target": "$member:pe-public-gm-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-public-gm-visual-face",
@@ -5444,6 +5807,17 @@
                           }
                         },
                         {
+                          "key": "pe-public-help-theme-BodyInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                            "Target": "$member:pe-public-help-text.Color"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
                           "key": "pe-public-help-metrics",
                           "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                           "fields": {
@@ -5497,6 +5871,17 @@
                             "Material": "$component:pe-face-material",
                             "InteractionTarget": false
                           }
+                        },
+                        {
+                          "key": "pe-public-fixed-theme-OnFace",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "Target": "$member:pe-public-fixed-face.Tint"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "pe-public-fixed-metrics",
@@ -5756,6 +6141,28 @@
                               }
                             },
                             {
+                              "key": "pe-pl1-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl1-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl1-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl1-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
                               "key": "pe-pl1-visual-state",
                               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                               "fields": {
@@ -5967,6 +6374,28 @@
                               "fields": {
                                 "CheckVisual": "$member:pe-pl2-visual-state.Value"
                               }
+                            },
+                            {
+                              "key": "pe-pl2-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl2-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl2-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl2-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             },
                             {
                               "key": "pe-pl2-visual-state",
@@ -6182,6 +6611,28 @@
                               }
                             },
                             {
+                              "key": "pe-pl3-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl3-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl3-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl3-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
                               "key": "pe-pl3-visual-state",
                               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                               "fields": {
@@ -6393,6 +6844,28 @@
                               "fields": {
                                 "CheckVisual": "$member:pe-pl4-visual-state.Value"
                               }
+                            },
+                            {
+                              "key": "pe-pl4-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl4-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl4-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl4-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             },
                             {
                               "key": "pe-pl4-visual-state",
@@ -6608,6 +7081,28 @@
                               }
                             },
                             {
+                              "key": "pe-pl5-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl5-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl5-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl5-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
                               "key": "pe-pl5-visual-state",
                               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                               "fields": {
@@ -6819,6 +7314,28 @@
                               "fields": {
                                 "CheckVisual": "$member:pe-pl6-visual-state.Value"
                               }
+                            },
+                            {
+                              "key": "pe-pl6-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl6-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl6-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl6-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             },
                             {
                               "key": "pe-pl6-visual-state",
@@ -7034,6 +7551,28 @@
                               }
                             },
                             {
+                              "key": "pe-pl7-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl7-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl7-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl7-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
                               "key": "pe-pl7-visual-state",
                               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                               "fields": {
@@ -7247,6 +7786,28 @@
                               }
                             },
                             {
+                              "key": "pe-pl8-theme-OffFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "Target": "$member:pe-pl8-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl8-theme-OnFace",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "Target": "$member:pe-pl8-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
                               "key": "pe-pl8-visual-state",
                               "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                               "fields": {
@@ -7385,137 +7946,6 @@
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "pe-ui-visuals",
-            "name": "Theme"
-          },
-          "components": [],
-          "children": [
-            {
-              "slot": {
-                "key": "pe-theme-off",
-                "name": "Normal button theme"
-              },
-              "components": [
-                {
-                  "key": "pe-theme-off-color",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-color-visual-face.FalseValue",
-                      "$member:pe-camera-visual-face.FalseValue",
-                      "$member:pe-grab-visual-face.FalseValue",
-                      "$member:pe-receivable-visual-face.FalseValue",
-                      "$member:uix-button--pe-reset-scale-button.BaseColor",
-                      "$member:pe-public-visual-face.FalseValue",
-                      "$member:pe-follow-visual-face.FalseValue",
-                      "$member:pe-snap-visual-face.FalseValue",
-                      "$member:pe-placement-visual-face.FalseValue",
-                      "$member:pe-edit-open-visual-face.FalseValue",
-                      "$member:uix-button--pe-all-button.BaseColor",
-                      "$member:uix-button--pe-clear-button.BaseColor",
-                      "$member:pe-public-all-visual-face.FalseValue",
-                      "$member:pe-public-gm-visual-face.FalseValue",
-                      "$member:pe-pl1-visual-face.FalseValue",
-                      "$member:pe-pl2-visual-face.FalseValue",
-                      "$member:pe-pl3-visual-face.FalseValue",
-                      "$member:pe-pl4-visual-face.FalseValue",
-                      "$member:pe-pl5-visual-face.FalseValue",
-                      "$member:pe-pl6-visual-face.FalseValue",
-                      "$member:pe-pl7-visual-face.FalseValue",
-                      "$member:pe-pl8-visual-face.FalseValue"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-theme-on",
-                "name": "Active button theme"
-              },
-              "components": [
-                {
-                  "key": "pe-theme-on-color",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-public-fixed-face.Tint",
-                      "$member:pe-color-visual-face.TrueValue",
-                      "$member:pe-camera-visual-face.TrueValue",
-                      "$member:pe-grab-visual-face.TrueValue",
-                      "$member:pe-receivable-visual-face.TrueValue",
-                      "$member:pe-public-visual-face.TrueValue",
-                      "$member:pe-follow-visual-face.TrueValue",
-                      "$member:pe-snap-visual-face.TrueValue",
-                      "$member:pe-placement-visual-face.TrueValue",
-                      "$member:pe-edit-open-visual-face.TrueValue",
-                      "$member:pe-public-all-visual-face.TrueValue",
-                      "$member:pe-public-gm-visual-face.TrueValue",
-                      "$member:pe-pl1-visual-face.TrueValue",
-                      "$member:pe-pl2-visual-face.TrueValue",
-                      "$member:pe-pl3-visual-face.TrueValue",
-                      "$member:pe-pl4-visual-face.TrueValue",
-                      "$member:pe-pl5-visual-face.TrueValue",
-                      "$member:pe-pl6-visual-face.TrueValue",
-                      "$member:pe-pl7-visual-face.TrueValue",
-                      "$member:pe-pl8-visual-face.TrueValue"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-style-body",
-                "name": "Text contrast"
-              },
-              "components": [
-                {
-                  "key": "pe-style-body-ink",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-appearance-heading-text.Color",
-                      "$member:pe-visibility-heading-text.Color",
-                      "$member:pe-panel-heading-text.Color",
-                      "$member:pe-items-heading-text.Color",
-                      "$member:pe-public-help-text.Color",
-                      "$member:pe-submenu-link-color-image.Tint",
-                      "$member:pe-submenu-link-public-image.Tint",
-                      "$member:pe-submenu-link-edit-image.Tint",
-                      "$member:pe-color-help-text.Color"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-style-lines",
-                "name": "Dividers"
-              },
-              "components": [
-                {
-                  "key": "pe-style-line-ink",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>",
-                  "fields": {
-                    "Drives": [
-                      "$member:pe-divider-685-image.Tint",
-                      "$member:pe-divider-558-image.Tint",
-                      "$member:pe-divider-312-image.Tint"
-                    ]
-                  }
-                }
-              ],
-              "children": []
             }
           ]
         },
@@ -7796,6 +8226,17 @@
                       }
                     },
                     {
+                      "key": "pe-all-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:uix-button--pe-all-button.BaseColor"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
                       "key": "uix-button--pe-all-metrics",
                       "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
                       "fields": {
@@ -8043,6 +8484,17 @@
                         "PressedTag": "Packer/Clear",
                         "ExcludeDisabled": true
                       }
+                    },
+                    {
+                      "key": "pe-clear-theme-OffFace",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "Target": "$member:uix-button--pe-clear-button.BaseColor"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "uix-button--pe-clear-metrics",
@@ -8742,6 +9194,14 @@
                   },
                   "components": [
                     {
+                      "key": "pe-color-help-theme",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "Target": "$member:pe-color-help-text.Color"
+                      }
+                    },
+                    {
                       "key": "pe-color-help-rect",
                       "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
                       "fields": {
@@ -8920,6 +9380,102 @@
               "fields": {
                 "VariableName": "TRPGItemPacker/State.MoveSnapshot.Positions",
                 "Reference": "$member:pe-undo-positions.Values"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-theme-OffFace-slot",
+            "name": "State.UI.OffFace"
+          },
+          "components": [
+            {
+              "key": "pe-theme-OffFace",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.UI.OffFace"
+              },
+              "initialFields": {
+                "Value": [
+                  0.94,
+                  0.94,
+                  0.94,
+                  1
+                ]
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-theme-OnFace-slot",
+            "name": "State.UI.OnFace"
+          },
+          "components": [
+            {
+              "key": "pe-theme-OnFace",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.UI.OnFace"
+              },
+              "initialFields": {
+                "Value": [
+                  0.18,
+                  0.18,
+                  0.18,
+                  1
+                ]
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-theme-BodyInk-slot",
+            "name": "State.UI.BodyInk"
+          },
+          "components": [
+            {
+              "key": "pe-theme-BodyInk",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.UI.BodyInk"
+              },
+              "initialFields": {
+                "Value": [
+                  0.045,
+                  0.045,
+                  0.045,
+                  1
+                ]
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-theme-LineInk-slot",
+            "name": "State.UI.LineInk"
+          },
+          "components": [
+            {
+              "key": "pe-theme-LineInk",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.UI.LineInk"
+              },
+              "initialFields": {
+                "Value": [
+                  0.045,
+                  0.045,
+                  0.045,
+                  0.22
+                ]
               }
             }
           ],

@@ -8,5 +8,5 @@
                 If(Condition=AND_Bool(GetParentSlot(OldItem) == Items,GetSlotActive(OldItem)),
                     OnTrue=SetLocalPosition(OldItem,GetAtValue<_,float3>(UndoPositions,Step.Iteration)));
             }
-            | LoopEnd |> impulse { bind _u0 = (UndoReady <- false).OnWritten; Prune; Measure; };
+            | LoopEnd |> impulse { bind _u0 = (UndoReady <- false).OnWritten; Measure; };
     }));

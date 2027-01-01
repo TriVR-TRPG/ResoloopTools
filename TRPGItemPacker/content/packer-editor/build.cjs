@@ -65,8 +65,8 @@ const frame=node('pe-frame','Selection rectangle',[],[
 // standalone test fixture provides its own receiver in the same position.
 const touch=comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemoteTouch:true,AcceptOutOfSightTouch:false,EditModeOnly:false});
 touch.initialFields={Enabled:false};
-// Panel, Nodes and SettingUI share the item origin in both the fixture and the full item.
-const workspace=node('pe-work','SettingUI',[],[toolbar,frame,radial]);
+// Panel, Nodes and UI share the item origin in both the fixture and the full item.
+const workspace=node('pe-work','UI',[],[toolbar,frame,radial]);
 const dv=node('pe-dv','DV',[],[
  list('pe-selected','State.Selection',true),
  list('pe-selected-min-offsets','State.Selection.MinOffsets',false),
@@ -106,6 +106,10 @@ function preserveDriven(n){
 }
 require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({workspace,toolbar,node,comp,button,ref,F,assets,iconAssets});
+for(const [key,color] of Object.entries({
+ OffFace:[0.94,0.94,0.94,1],OnFace:[0.18,0.18,0.18,1],
+ BodyInk:[0.045,0.045,0.045,1],LineInk:[0.045,0.045,0.045,0.22]
+}))dv.children.push(setting('pe-theme-'+key,'State.UI.'+key,'colorX',color));
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({ui:workspace,assets,node,comp});
 const slotOutputs={
@@ -160,6 +164,8 @@ function setting(key,name,type,value){
   fields:{VariableName:'TRPGItemPacker/'+name},initialFields:{Value:value}}]);
 }
 fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
+ node('pe-test-nodes-slot','Static.NodesSlot',[comp('pe-test-nodes','DynamicReferenceVariable<'+F+'Slot>',{
+  VariableName:'TRPGItemPacker/Static.NodesSlot',Reference:'$slot:pe-test-items'})]),
  setting('pe-test-gm','State.CanViewOnlyGM','bool',false),
  setting('pe-placement-enabled','State.ResetPlacement','bool',false),
  setting('pe-style-dark-ink','Config.UI.DarkInk','colorX',[0.045,0.045,0.045,1]),

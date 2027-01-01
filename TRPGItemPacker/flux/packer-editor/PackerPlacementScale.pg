@@ -6,8 +6,7 @@ in Surface: FrooxEngine.GrabbableReceiverSurface
 out Label: string
 where {
     ResetScale = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.ResetPlacement").Value;
-    Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
-    Items = FindChildByName(Panel,"Nodes",false,false,1);
+    Items = DynamicVariableObjectInput<Slot>(VariableName="TRPGItemPacker/Static.NodesSlot").Value;
     Label = if ResetScale then "配置時等倍 ON" else "配置時等倍 OFF";
     switch OnGrabbableReceiverSurfaceReceived(Source=Surface->asDrivenGlobal)
         | OnReceived Event |> DynamicImpulseTriggerWithObject<Slot>(

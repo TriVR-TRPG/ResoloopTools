@@ -9,8 +9,7 @@ where {
     local NullUser: User;
     GripUser = if AND_Bool(Held,Allowed) then LocalUser() else NullUser;
     G: FrooxEngine.IGrabbable = Slider->as<FrooxEngine.IGrabbable>;
-    Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
-    Items = FindChildByName(Panel,"Nodes",false,false,1);
+    Items = DynamicVariableObjectInput<Slot>(VariableName="TRPGItemPacker/Static.NodesSlot").Value;
     Point = TransformPoint(Handle,Items,pack(0.0,0.0,0.0));
     OnGrabbableGrabbed(Grabbable=G->asDrivenGlobal,OnGrabbed=If(Condition=Allowed,OnTrue=impulse {
         DynamicImpulseTrigger("Packer/Move",Root,true);

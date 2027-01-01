@@ -188,7 +188,6 @@ public sealed class PackerRecord {
 
         var color=Child(legacy,"ColorSubMenu");
         DropChild(item,"SettingUI");
-        Set(Field(ui,"Name"),"Data","SettingUI");
 
         // Retain the color editor, native button delegates and Canvas collider.
         // The backdrop and help live in its RectTransform space, behind the controls.
@@ -570,8 +569,8 @@ public sealed class PackerRecord {
         NormalizeColorUI(Child(ui,"ColorSubMenu"),true);
         PublishEditorSettings();
         BindDynamicVariables();
-        OrganizeRootVariables();
         OrganizePresentation();
+        OrganizeRootVariables();
         ConsolidateAssets();
         var flux=Child(item,"Flux");
         ((L)system["Children"]).Children.AddRange(Slots(flux));
@@ -645,15 +644,39 @@ public sealed class PackerRecord {
             DropChild(theme,Name(skin));
             Entries(Child(controls,"Color actions"),"Components").AddRange(Components(skin));
         }
+        PublishTheme(theme);
         DropChild(system,"Driver.Sidebar");
-        Set(Field(theme,"Name"),"Data","Theme");
         var children=((L)ui["Children"]).Children;
-        children.Add(theme);
         // The public panel must update even while closed. The template's
         // color/edit layout graph is obsolete because both canvases are fixed.
         children.Add(Child(system,"PackerUIStyle"));
         DropChild(system,"PackerUIStyle");
         DropChild(system,"PackerColorLayout");
+    }
+    void PublishTheme(D theme) {
+        // Resolve the template's field IDs after moving each button's visual
+        // components. The resulting record has no shared list of UI targets.
+        var dv=Child(item,"DV");
+        var prototype=Child(Child(Child(item,"Assets"),"Sidebar icons"),"pipette");
+        var targets=new Dictionary<string,string>();
+        foreach(var (source,key) in new[]{("Normal button theme","OffFace"),("Active button theme","OnFace"),
+                                         ("Text contrast","BodyInk"),("Dividers","LineInk")}) {
+            var colors=Component(Child(theme,source),".ValueMultiDriver<colorX>");
+            var name="State.UI."+key;
+            var path="TRPGItemPacker/"+name;
+            var variable=AddPart(Leaf(dv,prototype,name,false),"DynamicValueVariable<colorX>",("VariableName",path));
+            variable.Children["Value"]=Field(colors,"Value");
+            foreach(var target in Entries(colors,"Drives").Cast<D>()) targets.Add(Text(target["Data"]),path);
+        }
+        void Bind(D slot) {
+            foreach(var c in Components(slot).ToList())
+                foreach(var field in Field(c,"Data").Children.Values.OfType<D>())
+                    if(field.ContainsKey("ID") && field["ID"] is V id && id.Value is string target && targets.Remove(target,out var path))
+                        AddPart(slot,"DynamicValueVariableDriver<colorX>",("VariableName",path),("Target",target));
+            foreach(var child in Slots(slot)) Bind(child);
+        }
+        Bind(ui);
+        if(targets.Count>0) throw new InvalidDataException("Missing UI target for "+targets.Values.First());
     }
     void ConsolidateAssets() {
         var assets=Child(item,"Assets");
@@ -1142,6 +1165,7 @@ public sealed class PackerRecord {
         if(name=="PackerUIStyle" && modified) {
             ports.Remove("Input:[Elem]Root");
             ports.Remove("Output:PublicPL");
+            foreach(var key in new[]{"OffFace","OnFace","BodyInk","LineInk"}) ports.Remove("Output:"+key);
             for(int i=1;i<=8;i++) {
                 ports.Remove("Input:PL"+i);
                 ports.Remove("Output:DisplayPL"+i);

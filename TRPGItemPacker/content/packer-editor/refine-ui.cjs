@@ -11,22 +11,31 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  }
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
  assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:texture(id)}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
- const visuals=node('pe-ui-visuals','Theme',[],[]);workspace.children.push(visuals);
  const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1];
- const offTargets=[],onTargets=[];
+ function theme(n,name,member){
+  n.components.push({...comp(key(n)+'-theme-'+name,'DynamicValueVariableDriver<colorX>',{
+   VariableName:'TRPGItemPacker/State.UI.'+name,Target:'$member:'+member
+  }),identityFields:['VariableName']});
+ }
  const key=n=>n.slot?.key??n.$with?.key;
  const get=(p,k)=>p.children.find(n=>key(n)===k);
  const spriteFields={Sprite:ref('pe-ui-icon-round-fill-sprite'),PreserveAspect:false,NineSliceSizing:'FixedSize'};
- const bodyTargets=[],lineTargets=[];
  function icon(k,id,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:ref('pe-face-material'),PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
- function line(parent,k,y){parent.children.push(node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{InteractionTarget:false,Tint:[0.1,0.15,0.12,0.2],Material:null})]));lineTargets.push('$member:'+k+'-image.Tint');}
+ function line(parent,k,y){
+  const divider=node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{InteractionTarget:false,Material:null})]);
+  theme(divider,'LineInk',k+'-image.Tint');
+  parent.children.push(divider);
+ }
  function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
  // All sidebar text has its own plain material; radial labels retain their outline.
  function plain(n,inButton=false){const isButton=!!n.$recipe;
   for(const c of n.components||[])if(c.type===F+'UIX.Text'){
    const fixed=c.key==='pe-public-fixed-label-text';
    c.fields.Materials=[ref('pe-ui-text-material')];c.fields.Color=fixed?light:dark;c.fields.ParseRichText=true;
-   if(!fixed&&!inButton&&!isButton)bodyTargets.push('$member:'+c.key+'.Color');
+   if(!fixed&&!inButton&&!isButton){
+    delete c.fields.Color;
+    theme(n,'BodyInk',c.key+'.Color');
+   }
   }
   for(const child of n.children||[])plain(child,inButton||isButton);
  }
@@ -40,7 +49,8 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
   if(id==='placement')inkTargets.push('$member:pe-placement-help-text.Color');
   const check=n.components.some(c=>c.type===F+'UIX.Checkbox');
   if(check||drives||direct){
-   offTargets.push('$member:'+k+'-visual-face.FalseValue');onTargets.push('$member:'+k+'-visual-face.TrueValue');
+   theme(n,'OffFace',k+'-visual-face.FalseValue');
+   theme(n,'OnFace',k+'-visual-face.TrueValue');
    const states=drives||[];
    states.push('$member:'+k+'-visual-face.State','$member:'+k+'-visual-ink-driver.State');
    if(check&&id!=='placement')states.push('$member:'+k+'-label-driver.State');
@@ -59,7 +69,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
    delete face.fields.Tint;
    for(const child of n.children||[])for(const c of child.components||[])if(inkTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;else if(inkTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;
   }
-  else {offTargets.push('$member:uix-button--'+k+'-button.BaseColor');delete face.fields.Tint;}
+  else {theme(n,'OffFace','uix-button--'+k+'-button.BaseColor');delete face.fields.Tint;}
   n.children.unshift(node(k+'-border','Border',[comp(k+'-border-rect','UIX.RectTransform'),comp(k+'-border-image','UIX.Image',{Sprite:ref('pe-ui-icon-round-border-sprite'),NineSliceSizing:'FixedSize',PreserveAspect:false,Material:null,InteractionTarget:false,Tint:[0.05,0.05,0.05,0.26]})]));
  }
  const all=get(toolbar,'pe-all'),clear=get(toolbar,'pe-clear');
@@ -79,7 +89,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  fixedGM.components.push(comp('pe-public-fixed-face','UIX.Image',{
   ...spriteFields,Material:ref('pe-face-material'),InteractionTarget:false
  }));
- onTargets.push('$member:pe-public-fixed-face.Tint');
+ theme(fixedGM,'OnFace','pe-public-fixed-face.Tint');
  fixedGM.children.push(icon('pe-public-fixed-glyph','shield',light));
  surface(editor,'pe-edit-backdrop');
  workspace.children.push(editor);
@@ -121,10 +131,8 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
   // receiver and highlight. Keep the menu visibility with its arrow.
   const owner=id==='edit'?get(opener,'pe-edit-open-chevron'):opener;
   owner.components.push(comp('pe-'+id+'-visible','ValueMultiDriver<bool>',{Drives:targets}));
-  bodyTargets.push('$member:'+k+'-image.Tint');
+  theme(get(toolbar,k),'BodyInk',k+'-image.Tint');
  }
- visuals.children.push(node('pe-theme-off','Normal button theme',[comp('pe-theme-off-color','ValueMultiDriver<colorX>',{Drives:offTargets})]));
- visuals.children.push(node('pe-theme-on','Active button theme',[comp('pe-theme-on-color','ValueMultiDriver<colorX>',{Drives:onTargets})]));
  // The native picker and read/write controls join this Canvas when packing.
  const color=require('./color-layout.json');
  const colorPanel=node('pe-color-panel','ColorSubMenu',[
@@ -132,22 +140,16 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  ],[],{position:color.position});
  surface(colorPanel,'pe-color-backdrop');
  workspace.children.push(colorPanel);
- bodyTargets.push('$member:pe-color-help-text.Color');
- visuals.children.push(node('pe-style-body','Text contrast',[comp('pe-style-body-ink','ValueMultiDriver<colorX>',{Drives:bodyTargets})]));
- visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
  // Only restricted mode shows the stored PL selection.
  for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
  publicPanel.components.push(...slotOutput(comp,'pe-public-position','float3','pe-public-panel.Position'));
  get(publicPanel,'pe-public-gm').components.push(
   comp('pe-public-editable','ValueMultiDriver<bool>',{Drives:audienceTargets})
  );
- // Drive owns these colors; apply must not rewrite them when the user changes theme.
- function stripBody(n){for(const c of n.components||[]){if(bodyTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;if(lineTargets.includes('$member:'+c.key+'.Tint')||bodyTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;}for(const child of n.children||[])stripBody(child);}
- for(const panel of [toolbar,publicPanel,editor])stripBody(panel);
 };
 module.exports.bindings=function(manifest,src,drive){
  manifest.modules.find(m=>m.name==='ui').bindings.EditVisible=drive('$member:pe-edit-visible.Value');
- const bindings={OffFace:drive('$member:pe-theme-off-color.Value'),OnFace:drive('$member:pe-theme-on-color.Value'),BodyInk:drive('$member:pe-style-body-ink.Value'),LineInk:drive('$member:pe-style-line-ink.Value'),PublicAll:drive('$member:pe-public-all-visual-state.Value'),PublicGM:drive('$member:pe-public-editable.Value')};
+ const bindings={PublicAll:drive('$member:pe-public-all-visual-state.Value'),PublicGM:drive('$member:pe-public-editable.Value')};
  bindings.PublicSize=drive('$member:pe-public-canvas.Size');
  bindings.PublicPosition=drive('$member:pe-public-position.Value');
  manifest.modules.push({name:'ui-style',source:'PackerUIStyle.pg',module:'PackerUIStyle',bindings});

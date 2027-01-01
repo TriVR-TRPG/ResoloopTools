@@ -87,8 +87,8 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
-  assert(!root.children.some(s=>['UI','CV'].includes(s.name.value)));
-  const ui=await section(find(root,'SettingUI'),9);
+  assert(!root.children.some(s=>['SettingUI','CV'].includes(s.name.value)));
+  const ui=await section(find(root,'UI'),9);
   // ResoniteLink serializes single-precision layout values as short decimals.
   const checkLayoutValue=(actual,expected,key)=>{
     if (Array.isArray(expected)) {
@@ -131,7 +131,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const publicControls=find(find(ui,'公開範囲'),'Controls');
   const fixed=find(find(publicControls,'Audience'),'pe-public-fixed');
   assert.equal(fixed.children.length,2);
-  assert.equal(fixed.components.length,3);
+  assert.equal(fixed.components.length,4);
   part(fixed,'UIX.LayoutElement');
   part(fixed,'UIX.RectTransform');
   const face=part(fixed,'UIX.Image').members;
@@ -211,11 +211,13 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     assert.equal(part(input,'GlobalValue<string>').members.Value.value,'TRPGItemPacker/State.HasSelectedPL');
   }
   assert(!system.children.some(s=>s.name.value==='Driver.Sidebar'));
-  const theme=find(ui,'Theme');
-  const activeTheme=part(find(theme,'Active button theme'),'ValueMultiDriver<colorX>').members;
+  assert(!ui.children.some(n=>n.name.value==='Theme'));
   const restricted=find(publicControls,'uix-button--pe-public-gm');
   const onColor=part(restricted,'BooleanValueDriver<colorX>').members.TrueValue;
-  for(const field of [face.Tint,onColor]) assert(activeTheme.Drives.elements.some(e=>e.targetId===field.id));
+  for(const [slot,field] of [[fixed,face.Tint],[restricted,onColor]]) {
+    assert(slot.components.some(c=>c.componentType.endsWith('.DynamicValueVariableDriver<colorX>') &&
+      c.members.VariableName.value==='TRPGItemPacker/State.UI.OnFace' && c.members.Target.targetId===field.id));
+  }
   assert.deepEqual(label.Color.value,part(find(restricted,'pe-public-gm-label'),'BooleanValueDriver<colorX>').members.TrueValue.value);
   const grab=part(root,'Grabbable');
   assert(grab.members.ReparentOnRelease.value);
@@ -255,7 +257,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     }
     assert.deepEqual(quad.position.value,find(open,'Border').position.value,'Receiver and border centers');
     for (const key of ['position','rotation','scale']) {
-      assert.deepEqual(ui[key].value,panel[key].value,'SettingUI.'+key);
+      assert.deepEqual(ui[key].value,panel[key].value,'UI.'+key);
     }
   }
   const warning=find(ui,'NoGMAlert');
@@ -265,8 +267,16 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     NoGMAlert:warning.isActive,
     FrameVisible:frame.isActive,FramePosition:frame.position,FrameScale:frame.scale,MenuVisible:find(ui,'Selection radial menu').isActive
   }))assert.equal(find(find(system,'PackerEditor'),'Output:'+key).components[1].members.Drive.targetId,field.id,key);
-  const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);
-  assert.equal(pointer.filter(c=>c.members.Reference?.targetId===touch.id).length,2);
+  const pointer=find(system,'PackerPointer');
+  const buttonType='GlobalReference<[FrooxEngine]FrooxEngine.IButton>';
+  assert.equal(find(pointer,'Input:[Elem]Surface').components[1].members.Reference.targetId,touch.id);
+  // The first post-batch snapshot can precede the first GlobalDriver update.
+  let source=find(pointer,'GlobalDriver');
+  for(let i=0;i<10 && !part(source,buttonType).members.Reference.targetId;i++){
+    await new Promise(resolve=>setTimeout(resolve,100));
+    source=await link.get(source.id,0,true);
+  }
+  assert.equal(part(source,buttonType).members.Reference.targetId,touch.id,'Pointer event source');
   let ports = 0;
   for (const m of manifest.modules) {
     const mod = find(m.module==='PackerUIStyle'?ui:system,m.module);
@@ -297,7 +307,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert(!system.children.some(s=>s.name.value==='UI settings'));
   const sidebarOutput=find(find(system,'PackerEditor'),'Output:Visible');
   assert.equal(part(sidebarOutput,'FieldDriveBase<bool>+Proxy').members.Drive.targetId,find(ui,'操作パネル').isActive.id);
-  assert.equal(ui.isActive.value,true,'SettingUI must allow the warning to appear without the toolbar');
+  assert.equal(ui.isActive.value,true,'UI must allow the warning to appear without the toolbar');
   assert(!ui.children.some(s=>['ActiveControlSlot','ActiveDrive','Color panel rear cover'].includes(s.name.value)));
   const countType=(root,type)=>[...worldSlots(root)].flatMap(s=>s.components||[]).filter(c=>c.componentType.endsWith('.'+type)).length;
   assert.equal(countType(ui,'UIX.Canvas'),5);

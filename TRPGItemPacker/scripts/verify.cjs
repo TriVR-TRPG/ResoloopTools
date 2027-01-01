@@ -33,7 +33,7 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName);
-assert(!item.Children.some(s=>['Astra','State','UI','CV','Flux','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
+assert(!item.Children.some(s=>['Astra','State','SettingUI','CV','Flux','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
 for(const type of ['ObjectRoot','AI_GeneratedContent'])
   assert.equal(item.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).length,1,type);
 verifyDynamicBindings(item,tree.Types);
@@ -69,7 +69,7 @@ for(const mode of ['OpenPanel','ClosePanel']){
   const title=child(child(child(item,'Panel'),mode),'Title');
   assert.equal(component(title,'TextRenderer').NullText.Data,plan.itemName);
 }
-const ui=child(item,'SettingUI');
+const ui=child(item,'UI');
 const back=child(child(child(ui,'操作パネル'),'Backdrop'),'Rear cover');
 const logo=child(back,'trivrLogo'), image=component(logo,'UIX.Image');
 const provider=child(child(item,'Assets'),'trivrLogo');
@@ -210,7 +210,7 @@ const gmRow=child(audience,'pe-public-fixed');
 const shield=component(child(gmRow,'Icon'),'UIX.Image');
 const gmLabel=component(child(gmRow,'pe-public-fixed-label'),'UIX.Text');
 const gmFace=component(gmRow,'UIX.Image');
-assert.equal(gmRow.Components.Data.length,3);
+assert.equal(gmRow.Components.Data.length,4);
 assert(component(gmRow,'UIX.LayoutElement'));
 assert(component(gmRow,'UIX.RectTransform'));
 assert.equal(gmFace.InteractionTarget.Data,false);
@@ -222,10 +222,23 @@ assert.equal(shield.InteractionTarget.Data,false);
 assert.equal(gmLabel.InteractionTarget.Data,false);
 assert.equal(shield.Sprite.Data,component(child(child(child(item,'Assets'),'Sidebar icons'),'shield'),'SpriteProvider').ID);
 assert.equal(gmLabel.Content.Data,'GM    ON（固定）');
-const theme=child(ui,'Theme');
-const activeColors=component(child(theme,'Active button theme'),'ValueMultiDriver<colorX>').Drives.Data;
+assert(!ui.Children.some(s=>s.Name.Data==='Theme'));
+const themeTargets=new Map();
+function checkTheme(slot) {
+  const parts=slot.Components.Data;
+  for(const c of parts.filter(c=>tree.Types[c.Type].endsWith('.DynamicValueVariableDriver<colorX>'))) {
+    const path=c.Data.VariableName.Data;
+    if(!path.startsWith('TRPGItemPacker/State.UI.'))continue;
+    const target=c.Data.Target.Data;
+    assert(parts.some(p=>Object.values(p.Data).some(f=>f?.ID===target)),'Non-local color drive on '+slot.Name.Data);
+    assert(!themeTargets.has(target),'Duplicate color drive on '+slot.Name.Data);
+    themeTargets.set(target,path);
+  }
+  slot.Children.forEach(checkTheme);
+}
+checkTheme(ui);
 for(const target of [gmFace.Tint.ID,component(display,'BooleanValueDriver<colorX>').TrueValue.ID]) {
-  assert(activeColors.some(v=>v.Data===target),'GM and selected mode must share the active background');
+  assert.equal(themeTargets.get(target),'TRPGItemPacker/State.UI.OnFace');
 }
 assert.deepEqual(gmLabel.Color.Data,component(child(display,'pe-public-gm-label'),'BooleanValueDriver<colorX>').TrueValue.Data);
 const hand=child(child(child(item,'Assets'),'Sidebar icons'),'hand');
@@ -245,8 +258,7 @@ assert.equal(component(child(followButton,'Icon'),'UIX.Image').Sprite.Data,sprit
 const receive=child(child(child(item,'Assets'),'Sidebar icons'),'receive');
 const receiveButton=child(child(controls,'Panel actions'),'uix-button--pe-receivable');
 assert.equal(component(child(receiveButton,'Icon'),'UIX.Image').Sprite.Data,component(receive,'SpriteProvider').ID);
-const ink=component(child(theme,'Text contrast'),'ValueMultiDriver<colorX>').Drives.Data;
-for(const target of [gmFace.Tint.ID,shield.Tint.ID,gmLabel.Color.ID]) assert(!ink.some(v=>v.Data===target));
+for(const target of [shield.Tint.ID,gmLabel.Color.ID])assert(!themeTargets.has(target));
 verifyButtonImpulses(ui,system.ID,tree.Types);
 assert(!system.Children.some(s=>s.Name.Data==='UI settings'));
 const receiveLabel=child(receiveButton,'pe-receivable-label');
@@ -291,6 +303,15 @@ function settingInput(graph,slot,key,type){
 }
 assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
+const themePaths=new Map(partsIn(styleGraph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));
+const writes=partsIn(styleGraph,'WriteDynamicValueVariable<colorX>').map(c=>themePaths.get(c.Path.Data));
+for(const [key,count] of Object.entries({OffFace:25,OnFace:20,BodyInk:9,LineInk:3})) {
+  const name='State.UI.'+key,path='TRPGItemPacker/'+name;
+  assert.equal(component(child(dv,name),'DynamicValueVariable<colorX>').VariableName.Data,path);
+  assert.equal(writes.filter(p=>p===path).length,1,path);
+  assert.equal([...themeTargets.values()].filter(p=>p===path).length,count,path);
+}
+assert.equal(partsIn(styleGraph,'FireOnValueChange<colorX>').length,3);
 assert(!ui.Children.some(s=>s.Name.Data==='PackerColorLayout'));
 function checkFixedPanels() {
   for(const {name,size,position} of plan.canvases.filter(c=>['ColorSubMenu','配置編集'].includes(c.name))) {
@@ -318,11 +339,10 @@ for(const [field,expanded,collapsed] of [[publicSize.Y,370,104],[publicPosition.
   assert.equal(styleNodes.get(choice.OnFalse.Data).Value.Data,Math.fround(collapsed));
 }
 const receiveFace=component(receiveButton,'BooleanValueDriver<colorX>');
-const normalColors=component(child(theme,'Normal button theme'),'ValueMultiDriver<colorX>').Drives.Data;
 const help=child(colorControls,'Color setting help');
-assert(ink.some(v=>v.Data===component(help,'UIX.Text').Color.ID));
-assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
-assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
+assert.equal(themeTargets.get(component(help,'UIX.Text').Color.ID),'TRPGItemPacker/State.UI.BodyInk');
+assert.equal(themeTargets.get(receiveFace.FalseValue.ID),'TRPGItemPacker/State.UI.OffFace');
+assert.equal(themeTargets.get(receiveFace.TrueValue.ID),'TRPGItemPacker/State.UI.OnFace');
 settingInput(child(system,'PackerUI'),'AnyPL','State.HasSelectedPL','bool');
 settingInput(child(system,'PackerPlacementScale'),'ResetScale','State.ResetPlacement','bool');
 settingInput(child(system,'PackerUI'),'ResetPlacement','State.ResetPlacement','bool');
@@ -339,13 +359,30 @@ assert.equal(grab.ReparentOnRelease.Data,true);
 const bodyGrab=component(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').Reference;
 assert.equal(bodyGrab.Data,grab.ID);
 assert(!system.Children.some(s=>s.Name.Data==='Driver.UI'));
-for(const s of [theme,...theme.Children,...visuals.values()]){
+for(const s of visuals.values()){
   assert(!s.Components.Data.some(c=>tree.Types[c.Type].includes('.ValueCopy<')),s.Name.Data);
 }
 const editActive=component(editButton,'ValueMultiDriver<bool>');
 assert.deepEqual(editActive.Drives.Data.map(f=>f.Data).sort(),[...visualStates('edit-open'),touch.Enabled.ID].sort());
-const pointer=child(system,'PackerPointer').Children.flatMap(s=>s.Components.Data);
-assert.equal(pointer.filter(c=>c.Data.Reference?.Data===touch.ID).length,2,'Pointer port and event source');
+// A freshly compiled GlobalDriver fills its reference only when the graph runs.
+const pointer=child(system,'PackerPointer');
+const [source,reference]=child(pointer,'Input:[Elem]Surface').Components.Data.map(c=>c.Data);
+assert.equal(reference.Reference.Data,touch.ID);
+assert.equal(source.Source.Data,reference.ID);
+const buttonInput=child(pointer,'Button').Components.Data[0].Data;
+assert.equal(buttonInput.Input.Data,source.ID);
+const [driver,proxy,buttonRef]=child(pointer,'GlobalDriver').Components.Data.map(c=>c.Data);
+assert.equal(driver.Target.Data,buttonInput.ID);
+assert.equal(proxy.Node.Data,driver.ID);
+assert.equal(proxy.Drive.Data,buttonRef.Reference.ID);
+assert.equal(component(child(pointer,'ButtonEvents'),'ButtonEvents').Button.Data,buttonRef.ID);
+const panel=child(item,'Panel');
+assert.equal(component(child(dv,'Static.NodesSlot'),'DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>').Reference.Data,child(panel,'Nodes').ID);
+for(const name of ['PackerEditor','PackerHandle','PackerPointer','PackerPlacementScale']){
+  const graph=child(system,name);
+  assert.equal(component(child(graph,'Items'),'GlobalValue<string>').Value.Data,'TRPGItemPacker/Static.NodesSlot');
+  assert.equal(partsIn(graph,'FindChildByName').length,name==='PackerEditor'?1:0,name);
+}
 const uiGraph=child(system,'PackerUI');
 assert.equal(child(uiGraph,'Input:EditingActive').Components.Data[1].Data.Reference.Data,editActive.Value.ID);
 assert.equal(child(uiGraph,'Input:BodyGrab').Components.Data[1].Data.Reference.Data,bodyGrab.ID);
@@ -384,6 +421,21 @@ const editorParts=editor.Children.flatMap(s=>s.Components.Data);
 const nodes=new Map(editorParts.map(c=>[c.Data.ID,c.Data]));
 const editorTypes=new Map(editorParts.map(c=>[c.Data.ID,tree.Types[c.Type]]));
 const node=name=>child(editor,name).Components.Data[0].Data;
+// The only frame update is the held grip. Selection tracking runs on a
+// separate, gated timer. Neither one should tick without an assigned user.
+const handleGraph=child(system,'PackerHandle');
+for (const [graph,kind] of [[handleGraph,'Update'],[editor,'SecondsTimer']]){
+  const tick=component(child(graph,kind),kind);
+  assert.deepEqual(partsIn(system,kind).map(c=>c.ID),[tick.ID]);
+  const skip=component(child(graph,kind),'GlobalValue<bool>');
+  assert.equal(tick.SkipIfNull.Data,skip.ID);
+  assert.equal(skip.Value.Data,true);
+}
+assert.equal(partsIn(system,'LocalUpdate').length,0);
+const timer=node('SecondsTimer');
+assert.equal(nodes.get(timer.Interval.Data).Value.Data,Math.fround(0.2));
+assert.equal(nodes.get(timer.OnUpdate.Data).Condition.Data,node('Dragging').ID);
+assert.equal(partsIn(editor,'ComputeBoundingBox').length,1);
 const recordPositions=component(child(editor,'RecordPositions'),'CreateUndoBatch');
 assert.equal([...nodes.values()].filter(n=>n.Calls?.Data[0]?.Data===recordPositions.ID).length,2,
   'Move and align must both start by recording native Undo');
@@ -617,7 +669,6 @@ ids.clear();
 references.length=0;
 check(tree);
 for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
-const panel=child(item,'Panel');
 for (const s of [...item.Children,open,child(open,'Surface'),child(open,'CollapseToggle')]) {
   assert.deepEqual(s.Position.Data,[0,0,0],s.Name.Data+' origin');
 }
@@ -628,8 +679,8 @@ for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1]
   for(const section of [system,dv,child(item,'Assets')])
     assert.deepEqual(section[key].Data,identity,section.Name.Data+'.'+key);
   assert.deepEqual(child(panel,'Nodes')[key].Data,identity,'Panel/Nodes.'+key);
-  assert.deepEqual(ui[key].Data,panel[key].Data,'SettingUI.'+key);
-  assert(!references.includes(ui[key].ID),'Unexpected reference to SettingUI.'+key);
+  assert.deepEqual(ui[key].Data,panel[key].Data,'UI.'+key);
+  assert(!references.includes(ui[key].ID),'Unexpected reference to UI.'+key);
 }
 const type=c=>tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','');
 const backgrounds=new Set(),values=new Set(),fluxTargets=new Set();
@@ -686,7 +737,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:37},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:41},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

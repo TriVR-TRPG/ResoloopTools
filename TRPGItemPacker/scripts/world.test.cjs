@@ -42,7 +42,7 @@ test('each canvas has just one root rect and one bound collider',()=>{
 const sameLength=(actual,expected)=>assert.equal(Math.fround(actual),Math.fround(expected));
 
 test('toolbar and all submenu canvas sizes round to whole units at 0.001 scale',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   for(const [key,width,height] of [
     ['pe-toolbar',320,856],['pe-public-panel',320,160],['pe-edit-panel',320,72],['pe-color-panel',320,200]
   ]){
@@ -55,7 +55,7 @@ test('toolbar and all submenu canvas sizes round to whole units at 0.001 scale',
 });
 
 test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   const get=(s,k)=>s.children.find(c=>c.slot.key===k);
   const fields=(s,k)=>s.components.find(c=>c.type.endsWith('.UIX.'+k)).fields;
   function measure(group,rows=group.children) {
@@ -97,7 +97,7 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
 });
 
 test('one grid places PL 1 through 8 in reading order with four equal-height rows',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   const grid=['pe-public-panel','pe-public-controls','pe-audience','pe-pc-grid']
     .reduce((s,key)=>s.children.find(c=>c.slot.key===key),ui);
   const fields=type=>grid.components.find(c=>c.type.endsWith('.UIX.'+type)).fields;
@@ -175,7 +175,7 @@ test('RedprintPack metadata stays on the scope slot without a DV directory',()=>
 });
 
 test('color menu keeps the picker, help and cover on one fixed Canvas',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   const panel=ui.children.find(s=>s.slot.name==='ColorSubMenu');
   const color=require('../content/packer-editor/color-layout.json');
   const parts=s=>[...s.components,...(s.children||[]).flatMap(parts)];
@@ -227,7 +227,7 @@ test('follow uses the shared Pin texture through its local sprite',()=>{
 
 test('edit menu uses the original fixed dimensions and anchor without a driver',()=>{
   const scene=require('../content/packer-editor/live.json');
-  const ui=scene.children.find(n=>n.slot.name==='SettingUI');
+  const ui=scene.children.find(n=>n.slot.name==='UI');
   const panel=ui.children.find(n=>n.slot.key==='pe-edit-panel');
   assert.deepEqual(panel.components.find(c=>c.type.endsWith('.UIX.Canvas')).fields.Size,[208,47]);
   assert.deepEqual(panel.slot.position,[-0.35,0.06535,-0.03]);
@@ -251,7 +251,7 @@ test('editor modules and follow cleanup share the System slot directly under the
   const scene=require('../content/packer-editor/live.json');
   const manifest=require('../flux/packer-editor/live.json');
   const child=(parent,name)=>parent.children.find(s=>s.slot.name===name);
-  assert.deepEqual(scene.children.map(n=>n.slot.name).sort(),['Assets','DV','SettingUI','System']);
+  assert.deepEqual(scene.children.map(n=>n.slot.name).sort(),['Assets','DV','System','UI']);
   const system=child(scene,'System');
   const target='$slot:'+system.slot.key;
   assert.equal(manifest.parent,target);
@@ -266,7 +266,7 @@ test('editor modules and follow cleanup share the System slot directly under the
 });
 
 test('impulse buttons reject swapped actions, foreign targets and missing event delivery',()=>{
-  const ui={name:{value:'SettingUI'},children:[]};
+  const ui={name:{value:'UI'},children:[]};
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   function collect(n) {
     const trigger=n.components?.find(c=>c.type.endsWith('.ButtonDynamicImpulseTrigger'));
@@ -377,7 +377,7 @@ function sidebarFixture() {
     slot('State.HasSelectedPL',[],[part('DynamicValueVariable<bool>',{Value:{id:'any'}}),part('MultiBoolConditionDriver',selected)]),
     slot('State.CanViewOnlyGM',[],[part('DynamicValueVariable<bool>',{Value:{id:'restricted'}})]),...outputs
   ]);
-  const root=slot('Packer',[system,panel,slot('SettingUI',buttons),dv],[
+  const root=slot('Packer',[system,panel,slot('UI',buttons),dv],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
   return {root,checks,drives,labels,players,visibility,selected,buttons,condition};
@@ -385,8 +385,8 @@ function sidebarFixture() {
 
 test('button state and background stay on the button, foreground stays with the label',()=>{
   const scene=require('../content/packer-editor/live.json');
-  const ui=scene.children.find(n=>n.slot.name==='SettingUI');
-  assert(ui.children.some(n=>n.slot.name==='Theme'));
+  const ui=scene.children.find(n=>n.slot.name==='UI');
+  assert(!ui.children.some(n=>n.slot.name==='Theme'));
   const part=(n,type)=>n.components.find(c=>c.type.endsWith('.'+type));
   let buttons=0, direct=0;
   function visit(n) {
@@ -396,6 +396,11 @@ test('button state and background stay on the button, foreground stays with the 
       const key=n.slot.key.slice('uix-button--'.length);
       const label=n.children.find(c=>c.slot.key===key+'-label');
       const face=part(n,'BooleanValueDriver<colorX>');
+      const colors=n.components.filter(c=>c.type.endsWith('.DynamicValueVariableDriver<colorX>'));
+      assert.deepEqual(colors.map(c=>[c.fields.VariableName,c.fields.Target]),[
+        ['TRPGItemPacker/State.UI.OffFace','$member:'+face.key+'.FalseValue'],
+        ['TRPGItemPacker/State.UI.OnFace','$member:'+face.key+'.TrueValue']
+      ]);
       const ink=part(label,'BooleanValueDriver<colorX>');
       const driver=part(n,'ValueMultiDriver<bool>');
       assert.equal(face.fields.TargetField,'$member:'+n.slot.key+'-button.BaseColor');
@@ -443,7 +448,7 @@ test('each label driver lives with the UIX.Text whose content it changes',()=>{
 });
 
 test('Receive uses the same single-line toggle format as Grab and Snap',()=>{
-  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='SettingUI');
+  const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   const controls=ui.children.find(s=>s.slot.key==='pe-toolbar').children.find(s=>s.slot.key==='pe-controls');
   const panel=controls.children.find(s=>s.slot.key==='pe-panel-row');
   for(const [parent,key,text] of [[panel,'grab','Grab'],[panel,'receivable','Receive'],[controls,'snap','Snap']]){

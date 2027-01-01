@@ -1,10 +1,5 @@
-// Shared theme outputs for the compact two-action edit panel.
-// Pure local presentation; no user settings or item transforms are written here.
+// Shared colors are derived on the host. Each UI element binds to its own DV.
 module PackerUIStyle
-out OffFace: colorX
-out OnFace: colorX
-out BodyInk: colorX
-out LineInk: colorX
 out PublicAll: bool
 out PublicGM: bool
 out PublicSize: float2
@@ -19,6 +14,16 @@ where {
  RelativeLuminance = LinearRGB.R*0.2126+LinearRGB.G*0.7152+LinearRGB.B*0.0722;
  BodyInk = if RelativeLuminance > 0.179 then DarkInk else LightInk;
  LineInk = ColorXSetAlpha(BodyInk,0.22);
+ ApplyTheme = impulse {
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.OffFace",Value=OffFace);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.OnFace",Value=OnFace);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.BodyInk",Value=BodyInk);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.LineInk",Value=LineInk);
+ };
+ OnStart(OnlyHost=true,Trigger=ApplyTheme);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=Background.Value,OnChanged=ApplyTheme);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=DarkInk,OnChanged=ApplyTheme);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=LightInk,OnChanged=ApplyTheme);
  PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
  PublicAll = PublicGM == false;
  // Keep the top and right edges fixed as the four PL rows appear.

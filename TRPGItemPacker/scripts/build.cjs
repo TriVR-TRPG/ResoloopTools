@@ -65,7 +65,7 @@ if (!process.argv.includes('--validate-only')) {
     n.children?.forEach((child,i)=>capture(child,location,i,!!layoutType));
   }
   const live=read(content+'/live.json');
-  const ui=live.children.find(n=>n.slot.name==='SettingUI');
+  const ui=live.children.find(n=>n.slot.name==='UI');
   for(const n of ui.children){
     const canvas=n.components.find(c=>c.type.endsWith('.UIX.Canvas'));
     if(!canvas)continue;
@@ -74,7 +74,7 @@ if (!process.argv.includes('--validate-only')) {
   }
   const icons=live.children.find(n=>n.slot.key==='pe-assets').children.find(n=>n.slot.key==='pe-ui-icons');
   const roundSize=icons.children.find(n=>n.slot.name==='round-fill').components.find(c=>c.type.endsWith('.SpriteProvider')).fields.FixedSize;
-  const help=require('../content/packer-editor/color-help-node.cjs').components[1].fields.Content;
+  const help=require('../content/packer-editor/color-help-node.cjs').components.find(c=>c.key==='pe-color-help-text').fields.Content;
   const {itemName,templateName,version,logo,grabIcon,pinIcon}=require('../content/packer-editor/target.cjs');
   assert.match(pinIcon,/^resdb:\/\/\//,'Missing icons.pin in shared/images.json');
   assert.match(grabIcon,/^resdb:\/\/\//,'Missing icons.grab in shared/images.json');
