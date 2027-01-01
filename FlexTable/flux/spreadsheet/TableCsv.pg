@@ -3,13 +3,13 @@ module TableCsv
 in Logic: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
-in CsvOpen: bool
-in UseHeader: bool
 in Status: string mutable
 in ApplyButton: FrooxEngine.UIX.Button element
 where {
-    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
-    Source = DynamicVariableObjectInput<string>(VariableName="FlexTable/CsvSource").Value;
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.Settings").Value;
+    CsvOpen = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.CsvOpen").Value;
+    UseHeader = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.CsvUseHeader").Value;
+    Source = DynamicVariableObjectInput<string>(VariableName="FlexTable/State.CsvSource").Value;
     ApplyControl: FrooxEngine.IButton = ApplyButton->as<FrooxEngine.IButton>;
     local Csv: string;
     local Line: int;
@@ -50,14 +50,14 @@ where {
         If(Condition=Apply,OnTrue=impulse {
             If(Condition=Line < FirstDataLine,OnTrue=impulse {
                 // A null heading keeps the column's position-based placeholder.
-                WriteDynamicObjectVariable<string>(GetChild(StageColumns,Column),"Table/Header",CellValue,
+                WriteDynamicObjectVariable<string>(GetChild(StageColumns,Column),"Table/State.Header",CellValue,
                     OnNotFound=Failed,OnFailed=Failed);
             },OnFalse=impulse {
                 // Staging creates cells in CSV order. Resolve the row only once per record.
                 If(Condition=Column == 0,OnTrue=impulse {
                     LineCells <- FindChildByName(GetChild(StageRows,Line-FirstDataLine),"Cells",false,false,1);
                 });
-                WriteDynamicObjectVariable<string>(GetChild(LineCells,Column),"Cell/Text",CellValue,
+                WriteDynamicObjectVariable<string>(GetChild(LineCells,Column),"Cell/State.Text",CellValue,
                     OnNotFound=Failed,OnFailed=Failed);
             });
         });
@@ -143,7 +143,7 @@ where {
         },OnFalse=DynamicImpulseTrigger("Table/PublishCsv",Logic,true));
     });
     DynamicImpulseReceiver(Tag="Table/CsvPublished",OnTriggered=impulse {
-        WriteDynamicObjectVariable<string>(Logic,"FlexTable/CsvSource","");
+        WriteDynamicObjectVariable<string>(Logic,"FlexTable/State.CsvSource","");
         ClearError;
     });
     DynamicImpulseReceiver(Tag="Table/CsvStageFailed",

@@ -12,7 +12,7 @@
 | [`SoundDeck/`](SoundDeck/README.md) | 動画・音源をリストに登録し、BGM と SE を各1曲まで再生するアイテム |
 | [`TRPGItemPacker/`](TRPGItemPacker/README.md) | TRPGのアイテムをパネルにまとめ、矩形選択・一括移動・整列・公開範囲の設定ができるツール |
 
-リポジトリ全体を取得し、各ツールのディレクトリで README の手順を実行してください。TRPGItemPacker は [ResoLoop でワールドに直接生成](TRPGItemPacker/README.md#resoloop-からワールドに生成する)できます。配布用の `.resonitepackage` はワールドに接続せずビルドできます。
+リポジトリ全体を取得し、各ツールのディレクトリで README の手順を実行してください。TRPGItemPacker の[開発版](TRPGItemPacker/README.md#resoloop-からワールドに生成する)と[リリース用アイテム](TRPGItemPacker/README.md#リリース用アイテムを生成する)は、どちらも ResoLoop でワールドに直接生成します。
 
 ## 共通画像
 

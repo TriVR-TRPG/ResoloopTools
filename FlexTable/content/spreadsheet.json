@@ -23,7 +23,7 @@
   },
   "slot": {
     "key": "item",
-    "name": "FlexTable V2.5.0-dev",
+    "name": "FlexTable V2.6.0-dev",
     "parent": "Root",
     "position": [
       0.0,
@@ -71,14 +71,14 @@
         {
           "slot": {
             "key": "tool-name-slot",
-            "name": "ToolName"
+            "name": "Static.ToolName"
           },
           "components": [
             {
               "key": "tool-name",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "FlexTable/ToolName",
+                "VariableName": "FlexTable/Static.ToolName",
                 "Value": "FlexTable"
               }
             }
@@ -88,15 +88,34 @@
         {
           "slot": {
             "key": "version-slot",
-            "name": "Version"
+            "name": "Static.Version"
           },
           "components": [
             {
               "key": "version",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "FlexTable/Version",
-                "Value": "2.5.0-dev"
+                "VariableName": "FlexTable/Static.Version",
+                "Value": "2.6.0-dev"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "published-at-slot",
+            "name": "Static.PublishedAt"
+          },
+          "components": [
+            {
+              "key": "published-at",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "FlexTable/Static.PublishedAt"
+              },
+              "initialFields": {
+                "Value": ""
               }
             }
           ],
@@ -105,14 +124,14 @@
         {
           "slot": {
             "key": "title-slot",
-            "name": "Title"
+            "name": "State.Title"
           },
           "components": [
             {
               "key": "title-binding-title",
               "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
               "fields": {
-                "VariableName": "FlexTable/Title",
+                "VariableName": "FlexTable/State.Title",
                 "TargetField": "$member:title-label-text.Content",
                 "OverrideOnLink": false
               },
@@ -126,14 +145,14 @@
         {
           "slot": {
             "key": "csv-source-slot",
-            "name": "CsvSource"
+            "name": "State.CsvSource"
           },
           "components": [
             {
               "key": "csv-value-binding-csvsource",
               "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
               "fields": {
-                "VariableName": "FlexTable/CsvSource",
+                "VariableName": "FlexTable/State.CsvSource",
                 "TargetField": "$member:csv-value-label-text.Content",
                 "OverrideOnLink": false
               },
@@ -147,14 +166,14 @@
         {
           "slot": {
             "key": "edit-mode-slot",
-            "name": "Edit"
+            "name": "State.Edit"
           },
           "components": [
             {
               "key": "edit-mode",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
               "fields": {
-                "VariableName": "FlexTable/Edit"
+                "VariableName": "FlexTable/State.Edit"
               },
               "initialFields": {
                 "Value": false
@@ -169,14 +188,14 @@
         {
           "slot": {
             "key": "setup-mode-slot",
-            "name": "Settings"
+            "name": "State.Settings"
           },
           "components": [
             {
               "key": "setup-mode",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
               "fields": {
-                "VariableName": "FlexTable/Settings"
+                "VariableName": "FlexTable/State.Settings"
               },
               "initialFields": {
                 "Value": false
@@ -191,14 +210,14 @@
         {
           "slot": {
             "key": "view-mode-slot",
-            "name": "Viewing"
+            "name": "State.Viewing"
           },
           "components": [
             {
               "key": "view-mode",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
               "fields": {
-                "VariableName": "FlexTable/Viewing"
+                "VariableName": "FlexTable/State.Viewing"
               },
               "initialFields": {
                 "Value": true
@@ -215,6 +234,165 @@
                 "Reference": false,
                 "Target": "$member:view-mode.Value"
               }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "csv-open-dv-slot",
+            "name": "State.CsvOpen"
+          },
+          "components": [
+            {
+              "key": "csv-open-dv",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/State.CsvOpen"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "csv-use-header-slot",
+            "name": "State.CsvUseHeader"
+          },
+          "components": [
+            {
+              "key": "csv-use-header",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/State.CsvUseHeader"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "has-row-totals-slot",
+            "name": "State.HasRowTotals"
+          },
+          "components": [
+            {
+              "key": "has-row-totals",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/State.HasRowTotals"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "has-column-totals-slot",
+            "name": "State.HasColumnTotals"
+          },
+          "components": [
+            {
+              "key": "has-column-totals",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+              "fields": {
+                "VariableName": "FlexTable/State.HasColumnTotals"
+              },
+              "initialFields": {
+                "Value": false
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "structure-revision-dv-slot",
+            "name": "State.StructureRevision"
+          },
+          "components": [
+            {
+              "key": "structure-revision-dv",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+              "fields": {
+                "VariableName": "FlexTable/State.StructureRevision"
+              },
+              "initialFields": {
+                "Value": 0
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pointer-preview-slot",
+            "name": "State.PointerPreview"
+          },
+          "components": [
+            {
+              "key": "pointer-preview",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float4>",
+              "fields": {
+                "VariableName": "FlexTable/State.PointerPreview"
+              },
+              "initialFields": {
+                "Value": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "identityFields": [
+                "VariableName"
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pointer-preview-text-slot",
+            "name": "State.PointerPreviewText"
+          },
+          "components": [
+            {
+              "key": "pointer-preview-text",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "FlexTable/State.PointerPreviewText"
+              },
+              "initialFields": {
+                "Value": ""
+              },
+              "identityFields": [
+                "VariableName"
+              ]
             }
           ],
           "children": []
@@ -574,175 +752,6 @@
     },
     {
       "slot": {
-        "key": "state",
-        "name": "State"
-      },
-      "components": [],
-      "children": [
-        {
-          "slot": {
-            "key": "row-totals-state",
-            "name": "Has row totals"
-          },
-          "components": [
-            {
-              "key": "row-totals",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>"
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "column-totals-state",
-            "name": "Has column totals"
-          },
-          "components": [
-            {
-              "key": "column-totals",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>"
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "csv-state",
-            "name": "CSV state"
-          },
-          "components": [
-            {
-              "key": "csv-open-state",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-              "initialFields": {
-                "Value": false
-              }
-            }
-          ],
-          "children": [
-            {
-              "slot": {
-                "key": "csv-skip-state",
-                "name": "Use first record as header"
-              },
-              "components": [
-                {
-                  "key": "csv-skip",
-                  "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
-                  "initialFields": {
-                    "Value": false
-                  }
-                }
-              ],
-              "children": []
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "next-column-state",
-            "name": "Next column ID"
-          },
-          "components": [
-            {
-              "key": "next-column",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-              "initialFields": {
-                "Value": 0
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "next-row-state",
-            "name": "Next row ID"
-          },
-          "components": [
-            {
-              "key": "next-row",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-              "initialFields": {
-                "Value": 1
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "structure-revision-state",
-            "name": "Structure revision"
-          },
-          "components": [
-            {
-              "key": "structure-revision",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
-              "initialFields": {
-                "Value": 0
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "preview-state",
-            "name": "Pointer preview"
-          },
-          "components": [
-            {
-              "key": "preview",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<float4>",
-              "initialFields": {
-                "Value": [
-                  0,
-                  0,
-                  0,
-                  0
-                ]
-              }
-            },
-            {
-              "key": "preview-text",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
-              "initialFields": {
-                "Value": ""
-              }
-            }
-          ],
-          "children": []
-        },
-        {
-          "slot": {
-            "key": "csv-stage",
-            "name": "CSV staging"
-          },
-          "components": [],
-          "children": [
-            {
-              "slot": {
-                "key": "stage-columns",
-                "name": "Columns"
-              },
-              "components": [],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "stage-rows",
-                "name": "Rows"
-              },
-              "components": [],
-              "children": []
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "slot": {
         "key": "canvas",
         "name": "Canvas",
         "position": [
@@ -767,7 +776,7 @@
           "key": "edit-border-driver",
           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
           "fields": {
-            "VariableName": "FlexTable/Edit",
+            "VariableName": "FlexTable/State.Edit",
             "Target": "$member:edit-frame-image.Enabled",
             "DefaultValue": false
           },
@@ -791,7 +800,7 @@
           "key": "setup-tools-driver",
           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
           "fields": {
-            "VariableName": "FlexTable/Settings",
+            "VariableName": "FlexTable/State.Settings",
             "Target": "$member:setup-tools-targets.Value",
             "DefaultValue": false
           },
@@ -1315,7 +1324,7 @@
                       "key": "title-driver",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
                       "fields": {
-                        "VariableName": "FlexTable/Settings",
+                        "VariableName": "FlexTable/State.Settings",
                         "Target": "$member:title-targets.Value",
                         "DefaultValue": false
                       },
@@ -1327,7 +1336,7 @@
                       "key": "display-name",
                       "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
                       "initialFields": {
-                        "Value": "FlexTable V2.5.0-dev"
+                        "Value": "FlexTable V2.6.0-dev"
                       }
                     },
                     {
@@ -1457,6 +1466,7 @@
                           "type": "[FrooxEngine]FrooxEngine.TextEditor",
                           "fields": {
                             "Text": "$component:title-label-text",
+                            "Undo": true,
                             "FinishHandling": "NullOnEmpty"
                           }
                         },
@@ -3516,7 +3526,7 @@
                       "key": "csv-open-checkbox",
                       "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                       "fields": {
-                        "TargetState": "$member:csv-open-state.Value",
+                        "TargetState": "$member:csv-open-dv.Value",
                         "CheckVisual": "$member:csv-open-base-color.State"
                       }
                     },
@@ -3918,7 +3928,7 @@
                               "key": "csv-header-checkbox",
                               "type": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
                               "fields": {
-                                "TargetState": "$member:csv-skip.Value",
+                                "TargetState": "$member:csv-use-header.Value",
                                 "CheckVisual": "$member:csv-header-mark.State"
                               }
                             },
@@ -4325,7 +4335,8 @@
                                       "key": "csv-value-input-face-editor",
                                       "type": "[FrooxEngine]FrooxEngine.TextEditor",
                                       "fields": {
-                                        "Text": "$component:csv-value-label-text"
+                                        "Text": "$component:csv-value-label-text",
+                                        "Undo": true
                                       }
                                     },
                                     {
@@ -5682,7 +5693,7 @@
               "key": "column-template-tools-driver",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
               "fields": {
-                "VariableName": "FlexTable/Settings",
+                "VariableName": "FlexTable/State.Settings",
                 "Target": "$member:column-template-tools-targets.Value",
                 "DefaultValue": false
               },
@@ -6090,6 +6101,7 @@
                       "type": "[FrooxEngine]FrooxEngine.TextEditor",
                       "fields": {
                         "Text": "$component:column-template-header-label-text",
+                        "Undo": true,
                         "FinishHandling": "NullOnWhitespace"
                       }
                     },
@@ -6120,7 +6132,7 @@
                       "key": "column-template-header-driver",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
                       "fields": {
-                        "VariableName": "FlexTable/Settings",
+                        "VariableName": "FlexTable/State.Settings",
                         "Target": "$member:column-template-header-targets.Value",
                         "DefaultValue": false
                       },
@@ -7449,14 +7461,14 @@
                 {
                   "slot": {
                     "key": "column-template-sum-slot",
-                    "name": "Sum"
+                    "name": "State.Sum"
                   },
                   "components": [
                     {
                       "key": "column-template-sum",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
                       "fields": {
-                        "VariableName": "Table/Sum"
+                        "VariableName": "Table/State.Sum"
                       },
                       "initialFields": {
                         "Value": false
@@ -7468,14 +7480,14 @@
                 {
                   "slot": {
                     "key": "column-template-binding-columntype-slot",
-                    "name": "ColumnType"
+                    "name": "State.ColumnType"
                   },
                   "components": [
                     {
                       "key": "column-template-binding-columntype",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/ColumnType",
+                        "VariableName": "Table/State.ColumnType",
                         "TargetField": "$member:column-template-type-label-text.Content",
                         "OverrideOnLink": false
                       },
@@ -7489,14 +7501,14 @@
                 {
                   "slot": {
                     "key": "column-template-size-slot",
-                    "name": "Size"
+                    "name": "State.Size"
                   },
                   "components": [
                     {
                       "key": "column-template-size",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
                       "fields": {
-                        "VariableName": "Table/Size"
+                        "VariableName": "Table/State.Size"
                       },
                       "initialFields": {
                         "Value": 130
@@ -7508,14 +7520,14 @@
                 {
                   "slot": {
                     "key": "column-template-size-field-slot",
-                    "name": "SizeField"
+                    "name": "Static.SizeField"
                   },
                   "components": [
                     {
                       "key": "column-template-size-field",
                       "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.IField<float>>",
                       "fields": {
-                        "VariableName": "Table/SizeField",
+                        "VariableName": "Table/Static.SizeField",
                         "Reference": "$member:column-template-size.Value"
                       }
                     }
@@ -7525,14 +7537,14 @@
                 {
                   "slot": {
                     "key": "column-template-binding-header-slot",
-                    "name": "Header"
+                    "name": "State.Header"
                   },
                   "components": [
                     {
                       "key": "column-template-binding-header",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/Header",
+                        "VariableName": "Table/State.Header",
                         "TargetField": "$member:column-template-header-label-text.Content",
                         "OverrideOnLink": false
                       },
@@ -7546,14 +7558,14 @@
                 {
                   "slot": {
                     "key": "column-template-binding-headerplaceholder-slot",
-                    "name": "HeaderPlaceholder"
+                    "name": "State.HeaderPlaceholder"
                   },
                   "components": [
                     {
                       "key": "column-template-binding-headerplaceholder",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/HeaderPlaceholder",
+                        "VariableName": "Table/State.HeaderPlaceholder",
                         "TargetField": "$member:column-template-header-label-text.NullContent",
                         "OverrideOnLink": false
                       },
@@ -7567,14 +7579,14 @@
                 {
                   "slot": {
                     "key": "column-template-binding-total-slot",
-                    "name": "Total"
+                    "name": "State.Total"
                   },
                   "components": [
                     {
                       "key": "column-template-binding-total",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/Total",
+                        "VariableName": "Table/State.Total",
                         "TargetField": "$member:column-template-total-label-text.Content",
                         "OverrideOnLink": false
                       },
@@ -7655,7 +7667,7 @@
               "key": "row-template-tools-driver",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
               "fields": {
-                "VariableName": "FlexTable/Settings",
+                "VariableName": "FlexTable/State.Settings",
                 "Target": "$member:row-template-tools-targets.Value",
                 "DefaultValue": false
               },
@@ -7858,6 +7870,7 @@
                       "type": "[FrooxEngine]FrooxEngine.TextEditor",
                       "fields": {
                         "Text": "$component:row-template-header-label-text",
+                        "Undo": true,
                         "FinishHandling": "NullOnWhitespace"
                       }
                     },
@@ -7888,7 +7901,7 @@
                       "key": "row-template-header-driver",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
                       "fields": {
-                        "VariableName": "FlexTable/Settings",
+                        "VariableName": "FlexTable/State.Settings",
                         "Target": "$member:row-template-header-targets.Value",
                         "DefaultValue": false
                       },
@@ -9278,14 +9291,14 @@
                 {
                   "slot": {
                     "key": "row-template-sum-slot",
-                    "name": "Sum"
+                    "name": "State.Sum"
                   },
                   "components": [
                     {
                       "key": "row-template-sum",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
                       "fields": {
-                        "VariableName": "Table/Sum"
+                        "VariableName": "Table/State.Sum"
                       },
                       "initialFields": {
                         "Value": false
@@ -9297,14 +9310,14 @@
                 {
                   "slot": {
                     "key": "row-template-binding-size-slot",
-                    "name": "Size"
+                    "name": "State.Size"
                   },
                   "components": [
                     {
                       "key": "row-template-binding-size",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<float>",
                       "fields": {
-                        "VariableName": "Table/Size",
+                        "VariableName": "Table/State.Size",
                         "TargetField": "$member:row-template-layout.PreferredHeight",
                         "OverrideOnLink": false
                       },
@@ -9318,14 +9331,14 @@
                 {
                   "slot": {
                     "key": "row-template-binding-header-slot",
-                    "name": "Header"
+                    "name": "State.Header"
                   },
                   "components": [
                     {
                       "key": "row-template-binding-header",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/Header",
+                        "VariableName": "Table/State.Header",
                         "TargetField": "$member:row-template-header-label-text.Content",
                         "OverrideOnLink": false
                       },
@@ -9339,14 +9352,14 @@
                 {
                   "slot": {
                     "key": "row-template-binding-headerplaceholder-slot",
-                    "name": "HeaderPlaceholder"
+                    "name": "State.HeaderPlaceholder"
                   },
                   "components": [
                     {
                       "key": "row-template-binding-headerplaceholder",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/HeaderPlaceholder",
+                        "VariableName": "Table/State.HeaderPlaceholder",
                         "TargetField": "$member:row-template-header-label-text.NullContent",
                         "OverrideOnLink": false
                       },
@@ -9360,14 +9373,14 @@
                 {
                   "slot": {
                     "key": "row-template-binding-total-slot",
-                    "name": "Total"
+                    "name": "State.Total"
                   },
                   "components": [
                     {
                       "key": "row-template-binding-total",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Table/Total",
+                        "VariableName": "Table/State.Total",
                         "TargetField": "$member:row-template-total-label-text.Content",
                         "OverrideOnLink": false
                       },
@@ -9438,7 +9451,7 @@
               "key": "cell-template-view-driver",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
               "fields": {
-                "VariableName": "FlexTable/Viewing",
+                "VariableName": "FlexTable/State.Viewing",
                 "Target": "$slot-member:read-only.IsActive",
                 "DefaultValue": true
               },
@@ -9601,6 +9614,7 @@
                   "type": "[FrooxEngine]FrooxEngine.TextEditor",
                   "fields": {
                     "Text": "$component:cell-template-label-text",
+                    "Undo": true,
                     "FinishHandling": "NullOnEmpty"
                   }
                 },
@@ -9629,7 +9643,7 @@
                   "key": "cell-template-edit-driver",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<bool>",
                   "fields": {
-                    "VariableName": "FlexTable/Edit",
+                    "VariableName": "FlexTable/State.Edit",
                     "Target": "$member:cell-template-edit-targets.Value",
                     "DefaultValue": false
                   },
@@ -10261,14 +10275,14 @@
                 {
                   "slot": {
                     "key": "cell-template-binding-text-slot",
-                    "name": "Text"
+                    "name": "State.Text"
                   },
                   "components": [
                     {
                       "key": "cell-template-binding-text",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<string>",
                       "fields": {
-                        "VariableName": "Cell/Text",
+                        "VariableName": "Cell/State.Text",
                         "TargetField": "$member:cell-template-label-text.Content",
                         "OverrideOnLink": false
                       },
@@ -10282,14 +10296,14 @@
                 {
                   "slot": {
                     "key": "cell-editing-slot",
-                    "name": "Editing"
+                    "name": "State.Editing"
                   },
                   "components": [
                     {
                       "key": "cell-editing",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
                       "fields": {
-                        "VariableName": "Cell/Editing"
+                        "VariableName": "Cell/State.Editing"
                       },
                       "initialFields": {
                         "Value": false
@@ -10301,14 +10315,14 @@
                 {
                   "slot": {
                     "key": "cell-bool-source-slot",
-                    "name": "BoolSource"
+                    "name": "State.BoolSource"
                   },
                   "components": [
                     {
                       "key": "cell-bool-source",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
-                        "VariableName": "Cell/BoolSource"
+                        "VariableName": "Cell/State.BoolSource"
                       }
                     }
                   ],
@@ -10317,14 +10331,14 @@
                 {
                   "slot": {
                     "key": "cell-accepted-slot",
-                    "name": "Accepted"
+                    "name": "State.Accepted"
                   },
                   "components": [
                     {
                       "key": "cell-accepted",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
                       "fields": {
-                        "VariableName": "Cell/Accepted"
+                        "VariableName": "Cell/State.Accepted"
                       }
                     }
                   ],
@@ -10333,14 +10347,14 @@
                 {
                   "slot": {
                     "key": "cell-binding-rawvisible-slot",
-                    "name": "RawVisible"
+                    "name": "State.RawVisible"
                   },
                   "components": [
                     {
                       "key": "cell-binding-rawvisible",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
                       "fields": {
-                        "VariableName": "Cell/RawVisible",
+                        "VariableName": "Cell/State.RawVisible",
                         "TargetField": "$member:cell-template-label-text.Enabled",
                         "OverrideOnLink": false
                       },
@@ -10354,14 +10368,14 @@
                 {
                   "slot": {
                     "key": "cell-binding-checked-slot",
-                    "name": "Checked"
+                    "name": "State.Checked"
                   },
                   "components": [
                     {
                       "key": "cell-binding-checked",
                       "type": "[FrooxEngine]FrooxEngine.DynamicField<bool>",
                       "fields": {
-                        "VariableName": "Cell/Checked",
+                        "VariableName": "Cell/State.Checked",
                         "TargetField": "$member:check-state.Value",
                         "OverrideOnLink": false
                       },
@@ -10375,14 +10389,14 @@
                 {
                   "slot": {
                     "key": "cell-template-width-source-slot",
-                    "name": "WidthSource"
+                    "name": "State.WidthSource"
                   },
                   "components": [
                     {
                       "key": "cell-template-width-source",
                       "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.IField<float>>",
                       "fields": {
-                        "VariableName": "Cell/WidthSource",
+                        "VariableName": "Cell/State.WidthSource",
                         "TargetReference": "$member:cell-template-width.Source",
                         "OverrideOnLink": false
                       }
@@ -10391,6 +10405,31 @@
                   "children": []
                 }
               ]
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "csv-staging",
+            "name": "CSV staging"
+          },
+          "components": [],
+          "children": [
+            {
+              "slot": {
+                "key": "csv-staging-columns",
+                "name": "Columns"
+              },
+              "components": [],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "csv-staging-rows",
+                "name": "Rows"
+              },
+              "components": [],
+              "children": []
             }
           ]
         }

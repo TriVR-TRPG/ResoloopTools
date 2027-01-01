@@ -8,12 +8,12 @@ where {
     // finish without ever focusing the editor.
     TextEditorEvents(Editor=Editor->asDrivenGlobal,
         EditingStarted=impulse {
-            WriteDynamicValueVariable<bool>(Cell,"Cell/Editing",true);
+            WriteDynamicValueVariable<bool>(Cell,"Cell/State.Editing",true);
             DynamicImpulseTriggerWithObject<Slot>("Table/CellFocus",Logic,true,Cell);
         },
         EditingChanged=DynamicImpulseTriggerWithObject<Slot>("Table/CellChanged",Logic,true,Cell),
         EditingFinished=impulse {
-            WriteDynamicValueVariable<bool>(Cell,"Cell/Editing",false);
+            WriteDynamicValueVariable<bool>(Cell,"Cell/State.Editing",false);
             DynamicImpulseTriggerWithObject<Slot>("Table/CellFinish",Logic,true,Cell);
         });
 }

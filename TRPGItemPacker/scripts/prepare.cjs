@@ -1,7 +1,6 @@
 // Adapt the original record in memory for ResoLoop. Keep serialized field IDs
 // when moving providers so references (including SyncLists) stay item-local.
 const assert = require('node:assert/strict');
-const {driver} = require('../content/packer-editor/controls.cjs');
 const F='[FrooxEngine]FrooxEngine.';
 const PF='[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.';
 const variable=/^Dynamic(?:ValueVariable<|ReferenceVariable<|Reference<|Field<|TypeVariable$)/;
@@ -40,11 +39,11 @@ function prepare(tree,definition) {
     parent.set(s,p);
     // Keep Canvas transforms, physical parts and the layout of Flux nodes.
     const ui=canvas && get(s,'UIX.RectTransform') && !get(s,'UIX.Canvas');
-    const metadata=/^\/(CV|Assets|NameDriver|DV|Astra\/(Assets|State|System))(\/|$)/.test(path)
+    const metadata=/^\/(Assets|DV|System)(\/|$)/.test(path)
       && !path.includes('<color') && !path.includes('/TitleDrive/') && !path.includes('/System/Packer');
     const near=(v,expected)=>v.Data.every((x,i)=>Math.abs(x-expected[i])<1e-6);
     const identity=near(s.Position,[0,0,0]) && near(s.Rotation,[0,0,0,1]) && near(s.Scale,[1,1,1]);
-    if (ui || metadata || identity || path==='/Astra' || path==='/Flux' || path.startsWith('/GRSSystem/System/DV')) {
+    if (ui || metadata || identity) {
       s.Position.Data=[0,0,0];
       s.Rotation.Data=[0,0,0,1];
       s.Scale.Data=[1,1,1];
@@ -59,7 +58,12 @@ function prepare(tree,definition) {
     for (const n of s.Children) scan(n,s,path+'/'+n.Name.Data,canvas||get(s,'UIX.Canvas'));
   }
   scan(item,null,'',false);
-  const drop=s=>{const p=parent.get(s);p.Children=p.Children.filter(n=>n!==s);};
+  function drop(s) {
+    const p=parent.get(s);
+    p.Children=p.Children.filter(n=>n!==s);
+    if(get(p,'DynamicVariableSpace')?.Data.SpaceName.Data==='RedprintPack')
+      p.Name.Data=p.Name.Data.replace(/\(\d+ Nodes\)$/, '('+p.Children.length+' Nodes)');
+  }
   function remove(c) {
     const list=owner.get(c).Components.Data;
     const i=list.indexOf(c);
@@ -95,13 +99,13 @@ function prepare(tree,definition) {
     const path=byId.get(c.Data.Path.Data),source=byId.get(c.Data.Source.Data);
     const name=path.Data.Value.Data;
     // The proxy and its cleanup target are created at runtime.
-    if (name==='PackerFollow/Owner' || name==='PackerFollow/Cleanup') continue;
-    assert(['TRPGItemPacker/NameFullText','TRPGItemPacker/PanelColor.Main'].includes(name),name);
-    input(c,name==='TRPGItemPacker/NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
+    if (name==='PackerFollow/Static.Owner' || name==='PackerFollow/Static.Cleanup') continue;
+    assert(['TRPGItemPacker/State.NameFullText','TRPGItemPacker/Config.PanelColor.Main'].includes(name),name);
+    input(c,name==='TRPGItemPacker/State.NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
     drop(owner.get(path));
     drop(owner.get(source));
   }
-  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
+  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/Config.PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
   references(main.Data.Value.ID,(v,c)=>{
     if (type(c)!=='ProtoFlux.GlobalReference<IValue<colorX>>') return;
     const source=owner.get(c).Components.Data.find(n=>n.Data.Source?.Data===c.Data.ID);
@@ -111,19 +115,20 @@ function prepare(tree,definition) {
   });
 
   // Continuous Flux drives publish computed fields via DynamicField. Stored
-  // variables remain editable. Module, port and packed-node scopes repeat
-  // names, so they must each keep their own DV directory.
+  // variables remain editable. Redprint metadata belongs on the pack's
+  // own space slot. Other scopes each have their own DV directory.
   const computed=new Set(components.filter(c=>type(c).includes('FieldDriveBase<')&&c.Data.Drive)
     .map(c=>c.Data.Drive.Data));
-  for (const c of components) {
-    if (type(c)==='DynamicVariableSpace' && ['NameDriver','wiptool'].includes(c.Data.SpaceName.Data)) remove(c);
+  const directory=new Map();
+  for (const s of slots) {
+    const space=get(s,'DynamicVariableSpace');
+    if(space && space.Data.SpaceName.Data!=='RedprintPack') directory.set(s,child(s,'DV'));
   }
-  for (const s of slots) if (get(s,'DynamicVariableSpace')) child(s,'DV');
   for (const c of components.filter(c=>variable.test(type(c)))) {
     const name=c.Data.VariableName.Data;
     let root=owner.get(c);
     while (!get(root,'DynamicVariableSpace')) root=parent.get(root);
-    const dest=child(child(root,'DV'),name.split('/').at(-1));
+    const dest=directory.has(root)?child(directory.get(root),name.split('/').at(-1)):root;
     if (dest!==owner.get(c)) {
       remove(c);
       dest.Components.Data.push(c);
@@ -138,16 +143,6 @@ function prepare(tree,definition) {
     }
   }
 
-  // The template's static references and GRS state now live at the root.
-  function prune(s,names) {
-    const n=s.Children.find(x=>x.Name.Data===names[0]);
-    if (!n) return;
-    if (names.length>1) prune(n,names.slice(1));
-    if (!n.Children.length && !n.Components.Data.length && !get(s,'DynamicVariableSpace')) drop(n);
-  }
-  prune(item,['DV','Static']);
-  prune(item,['GRSSystem','System','DV','State','IsShow']);
-
   const controls=new Map();
   function collect(n) {
     const button=n.components?.find(c=>c.type===F+'UIX.Button');
@@ -155,21 +150,11 @@ function prepare(tree,definition) {
     for (const ch of n.children||[]) collect(ch);
   }
   collect(definition);
-  const logo=slots.find(s=>s.Name.Data==='trivrLogo'&&get(s,'UIX.Image'));
   for (const s of slots) {
-    if (['Rear cover','Color panel rear cover'].includes(s.Name.Data) && !s.Children.includes(logo)) {
-      const n=child(s,'trivrLogo');
-      for (const name of ['UIX.RectTransform','UIX.Image']) {
-        const values=Object.entries(get(logo,name).Data).filter(([,v])=>v?.ID).map(([k,v])=>[k,v.Data]);
-        add(n,name,Object.fromEntries(values));
-      }
-    }
     const b=get(s,'UIX.Button')?.Data;
     if (!b) continue;
     const authored=controls.get(s.Name.Data);
     const tint=get(s,'UIX.Image')?.Data.Tint||get(s,'UIX.OutlinedArc')?.Data.FillColor;
-    const toggle=get(s,'ButtonToggle');
-    let visual;
     if (authored) {
       // Never repair the package's authored buttons only for ResoLoop.
       const name=s.Name.Data;
@@ -183,44 +168,9 @@ function prepare(tree,definition) {
       if (authored.BaseColor)
         assert.deepEqual(b.BaseColor.Data.slice(0,4).map(Math.fround),authored.BaseColor.map(Math.fround),name);
       controls.delete(name);
-    } else if (!b.ColorDrivers.Data[0]?.ColorDrive.Data) {
-      const {ColorDrive,...colors}=driver(null);
-      for (const [key,v] of Object.entries(colors)) if (Array.isArray(v)) colors[key]=[...v,'sRGB'];
-      b.ColorDrivers.Data=[{ID:id(),ColorDrive:field(tint.ID),...data(colors)}];
-      b.BaseColor.Data=tint.Data;
-      references(tint.ID,(v,c)=>{
-        if (type(c)==='BooleanValueDriver<colorX>') visual=c.Data;
-        if (['BooleanValueDriver<colorX>','ValueMultiDriver<colorX>','ColorXMemberEditor','ValueCopy<colorX>'].includes(type(c)))
-          v.Data=b.BaseColor.ID;
-      });
-      s.Children=s.Children.filter(n=>n.Name.Data!=='Hover');
-    }
-    if (toggle) {
-      visual??=get(s,'BooleanValueDriver<colorX>')?.Data;
-      if (!visual) {
-        visual=add(s,'BooleanValueDriver<colorX>',{State:false,TargetField:b.BaseColor.ID,
-          FalseValue:[0.16,0.20,0.25,1,'sRGB'],TrueValue:b.BaseColor.Data});
-        references(b.BaseColor.ID,(v,c)=>{
-          if (type(c)==='ValueMultiDriver<colorX>') v.Data=visual.TrueValue.ID;
-        });
-      }
-      // The native camera button only drives its own face. Sidebar checkboxes
-      // already own their multi-output display drivers in the typed record.
-      const copy=s.Components.Data.find(c=>type(c)==='ValueCopy<bool>'&&c.Data.Target.Data===visual.State.ID);
-      if (copy) remove(copy);
-      toggle.Type=index('UIX.Checkbox');
-      toggle.Data.TargetState=toggle.Data.TargetValue;
-      delete toggle.Data.TargetValue;
-      toggle.Data.CheckVisual=field(visual.State.ID);
-    }
-    const check=get(s,'UIX.Checkbox')?.Data;
-    if (check) {
-      b.SendSlotEvents.Data=true;
-      if (!check.TargetState.Data) {
-        const value=add(s,'ValueField<bool>',{Value:check.State.Data});
-        references(check.State.ID,v=>v.Data=value.Value.ID);
-        check.TargetState.Data=value.Value.ID;
-      }
+    } else {
+      // The three native color controls also have their final wiring in the package.
+      assert.equal(b.ColorDrivers.Data[0]?.ColorDrive.Data,tint.ID,s.Name.Data);
     }
   }
   assert.equal(controls.size,0,'Button absent from record: '+[...controls.keys()]);

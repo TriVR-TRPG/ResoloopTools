@@ -1,0 +1,12 @@
+    // Isolated test scenes restore one snapshot without writing user history.
+    RecordPositions = If(Condition=Moving == false,OnTrue=Snapshot);
+    FinishGesture = EndGesture;
+    DynamicImpulseReceiver(Tag="Packer/Undo",OnTriggered=If(Condition=AND_Bool(CanEdit,AND_Bool(UndoReady,Dragging == false)),OnTrue=impulse {
+        switch For(Count=U,Reverse=false)
+            | LoopIteration Step |> impulse {
+                OldItem = GetAtObject<_,Slot>(UndoItems,Step.Iteration);
+                If(Condition=AND_Bool(GetParentSlot(OldItem) == Items,GetSlotActive(OldItem)),
+                    OnTrue=SetLocalPosition(OldItem,GetAtValue<_,float3>(UndoPositions,Step.Iteration)));
+            }
+            | LoopEnd |> impulse { bind _u0 = (UndoReady <- false).OnWritten; Measure; };
+    }));

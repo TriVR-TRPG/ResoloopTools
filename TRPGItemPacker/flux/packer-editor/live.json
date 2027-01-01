@@ -12,19 +12,7 @@
       "bindings": {
         "Root": {
           "mode": "source",
-          "target": "$slot:pe-root"
-        },
-        "Selected": {
-          "mode": "source",
-          "target": "$member:pe-selected-source.Reference"
-        },
-        "UndoItems": {
-          "mode": "source",
-          "target": "$member:pe-undo-items-source.Reference"
-        },
-        "UndoPositions": {
-          "mode": "source",
-          "target": "$member:pe-undo-positions-source.Reference"
+          "target": "$slot:pe-logic"
         },
         "EditText": {
           "mode": "drive",
@@ -42,17 +30,13 @@
           "mode": "drive",
           "target": "$member:pe-slider.Origin"
         },
-        "SelectedMinOffsets": {
-          "mode": "source",
-          "target": "$member:pe-selected-min-offsets-source.Reference"
-        },
-        "SelectedMaxOffsets": {
-          "mode": "source",
-          "target": "$member:pe-selected-max-offsets-source.Reference"
-        },
         "Visible": {
           "mode": "drive",
           "target": "$member:pe-out-Visible.Value"
+        },
+        "NoGMAlert": {
+          "mode": "drive",
+          "target": "$member:pe-out-NoGMAlert.Value"
         },
         "FrameVisible": {
           "mode": "drive",
@@ -86,7 +70,7 @@
       "bindings": {
         "Root": {
           "mode": "source",
-          "target": "$slot:pe-root"
+          "target": "$slot:pe-logic"
         },
         "Surface": {
           "mode": "source",
@@ -104,7 +88,7 @@
       "bindings": {
         "Root": {
           "mode": "source",
-          "target": "$slot:pe-root"
+          "target": "$slot:pe-logic"
         },
         "Handle": {
           "mode": "source",
@@ -130,7 +114,7 @@
       "bindings": {
         "Root": {
           "mode": "source",
-          "target": "$slot:pe-root"
+          "target": "$slot:pe-logic"
         }
       }
     },
@@ -141,7 +125,7 @@
       "bindings": {
         "Root": {
           "mode": "source",
-          "target": "$slot:pe-root"
+          "target": "$slot:pe-logic"
         },
         "Surface": {
           "mode": "source",
@@ -168,7 +152,7 @@
         },
         "Root": {
           "mode": "source",
-          "target": "$slot:pe-root"
+          "target": "$slot:pe-logic"
         },
         "Sidebar": {
           "mode": "source",
@@ -206,6 +190,10 @@
           "mode": "source",
           "target": "$member:pe-body-grab.Reference"
         },
+        "Template": {
+          "mode": "source",
+          "target": "$slot:pe-follow-template"
+        },
         "EditVisible": {
           "mode": "drive",
           "target": "$member:pe-edit-visible.Value"
@@ -217,22 +205,6 @@
       "source": "PackerUIStyle.pg",
       "module": "PackerUIStyle",
       "bindings": {
-        "OffFace": {
-          "mode": "drive",
-          "target": "$member:pe-theme-off-color.Value"
-        },
-        "OnFace": {
-          "mode": "drive",
-          "target": "$member:pe-theme-on-color.Value"
-        },
-        "BodyInk": {
-          "mode": "drive",
-          "target": "$member:pe-style-body-ink.Value"
-        },
-        "LineInk": {
-          "mode": "drive",
-          "target": "$member:pe-style-line-ink.Value"
-        },
         "PublicAll": {
           "mode": "drive",
           "target": "$member:pe-public-all-visual-state.Value"
@@ -248,37 +220,6 @@
         "PublicPosition": {
           "mode": "drive",
           "target": "$member:pe-public-position.Value"
-        }
-      }
-    },
-    {
-      "name": "color-layout",
-      "source": "PackerColorLayout.pg",
-      "module": "PackerColorLayout",
-      "bindings": {
-        "NativePosition": {
-          "mode": "drive",
-          "target": "$member:pe-color-layout-native-position.Value"
-        },
-        "BackgroundPosition": {
-          "mode": "drive",
-          "target": "$member:pe-color-layout-background-position.Value"
-        },
-        "EffectiveSize": {
-          "mode": "drive",
-          "target": "$member:pe-color-layout-size.Value"
-        },
-        "BackgroundSize": {
-          "mode": "drive",
-          "target": "$member:pe-color-rear-canvas.Size"
-        },
-        "EditPosition": {
-          "mode": "drive",
-          "target": "$member:pe-edit-position.Value"
-        },
-        "EditCanvasSize": {
-          "mode": "drive",
-          "target": "$member:pe-edit-canvas.Size"
         }
       }
     },

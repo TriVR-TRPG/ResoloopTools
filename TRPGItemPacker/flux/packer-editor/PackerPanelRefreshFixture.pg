@@ -14,7 +14,7 @@ where {
     X,Y,Z = B.Max->unpack;
     W,H,D = (Current+pack(0.0,0.0,0.0))->unpack;
     OnStart(OnlyHost=true,Trigger=impulse { Current <- pack(0.87,1.0,0.0001); });
-    CallInput(Target=impulse {
+    DynamicImpulseReceiver(Tag="Packer/RefreshPanel",OnTriggered=impulse {
         bind _count = (Count <- Count+1).OnWritten;
         If(Condition=AND_Bool(B.Empty == false,OR_Bool(W < X+0.2,OR_Bool(H < 1.0,D < 0.0001))),
             OnTrue=impulse { Current <- pack(ValueMax<float>(W,X+0.2),ValueMax<float>(H,1.0),ValueMax<float>(D,0.0001)); });

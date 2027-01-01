@@ -67,10 +67,10 @@ function decorate(n,compact) {
  }
 }
 
-function configure({astra,node,comp}) {
+function configure({ui,assets,node,comp}) {
  const {padding,gap}=cfg;
  const get=(n,k)=>n.children.find(c=>c.slot.key===k);
- const ui=astra.children[0], toolbar=get(ui,'pe-toolbar'), panel=get(ui,'pe-public-panel'), editor=get(ui,'pe-edit-panel');
+ const toolbar=get(ui,'pe-toolbar'), panel=get(ui,'pe-public-panel'), editor=get(ui,'pe-edit-panel');
  const button=(p,id)=>get(p,'uix-button--pe-'+id);
  const metrics=(n,values)=>{
   n.components.push(comp(n.slot.key+'-metrics','UIX.LayoutElement',{
@@ -122,48 +122,50 @@ function configure({astra,node,comp}) {
   height(main('placement'),95),height(main('edit-open'),70)
  ],11,16,15,24)];
 
- const title=group('public-header','Header',false,[
-  metrics(get(panel,'pe-public-title'),{FlexibleWidth:1}),
-  metrics(button(panel,'public-close'),{MinWidth:50,PreferredWidth:50})
- ],gap);
- // Size two cells for the narrow panel. Only the width expands at 320.
+ // Two equal columns at the fixed public panel width.
  const players=Array.from({length:8},(_,i)=>button(panel,'pl'+(i+1)));
- const cellWidth=(cfg.minimumWidth-2*padding-gap)/2, cellHeight=64;
+ const cellWidth=(cfg.publicWidth-2*padding-gap)/2, cellHeight=64;
  const gridHeight=4*cellHeight+3*gap;
- const pcGrid=grid('pc-grid','PC grid',players,[cellWidth,cellHeight],[gap,gap]);
+ const plGrid=grid('pc-grid','PL grid',players,[cellWidth,cellHeight],[gap,gap]);
  const audience=group('audience','Audience',true,[
-  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(pcGrid,gridHeight)
+  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(plGrid,gridHeight)
  ],gap);
  panel.children=[get(panel,'pe-public-backdrop'),group('public-controls','Controls',true,[
-  height(title,52),height(button(panel,'public-all'),54),height(button(panel,'public-gm'),54),
+  height(button(panel,'public-all'),54),height(button(panel,'public-gm'),54),
   height(audience,32+48+gridHeight+2*gap)
- ],gap,padding,18)];
+ ],gap,padding,20)];
  editor.children=[get(editor,'pe-edit-backdrop'),pair('edit-controls','Selection actions',
   button(editor,'all'),button(editor,'clear'),gap,padding)];
 
- const state=get(astra,'pe-state');
- state.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
-  node('pe-edit-position-state','Edit panel anchor',[comp('pe-edit-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-edit-panel.Position']})])
- ]));
+ // Native color controls keep their references when Pack.cs places them in these rows.
+ const color=require('./color-layout.json');
+ const colorPanel=get(ui,'pe-color-panel');
+ function colorButton(key,name,caption,size) {
+  return node(key,name,[comp(key+'-rect','UIX.RectTransform',fill)],[
+   node(key+'-text-slot','Text',[
+    comp(key+'-text-rect','UIX.RectTransform',rect([0,0],[1,1],[4,4],[-4,-4])),
+    comp(key+'-text','UIX.Text',{Content:caption,Size:size,HorizontalAlign:'Center',VerticalAlign:'Middle',InteractionTarget:false})
+   ])
+  ]);
+ }
+ const actions=group('color-actions','Color actions',false,[
+  colorButton('pe-color-read','CVRead','読込',22),colorButton('pe-color-save','CVWrite','保存',22)
+ ].map(n=>metrics(n,{MinWidth:0,PreferredWidth:0,FlexibleWidth:1,UseZeroMetrics:true})),color.gap);
+ colorPanel.children.push(group('color-controls','Controls',true,[
+  height(colorButton('pe-color-picker','ColorPicker','パネル色変更',24),color.colorButtonHeight),
+  height(actions,color.actionRowHeight),
+  metrics(require('./color-help-node.cjs'),{FlexibleHeight:1})
+ ],color.gap,color.padding,color.padding));
+ sizeCanvas(colorPanel);
  sizeCanvas(toolbar);
  // Absorb the 0.4 unit rounding difference below the last control.
  get(toolbar,'pe-controls').components.find(c=>c.type===F+'UIX.VerticalLayout').fields.PaddingBottom=15.2;
- sizeCanvas(panel,[cfg.publicWidth,220]);
- sizeCanvas(editor,cfg.editSize);
- sizeCanvas(get(ui,'pe-color-rear-cover'),require('./color-layout.json').size);
- const icons=get(get(astra,'pe-assets'),'pe-ui-icons');
+ sizeCanvas(panel,[cfg.publicWidth,160]);
+ sizeCanvas(editor);
+ const icons=get(assets,'pe-ui-icons');
  for(const key of ['round-fill','round-border']){
   const sprite=get(icons,'pe-ui-icon-'+key).components.find(c=>c.type===F+'SpriteProvider');
   sprite.fields.FixedSize=canvasUnits(sprite.fields.FixedSize);
  }
 }
-function bindings(manifest){
- const layout=manifest.modules.find(m=>m.name==='color-layout');
- Object.assign(layout.bindings,{
-  EffectiveSize:{mode:'drive',target:'$member:pe-color-layout-size.Value'},
-  BackgroundSize:{mode:'drive',target:'$member:pe-color-rear-canvas.Size'},
-  EditPosition:{mode:'drive',target:'$member:pe-edit-position.Value'},
-  EditCanvasSize:{mode:'drive',target:'$member:pe-edit-canvas.Size'}
- });
-}
-module.exports={configure,bindings};
+module.exports={configure};

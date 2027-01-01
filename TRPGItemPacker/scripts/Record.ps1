@@ -12,9 +12,9 @@ if (!('PackerRecord' -as [type])) {
     $refs = (Get-ChildItem "$PSHOME/ref/*.dll").FullName + $dll
     Add-Type -Path "$PSScriptRoot/Pack.cs" -ReferencedAssemblies $refs
 }
-$plan = Get-Content -LiteralPath "$folder/plan.json" -Raw | ConvertFrom-Json
+$plan = Get-Content -LiteralPath "$folder/plan.json" -Raw | ConvertFrom-Json -DateKind String
 $record = [PackerRecord]::new($native,$plan.templateName)
-$record.SetVersion($plan.version,$plan.itemName)
+$record.SetVersion($plan.version,$plan.itemName,$plan.publishedAt)
 $logo = $plan.logo
 $record.AddLogo($logo.url,$logo.image.PreserveAspect,$logo.image.FlipHorizontally,$logo.image.InteractionTarget)
 foreach ($key in 'OffsetMin','OffsetMax','AnchorMin','AnchorMax') {
@@ -26,18 +26,11 @@ foreach ($module in $plan.production) {
 }
 $source = Join-Path $root 'content/packer-editor'
 $color = Get-Content "$source/color-layout.json" -Raw | ConvertFrom-Json
-$side = Get-Content "$source/subpanel-layout.json" -Raw | ConvertFrom-Json
-$record.SetLayout('Color panel layout','Requested size',$color.size)
-$record.SetLayout('Color panel layout','Minimum heights',$color.minimumHeightRules)
-$record.SetLayout('Subpanel layout','Public panel width',@($side.publicWidth))
-$record.SetLayout('Subpanel layout','Edit panel size',$side.editSize)
 $record.SetHelp($plan.help,$color.helpLineHeight)
 $record.RoundSprites($plan.roundSize)
 foreach ($canvas in $plan.canvases) {
     $record.Canvas($canvas.name,$canvas.scale,$canvas.size,$canvas.position)
 }
-$record.NormalizeNativeCanvases($color.nativePosition)
-$record.ColorRows($color.padding,$color.gap,$color.colorButtonHeight,$color.actionRowHeight)
 foreach ($row in $plan.rows) {
     $layout = $row.layout
     if ($row.layoutType -eq 'GridLayout') {
@@ -50,7 +43,7 @@ foreach ($row in $plan.rows) {
     }
     if ($row.metrics) {
         $m = $row.metrics
-        $record.Metrics($row.location,$m.MinWidth,$m.PreferredWidth,$m.FlexibleWidth,$m.MinHeight,$m.PreferredHeight)
+        $record.Metrics($row.location,$m.MinWidth,$m.PreferredWidth,$m.FlexibleWidth,$m.MinHeight,$m.PreferredHeight,$m.FlexibleHeight,$m.UseZeroMetrics)
     }
     if ($row.textSize) { $record.TextSize($row.location,$row.textSize) }
     foreach ($key in 'OffsetMin','OffsetMax','AnchorMin','AnchorMax') {
@@ -59,8 +52,10 @@ foreach ($row in $plan.rows) {
 }
 $record.BindAudience()
 $style = $plan.buttonStyle
+$record.SetInk($plan.ink.DarkInk,$plan.ink.LightInk)
 $record.StyleButtons($style.TintColorMode,$style.NormalColor,$style.HighlightColor,$style.PressColor,$style.DisabledColor)
 $record.Icon('Sidebar icons','hand',$plan.grabIcon)
+$record.Icon('Sidebar icons','pin',$plan.pinIcon)
 $assets = [ordered]@{}
 foreach ($image in $plan.images) {
     $file = Get-Item -LiteralPath $image.file

@@ -1,29 +1,24 @@
-// Shared theme outputs for the compact two-action edit panel.
-// Pure local presentation; no user settings or item transforms are written here.
+// The host selects the foreground for panel text, links and dividers.
 module PackerUIStyle
-out OffFace: colorX
-out OnFace: colorX
-out BodyInk: colorX
-out LineInk: colorX
 out PublicAll: bool
 out PublicGM: bool
 out PublicSize: float2
 out PublicPosition: float3
 where {
- DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/UI.DarkInk").Value;
- LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/UI.LightInk").Value;
- PublicWidth = DynamicVariableValueInput<float>(VariableName="TRPGItemPacker/UI.PublicWidth").Value;
- Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/PanelColor.BG");
- OffFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,LightInk,0.88),1.0);
- OnFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,DarkInk,0.80),1.0);
- LinearRGB = Unpack_Color(ColorXToProfile(Background.Value,ColorProfile.Linear));
+ DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.PanelColor.DarkInk").Value;
+ LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.PanelColor.LightInk").Value;
+ Main = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.PanelColor.Main").Value;
+ LinearRGB = Unpack_Color(ColorXToProfile(Main,ColorProfile.Linear));
  RelativeLuminance = LinearRGB.R*0.2126+LinearRGB.G*0.7152+LinearRGB.B*0.0722;
- BodyInk = if RelativeLuminance > 0.179 then DarkInk else LightInk;
- LineInk = ColorXSetAlpha(BodyInk,0.22);
- PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
+ TextMain = if RelativeLuminance > 0.179 then DarkInk else LightInk;
+ ApplyText = WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.TextMain",Value=TextMain);
+ OnStart(OnlyHost=true,Trigger=ApplyText);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=Main,OnChanged=ApplyText);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=DarkInk,OnChanged=ApplyText);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=LightInk,OnChanged=ApplyText);
+ PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
  PublicAll = PublicGM == false;
- // A narrower grid wraps to eight rows. Keep the top and right edges fixed.
- EffectiveWidth = Round_Float(ValueMax<float>(PublicWidth,280.0)*0.65);
- PublicSize = pack(EffectiveWidth,if PublicGM then 416.0 else 143.0);
- PublicPosition = pack(-0.35-(EffectiveWidth-208.0)*0.001*0.5,if PublicGM then 0.28245 else 0.41895,-0.03);
+ // Keep the top and right edges fixed as the four PL rows appear.
+ PublicSize = pack(208.0,if PublicGM then 370.0 else 104.0);
+ PublicPosition = pack(-0.35,if PublicGM then 0.28595 else 0.41895,-0.03);
 }

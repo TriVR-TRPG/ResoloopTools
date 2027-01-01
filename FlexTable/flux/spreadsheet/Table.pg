@@ -7,29 +7,26 @@ in Templates: Slot element
 in ColumnTemplate: Slot element
 in RowTemplate: Slot element
 in CellTemplate: Slot element
-in Stage: Slot element
 in StageColumns: Slot element
 in StageRows: Slot element
-in CsvOpen: bool mutable
-in NextColumn: int mutable
-in NextRow: int mutable
-in StructureRevision: int mutable
-in HasRowTotals: bool
-in HasColumnTotals: bool
 where {
-    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/Settings").Value;
+    SettingsOn = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.Settings").Value;
+    CsvOpen = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.CsvOpen").Value;
+    StructureRevision = DynamicVariableValueInput<int>(VariableName="FlexTable/State.StructureRevision").Value;
+    HasRowTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasRowTotals").Value;
+    HasColumnTotals = DynamicVariableValueInput<bool>(VariableName="FlexTable/State.HasColumnTotals").Value;
     local Axis: Slot;
     local AddingColumn: bool;
     local Boundary: int;
-    local SequenceId: int;
+    local LabelIndex: int;
     local NewItem: Slot;
+    local RowCells: Slot;
     local CellColumn: Slot;
     local ConfiguredCell: Slot;
     local CsvStaging: bool;
-    local StageFailed: bool;
+    local CreationFailed: bool;
     local SourceItem: Slot;
     local TargetOrder: long;
-    local RebaseStart: long;
     local Label: string;
     local LabelCounter: int;
 
@@ -37,35 +34,33 @@ where {
     Before = GetSlotOrderOffset(GetChild(Axis,Boundary-1));
     After = GetSlotOrderOffset(GetChild(Axis,Boundary));
     Step = Cast_int_To_long(1024);
-    // HorizontalLayout follows sibling order. Mirror changed column offsets, including rebases.
-    // A single move still has its original index in every row. During a rebase
-    // earlier writes may have shifted that index, so use stable tags there.
-    local MovingIndex: int;
-    SyncColumnOrder = impulse {
-        switch For(Count=ChildrenCount(Rows))
-        | LoopIteration RowIndex |> impulse {
-            Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
-            Cell = if MovingIndex >= 0 then GetChild(Cells,MovingIndex) else FindChildByTag(Cells,GetTag(CellColumn),1);
-            If(Condition=IsNull<Slot>(Cell) == false,OnTrue=SetSlotOrderOffset(Cell,GetSlotOrderOffset(CellColumn)));
-        };
-    };
-    // Move the current order into a disjoint range, then normalize in place.
-    Rebase = impulse {
-        MovingIndex <- -1;
-        Floor = Step*Cast_int_To_long(ExistingCount);
-        Last = GetSlotOrderOffset(GetChild(Axis,ExistingCount-1));
-        RebaseStart <- ValueMax<long>(Floor,Last+Step);
-        switch For(Count=ExistingCount,Reverse=true)
-        | LoopIteration Part |> impulse {
-            Child = GetChild(Axis,Part.Iteration);
-            SetSlotOrderOffset(Child,RebaseStart+Step*Cast_int_To_long(Part.Iteration));
-        };
+    // Decrease offsets left to right, then increase them right to left.
+    // No item crosses a sibling, even if GetChild re-sorts after every write.
+    local OrderParent: Slot;
+    RebaseList = impulse {
         switch For(Count=ExistingCount)
         | LoopIteration Part |> impulse {
-            CellColumn <- GetChild(Axis,Part.Iteration);
-            SetSlotOrderOffset(CellColumn,Step*Cast_int_To_long(Part.Iteration));
-            If(Condition=AddingColumn,OnTrue=SyncColumnOrder);
+            Child = GetChild(OrderParent,Part.Iteration);
+            Offset = Step*Cast_int_To_long(Part.Iteration);
+            If(Condition=GetSlotOrderOffset(Child) > Offset,OnTrue=SetSlotOrderOffset(Child,Offset));
         };
+        switch For(Count=ExistingCount,Reverse=true)
+        | LoopIteration Part |> impulse {
+            Child = GetChild(OrderParent,Part.Iteration);
+            Offset = Step*Cast_int_To_long(Part.Iteration);
+            If(Condition=GetSlotOrderOffset(Child) < Offset,OnTrue=SetSlotOrderOffset(Child,Offset));
+        };
+    };
+    Rebase = impulse {
+        OrderParent <- Axis;
+        RebaseList;
+        If(Condition=AddingColumn,OnTrue=impulse {
+            switch For(Count=ChildrenCount(Rows))
+            | LoopIteration RowIndex |> impulse {
+                OrderParent <- FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,0);
+                RebaseList;
+            };
+        });
     };
     PositionItem = impulse {
         If(Condition=AND_Bool(Boundary > 0,AND_Bool(Boundary < ExistingCount,After-Before <= Cast_int_To_long(1))),
@@ -77,8 +72,8 @@ where {
     };
     BuildColumnLabel = impulse {
         Label <- "";
-        LabelCounter <- SequenceId+1;
-        switch For(Count=if SequenceId < 26 then 1 else if SequenceId < 702 then 2 else 8)
+        LabelCounter <- LabelIndex+1;
+        switch For(Count=if LabelIndex < 26 then 1 else if LabelIndex < 702 then 2 else 8)
         | LoopIteration StepIndex |> impulse {
             If(Condition=LabelCounter > 0,OnTrue=impulse {
                 Letter = ToString_Char(Cast_int_To_char(65+((LabelCounter-1) mod 26)));
@@ -88,11 +83,10 @@ where {
         };
     };
     BuildLabel = If(Condition=AddingColumn,OnTrue=BuildColumnLabel,OnFalse=impulse {
-        Label <- ToString_Int(SequenceId);
+        Label <- ToString_Int(LabelIndex+1);
     });
-    // Only NullContent gets the tint. User labels, slot names and binding tags stay plain.
+    // Only NullContent gets the tint. Slot names always describe the current position.
     Placeholder = ConcatenateString("<color=#91B2B8>",ConcatenateString(Label,"</color>"));
-    // Keep stable tags for cell bindings and positional slot names for the fallback.
     local FirstChanged: int;
     local ChangedCount: int;
     RenumberAxis = impulse {
@@ -100,66 +94,71 @@ where {
         | LoopIteration Index |> impulse {
             Position = FirstChanged+Index.Iteration;
             Item = GetChild(Axis,Position);
-            SequenceId <- Position+(if AddingColumn then 0 else 1);
+            LabelIndex <- Position;
             BuildLabel;
             If(Condition=GetSlotName(Item) != Label,OnTrue=impulse {
                 SetSlotName(Item,Label);
-                WriteDynamicObjectVariable<string>(Item,"Table/HeaderPlaceholder",Placeholder);
+                WriteDynamicObjectVariable<string>(Item,"Table/State.HeaderPlaceholder",Placeholder);
             });
         };
+        // Resolve Cells once per row and reuse the labels of the changed columns.
+        If(Condition=AddingColumn and ChangedCount > 0,OnTrue=impulse {
+            switch For(Count=ChildrenCount(Rows))
+            | LoopIteration RowIndex |> impulse {
+                RowCells <- FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,0);
+                switch For(Count=ChangedCount)
+                | LoopIteration Index |> impulse {
+                    Position = FirstChanged+Index.Iteration;
+                    SetSlotName(GetChild(RowCells,Position),GetSlotName(GetChild(Columns,Position)));
+                };
+            };
+        });
     };
-    local NewCells: Slot;
-    CreateCell = impulse {
-        Copy = DuplicateSlot(CellTemplate,NewCells);
+    Failed = impulse { CreationFailed <- true; };
+    CreateCell = If(Condition=IsNull<Slot>(RowCells),OnTrue=Failed,OnFalse=impulse {
+        Copy = DuplicateSlot(CellTemplate,RowCells);
         Copy;
         ConfiguredCell <- Copy.Duplicate;
         If(Condition=IsNull<Slot>(ConfiguredCell) == false,OnTrue=impulse {
             SetLocalTransform(Instance=ConfiguredCell);
-            Key = GetTag(CellColumn);
-            SetTag(ConfiguredCell,Key);
-            SetSlotName(ConfiguredCell,Key);
+            SetSlotName(ConfiguredCell,GetSlotName(CellColumn));
             SetSlotOrderOffset(ConfiguredCell,GetSlotOrderOffset(CellColumn));
             // New rows start empty. Only a bool column needs a non-text presentation.
-            If(Condition=CsvStaging == false and ReadDynamicObjectVariable<string>(CellColumn,"Table/ColumnType").Value == "Check",
+            If(Condition=CsvStaging == false and ReadDynamicObjectVariable<string>(CellColumn,"Table/State.ColumnType").Value == "Check",
                 OnTrue=impulse {
-                    WriteDynamicValueVariable<bool>(ConfiguredCell,"Cell/RawVisible",false);
+                    WriteDynamicValueVariable<bool>(ConfiguredCell,"Cell/State.RawVisible",false);
                     SetSlotActiveSelf(FindChildByName(ConfiguredCell,"Checkbox",false,false,2),true);
                 });
             // Bind once. ValueCopy follows this column's Size field through moves and resizes.
-            Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/SizeField").Value;
-            Failed = impulse { StageFailed <- true; };
+            Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/Static.SizeField").Value;
             If(Condition=IsNull<FrooxEngine.IField<float>>(Width),OnTrue=Failed,
-                OnFalse=WriteDynamicObjectVariable<FrooxEngine.IField<float>>(ConfiguredCell,"Cell/WidthSource",Width,
+                OnFalse=WriteDynamicObjectVariable<FrooxEngine.IField<float>>(ConfiguredCell,"Cell/State.WidthSource",Width,
                     OnNotFound=Failed,OnFailed=Failed));
-        },OnFalse=impulse { StageFailed <- true; });
-    };
+        },OnFalse=Failed);
+    });
     CreateAxisItem = impulse {
         PositionItem;
-        SequenceId <- if CsvStaging then Boundary+(if AddingColumn then 0 else 1)
-            else if AddingColumn then NextColumn else NextRow;
+        LabelIndex <- Boundary;
         BuildLabel;
         Copy = DuplicateSlot(if AddingColumn then ColumnTemplate else RowTemplate,Axis);
         Copy;
         NewItem <- Copy.Duplicate;
         If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=impulse {
             SetLocalTransform(Instance=NewItem);
-            SetTag(NewItem,Label);
             SetSlotName(NewItem,Label);
             SetSlotOrderOffset(NewItem,TargetOrder);
-            WriteDynamicObjectVariable<string>(NewItem,"Table/HeaderPlaceholder",Placeholder);
-            WriteDynamicObjectVariable<string>(NewItem,"Table/Header",NullString());
+            WriteDynamicObjectVariable<string>(NewItem,"Table/State.HeaderPlaceholder",Placeholder);
+            WriteDynamicObjectVariable<string>(NewItem,"Table/State.Header",NullString());
             If(Condition=AddingColumn,OnTrue=impulse {
-                If(Condition=CsvStaging == false,OnTrue=impulse { NextColumn <- NextColumn+1; });
                 CellColumn <- NewItem;
                 RowList = if CsvStaging then StageRows else Rows;
                 switch For(Count=ChildrenCount(RowList))
                 | LoopIteration RowIndex |> impulse {
-                    NewCells <- FindChildByName(GetChild(RowList,RowIndex.Iteration),"Cells",false,false,1);
+                    RowCells <- FindChildByName(GetChild(RowList,RowIndex.Iteration),"Cells",false,false,0);
                     CreateCell;
                 };
             },OnFalse=impulse {
-                If(Condition=CsvStaging == false,OnTrue=impulse { NextRow <- NextRow+1; });
-                NewCells <- FindChildByName(NewItem,"Cells",false,false,1);
+                RowCells <- FindChildByName(NewItem,"Cells",false,false,0);
                 ColumnList = if CsvStaging then StageColumns else Columns;
                 switch For(Count=ChildrenCount(ColumnList))
                 | LoopIteration ColIndex |> impulse {
@@ -167,26 +166,38 @@ where {
                     CreateCell;
                 };
             });
-        },OnFalse=impulse { StageFailed <- true; });
+        },OnFalse=Failed);
     };
     DeleteAxisItem = impulse {
         If(Condition=AddingColumn,OnTrue=impulse {
             switch For(Count=ChildrenCount(Rows))
             | LoopIteration RowIndex |> impulse {
-                CellList = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,1);
+                CellList = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,0);
                 Cell = GetChild(CellList,Boundary);
-                If(Condition=IsNull<Slot>(Cell) == false,OnTrue=DestroySlot(Cell,true,true));
+                // A failed insert can leave the old neighbour at this index in some rows.
+                If(Condition=IsNull<Slot>(Cell) == false and
+                    (CreationFailed == false or GetSlotOrderOffset(Cell) == TargetOrder),
+                    OnTrue=DestroySlot(Cell,true,true));
             };
         });
-        If(Condition=ReadDynamicValueVariable<bool>(SourceItem,"Table/Sum").Value,OnTrue=impulse {
+        If(Condition=ReadDynamicValueVariable<bool>(SourceItem,"Table/State.Sum").Value,OnTrue=impulse {
             // Exclude the removed item before checking whether any sums remain.
-            WriteDynamicValueVariable<bool>(SourceItem,"Table/Sum",false);
+            WriteDynamicValueVariable<bool>(SourceItem,"Table/State.Sum",false);
             DynamicImpulseTriggerWithObject<Slot>("Table/CheckTotals",Logic,true,Axis);
         });
         DestroySlot(SourceItem,true,true);
     };
+    // A new row owns its cells. A new column has one cell under each existing row.
+    InsertAxisItem = impulse {
+        CreationFailed <- false;
+        CreateAxisItem;
+        If(Condition=CreationFailed and IsNull<Slot>(NewItem) == false,OnTrue=impulse {
+            SourceItem <- NewItem;
+            DeleteAxisItem;
+        });
+    };
     // The other clients' drag caches must see changes even when the axis length is unchanged.
-    StructureChanged = impulse { StructureRevision <- StructureRevision+1; };
+    StructureChanged = WriteDynamicValueVariable<int>(Logic,"FlexTable/State.StructureRevision",StructureRevision+1);
     ClearStage = impulse {
         DestroySlotChildren(StageRows,true,true);
         DestroySlotChildren(StageColumns,true,true);
@@ -203,7 +214,7 @@ where {
           OnTrue=impulse {
             ClearStage;
             CsvStaging <- true;
-            StageFailed <- false;
+            CreationFailed <- false;
             Axis <- StageColumns;
             AddingColumn <- true;
             switch For(Count=Size.X)
@@ -212,7 +223,7 @@ where {
             AddingColumn <- false;
             switch For(Count=Size.Y)
             | LoopIteration Row |> impulse { Boundary <- Row.Iteration; CreateAxisItem; };
-            If(Condition=StageFailed or ChildrenCount(StageColumns) != Size.X or ChildrenCount(StageRows) != Size.Y,
+            If(Condition=CreationFailed or ChildrenCount(StageColumns) != Size.X or ChildrenCount(StageRows) != Size.Y,
                 OnTrue=StageError,OnFalse=DynamicImpulseTrigger("Table/FillCsv",Logic,true));
         });
     };
@@ -220,8 +231,6 @@ where {
     DynamicImpulseReceiver(Tag="Table/PublishCsv",OnTriggered=impulse {
         If(Condition=SettingsOn and CsvOpen and ChildrenCount(StageColumns) > 0 and ChildrenCount(StageRows) > 0,
           OnTrue=impulse {
-            NextColumn <- ChildrenCount(StageColumns);
-            NextRow <- ChildrenCount(StageRows)+1;
             DestroySlotChildren(Rows,true,true);
             DestroySlotChildren(Columns,true,true);
             switch For(Count=ChildrenCount(StageColumns))
@@ -229,7 +238,7 @@ where {
             switch For(Count=ChildrenCount(StageRows))
             | LoopIteration MoveRow |> SetParent(GetChild(StageRows,0),Rows,false);
             StructureChanged;
-            CsvOpen <- false;
+            WriteDynamicValueVariable<bool>(Logic,"FlexTable/State.CsvOpen",false);
             DynamicImpulseTrigger("Table/CsvPublished",Logic,true);
         });
     });
@@ -248,10 +257,11 @@ where {
             Axis <- if AddingColumn then Columns else Rows;
             Boundary <- Operation.Z;
             SourceItem <- GetChild(Axis,Operation.Z);
-            FirstChanged <- Boundary;
-            If(Condition=Operation.X == 1,OnTrue=impulse {
-                CreateAxisItem;
-                If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=impulse {
+            If(Condition=Operation.X == 1 and Boundary >= 0 and Boundary <= ExistingCount,OnTrue=impulse {
+                InsertAxisItem;
+                If(Condition=CreationFailed == false,OnTrue=impulse {
+                    // The inserted item and its cells already have their final names.
+                    FirstChanged <- Boundary+1;
                     ChangedCount <- ExistingCount-FirstChanged;
                     RenumberAxis;
                     StructureChanged;
@@ -259,6 +269,7 @@ where {
             });
             If(Condition=Operation.X == 2 and ExistingCount > 1 and IsNull<Slot>(SourceItem) == false,OnTrue=impulse {
                 DeleteAxisItem;
+                FirstChanged <- Boundary;
                 ChangedCount <- ExistingCount-FirstChanged;
                 RenumberAxis;
                 StructureChanged;
@@ -273,7 +284,14 @@ where {
                     ChangedCount <- (if Operation.W > Operation.Z then Operation.W else Operation.Z+1)-FirstChanged;
                     PositionItem;
                     SetSlotOrderOffset(SourceItem,TargetOrder);
-                    If(Condition=AddingColumn,OnTrue=impulse { MovingIndex <- Operation.Z; CellColumn <- SourceItem; SyncColumnOrder; });
+                    If(Condition=AddingColumn,OnTrue=impulse {
+                        // Each row still has the original column order, including after a rebase.
+                        switch For(Count=ChildrenCount(Rows))
+                        | LoopIteration RowIndex |> impulse {
+                            Cells = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,0);
+                            SetSlotOrderOffset(GetChild(Cells,Operation.Z),TargetOrder);
+                        };
+                    });
                     RenumberAxis;
                     StructureChanged;
                     RefreshOpposite;
@@ -284,7 +302,7 @@ where {
 
     // Saved instances already have children. Bootstrap only newly placed items.
     OnStart(OnlyHost=true,Trigger=impulse {
-        WriteDynamicObjectVariable<string>(CellTemplate,"Cell/Text",NullString());
+        WriteDynamicObjectVariable<string>(CellTemplate,"Cell/State.Text",NullString());
         // Child order is copied with the template. The read-only button intercepts drops above Input.
         Input = FindChildByName(CellTemplate,"Input",false,false,1);
         SetSlotOrderOffset(FindChildByName(Input,"Edit hover",false,false,1),Cast_int_To_long(-1));
@@ -295,18 +313,17 @@ where {
         SetSlotOrderOffset(FindChildByName(RowTemplate,"Heading",false,false,1),Cast_int_To_long(-2));
         SetSlotOrderOffset(FindChildByName(RowTemplate,"Cells",false,false,1),Cast_int_To_long(-1));
         SetSlotActiveSelf(Templates,false);
-        SetSlotActiveSelf(Stage,false);
         Axis <- Columns;
         AddingColumn <- true;
         If(Condition=ChildrenCount(Columns) == 0,OnTrue=impulse {
             switch For(Count=3)
-            | LoopIteration Col |> impulse { Boundary <- Col.Iteration; CreateAxisItem; };
+            | LoopIteration Col |> impulse { Boundary <- ChildrenCount(Columns); InsertAxisItem; };
         });
         Axis <- Rows;
         AddingColumn <- false;
         If(Condition=ChildrenCount(Rows) == 0,OnTrue=impulse {
             switch For(Count=3)
-            | LoopIteration Row |> impulse { Boundary <- Row.Iteration; CreateAxisItem; };
+            | LoopIteration Row |> impulse { Boundary <- ChildrenCount(Rows); InsertAxisItem; };
         });
         DynamicImpulseTrigger("Table/RestoreTypes",Logic,true);
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Rows);

@@ -137,8 +137,7 @@ function button(action, rect, text, bg, fg, row = false) {
 }
 
 const space = name => comp(name+'-space', 'DynamicVariableSpace', { SpaceName: name, OnlyDirectBinding: true })
-function variable(scope, name, type, fields = {}, initial) {
-  const key = scope + '-' + name.replace('.', '-')
+function variable(scope, name, type, fields = {}, initial, key = scope + '-' + name.replace('.', '-')) {
   return slot(key, name, [comp(key+'-var', type, { VariableName: scope+'/'+name, ...fields }, initial)])
 }
 const trackText = (name, key) => variable('Track', name, 'DynamicField<string>', {
@@ -201,7 +200,7 @@ title.children.push(ui('rename', 'Rename', fill, [
       PressColor: [0.34,0.7,0.96,0.32]
     }]
   }),
-  comp('rename-editor', 'TextEditor', { Text: ref('title-text'), FinishHandling: 'NullOnWhitespace' }),
+  comp('rename-editor', 'TextEditor', { Text: ref('title-text'), Undo: true, FinishHandling: 'NullOnWhitespace' }),
   comp('rename-field', 'UIX.TextField', { Editor: ref('rename-editor') })
 ]))
 
@@ -521,8 +520,9 @@ const item = slot('item', displayName, [
   comp('grab','Grabbable',{Scalable: true}), space('SoundDeck')
 ], [
   slot('dv', 'DV', [], [
-    variable('SoundDeck', 'ToolName', 'DynamicValueVariable<string>', { Value: toolName }),
-    variable('SoundDeck', 'Version', 'DynamicValueVariable<string>', { Value: version }),
+    variable('SoundDeck', 'Static.ToolName', 'DynamicValueVariable<string>', { Value: toolName }, undefined, 'SoundDeck-ToolName'),
+    variable('SoundDeck', 'Static.Version', 'DynamicValueVariable<string>', { Value: version }, undefined, 'SoundDeck-Version'),
+    variable('SoundDeck', 'Static.PublishedAt', 'DynamicValueVariable<string>', {}, { Value: '' }),
     variable('SoundDeck', 'Edit', 'DynamicValueVariable<bool>', {}, { Value: false }),
     variable('SoundDeck', 'Protection.Applied', 'DynamicValueVariable<bool>', {}, { Value:false }),
     variable('SoundDeck', 'Protection.Username', 'DynamicValueVariable<string>'),

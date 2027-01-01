@@ -1,7 +1,8 @@
-// Subpanel visibility is per-user. The item owns the shared audience setting.
+// The item shares one submenu choice. Each viewer still needs sidebar access.
 // Follow uses a world-side VirtualParent proxy. Flux only handles transitions.
 module PackerUI
 in Root: Slot element
+in Template: Slot element
 in BodyGrab: FrooxEngine.Grabbable
 in Sidebar: Slot element
 in EditingActive: bool
@@ -14,7 +15,7 @@ out FollowLabel: string
 out PublicLabel: string
 out PlacementHelp: string
 where {
- store SubMenu: int;
+ sync SubMenu: int;
  sync FollowUser: User;
  sync FollowProxy: Slot;
  sync WorldParent: Slot;
@@ -22,30 +23,18 @@ where {
  local Pending: Slot;
  local NullSlot: Slot;
  local NullUser: User;
+ // Root is the System slot shared by the editor modules.
  Item = GetParentSlot(Root);
- Panel = FindChildByName(Item,"Panel",false,false,1);
- OpenPanel = FindChildByName(Panel,"OpenPanel",false,false,1);
- // The native sidebar also permits recovery when no GM is registered.
- GM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
- ResetPlacement = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/ResetPlacement").Value;
- PL1 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.1").Value;
- PL2 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.2").Value;
- PL3 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.3").Value;
- PL4 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.4").Value;
- PL5 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.5").Value;
- PL6 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.6").Value;
- PL7 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.7").Value;
- PL8 = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Audience.PL.8").Value;
- Recovery = AND_Bool(GM,DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any").Value == false);
- Valid = AND_Bool(GetSlotActive(Sidebar),OR_Bool(Recovery,AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel))));
+ GM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
+ ResetPlacement = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.ResetPlacement").Value;
+ AnyPL = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.HasSelectedPL").Value;
+ // The sidebar and the native settings share PackerEditor.Visible.
+ Valid = GetSlotActive(Sidebar);
  ColorVisible = AND_Bool(Valid,SubMenu == 1);
  PublicVisible = AND_Bool(Valid,SubMenu == 2);
- // Everyone can use the shared selection. A local settings menu temporarily covers it.
+ // An edit session owns the selection controls until another menu opens.
  EditVisible = AND_Bool(Valid,AND_Bool(EditingActive,SubMenu == 0));
- AnyPL = OR_Bool(OR_Bool(OR_Bool(PL1,PL2),OR_Bool(PL3,PL4)),OR_Bool(OR_Bool(PL5,PL6),OR_Bool(PL7,PL8)));
- PublicLabel = if GM then (if AnyPL then "公開範囲\nGM＋指定PC" else "公開範囲\nGMのみ") else "公開範囲\n全員に公開";
- SystemSlot = FindChildByName(Root,"System",false,false,1);
- Template = FindChildByName(SystemSlot,"Follow template",false,false,1);
+ PublicLabel = if GM then (if AnyPL then "公開範囲\nGM＋指定PL" else "公開範囲\nGMのみ") else "公開範囲\n全員に公開";
  Following = IsNull<Slot>(FollowProxy) == false;
  FollowActive = AND_Bool(Following,StopRequested == false);
  FollowLabel = if FollowActive then "追従 ON" else "追従 OFF";
@@ -53,13 +42,13 @@ where {
  // Keep the template in the item across saves and duplicates. Only the
  // freshly created proxy is detached. Its native driver follows the user.
  Anchor = UserRootSlot(LocalUser());
- Owner = ReadDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Owner").Value;
+ Owner = ReadDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Static.Owner").Value;
  OwnProxy = AND_Bool(Following,AND_Bool(FollowProxy != Template,Owner == Root));
  // DestroyProxy removes only our proxy's DV. DestroyWithoutChildren on the
  // proxy waits until the item and any other children have gone.
  // Duplication remaps the template's internal reference, even if a sibling
  // with the same display name is added to the proxy later.
- ProxyDV = ReadDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Cleanup").Value;
+ ProxyDV = ReadDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Static.Cleanup").Value;
  OwnDV = AND_Bool(OwnProxy,AND_Bool(NotNull<Slot>(ProxyDV),GetParentSlot(ProxyDV) == FollowProxy));
  FollowCleanup = (if OwnDV then ProxyDV else NullSlot)->as<FrooxEngine.IDestroyable>;
  OutsideUsers = IsNull<FrooxEngine.UserRoot>(GetActiveUserRoot(Item));
@@ -74,7 +63,7 @@ where {
   // A new parent below the proxy must survive, but must stop following.
   // Only our DV subtree is removed. Its DestroyProxy releases VirtualParent.
   If(Condition=OwnProxy,OnTrue=impulse {
-   WriteDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/Anchor",NullSlot);
+   WriteDynamicObjectVariable<Slot>(FollowProxy,"PackerFollow/State.Anchor",NullSlot);
    If(Condition=OwnDV,OnTrue=DestroySlot(ProxyDV,true,true));
   });
   ClearFollow;
@@ -94,7 +83,7 @@ where {
  // A duplicate can already be under the original's proxy even when the
  // copied sync references have been cleared. Inspect the actual parent.
  Parent = GetParentSlot(Item);
- ParentOwner = ReadDynamicObjectVariable<Slot>(Parent,"PackerFollow/Owner").Value;
+ ParentOwner = ReadDynamicObjectVariable<Slot>(Parent,"PackerFollow/Static.Owner").Value;
  ForeignProxy = AND_Bool(NotNull<Slot>(ParentOwner),AND_Bool(ParentOwner != Root,
   GetParentSlot(GetParentSlot(ParentOwner)) == Parent));
  ResetFollow = If(Condition=ForeignProxy,
@@ -113,20 +102,26 @@ where {
   bind _fp1 = (Pending <- Copy.Duplicate).OnWritten;
   bind _fp2 = (FollowProxy <- Pending).OnWritten;
   bind _fp3 = (FollowUser <- LocalUser()).OnWritten;
-  WriteDynamicObjectVariable<Slot>(Pending,"PackerFollow/Anchor",Anchor,
+  WriteDynamicObjectVariable<Slot>(Pending,"PackerFollow/State.Anchor",Anchor,
    OnSuccess=StartAsyncTask(TaskStart=DelayUpdates(Updates=4,Next=Attach)),
    OnNotFound=ReleaseProxy,OnFailed=ReleaseProxy);
  };
- switch DynamicImpulseReceiver(Tag="Packer/Color") | OnTriggered |> (SubMenu <- if SubMenu == 1 then 0 else 1);
- switch DynamicImpulseReceiver(Tag="Packer/Public") | OnTriggered |> (SubMenu <- if SubMenu == 2 then 0 else 2);
- // SubMenu is local, EditingActive is shared. Anyone can end a session.
+ // StopEdit also clears any gesture, and cannot start a new edit session.
+ switch DynamicImpulseReceiver(Tag="Packer/Color") | OnTriggered |> impulse {
+  bind _color = (SubMenu <- if SubMenu == 1 then 0 else 1).OnWritten;
+  DynamicImpulseTrigger("Packer/StopEdit",Root,true);
+ };
+ switch DynamicImpulseReceiver(Tag="Packer/Public") | OnTriggered |> impulse {
+  bind _public = (SubMenu <- if SubMenu == 2 then 0 else 2).OnWritten;
+  DynamicImpulseTrigger("Packer/StopEdit",Root,true);
+ };
+ // Starting or ending an edit session closes the submenu for everyone.
  switch DynamicImpulseReceiver(Tag="Packer/EditPanel") | OnTriggered |> impulse {
   bind _menu = (SubMenu <- 0).OnWritten;
   DynamicImpulseTrigger("Packer/Edit",Root,true);
  };
- switch DynamicImpulseReceiver(Tag="Packer/CloseSub") | OnTriggered |> (SubMenu <- 0);
- switch DynamicImpulseReceiver(Tag="Packer/PublicAll") | OnTriggered |> WriteDynamicValueVariable<bool>(Item,"TRPGItemPacker/canViewOnlyGM",false);
- switch DynamicImpulseReceiver(Tag="Packer/PublicRestricted") | OnTriggered |> WriteDynamicValueVariable<bool>(Item,"TRPGItemPacker/canViewOnlyGM",true);
+ switch DynamicImpulseReceiver(Tag="Packer/PublicAll") | OnTriggered |> WriteDynamicValueVariable<bool>(Path="TRPGItemPacker/State.CanViewOnlyGM",Value=false);
+ switch DynamicImpulseReceiver(Tag="Packer/PublicRestricted") | OnTriggered |> WriteDynamicValueVariable<bool>(Path="TRPGItemPacker/State.CanViewOnlyGM",Value=true);
  switch DynamicImpulseReceiver(Tag="Packer/ResetScale") | OnTriggered |> SetLocalScale(Item,pack(1.0,1.0,1.0));
  switch DynamicImpulseReceiver(Tag="Packer/Follow") | OnTriggered |> If(Condition=Following,
   OnTrue=If(Condition=AND_Bool(StopRequested,IsUserPresentInWorld(FollowUser)),

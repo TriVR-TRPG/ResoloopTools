@@ -10,21 +10,9 @@
       "module": "TableLayout",
       "source": "TableLayout.pg",
       "bindings": {
-        "HasRowTotals": {
-          "mode": "source",
-          "target": "$member:row-totals.Value"
-        },
-        "HasColumnTotals": {
-          "mode": "source",
-          "target": "$member:column-totals.Value"
-        },
         "Logic": {
           "mode": "source",
           "target": "$slot:logic"
-        },
-        "CsvOpen": {
-          "mode": "source",
-          "target": "$member:csv-open-state.Value"
         },
         "CsvPanel": {
           "mode": "source",
@@ -97,13 +85,9 @@
       "module": "TableTotals",
       "source": "TableTotals.pg",
       "bindings": {
-        "HasRowTotals": {
+        "Logic": {
           "mode": "source",
-          "target": "$member:row-totals.Value"
-        },
-        "HasColumnTotals": {
-          "mode": "source",
-          "target": "$member:column-totals.Value"
+          "target": "$slot:logic"
         },
         "Columns": {
           "mode": "source",
@@ -126,19 +110,11 @@
         },
         "StageColumns": {
           "mode": "source",
-          "target": "$slot:stage-columns"
+          "target": "$slot:csv-staging-columns"
         },
         "StageRows": {
           "mode": "source",
-          "target": "$slot:stage-rows"
-        },
-        "CsvOpen": {
-          "mode": "source",
-          "target": "$member:csv-open-state.Value"
-        },
-        "UseHeader": {
-          "mode": "source",
-          "target": "$member:csv-skip.Value"
+          "target": "$slot:csv-staging-rows"
         },
         "Status": {
           "mode": "source",
@@ -171,10 +147,6 @@
           "mode": "source",
           "target": "$member:panel-size.Value"
         },
-        "StructureRevision": {
-          "mode": "source",
-          "target": "$member:structure-revision.Value"
-        },
         "DataSize": {
           "mode": "source",
           "target": "$member:data-size.Value"
@@ -206,14 +178,6 @@
         "MinRowHeight": {
           "mode": "source",
           "target": "$member:row-template-layout.MinHeight"
-        },
-        "Preview": {
-          "mode": "source",
-          "target": "$member:preview.Value"
-        },
-        "PreviewText": {
-          "mode": "source",
-          "target": "$member:preview-text.Value"
         },
         "InsertVisible": {
           "mode": "drive",
@@ -286,13 +250,13 @@
       "module": "Table",
       "source": "Table.pg",
       "bindings": {
-        "HasRowTotals": {
+        "StageColumns": {
           "mode": "source",
-          "target": "$member:row-totals.Value"
+          "target": "$slot:csv-staging-columns"
         },
-        "HasColumnTotals": {
+        "StageRows": {
           "mode": "source",
-          "target": "$member:column-totals.Value"
+          "target": "$slot:csv-staging-rows"
         },
         "Logic": {
           "mode": "source",
@@ -321,34 +285,6 @@
         "CellTemplate": {
           "mode": "source",
           "target": "$slot:cell-template"
-        },
-        "Stage": {
-          "mode": "source",
-          "target": "$slot:csv-stage"
-        },
-        "StageColumns": {
-          "mode": "source",
-          "target": "$slot:stage-columns"
-        },
-        "StageRows": {
-          "mode": "source",
-          "target": "$slot:stage-rows"
-        },
-        "CsvOpen": {
-          "mode": "source",
-          "target": "$member:csv-open-state.Value"
-        },
-        "NextColumn": {
-          "mode": "source",
-          "target": "$member:next-column.Value"
-        },
-        "NextRow": {
-          "mode": "source",
-          "target": "$member:next-row.Value"
-        },
-        "StructureRevision": {
-          "mode": "source",
-          "target": "$member:structure-revision.Value"
         }
       },
       "dependsOn": [

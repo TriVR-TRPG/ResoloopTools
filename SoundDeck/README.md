@@ -68,7 +68,11 @@ BGM はループ、SE は1回再生です。上部の **BGM／SE カード** の
 
 `VerticalLayout` で見出し、再生パネル、音量と一括操作、編集ツール、登録リストを縦に配置します。再生パネル内の操作列と曲名欄、音量と一括操作、編集ツール、登録リストの各行には `HorizontalLayout` を使用しています。通常モードでは行頭の編集ボタンが隠れ、曲名欄が広がります。
 
-ルートの `DV/ToolName` と `DV/Version` からスロット名と見出しを組み立てます。`VERSION` の値を `DV/Version` に設定し、表示時に `V` を加えます。背面ロゴの画像・矩形は [共通画像定義](../shared/images.json) の `trivrLogo`、アイコンは `icons` を参照します。公開用フォルダーと独立した作業コピーでは同梱の `shared/images.json` を使います。前面と背面の背景は深度を書き込み、後ろにあるプレイヤーの UI を隠します。
+ルートの `DV/Static.ToolName` と `DV/Static.Version` からスロット名と見出しを組み立てます。`VERSION` の値を `DV/Static.Version` に設定し、表示時に `V` を加えます。`DV/Static.PublishedAt` には公開版の新規配置時にUTCのISO 8601形式で日時を記録します。日時は `build/sounddeck-deploy.json` の `initialFields` にだけ設定し、再配置や複製では維持します。開発版は空文字です。
+
+公開版はバージョンごとに専用の配置記録を使います。開発版や別の公開版と配置記録を共有して版を切り替えようとすると、配置前に停止します。
+
+背面ロゴの画像・矩形は [共通画像定義](../shared/images.json) の `trivrLogo`、アイコンは `icons` を参照します。公開用フォルダーと独立した作業コピーでは同梱の `shared/images.json` を使います。前面と背面の背景は深度を書き込み、後ろにあるプレイヤーの UI を隠します。
 
 ## バージョンの更新
 

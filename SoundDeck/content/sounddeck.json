@@ -80,14 +80,14 @@
         {
           "slot": {
             "key": "SoundDeck-ToolName",
-            "name": "ToolName"
+            "name": "Static.ToolName"
           },
           "components": [
             {
               "key": "SoundDeck-ToolName-var",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "SoundDeck/ToolName",
+                "VariableName": "SoundDeck/Static.ToolName",
                 "Value": "SoundDeck"
               }
             }
@@ -97,15 +97,34 @@
         {
           "slot": {
             "key": "SoundDeck-Version",
-            "name": "Version"
+            "name": "Static.Version"
           },
           "components": [
             {
               "key": "SoundDeck-Version-var",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
               "fields": {
-                "VariableName": "SoundDeck/Version",
+                "VariableName": "SoundDeck/Static.Version",
                 "Value": "1.0.0-dev"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "SoundDeck-Static-PublishedAt",
+            "name": "Static.PublishedAt"
+          },
+          "components": [
+            {
+              "key": "SoundDeck-Static-PublishedAt-var",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+              "fields": {
+                "VariableName": "SoundDeck/Static.PublishedAt"
+              },
+              "initialFields": {
+                "Value": ""
               }
             }
           ],
@@ -10730,6 +10749,7 @@
                               "type": "[FrooxEngine]FrooxEngine.TextEditor",
                               "fields": {
                                 "Text": "$component:title-text",
+                                "Undo": true,
                                 "FinishHandling": "NullOnWhitespace"
                               }
                             },

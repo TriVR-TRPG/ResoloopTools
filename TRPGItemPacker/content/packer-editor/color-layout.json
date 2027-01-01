@@ -1,12 +1,10 @@
 {
   "size": [320, 200],
-  "nativePosition": [-0.4375, 0.643125, -0.0375],
-  "minimumHeightRules": [304, 200, 220],
+  "position": [-0.35, 0.5145, -0.03],
   "padding": 12,
   "gap": 12,
   "colorButtonHeight": 48,
   "actionRowHeight": 48,
   "helpFontSize": 14,
-  "helpLineHeight": 0.9,
-  "testedMinimumWidth": 280
+  "helpLineHeight": 0.9
 }

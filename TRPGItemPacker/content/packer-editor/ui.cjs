@@ -1,10 +1,10 @@
 // Shared sidebar. Keep label drivers with their text.
 const {checkbox}=require('./controls.cjs');
-module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
+module.exports=function({workspace,toolbar,node,comp,text,button,ref,F}){
  const label=(id,value,size=23)=>text('pe-'+id,value,size);
  const action=(id,value,tag)=>button([id,value,tag]);
  function toggle(id,labelText){
-  const prefix=labelText+(['camera','receivable'].includes(id)?'\n':' ');
+  const prefix=labelText+(id==='camera'?'\n':' ');
   const n=action(id,prefix+'OFF','');
   n.children[0].components.push(comp('pe-'+id+'-label-driver','BooleanValueDriver<string>',{
    TargetField:'$member:pe-'+id+'-label-text.Content',FalseValue:prefix+'OFF',TrueValue:prefix+'ON'
@@ -12,13 +12,13 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
   n.components[1]=checkbox(comp,'pe-'+id);
   return n;
  }
- function backdrop(prefix){return node(prefix,'Backdrop',[comp(prefix+'-rect','UIX.RectTransform'),comp(prefix+'-image','UIX.Image',{Material:ref('pe-front'),InteractionTarget:false}),comp(prefix+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})],[node(prefix+'-rear','Rear cover',[comp(prefix+'-rear-rect','UIX.RectTransform'),comp(prefix+'-rear-image','UIX.Image',{Material:ref('pe-rear'),InteractionTarget:false}),comp(prefix+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+prefix+'-rear-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})])]);}
+ function backdrop(prefix){return node(prefix,'Backdrop',[comp(prefix+'-rect','UIX.RectTransform'),comp(prefix+'-image','UIX.Image',{Material:ref('pe-front'),InteractionTarget:false}),comp(prefix+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/Config.PanelColor.Main',Target:'$member:'+prefix+'-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})],[node(prefix+'-rear','Rear cover',[comp(prefix+'-rear-rect','UIX.RectTransform'),comp(prefix+'-rear-image','UIX.Image',{Material:ref('pe-rear'),InteractionTarget:false}),comp(prefix+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/Config.PanelColor.Main',Target:'$member:'+prefix+'-rear-image.Tint',DefaultValue:[0.4,0.43,0.4,1]})])]);}
  const placement=action('placement','配置時等倍 OFF','');
  placement.components[1]=checkbox(comp,'pe-placement');
  toolbar.children=[backdrop('pe-backdrop'),
   label('appearance-heading','見た目'),action('color','色設定','Color'),toggle('camera','撮影除外'),
   label('visibility-heading','公開'),action('public','公開範囲：全員','Public'),
-  label('panel-heading','パネル操作'),toggle('grab','Grab'),toggle('receivable','Receivable'),
+  label('panel-heading','パネル操作'),toggle('grab','Grab'),toggle('receivable','Receive'),
   action('follow','追従 OFF','Follow'),action('reset-scale','ResetScale','ResetScale'),
   label('items-heading','アイテム操作'),toggle('snap','Snap'),placement,
   label('placement-help','置いたサイズを維持',18),
@@ -28,12 +28,12 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  fixedLabel.components[1].fields.HorizontalAlign='Left';
  const fixedGM=node('pe-public-fixed','pe-public-fixed',[comp('pe-public-fixed-rect','UIX.RectTransform')],[fixedLabel]);
  const publicPanel=node('pe-public-panel','公開範囲',[comp('pe-public-canvas','UIX.Canvas')],[
-  backdrop('pe-public-backdrop'),label('public-title','<b>公開範囲</b>',26),action('public-close','×','CloseSub'),
+  backdrop('pe-public-backdrop'),
   action('public-all','全員に公開','PublicAll'),action('public-gm','公開範囲を制限する','PublicRestricted'),
   fixedGM,label('public-help','公開範囲',21)
  ]);
- for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PC '+i));
- astra.children[0].children.push(publicPanel);
+ for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PL '+i));
+ workspace.children.push(publicPanel);
  function decorate(n){for(const c of n.components||[]){if(c.type===F+'UIX.Text'){c.fields.Materials=[ref('pe-radial-text-material')];c.fields.Color=[1,1,1,1];c.fields.ParseRichText=true;if(c.key!=='pe-public-fixed-label-text'&&c.fields.Content&&!c.fields.Content.includes('<b>'))c.fields.Content='<b>'+c.fields.Content+'</b>';}
   if(c.type===F+'UIX.Image'&&c.key.endsWith('-face'))c.fields.Tint=[0.13,0.17,0.16,1];
   if(c.type===F+'UIX.Text'&&(/(camera|grab|receivable|snap|pl[1-8]|follow|public)-label-text$/.test(c.key)||c.key==='pe-placement-help-text')){c.initialFields={Content:c.fields.Content};delete c.fields.Content;}
@@ -41,8 +41,9 @@ module.exports=function({astra,toolbar,node,comp,text,button,ref,F}){
  decorate(toolbar);decorate(publicPanel);
 };
 module.exports.bindings=function(manifest,src,drive){
- const b={EditingActive:src('$member:pe-edit-open-visual-state.Value'),Root:src('$slot:pe-root'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content')};
+ const b={EditingActive:src('$member:pe-edit-open-visual-state.Value'),Root:src('$slot:pe-logic'),Sidebar:src('$slot:pe-toolbar'),ColorVisible:drive('$member:pe-color-visible.Value'),PublicVisible:drive('$member:pe-public-visible.Value'),FollowLabel:drive('$member:pe-follow-label-text.Content'),FollowActive:drive('$member:pe-follow-visual-state.Value'),PublicLabel:drive('$member:pe-public-label-text.Content'),PlacementHelp:drive('$member:pe-placement-help-text.Content')};
  b.FollowCleanup=drive('$member:pe-follow-cleanup.DestroyTarget');
  b.BodyGrab=src('$member:pe-body-grab.Reference');
+ b.Template=src('$slot:pe-follow-template');
  manifest.modules.push({name:'ui',dependsOn:['ui-style','core'],source:'PackerUI.pg',module:'PackerUI',bindings:b});
 };

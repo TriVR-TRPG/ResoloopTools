@@ -1,16 +1,17 @@
 // Run from any directory. build.mjs switches to this project before writing files.
 import './build.mjs'
 import { installProtection, preflightProtection } from './protection.mjs'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 
 const mode = process.argv[2] ?? 'diff'
 if (!['build', 'diff', 'apply'].includes(mode)) throw Error('Usage: node deploy.mjs [build|diff|apply]')
-const ui = 'content/sounddeck.json'
+const ui = 'build/sounddeck-deploy.json'
 const flux = 'flux/modules.json'
 const state = '.resoloop/state/sounddeck.json'
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
-const name = read(ui).slot.name
+const document = read('content/sounddeck.json')
+const name = document.slot.name
 process.env.DOTNET_ROLL_FORWARD = 'LatestMajor'
 
 function run(...args) {
@@ -38,6 +39,7 @@ function checkTitleEditor() {
       active.members.Text.targetId !== components['title-text'].id) {
     throw Error('Unexpected title input binding')
   }
+  if (active.members.Undo.value !== true) throw Error('Title editor undo is disabled')
   const unused = editors.filter(c => c !== active)
   if (unused.length === 0) return
   if (unused.length !== 1 || Object.values(unused[0].members).some(m => m.targetId)) {
@@ -82,10 +84,17 @@ function normalizeLayout() {
 function check() {
   const connected = mode !== 'build'
   if (connected && !process.env.RESONITE_LINK_URL) throw Error('Set RESONITE_LINK_URL to the development world.')
+  const dv = document.children.find(n => n.slot.key === 'dv')
+  const metadata = key => dv.children.find(n => n.slot.name === 'Static.'+key).components[0]
+  const isRelease = !metadata('Version').fields.Value.endsWith('-dev')
+  if (isRelease) {
+    metadata('PublishedAt').initialFields.Value = new Date().toISOString()
+  }
+  mkdirSync('build', { recursive: true })
+  writeFileSync(ui, JSON.stringify(document))
   const validated = run('validate', ui, '--brief', ...(connected ? ['--strict'] : []))
   if (!validated.valid || !run('flux', 'validate-manifest', flux).valid) throw Error('Invalid manifest')
   console.log('Validated', validated.slots, 'slots and', validated.components, 'components')
-  mkdirSync('build', { recursive: true })
   run('flux', 'build', 'flux/Deck.pg', '--project', 'flux', '--out', 'build/Deck.brson')
   run('flux', 'build', 'CopyBridge.pg', '--project', '.', '--out', 'build/CopyBridge.brson')
   console.log('Built build/Deck.brson and build/CopyBridge.brson')
@@ -94,10 +103,15 @@ function check() {
   const matches = run('find', '--name', name, '--exact')
   if (existsSync(state)) {
     const item = run('inspect', '$slot:item', '--state', state, '--depth', '0')
-    const previousName = read(state).slots.item.pathSegments.at(-1)
-    if (![name, previousName].includes(item.name) || item.parentId !== 'Root' ||
+    const recorded = read(state).slots.item
+    const previousName = recorded.pathSegments.at(-1)
+    if (item.id !== recorded.id || item.name !== previousName || item.parentId !== 'Root' ||
         matches.some(m => m.id !== item.id)) {
       throw Error('The checkpoint does not identify the expected development item.')
+    }
+    // PublishedAt is initialized only when creating the item.
+    if (previousName !== name && (isRelease || !previousName.endsWith('-dev'))) {
+      throw Error('Use a separate working copy and checkpoint for each release.')
     }
   } else if (matches.length) {
     throw Error('SoundDeck already exists. Check the deployment state and world.')
@@ -109,6 +123,11 @@ function check() {
   const renameOps = changes.operations.filter(op => op.action === 'rename')
   const allowedRename = op => {
     if (op.key === 'item') return op.path === 'Root/'+name
+    if (op.key === 'SoundDeck-ToolName' || op.key === 'SoundDeck-Version') {
+      const key = op.key.slice('SoundDeck-'.length)
+      return op.path === `Root/${name}/DV/Static.${key}` &&
+        run('inspect', '$slot:'+op.key, '--state', state, '--depth', '0').name === key
+    }
     const parent = op.key === 'logo' ? 'Assets' : op.key === 'rear-logo' ? 'Canvas/Panel/Rear cover' : null
     if (!parent || op.path !== `Root/${name}/${parent}/trivrLogo`) return false
     return run('inspect', '$slot:'+op.key, '--state', state, '--depth', '0').name === 'Logo'

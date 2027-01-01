@@ -1,4 +1,10 @@
-// The theme owns BaseColor. Only the local button drives its background.
+// PlatformColorPalette.Neutrals, sRGB. Only seed the editable Config values.
+const ink={
+  DarkInk:[0x11/255,0x15/255,0x1d/255,1],
+  LightInk:[0xe1/255,0xe1/255,0xe0/255,1]
+};
+
+// The button applies hover and press feedback to its own BaseColor.
 function driver(ColorDrive) {
   return {ColorDrive,TintColorMode:'Additive',NormalColor:[0,0,0,0],
     HighlightColor:[-0.08,0.08,0.22,0],PressColor:[-0.24,0.01,0.12,0],
@@ -9,7 +15,18 @@ function checkbox(comp,key,TargetState) {
   return comp(key+'-action','UIX.Checkbox',{TargetState,CheckVisual:'$member:'+key+'-visual-state.Value'});
 }
 
-function configure({astra,assets,node,comp,ref,logo}) {
+// Standalone Flux manifests can only drive component members. The full
+// record connects these outputs directly to their destination slot fields.
+function slotOutput(comp,key,type,target) {
+  return [
+    comp(key,'ValueField<'+type+'>'),
+    comp(key+'-driver','ValueDriver<'+type+'>',{
+      ValueSource:'$member:'+key+'.Value',DriveTarget:'$slot-member:'+target
+    })
+  ];
+}
+
+function configure({root,assets,node,comp,ref,logo}) {
   assets.children.push(node('pe-logo-material-slot','trivrLogo material',[
     comp('pe-logo-material','UI_UnlitMaterial',{Sidedness:'Back',ZWrite:'Off',ZTest:'LessOrEqual',
       AlphaClip:true,AlphaCutoff:0.01,OffsetFactor:-1,OffsetUnits:-16,RenderQueue:3010})
@@ -34,7 +51,7 @@ function configure({astra,assets,node,comp,ref,logo}) {
       delete n.$recipe;
       delete n.$with;
     }
-    if (['Rear cover','Color panel rear cover'].includes(n.slot.name)) {
+    if (n.slot.name==='Rear cover') {
       const key=n.slot.key+'-logo';
       n.children.push(node(key,'trivrLogo',[
         comp(key+'-rect','UIX.RectTransform',logo.rect),
@@ -43,6 +60,6 @@ function configure({astra,assets,node,comp,ref,logo}) {
     }
     for (const child of n.children||[]) visit(child);
   }
-  visit(astra);
+  visit(root);
 }
-module.exports={configure,driver,checkbox};
+module.exports={configure,driver,checkbox,slotOutput,ink};

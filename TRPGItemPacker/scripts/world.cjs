@@ -2,12 +2,27 @@ const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
 
 const F = '[FrooxEngine]FrooxEngine.';
-const picker = F+'ButtonEditColorX';
 const one = (items, name) => {
   assert.equal(items.length,1,'Expected one '+name);
   return items[0];
 };
 const child = (slot,name) => one(slot.Children.filter(c=>c.Name.Data===name),name);
+
+// The item can leave its original parent while grabbed or after reparenting.
+// A failed deployment can also leave a checkpoint without a matching receipt.
+function verifyDeploymentAbsent(receipt,checkpoint,inspect) {
+  for (const id of new Set([receipt?.id,checkpoint?.slots?.packer?.id])) {
+    if (!id) continue;
+    try {
+      inspect(id);
+    } catch (error) {
+      if (error.code==='SLOT_NOT_FOUND') continue;
+      throw error;
+    }
+    throw Error('配置記録の本体 '+id+' が残っています。Grab を解除し、親スロットを確認してください。');
+  }
+}
+
 function* descendants(slot) {
   yield slot;
   for (const c of slot.Children) yield* descendants(c);
@@ -20,7 +35,8 @@ function layout(tree,plan,assets,parent,position) {
   const managed = item.Children;
   const sections = new Map([[item,'packer'], ...managed.map((s,i)=>[s,'section-'+i])]);
   const controlled = new Map();
-  const components = ['ObjectRoot','DestroyRoot','DynamicVariableSpace'].map(key=>{
+  // ResoLoop supplies the generated-content marker on the item root during apply.
+  const components = ['ObjectRoot','DestroyRoot','DynamicVariableSpace','AI_GeneratedContent'].map(key=>{
     const type = F+key;
     const source = one(item.Components.Data.filter(c=>tree.Types[c.Type]===type),type);
     controlled.set(source,key);
@@ -35,9 +51,10 @@ function layout(tree,plan,assets,parent,position) {
       position:s.Position.Data,rotation:s.Rotation.Data,scale:s.Scale.Data}}))
   };
   const slots = [...descendants(item)];
-  const all = [...tree.Assets,...slots.flatMap(s=>s.Components.Data)];
-  const types = [...new Set([picker,...all.map(c=>tree.Types[c.Type])])];
-  return {scene,item,sections,controlled,all,types};
+  assert.equal(tree.Assets.length,0,'All asset providers must be local to the item');
+  const all = slots.flatMap(s=>s.Components.Data);
+  const types = [...new Set(all.map(c=>tree.Types[c.Type]))];
+  return {scene,item,sections,controlled,types};
 }
 
 function vector(data,keys='xyzw') {
@@ -78,7 +95,7 @@ function field(def,data,types,urls) {
 // ResoniteLink permits forward references inside a dataModelOperationBatch.
 // Assign fresh IDs, including IDs for fields, node outputs and list elements.
 function compile(tree,layout,defs,root,urls) {
-  const {item,sections,controlled,all} = layout;
+  const {item,sections,controlled} = layout;
   const prefix = 'packer-'+randomUUID()+'-';
   const ids = new Map();
   const id = key => {
@@ -118,7 +135,6 @@ function compile(tree,layout,defs,root,urls) {
       if (!def) {
         // Empty callbacks and the elapsed-time clock are initialized by the engine.
         if (v.Data?.Target===null || (key==='StartTime' && v.Data?.CurrentTime!=null)) continue;
-        if (type===F+'UIX.Button' && key==='Pressed' && v.Data?.Method==='OpenColorPicker') continue;
         throw Error('Unsupported member '+type+'.'+key);
       }
       output[name] = member(def,v);
@@ -160,17 +176,6 @@ function compile(tree,layout,defs,root,urls) {
     ids.set(c.Data.ID,actual.id);
     for (const [name,v] of Object.entries(c.Data)) if (v?.ID) ids.set(v.ID,actual.members[name].id);
   }
-  const providers = id('providers');
-  operations.push({$type:'addSlot',data:{id:providers,name:{value:'Record assets'},
-    parent:{targetId:id(child(item,'Assets').ID)}}});
-  for (const c of tree.Assets) {
-    const type = tree.Types[c.Type];
-    const fields = members(type,c.Data);
-    // Keep all shared providers inside the saved item.
-    fields.persistent = {$type:'bool',value:true};
-    append(providers,type,{id:id(c.Data.ID),members:fields});
-  }
-  let buttons = 0;
   function attached(s) {
     let list = s.Components.Data;
     const is = (c,type)=>tree.Types[c.Type]===F+type;
@@ -193,21 +198,7 @@ function compile(tree,layout,defs,root,urls) {
       for (const k of ['_rootRect','Collider','_colliderSize','_colliderOffset']) delete fields[k];
     }
     append(slot,type,{id:id(c.Data.ID),members:fields});
-    const callback = c.Data.Pressed?.Data;
-    if (callback?.Method==='OpenColorPicker') {
-      // SyncMethod bindings cannot be written over ResoniteLink. This built-in
-      // receiver opens the same color dialog for the editor's target field.
-      const editor = one(all.filter(x=>x.Data.ID===callback.Target),'color editor');
-      assert.equal(tree.Types[editor.Type],F+'ColorXMemberEditor');
-      assert.equal(fields.SendSlotEvents.value,true);
-      const targetId = id(editor.Data._target.Data);
-      const key = 'picker'+buttons++;
-      append(slot,picker,{id:id(key),members:{Target:{$type:'reference',id:id(key+'.Target'),targetId},
-        Continuous:{$type:'bool',value:editor.Data.Continuous.Data},
-        Alpha:{$type:'bool',value:true},HDR:{$type:'bool',value:true}}});
-    }
   }
-  assert.equal(buttons,2);
   return operations;
 }
 
@@ -232,36 +223,101 @@ function* worldSlots(s) {
   yield s;
   for (const child of s.children || []) yield* worldSlots(child);
 }
+function verifyVariableOrder(dv,types) {
+  const variables=types?dv.Children:dv.children;
+  const names=variables.map(v=>types?v.Name.Data:v.name.value);
+  const expected=['Config.','Static.','State.'].flatMap(prefix=>names.filter(n=>n.startsWith(prefix)).sort());
+  assert.deepEqual(names,expected,'DV order');
+  variables.forEach((v,i)=>assert.equal(types?v.OrderOffset.Data:v.orderOffset.value,i,names[i]+' OrderOffset'));
+}
 // DV names are inline on native components and connected strings on Flux nodes.
 // Resolve these references after record conversion and again on the new item.
 function verifyDynamicBindings(root,types) {
-  const parts=types?[...descendants(root)].flatMap(s=>s.Components.Data):[...worldSlots(root)].flatMap(s=>s.components||[]);
   const members=c=>types?c.Data:c.members;
   const value=f=>types?f.Data:f.value;
-  const byId=new Map(parts.map(c=>[types?c.Data.ID:c.id,c]));
-  const declared=new Set(),used=new Set();
-  for (const c of parts) {
-    const type=types?types[c.Type]:c.componentType;
-    const data=members(c);
-    if (type===F+'DynamicVariableSpace') {
-      assert.equal(value(data.OnlyDirectBinding),true,'OnlyDirectBinding on '+value(data.SpaceName));
-      continue;
+  const typeOf=c=>types?types[c.Type]:c.componentType;
+  const byId=new Map(),owners=new Map();
+  function index(slot,space) {
+    const parts=types?slot.Components.Data:slot.components||[];
+    const binding=parts.find(c=>typeOf(c)===F+'DynamicVariableSpace');
+    if(binding) {
+      const data=members(binding);
+      space=value(data.SpaceName);
+      assert.equal(value(data.OnlyDirectBinding),true,'OnlyDirectBinding on '+space);
+      if(space==='RedprintPack') {
+        const children=types?slot.Children:slot.children||[];
+        assert(!children.some(s=>(types?s.Name.Data:s.name.value)==='DV'),'Unexpected DV directory on RedprintPack');
+        const metadata=parts.map(members).filter(m=>m.VariableName).map(m=>value(m.VariableName));
+        assert.deepEqual(metadata.sort(),['Color','Name','PackTitle','ParentRedprint'].map(k=>'RedprintPack/'+k),
+          'RedprintPack metadata must be on the space slot');
+      }
     }
+    for(const c of parts) {
+      byId.set(types?c.Data.ID:c.id,c);
+      owners.set(c,space);
+    }
+    for(const child of (types?slot.Children:slot.children)||[]) index(child,space);
+  }
+  index(root);
+  const declared=new Set(),used=new Set();
+  for (const [c,space] of owners) {
+    const type=typeOf(c);
+    const data=members(c);
     let name;
     if (type.startsWith(F+'Dynamic') && data.VariableName) {
       name=value(data.VariableName);
-      if (!type.includes('Driver<')) declared.add(name);
     } else if (type.startsWith('[ProtoFluxBindings]') && /\.Variables\.(?:DynamicVariable|ReadDynamic|WriteDynamic)/.test(type)) {
       const input=data.VariableName??data.Path;
       const source=byId.get(types?input.Data:input.targetId);
       assert(source,'Missing DV name input on '+type);
       name=value(members(source).Value);
+      if(type.includes('.Variables.WriteDynamic')) {
+        const target=types?data.Target.Data:data.Target?.targetId;
+        if(name.startsWith('TRPGItemPacker/')) assert(!target,'Unexpected local write target for '+name);
+        if(name==='PackerFollow/State.Anchor') assert(target,'Missing proxy write target for '+name);
+      }
     } else continue;
     assert.match(name,/^[^/]+\/[^/]+$/,'Expected Space/Name on '+type+': '+name);
+    if (/^(TRPGItemPacker|PackerFollow)\//.test(name))
+      assert.match(name,/\/(State|Static|Config)\..+$/,'Missing DV prefix on '+name);
+    if (type.startsWith(F+'Dynamic') && !type.includes('Driver<')) {
+      assert.equal(name.split('/')[0],space,'Wrong DV space for '+name);
+      declared.add(name);
+    }
     used.add(name);
   }
   for (const name of used) {
-    assert(name.startsWith('World/') || declared.has(name),'Unknown DV path '+name);
+    const role=/^World\/TRPG\.(IsGM(\.Any)?|IsPL\.[1-8])$/.test(name);
+    assert(role || declared.has(name),'Unknown DV path '+name);
+  }
+}
+// The reader and provider must point at the same list in this copy, including
+// the two float3 offsets and the move snapshot, which all have identical types.
+function verifyEditorLists(dv,editor,types) {
+  const find=(slot,key)=>types?child(slot,key):one(slot.children.filter(s=>s.name.value===key),key);
+  const part=(slot,type)=>{
+    const parts=types?slot.Components.Data:slot.components;
+    return one(parts.filter(c=>(types?types[c.Type]:c.componentType).endsWith('.'+type)),type);
+  };
+  const data=(slot,type)=>types?part(slot,type).Data:part(slot,type).members;
+  const id=field=>types?field.ID:field.id;
+  const ref=field=>types?field.Data:field.targetId;
+  const value=field=>types?field.Data:field.value;
+  for(const [input,key,refs] of [
+    ['Selected','Selection',true],['SelectedMinOffsets','Selection.MinOffsets',false],
+    ['SelectedMaxOffsets','Selection.MaxOffsets',false],['UndoItems','MoveSnapshot.Items',true],
+    ['UndoPositions','MoveSnapshot.Positions',false]
+  ]){
+    const name='State.'+key,slot=find(dv,name);
+    const collection=refs?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
+    const list=refs?data(slot,'ReferenceList<'+F+'Slot>').References:data(slot,'ValueList<float3>').Values;
+    const provider=data(slot,'DynamicReferenceVariable<'+collection+'>');
+    assert.equal(ref(provider.Reference),id(list),key);
+    assert.equal(value(provider.VariableName),'TRPGItemPacker/'+name);
+    const reader=find(editor,input),path=data(reader,'GlobalValue<string>');
+    assert.equal(value(path.Value),value(provider.VariableName),input);
+    const pathId=types?path.ID:part(reader,'GlobalValue<string>').id;
+    assert.equal(ref(data(reader,'DynamicVariableObjectInput<'+collection+'>').VariableName),pathId,input);
   }
 }
 function verifyCanvases(root) {
@@ -286,7 +342,7 @@ function verifyCheckboxBindings(root,types) {
   const target=v=>types?v.Data:v.targetId;
   const value=v=>types?v.Data:v.value;
   const displays=new Map(), labels=new Map(), copies=new Set();
-  let receiver,snapGate;
+  let receiver,snapGate,gm,visibility,selected;
   function visit(s,path) {
     const name=types?s.Name.Data:s.name?.value;
     fields.set(types?s.Active.ID:s.isActive?.id,path+'.Active');
@@ -297,13 +353,18 @@ function verifyCheckboxBindings(root,types) {
         if (type==='GrabbableReceiverSurface') receiver=members.Enabled;
         if (type==='MultiBoolConditionDriver') snapGate=members;
       }
+      if (path==='/System/WorldDVControl') {
+        if (type==='DynamicValueVariableDriver<bool>') gm=members;
+        if (type==='MultiBoolConditionDriver') visibility=members;
+      }
+      if (path==='/DV/State.HasSelectedPL' && type==='MultiBoolConditionDriver') selected=members;
       if (type==='ValueCopy<bool>') copies.add(target(members.Target));
       if (type==='BooleanValueDriver<string>') labels.set(path,target(members.TargetField));
       if (type==='ValueMultiDriver<bool>') {
         const drives=types?members.Drives.Data:members.Drives.elements;
         displays.set(types?members.Value.ID:members.Value.id,drives.map(target));
       }
-      if (/^\/DV\/WorldDVControl\/[1-8]$/.test(path)) {
+      if (/^\/System\/WorldDVControl\/[1-8]$/.test(path)) {
         if (type==='DynamicValueVariableDriver<bool>') roles.set(path,members);
         if (type==='MultiBoolConditionDriver') gates.set(path,members);
       }
@@ -320,40 +381,30 @@ function verifyCheckboxBindings(root,types) {
     for (const n of (types?s.Children:s.children||[])) visit(n,path+'/'+(types?n.Name.Data:n.name.value));
   }
   visit(root,'');
-  const native={
-    ButtonRGB:'/SettingUI/ActiveControlSlot/ColorSubMenu.Active',
-    ButtonCamera:'/DV/isHiddenFromCamera/DynamicValueVariable<bool>.Value',
-    ToggleGrab:'/Grabbable.Enabled',
-    ToggleOnlyGM:'/DV/canViewOnlyGM/DynamicValueVariable<bool>.Value',
-    ToggleOpenPL:'/SettingUI/ActiveControlSlot/PLSettingUI.Active'
-  };
-  const snap=checks.find(c=>c.name==='ToggleSnap');
   const direct={
-    camera:native.ButtonCamera,grab:native.ToggleGrab,receivable:'/Grabbable.Receivable',
-    placement:'/DV/ResetPlacement/DynamicValueVariable<bool>.Value'
+    camera:'/DV/State.IsHiddenFromCamera/DynamicValueVariable<bool>.Value',
+    grab:'/Grabbable.Enabled',receivable:'/Grabbable.Receivable',
+    placement:'/DV/State.ResetPlacement/DynamicValueVariable<bool>.Value'
   };
   for (const {name,path,state,visual} of checks) {
     const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
-    const pc=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-8])$/.exec(name)?.[1];
-    let setting=sidebar?direct[sidebar]:native[name];
-    if (pc) {
-      const control='/DV/WorldDVControl/'+pc;
-      setting='/DV/Audience.PL.'+pc+'/DynamicValueVariable<bool>.Value';
+    const pl=/^uix-button--pe-pl([1-8])$/.exec(name)?.[1];
+    let setting=direct[sidebar];
+    if (pl) {
+      const control='/System/WorldDVControl/'+pl;
+      setting='/DV/State.Show.PL.'+pl+'/ValueField<bool>.Value';
       const role=roles.get(control),gate=gates.get(control);
       assert(role && gate,name+' missing visibility controls');
       const member=target(role.Target);
       assert.notEqual(state,member,name+' must not modify player membership');
       assert.equal(fields.get(member),control+'/ValueField<bool>.Value',name+' membership field');
-      assert.equal(value(role.VariableName),'World/TRPG.IsPL.'+pc,name+' membership variable');
+      assert.equal(value(role.VariableName),'World/TRPG.IsPL.'+pl,name+' membership variable');
       assert.equal(value(gate.Mode),'All',name+' visibility mode');
       const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);
       assert.deepEqual(conditions.map(c=>[target(c.Field),value(c.Invert)]),
         [[state,false],[member,false]],name+' TargetState and membership conditions');
-      assert.equal(fields.get(target(gate.Target)),'/DV/Show.PL.'+pc+'/DynamicValueVariable<bool>.Value',name+' visibility output');
+      assert.equal(fields.get(target(gate.Target)),'/DV/State.Show.PL.'+pl+'/DynamicValueVariable<bool>.Value',name+' visibility output');
     } else if (sidebar==='snap') {
-      assert(snap && state===snap.state,'Snap must share the receiver setting');
-      setting=snap.path+'/ValueField<bool>.Value';
-    } else if (name==='ToggleSnap') {
       setting=path+'/ValueField<bool>.Value';
       assert(receiver && snapGate,'Missing Snap wiring');
       assert.equal(target(snapGate.Target),types?receiver.ID:receiver.id,'Snap receiver');
@@ -362,15 +413,10 @@ function verifyCheckboxBindings(root,types) {
     }
     assert(setting,'Unknown Checkbox '+name);
     assert.equal(fields.get(state),setting,name+' TargetState');
-    if (!sidebar) {
-      assert.equal(fields.get(visual),path+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
-      continue;
-    }
-    const group='/Astra/System/Driver.Sidebar/'+sidebar+' visual';
-    assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
-    const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');
+    assert.equal(fields.get(visual),path+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
+    const label=path+'/pe-'+sidebar+'-label';
+    const expected=[path,label].map(p=>p+'/BooleanValueDriver<colorX>.State');
     if (sidebar!=='placement') {
-      const label=path+'/pe-'+sidebar+'-label';
       assert.equal(fields.get(labels.get(label)),label+'/UIX.Text.Content',name+' label TargetField');
       expected.push(label+'/BooleanValueDriver<string>.State');
     }
@@ -378,14 +424,98 @@ function verifyCheckboxBindings(root,types) {
     assert.deepEqual(outputs.map(id=>fields.get(id)).sort(),expected.sort(),name+' visual targets');
     assert(![visual,...outputs].some(id=>copies.has(id)),name+' competing visual drive');
   }
+  if (roles.size) {
+    const players=Array.from({length:8},(_,i)=>'/DV/State.Show.PL.'+(i+1)+'/');
+    function checkAny(gate,output,expected) {
+      assert.equal(value(gate.Mode),'Any',output);
+      assert.equal(fields.get(target(gate.Target)),output);
+      const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);
+      assert.deepEqual(conditions.map(c=>[fields.get(target(c.Field)),value(c.Invert)]),expected,output+' conditions');
+    }
+    assert.equal(value(gm.VariableName),'World/TRPG.IsGM');
+    const member='/System/WorldDVControl/ValueField<bool>.Value';
+    assert.equal(fields.get(target(gm.Target)),member);
+    checkAny(visibility,'/Panel.Active',[
+      [member,false],...players.map(path=>[path+'DynamicValueVariable<bool>.Value',false]),
+      ['/DV/State.CanViewOnlyGM/DynamicValueVariable<bool>.Value',true]
+    ]);
+    checkAny(selected,'/DV/State.HasSelectedPL/DynamicValueVariable<bool>.Value',
+      players.map(path=>[path+'ValueField<bool>.Value',false]));
+  }
   return checks.length;
 }
+// Compare the packed record and the live object using their own field IDs.
+// A single text color needs no relay. Other labels share ink with the
+// individual button's icons and optional help text.
+function verifyButtonPresentation(ui,types) {
+  const name=s=>types?s.Name.Data:s.name.value;
+  const children=s=>(types?s.Children:s.children)||[];
+  const members=(s,type)=>(types?s.Components.Data:s.components||[])
+    .filter(c=>(types?types[c.Type]:c.componentType)===F+type).map(c=>types?c.Data:c.members);
+  const part=(s,type)=>one(members(s,type),name(s)+' '+type);
+  const id=f=>types?f.ID:f.id;
+  const target=f=>types?f.Data:f.targetId;
+  function checkInk(s,field,key) {
+    const driver=one(members(s,'DynamicValueVariableDriver<colorX>').filter(d=>target(d.Target)===id(field)),name(s)+' '+key);
+    assert.equal(types?driver.VariableName.Data:driver.VariableName.value,'TRPGItemPacker/Config.PanelColor.'+key,name(s));
+  }
+  function checkForeground(s,key) {
+    for (const child of children(s)) {
+      if (name(child)==='Icon') checkInk(child,part(child,'UIX.Image').Tint,key);
+      if (members(child,'UIX.Text').length) checkInk(child,part(child,'UIX.Text').Color,key);
+    }
+  }
+  const buttons=new Map();
+  let actions=0;
+  for (const s of types?descendants(ui):worldSlots(ui)) {
+    if (name(s)==='pe-public-fixed') {
+      checkInk(s,part(s,'UIX.Image').Tint,'DarkInk');
+      checkForeground(s,'LightInk');
+    }
+    if (!members(s,'UIX.Button').length || !members(s,'UIX.Image').length) continue;
+    assert(!children(s).some(n=>name(n)==='Visual'),name(s)+' redundant Visual');
+    const base=part(s,'UIX.Button').BaseColor;
+    if (!members(s,'BooleanValueDriver<colorX>').length) {
+      checkInk(s,base,'LightInk');
+      checkForeground(s,'DarkInk');
+      actions++;
+      continue;
+    }
+    const key=name(s).slice('uix-button--pe-'.length);
+    assert(!buttons.has(key),key);
+    buttons.set(key,s);
+    const face=part(s,'BooleanValueDriver<colorX>');
+    assert.equal(target(face.TargetField),id(base),key+' background');
+    checkInk(s,face.FalseValue,'LightInk');
+    checkInk(s,face.TrueValue,'DarkInk');
+    const label=one(children(s).filter(n=>name(n)==='pe-'+key+'-label'),key+' label');
+    const ink=part(label,'BooleanValueDriver<colorX>');
+    checkInk(label,ink.FalseValue,'DarkInk');
+    checkInk(label,ink.TrueValue,'LightInk');
+    const expected=[id(part(label,'UIX.Text').Color)];
+    for (const child of children(s)) {
+      if (['Icon','Submenu arrow'].includes(name(child))) expected.push(id(part(child,'UIX.Image').Tint));
+      if (name(child)==='pe-placement-help') expected.push(id(part(child,'UIX.Text').Color));
+    }
+    if (expected.length===1) {
+      assert.equal(target(ink.TargetField),expected[0],key+' text color');
+    } else {
+      const multi=part(label,'ValueMultiDriver<colorX>');
+      assert.equal(target(ink.TargetField),id(multi.Value),key+' shared ink');
+      const drives=types?multi.Drives.Data:multi.Drives.elements;
+      assert.deepEqual(drives.map(target).sort(),expected.sort(),key+' ink targets');
+    }
+  }
+  assert.equal(buttons.size,19);
+  assert.equal(actions,6);
+  return buttons;
+}
 // An impulse can have a valid local target but invoke a different action.
-function verifyButtonImpulses(ui,astraId,types) {
+function verifyButtonImpulses(ui,systemId,types) {
   const expected=new Map(Object.entries({
     color:'Color',public:'Public',follow:'Follow','reset-scale':'ResetScale','edit-open':'EditPanel',
     'radial-horizontal':'Horizontal','radial-grid':'Grid','radial-vertical':'Vertical',
-    'public-close':'CloseSub','public-all':'PublicAll','public-gm':'PublicRestricted',all:'All',clear:'Clear'
+    'public-all':'PublicAll','public-gm':'PublicRestricted',all:'All',clear:'Clear'
   }).map(([key,action])=>['uix-button--pe-'+key,'Packer/'+action]));
   const value=v=>types?v.Data:v.value;
   for (const s of types?descendants(ui):worldSlots(ui)) {
@@ -402,7 +532,7 @@ function verifyButtonImpulses(ui,astraId,types) {
     assert.equal(value(trigger.Enabled),true,name+' impulse disabled');
     assert.equal(value(trigger.ExcludeDisabled),true,name+' ExcludeDisabled');
     assert.equal(value(trigger.PressedTag),expected.get(name),name+' PressedTag');
-    assert.equal(types?trigger.Target.Data:trigger.Target.targetId,astraId,name+' impulse target');
+    assert.equal(types?trigger.Target.Data:trigger.Target.targetId,systemId,name+' impulse target');
     expected.delete(name);
   }
   assert.equal(expected.size,0,'Missing impulse buttons: '+[...expected.keys()]);
@@ -431,4 +561,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings};
+module.exports = {layout,compile,field,one,worldSlots,verifyDeploymentAbsent,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder};

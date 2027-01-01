@@ -36,10 +36,6 @@
       "kind": "texture",
       "source": "../../shared/images/packer/ui-reset.png"
     },
-    "51fb4bdcdbb9db3d12110f9208cc57b3aa1ccfb910cb5b5bea8433f070fd9806": {
-      "kind": "texture",
-      "source": "../../shared/images/packer/ui-footsteps.png"
-    },
     "5059b8dfa55d1c259c695ae047ea03576ced07adb76dc98f64fb389712dcdec2": {
       "kind": "texture",
       "source": "../../shared/images/packer/ui-magnet.png"
@@ -87,7 +83,7 @@
   },
   "slot": {
     "key": "packer",
-    "name": "TRPGItemPacker V2.1.0-dev",
+    "name": "TRPGItemPacker V2.2.0-dev",
     "parent": "Root",
     "position": [
       -0.55,
@@ -113,34 +109,17 @@
         "SpaceName": "TRPGItemPacker",
         "OnlyDirectBinding": true
       }
+    },
+    {
+      "type": "[FrooxEngine]FrooxEngine.AI_GeneratedContent",
+      "key": "AI_GeneratedContent",
+      "fields": {}
     }
   ],
   "children": [
     {
       "slot": {
         "key": "section-0",
-        "name": "Flux",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-1",
         "name": "Panel",
         "position": [
           0,
@@ -162,7 +141,7 @@
     },
     {
       "slot": {
-        "key": "section-2",
+        "key": "section-1",
         "name": "DV",
         "position": [
           0,
@@ -184,29 +163,7 @@
     },
     {
       "slot": {
-        "key": "section-3",
-        "name": "CV",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-4",
+        "key": "section-2",
         "name": "GRSSystem",
         "position": [
           0,
@@ -228,7 +185,7 @@
     },
     {
       "slot": {
-        "key": "section-5",
+        "key": "section-3",
         "name": "Assets",
         "position": [
           0,
@@ -250,30 +207,8 @@
     },
     {
       "slot": {
-        "key": "section-6",
-        "name": "SettingUI",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.800000011920929,
-          0.800000011920929,
-          0.800000011920929
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-7",
-        "name": "NoGMAlert - Parent",
+        "key": "section-4",
+        "name": "UI",
         "position": [
           0,
           0,
@@ -294,30 +229,8 @@
     },
     {
       "slot": {
-        "key": "section-8",
-        "name": "Astra",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-9",
-        "name": "NameDriver",
+        "key": "section-5",
+        "name": "System",
         "position": [
           0,
           0,
