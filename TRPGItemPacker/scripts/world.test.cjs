@@ -1,6 +1,31 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {field,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyVariableOrder} = require('./world.cjs');
+const {field,verifyDeploymentAbsent,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyVariableOrder} = require('./world.cjs');
+
+test('a moved item or an unfinished deployment blocks a second creation',()=>{
+  const checkpoint={slots:{packer:{id:'Reso_2'}}};
+  const moved=id=>({id,parentId:'hand'});
+  assert.throws(()=>verifyDeploymentAbsent({id:'Reso_1'},undefined,moved),/Reso_1/);
+  assert.throws(()=>verifyDeploymentAbsent(undefined,checkpoint,moved),/Reso_2/);
+  const missing=Object.assign(Error('missing'),{code:'SLOT_NOT_FOUND'});
+  assert.throws(()=>verifyDeploymentAbsent({id:'Reso_1'},checkpoint,id=>{
+    if(id==='Reso_1') throw missing;
+    return moved(id);
+  }),/Reso_2/);
+});
+
+test('creation requires confirmed absence and propagates inspection errors',()=>{
+  const saved={id:'Reso_1'},checkpoint={slots:{packer:saved}};
+  const calls=[];
+  const missing=id=>{
+    calls.push(id);
+    throw Object.assign(Error('missing'),{code:'SLOT_NOT_FOUND'});
+  };
+  verifyDeploymentAbsent(undefined,undefined,missing);
+  verifyDeploymentAbsent(saved,checkpoint,missing);
+  assert.deepEqual(calls,[saved.id]);
+  assert.throws(()=>verifyDeploymentAbsent(saved,checkpoint,()=>{throw Error('disconnected')}),/disconnected/);
+});
 
 test('record icons must resolve to imported textures, public assets keep their URL',()=>{
   const uri = data=>field({type:'Uri'},data,[],{abc:'local:///texture'}).value;

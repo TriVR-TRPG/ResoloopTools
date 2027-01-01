@@ -7,6 +7,22 @@ const one = (items, name) => {
   return items[0];
 };
 const child = (slot,name) => one(slot.Children.filter(c=>c.Name.Data===name),name);
+
+// The item can leave its original parent while grabbed or after reparenting.
+// A failed deployment can also leave a checkpoint without a matching receipt.
+function verifyDeploymentAbsent(receipt,checkpoint,inspect) {
+  for (const id of new Set([receipt?.id,checkpoint?.slots?.packer?.id])) {
+    if (!id) continue;
+    try {
+      inspect(id);
+    } catch (error) {
+      if (error.code==='SLOT_NOT_FOUND') continue;
+      throw error;
+    }
+    throw Error('配置記録の本体 '+id+' が残っています。Grab を解除し、親スロットを確認してください。');
+  }
+}
+
 function* descendants(slot) {
   yield slot;
   for (const c of slot.Children) yield* descendants(c);
@@ -545,4 +561,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder};
+module.exports = {layout,compile,field,one,worldSlots,verifyDeploymentAbsent,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder};

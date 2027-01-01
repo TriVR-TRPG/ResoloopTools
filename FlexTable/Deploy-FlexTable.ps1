@@ -43,6 +43,23 @@ function Invoke-ResoLoop([string[]]$Command, [switch]$AllowMissingSlot) {
     $result.data
 }
 
+# A single delete operation also removes every child, including untracked content.
+function Assert-ManagedSubtree($Slot, $Checkpoint, $Path, [int]$RemainingDepth) {
+    $record = @($Checkpoint.slots.PSObject.Properties | Where-Object { $_.Value.id -ceq $Slot.id })
+    if ($RemainingDepth -le 0 -or $record.Count -ne 1 -or $record[0].Value.path -cne $Path) {
+        throw "Cannot verify the contents of '$Path' for removal."
+    }
+    foreach ($part in $Slot.components) {
+        $component = $Checkpoint.components.PSObject.Properties.Value | Where-Object { $_.id -ceq $part.id }
+        if (!$component -or $component.slotKey -cne $record[0].Name) {
+            throw "Untracked component '$($part.id)' under '$Path'."
+        }
+    }
+    foreach ($child in $Slot.children) {
+        Assert-ManagedSubtree $child $Checkpoint "$Path/$($child.name)" ($RemainingDepth - 1)
+    }
+}
+
 function Initialize-Header($AxisItem) {
     $heading = $AxisItem.children | Where-Object name -ceq 'Heading'
     $header = $heading.children | Where-Object name -ceq 'Header'
@@ -143,7 +160,8 @@ try {
     $versionFields = ($dv.children | Where-Object { $_.slot.key -eq 'version-slot' }).components[0].fields
     if (!$toolName -or !$versionFields.Value) { throw 'Missing FlexTable/Static.ToolName or FlexTable/Static.Version.' }
     if ($Version) { $versionFields.Value = $Version }
-    if ($versionFields.Value -cmatch '^[0-9]+\.[0-9]+\.[0-9]+$') {
+    $isRelease = $versionFields.Value -cmatch '^[0-9]+\.[0-9]+\.[0-9]+$'
+    if ($isRelease) {
         $published = ($dv.children | Where-Object { $_.slot.key -eq 'published-at-slot' }).components[0]
         $published.initialFields.Value = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ', [Globalization.CultureInfo]::InvariantCulture)
     }
@@ -173,10 +191,18 @@ try {
     if (Test-Path -LiteralPath $state) {
         $saved = Get-Content -LiteralPath $state -Raw | ConvertFrom-Json
         if ($saved.slots.item) {
-            $existing = Invoke-ResoLoop @('inspect', '$slot:item', '--state', $state, '--depth', '0') -AllowMissingSlot
-            # Allow a version change on the recorded item while guarding against a user-entered title.
-            if ($existing -and $existing.name -cne $itemName -and $existing.name -cne $saved.slots.item.pathSegments[-1]) {
-                throw 'The item in the checkpoint has a different name.'
+            # Path lookup alone misses a table while it is grabbed or after a title change.
+            $recorded = $saved.slots.item
+            $existing = Invoke-ResoLoop @('inspect', $recorded.id, '--depth', '0') -AllowMissingSlot
+            if ($existing) {
+                $previousName = $recorded.pathSegments[-1]
+                if ($existing.id -cne $recorded.id -or $existing.parentId -cne 'Root' -or $existing.name -cne $previousName) {
+                    throw 'The recorded table was moved or renamed. Check its parent and title before deploying.'
+                }
+                # PublishedAt is initialized only on creation. A release needs its own checkpoint.
+                if ($previousName -cne $itemName -and ($isRelease -or $previousName -cmatch ' V[0-9]+\.[0-9]+\.[0-9]+$')) {
+                    throw 'Use a separate working copy and checkpoint for each release.'
+                }
             }
         }
     }
@@ -189,6 +215,9 @@ try {
     $plan.operations | Select-Object action, kind, path | Format-Table -Wrap
     $plan | Select-Object creates, updates, renames, deletes | Format-Table
     if (!$plan.valid) { throw 'The deployment plan is invalid.' }
+    if ($existing -and ($plan.operations | Where-Object { $_.action -eq 'create' -and $_.key -eq 'item' })) {
+        throw 'The deployment plan would duplicate the recorded table.'
+    }
     if (!$Apply) { return }
 
     $applyArgs = @('apply', $manifest, '--state', $state, '--brief')
@@ -201,9 +230,17 @@ try {
         "slot Root/$itemName/Canvas/Settings footer/Text",
         "slot Root/$itemName/Canvas/Settings footer/Edit label"
     )
-    if ($plan.deletes -gt 0 -and $removals.Count -eq $plan.deletes -and !($removals | Where-Object {
-        "$($_.kind) $($_.path)" -cnotin $obsolete
-    })) {
+    if ($plan.deletes -gt 0) {
+        if ($removals.Count -ne $plan.deletes -or ($removals | Where-Object {
+            "$($_.kind) $($_.path)" -cnotin $obsolete
+        })) {
+            throw 'Unexpected deletions. Check the deployment plan before applying.'
+        }
+        # The deepest obsolete slots are two levels below State. Inspect one level further.
+        foreach ($removal in ($removals | Where-Object kind -eq 'slot')) {
+            $slot = Invoke-ResoLoop @('inspect', ('$slot:' + $removal.key), '--state', $state, '--depth', '3')
+            Assert-ManagedSubtree $slot $saved $removal.path 3
+        }
         $applyArgs += '--prune', '--yes'
     }
     $null = Invoke-ResoLoop $applyArgs
@@ -234,7 +271,7 @@ try {
     # TableLayout drives the root name. Check it after the new DV readers are in place.
     # A second apply could create another table while the old readers are disconnected.
     $repeat = Invoke-ResoLoop @('diff', $manifest, '--state', $state, '--brief')
-    if (!$repeat.valid -or $repeat.creates -or $repeat.updates -or $repeat.renames) {
+    if (!$repeat.valid -or $repeat.creates -or $repeat.updates -or $repeat.renames -or $repeat.deletes) {
         throw 'The content did not stabilize after deployment.'
     }
 } finally {

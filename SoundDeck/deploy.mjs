@@ -86,7 +86,8 @@ function check() {
   if (connected && !process.env.RESONITE_LINK_URL) throw Error('Set RESONITE_LINK_URL to the development world.')
   const dv = document.children.find(n => n.slot.key === 'dv')
   const metadata = key => dv.children.find(n => n.slot.name === 'Static.'+key).components[0]
-  if (!metadata('Version').fields.Value.endsWith('-dev')) {
+  const isRelease = !metadata('Version').fields.Value.endsWith('-dev')
+  if (isRelease) {
     metadata('PublishedAt').initialFields.Value = new Date().toISOString()
   }
   mkdirSync('build', { recursive: true })
@@ -102,10 +103,15 @@ function check() {
   const matches = run('find', '--name', name, '--exact')
   if (existsSync(state)) {
     const item = run('inspect', '$slot:item', '--state', state, '--depth', '0')
-    const previousName = read(state).slots.item.pathSegments.at(-1)
-    if (![name, previousName].includes(item.name) || item.parentId !== 'Root' ||
+    const recorded = read(state).slots.item
+    const previousName = recorded.pathSegments.at(-1)
+    if (item.id !== recorded.id || item.name !== previousName || item.parentId !== 'Root' ||
         matches.some(m => m.id !== item.id)) {
       throw Error('The checkpoint does not identify the expected development item.')
+    }
+    // PublishedAt is initialized only when creating the item.
+    if (previousName !== name && (isRelease || !previousName.endsWith('-dev'))) {
+      throw Error('Use a separate working copy and checkpoint for each release.')
     }
   } else if (matches.length) {
     throw Error('SoundDeck already exists. Check the deployment state and world.')

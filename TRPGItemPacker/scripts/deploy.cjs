@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyDeploymentAbsent,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists,verifyVariableOrder} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -32,9 +32,14 @@ const fingerprint = hash(JSON.stringify([tree,portable],function(key,value) {
 function run(...args) {
   const r = spawnSync('resoloop',[...args,'--json'],{encoding:'utf8',maxBuffer:64*1024*1024});
   if (r.error) throw r.error;
-  const result = JSON.parse(r.stdout || '{}');
+  // ResoLoop reports structured failures (including SLOT_NOT_FOUND) on stderr.
+  const line = (r.stdout+'\n'+r.stderr).split(/\r?\n/).findLast(s=>s.startsWith('{"ok":'));
+  if (!line) throw Error(r.stderr || r.stdout || 'Missing ResoLoop result');
+  const result = JSON.parse(line);
   if (r.status || !result.ok || result.data?.valid===false) {
-    throw Error(JSON.stringify(result.error || result.data || r.stderr,null,2));
+    const error = Error(JSON.stringify(result.error || result.data || r.stderr,null,2));
+    error.code = result.error?.code;
+    throw error;
   }
   return result.data;
 }
@@ -419,6 +424,8 @@ async function main() {
         console.log('Name changed or shared. Verified by ID only. No changes.');
         return;
       }
+    } else {
+      verifyDeploymentAbsent(saved,previous,id=>run('inspect',id,'--depth','0'));
     }
     fs.writeFileSync(scene,JSON.stringify(model.scene,null,2));
     run('validate',scene,'--strict','--brief');
