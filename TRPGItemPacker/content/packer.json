@@ -278,28 +278,6 @@
     {
       "slot": {
         "key": "section-7",
-        "name": "NoGMAlert - Parent",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-8",
         "name": "UI",
         "position": [
           0,
@@ -321,7 +299,7 @@
     },
     {
       "slot": {
-        "key": "section-9",
+        "key": "section-8",
         "name": "System",
         "position": [
           0,

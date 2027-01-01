@@ -33,7 +33,7 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName);
-assert(!item.Children.some(s=>['Astra','State','NameDriver'].includes(s.Name.Data)));
+assert(!item.Children.some(s=>['Astra','State','NameDriver','NoGMAlert - Parent'].includes(s.Name.Data)));
 for(const type of ['ObjectRoot','AI_GeneratedContent'])
   assert.equal(item.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).length,1,type);
 verifyDynamicBindings(item,tree.Types);
@@ -287,10 +287,13 @@ for(const [graph,output,target] of [
   [colorLayout,'BackgroundPosition',child(ui,'Color panel rear cover')],[colorLayout,'EditPosition',child(ui,'配置編集')]
 ])assert.equal(child(graph,'Output:'+output).Components.Data[1].Data.Drive.Data,target.Position.ID,output);
 const frame=child(ui,'Selection rectangle');
+const warning=child(ui,'NoGMAlert');
+assert(!ui.Children.some(s=>s.Name.Data==='NoConfigAlert'));
+assert.match(component(warning,'TextRenderer').Text.Data,/PlayerConfig.*公開範囲/);
+assert.deepEqual(warning.Position.Data,[0,-0.0765,0]);
 for(const [port,field] of Object.entries({
   Visible:sidebarDisplay.Value,Active:editActive.Value,
-  NoGMAlert:child(child(item,'NoGMAlert - Parent'),'NoGMAlert').Active,
-  NoConfigAlert:child(child(item,'NoGMAlert - Parent'),'NoConfigAlert').Active,
+  NoGMAlert:warning.Active,
   FrameVisible:frame.Active,FramePosition:frame.Position,FrameScale:frame.Scale,MenuVisible:child(ui,'Selection radial menu').Active
 }))assert.equal(child(editor,'Output:'+port).Components.Data[1].Data.Drive.Data,field.ID,port);
 const editorParts=editor.Children.flatMap(s=>s.Components.Data);
@@ -299,7 +302,8 @@ const editorTypes=new Map(editorParts.map(c=>[c.Data.ID,tree.Types[c.Type]]));
 const node=name=>child(editor,name).Components.Data[0].Data;
 // Only the settings UI may recover when both GM and designated PCs are absent.
 const visible=component(child(editor,'Visible'),'Operators.OR_Bool');
-const recovery=component(child(editor,'Recovery'),'Operators.AND_Bool');
+const recovery=component(child(editor,'NoGMAlert'),'Operators.AND_Bool');
+assert.equal(component(child(editor,'Output:NoGMAlert'),'ValueFieldDrive<bool>').Value.Data,recovery.ID);
 assert.equal(visible.A.Data,node('ValidPanel').ID);
 assert.equal(visible.B.Data,recovery.ID);
 assert.equal(recovery.A.Data,settingInput(editor,'Restricted','State.CanViewOnlyGM','bool'));
@@ -317,10 +321,6 @@ function checkNegation(input,source) {
 }
 checkNegation(noAudience.A,settingInput(editor,'AnyPC','State.HasSelectedPC','bool'));
 checkNegation(noAudience.B,gmStatus.Value.ID);
-for(const alert of ['NoGMAlert','NoConfigAlert'])
-  assert.equal(component(child(editor,alert),'Operators.AND_Bool').A.Data,recovery.ID);
-assert.equal(node('NoGMAlert').B.Data,gmStatus.HasValue.ID);
-checkNegation(node('NoConfigAlert').B,gmStatus.HasValue.ID);
 const canEdit=node('CanEdit');
 assert.equal(canEdit.A.Data,node('Editing').ID);
 assert.equal(canEdit.B.Data,node('ValidPanel').ID);

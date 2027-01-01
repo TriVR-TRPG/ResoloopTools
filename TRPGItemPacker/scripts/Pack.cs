@@ -164,7 +164,6 @@ public sealed class PackerRecord {
         var native=Child(item,"SettingUI");
         var active=Child(native,"ActiveDrive");
         DropChild(active,"Driver");
-        DropChild(Child(item,"NoGMAlert - Parent"),"Driver");
         var ui=Child(item,"UI");
         var display=AddPart(active,"ValueMultiDriver<bool>",("Value",false),("Drives",null));
         Field(display,"Drives").Children["Data"]=new L();
@@ -297,11 +296,13 @@ public sealed class PackerRecord {
         SetPosition(Child(guides,"GrabbingObjectGuideSphere"));
         SetPosition(Child(guides,"GuideShpereOnQuad"));
 
-        // The warning text belongs below the handle. Keep its offset off the logic slots.
-        var alerts=Child(item,"NoGMAlert - Parent");
-        SetPosition(alerts);
-        foreach(var name in new[]{"NoGMAlert","NoConfigAlert"})
-            SetPosition(Child(alerts,name),y:-0.0765);
+        // Keep one warning below the handle for both missing GM and missing PlayerConfig.
+        var alert=Child(Child(item,"NoGMAlert - Parent"),"NoGMAlert");
+        DropChild(item,"NoGMAlert - Parent");
+        ((L)ui["Children"]).Children.Add(alert);
+        SetPosition(alert,y:-0.0765);
+        Set(Field(Component(alert,".TextRenderer"),"Text"),"Data",
+            "TRPGItemPackerはGM限定ですが、GMがいません\nPlayerConfigでGMを設定するか、公開範囲を変更してください");
         SetPosition(Child(Child(item,"SettingUI"),"ActiveDrive"));
     }
     void GuardPanelExpansion() {
@@ -1036,7 +1037,7 @@ public sealed class PackerRecord {
             }
         }
         var expectedPorts=ports.Keys.ToHashSet();
-        if(name=="PackerEditor") expectedPorts.UnionWith(new[]{"Output:NoGMAlert","Output:NoConfigAlert"});
+        if(name=="PackerEditor") expectedPorts.Add("Output:NoGMAlert");
         if(name=="PackerColorLayout") expectedPorts.UnionWith(new[]{"Output:BackgroundSize","Output:EditCanvasSize"});
         if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
@@ -1083,8 +1084,8 @@ public sealed class PackerRecord {
                 }
             }
             if(IsPort(slot)){
-                if(name=="PackerEditor" && (Name(slot)=="Output:NoGMAlert" || Name(slot)=="Output:NoConfigAlert")) {
-                    var alert=Child(Child(item,"NoGMAlert - Parent"),Name(slot).Substring("Output:".Length));
+                if(name=="PackerEditor" && Name(slot)=="Output:NoGMAlert") {
+                    var alert=Child(Child(item,"UI"),"NoGMAlert");
                     Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(alert,"Active"));
                     continue;
                 }

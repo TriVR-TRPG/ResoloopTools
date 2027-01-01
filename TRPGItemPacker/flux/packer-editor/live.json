@@ -38,10 +38,6 @@
           "mode": "drive",
           "target": "$member:pe-out-NoGMAlert.Value"
         },
-        "NoConfigAlert": {
-          "mode": "drive",
-          "target": "$member:pe-out-NoConfigAlert.Value"
-        },
         "FrameVisible": {
           "mode": "drive",
           "target": "$member:pe-out-FrameVisible.Value"

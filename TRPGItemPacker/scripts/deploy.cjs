@@ -67,7 +67,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     assert.equal(variable.VariableName.value,'TRPGItemPacker/Static.'+name);
     assert.equal(variable.Value.value,value);
   }
-  assert(!root.children.some(s=>['Astra','State','NameDriver'].includes(s.name.value)));
+  assert(!root.children.some(s=>['Astra','State','NameDriver','NoGMAlert - Parent'].includes(s.name.value)));
   const fullName=find(dv,'State.NameFullText');
   const format=part(fullName,'MultiValueTextFormatDriver').members;
   assert.equal(format.Text.targetId,part(fullName,'DynamicValueVariable<string>').members.Value.id);
@@ -226,10 +226,11 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
       assert.deepEqual(ui[key].value,panel[key].value,'UI.'+key);
     }
   }
+  const warning=find(ui,'NoGMAlert');
+  assert.match(part(warning,'TextRenderer').members.Text.value,/PlayerConfig.*公開範囲/);
   for(const [key,field] of Object.entries({
     Active:active.Value,
-    NoGMAlert:find(find(root,'NoGMAlert - Parent'),'NoGMAlert').isActive,
-    NoConfigAlert:find(find(root,'NoGMAlert - Parent'),'NoConfigAlert').isActive,
+    NoGMAlert:warning.isActive,
     FrameVisible:frame.isActive,FramePosition:frame.position,FrameScale:frame.scale,MenuVisible:find(ui,'Selection radial menu').isActive
   }))assert.equal(find(find(system,'PackerEditor'),'Output:'+key).components[1].members.Drive.targetId,field.id,key);
   const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);

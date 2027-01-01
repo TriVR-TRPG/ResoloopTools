@@ -7746,6 +7746,14 @@
               "children": []
             }
           ]
+        },
+        {
+          "slot": {
+            "key": "pe-no-gm",
+            "name": "NoGMAlert"
+          },
+          "components": [],
+          "children": []
         }
       ]
     },
@@ -8047,22 +8055,6 @@
             },
             {
               "slot": {
-                "key": "pe-no-gm",
-                "name": "NoGMAlert"
-              },
-              "components": [],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-no-config",
-                "name": "NoConfigAlert"
-              },
-              "components": [],
-              "children": []
-            },
-            {
-              "slot": {
                 "key": "pe-slot-outputs",
                 "name": "Slot outputs"
               },
@@ -8098,24 +8090,6 @@
                       "fields": {
                         "Drives": [
                           "$slot-member:pe-no-gm.IsActive"
-                        ]
-                      }
-                    }
-                  ],
-                  "children": []
-                },
-                {
-                  "slot": {
-                    "key": "pe-out-NoConfigAlert-slot",
-                    "name": "NoConfigAlert"
-                  },
-                  "components": [
-                    {
-                      "key": "pe-out-NoConfigAlert",
-                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                      "fields": {
-                        "Drives": [
-                          "$slot-member:pe-no-config.IsActive"
                         ]
                       }
                     }

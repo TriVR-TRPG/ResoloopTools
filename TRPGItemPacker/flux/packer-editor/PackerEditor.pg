@@ -7,7 +7,6 @@ in MenuRoot: Slot element
 out Active: bool
 out Visible: bool
 out NoGMAlert: bool
-out NoConfigAlert: bool
 out EditText: string
 out FrameVisible: bool
 out FramePosition: float3
@@ -58,10 +57,9 @@ where {
     Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
     AnyPC = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.HasSelectedPC").Value;
     GMStatus = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any");
-    Recovery = AND_Bool(Restricted,AND_Bool(AnyPC == false,GMStatus.Value == false));
-    Visible = OR_Bool(ValidPanel,Recovery);
-    NoGMAlert = AND_Bool(Recovery,GMStatus.HasValue);
-    NoConfigAlert = AND_Bool(Recovery,GMStatus.HasValue == false);
+    // An absent PlayerConfig also yields false for the GM status.
+    NoGMAlert = AND_Bool(Restricted,AND_Bool(AnyPC == false,GMStatus.Value == false));
+    Visible = OR_Bool(ValidPanel,NoGMAlert);
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
     SX,SY,SZ = (Start+pack(0.0,0.0,0.0))->unpack;
     EX,EY,EZ = (End+pack(0.0,0.0,0.0))->unpack;

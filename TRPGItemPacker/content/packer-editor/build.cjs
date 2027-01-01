@@ -111,11 +111,11 @@ require('./subpanel-responsive.cjs').configure({ui:workspace,drivers,assets,node
 // per slot field. The full record binds the output proxies to the slots directly.
 const slotOutputs={
  Visible:['bool','pe-work.IsActive'],
- NoGMAlert:['bool','pe-no-gm.IsActive'],NoConfigAlert:['bool','pe-no-config.IsActive'],
+ NoGMAlert:['bool','pe-no-gm.IsActive'],
  FrameVisible:['bool','pe-frame.IsActive'],FramePosition:['float3','pe-frame.Position'],
  FrameScale:['float3','pe-frame.Scale'],MenuVisible:['bool','pe-radial.IsActive']
 };
-drivers.children.push(node('pe-no-gm','NoGMAlert'),node('pe-no-config','NoConfigAlert'));
+workspace.children.push(node('pe-no-gm','NoGMAlert'));
 drivers.children.push(node('pe-slot-outputs','Slot outputs',[],Object.entries(slotOutputs).map(([key,[type,target]])=>
  node('pe-out-'+key+'-slot',key,[comp('pe-out-'+key,'ValueMultiDriver<'+type+'>',{Drives:['$slot-member:'+target]})]))));
 // Own the exact current font chain inside the saved item's asset boundary.
