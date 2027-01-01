@@ -302,18 +302,10 @@ public sealed class PackerRecord {
         PruneDrivers(panel);
     }
     void SimplifyPanelColors() {
-        // Keep the template's additive title and outline. Only the warning
-        // needs the UI's contrasting TextMain with alpha blending.
+        // Both titles and NoGMAlert already reference the template's additive material.
         var assets=Child(item,"Assets");
-        var text=Child(assets,"TextColor");
-        var title=Leaf(assets,text,"TitleColor",true);
-        var material=Component(title,".TextUnlitMaterial");
-        foreach(var mode in new[]{"OpenPanel","ClosePanel"}) {
-            var slot=Child(Child(Child(item,"Panel"),mode),"Title");
-            var renderer=Component(slot,".TextRenderer");
-            Set((D)Entries(renderer,"Materials").Single(),"Data",Text(material["ID"]));
-        }
-        Set(Field(Component(text,".TextUnlitMaterial"),"BlendMode"),"Data","Alpha");
+        var title=Child(assets,"TextColor");
+        Set(Field(title,"Name"),"Data","TitleColor");
 
         // Keep each single-use color calculation and drive its material
         // directly. BG has no remaining consumer since Main supplies it.

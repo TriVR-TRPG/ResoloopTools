@@ -182,15 +182,11 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   const controls=find(find(ui,'操作パネル'),'Controls');
   const foreground='TRPGItemPacker/State.PanelColor.TextMain';
-  const textColor=find(assets,'TextColor');
-  const warningMaterial=part(textColor,'TextUnlitMaterial');
-  const material=warningMaterial.members;
-  assert.equal(material.BlendMode.value,'Alpha');
-  assert(textColor.components.some(c=>c.members.VariableName?.value===foreground && c.members.Target?.targetId===material.TintColor.id));
-  assert.equal(part(find(ui,'NoGMAlert'),'TextRenderer').members.Materials.elements[0].targetId,warningMaterial.id);
+  assert(!assets.children.some(s=>s.name.value==='TextColor'));
   const titleColor=find(assets,'TitleColor');
   const titleMaterial=part(titleColor,'TextUnlitMaterial');
   assert.equal(titleMaterial.members.BlendMode.value,'Additive');
+  assert.equal(part(find(ui,'NoGMAlert'),'TextRenderer').members.Materials.elements[0].targetId,titleMaterial.id);
   const outline=part(titleColor,'DynamicValueVariableDriver<colorX>').members;
   assert.equal(outline.VariableName.value,'TRPGItemPacker/State.PanelColor.TextOutline');
   assert.equal(outline.Target.targetId,titleMaterial.members.OutlineColor.id);

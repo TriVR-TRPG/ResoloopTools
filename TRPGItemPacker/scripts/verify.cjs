@@ -329,16 +329,11 @@ assert.equal([...themeTargets.values()].filter(p=>p===foreground).length,12);
 assert.equal(partsIn(styleGraph,'FireOnValueChange<colorX>').length,3);
 const textValue=textVariable.Value;
 assert(!partsIn(item,'FieldDriveBase<colorX>+Proxy').some(d=>d.Drive.Data===textValue.ID),'Competing text color drive');
-const textColor=child(assetsRoot,'TextColor');
-const textMaterial=component(textColor,'TextUnlitMaterial');
-assert.equal(textMaterial.BlendMode.Data,'Alpha');
-const textDrives=partsIn(textColor,'DynamicValueVariableDriver<colorX>');
-assert.equal(textDrives.find(d=>d.Target.Data===textMaterial.TintColor.ID).VariableName.Data,foreground);
-assert.equal(textDrives.find(d=>d.Target.Data===textMaterial.OutlineColor.ID).VariableName.Data,'TRPGItemPacker/State.PanelColor.TextOutline');
-assert.equal(component(child(ui,'NoGMAlert'),'TextRenderer').Materials.Data[0].Data,textMaterial.ID);
+assert(!assetsRoot.Children.some(s=>s.Name.Data==='TextColor'));
 const titleColor=child(assetsRoot,'TitleColor');
 const titleMaterial=component(titleColor,'TextUnlitMaterial');
 assert.equal(titleMaterial.BlendMode.Data,'Additive');
+assert.equal(component(child(ui,'NoGMAlert'),'TextRenderer').Materials.Data[0].Data,titleMaterial.ID);
 assert.deepEqual(partsIn(titleColor,'DynamicValueVariableDriver<colorX>').map(d=>[d.Target.Data,d.VariableName.Data]),
   [[titleMaterial.OutlineColor.ID,'TRPGItemPacker/State.PanelColor.TextOutline']]);
 for(const mode of ['OpenPanel','ClosePanel']){

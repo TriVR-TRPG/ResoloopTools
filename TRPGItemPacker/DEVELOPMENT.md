@@ -111,9 +111,9 @@
 
 - `System/UIColorList` の `Drive.UIColors` は `Main` から格子、枠、文字の輪郭などの色を作ります。格子は `ColorXSetAlpha` でアルファを 0.26 に固定し、`Assets/QuadCrossMaterial` の `UnlitMaterial.TintColor` に直接渡します。開閉時の盤面と取っ手はこのマテリアルを共有します。
 - `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に `TextMain` を更新します。背景の相対輝度が0.179を超えれば暗色、それ以外は明色を選びます。
-- 盤面のタイトルは開閉どちらの状態でも `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
-- `TextOutline` は基準色の色相と彩度を保ち、HSV の明度を 1 にした色です。`Assets/TitleColor` と `Assets/TextColor` ではタイトルと GM 不在時の警告の輪郭に、`Assets/SliderMaterial` では盤面サイズ変更スライダーの本体に使います。
-- GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
+- 盤面のタイトル（展開時・折りたたみ時）と GM 不在時の警告（`UI/NoGMAlert`）は、同じ `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
+- `TextOutline` は基準色の色相と彩度を保ち、HSV の明度を 1 にした色です。`Assets/TitleColor` ではタイトルと警告の輪郭に、`Assets/SliderMaterial` では盤面サイズ変更スライダーの本体に使います。
+- 操作パネルの見出し、説明文、接続線には `TextMain` を使います。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
 
 操作パネルとサブメニューでは、OFF は `LightInk` の背景に `DarkInk` の文字とアイコン、ON はその逆です。19個の切り替えボタンでは、各ボタンとラベルの `DynamicValueVariableDriver<colorX>` が `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` にこの2色を渡します。パネル色を変えてもボタンの配色は変わりません。円形メニューは独自の配色を維持します。
 
@@ -164,7 +164,7 @@
 | `State.IsPanelOpen`、`State.IsHiddenFromCamera` | 盤面の開閉と撮影除外 |
 | `State.CanViewOnlyGM`、`State.HasSelectedPL` | 公開制限のオン・オフと、PL を一つ以上指定しているか |
 | `State.PanelColor.EmissiveColor` | 盤面と取っ手の枠、物体との交差部分の発光色 |
-| `State.PanelColor.TextMain` | 警告、UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
+| `State.PanelColor.TextMain` | UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
 | `State.PanelColor.TextOutline` | 盤面のタイトルと警告の輪郭色、サイズ変更用スライダーの色 |
 | `State.Selection`、`State.Selection.MinOffsets`、`State.Selection.MaxOffsets` | 選択中のアイテムとその境界 |
 | `State.MoveSnapshot.Items`、`State.MoveSnapshot.Positions` | 移動前のアイテムと座標の組 |
