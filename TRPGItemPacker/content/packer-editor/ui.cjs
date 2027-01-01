@@ -32,7 +32,7 @@ module.exports=function({workspace,toolbar,node,comp,text,button,ref,F}){
   action('public-all','全員に公開','PublicAll'),action('public-gm','公開範囲を制限する','PublicRestricted'),
   fixedGM,label('public-help','公開範囲',21)
  ]);
- for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PC '+i));
+ for(let i=1;i<=8;i++)publicPanel.children.push(toggle('pl'+i,'PL '+i));
  workspace.children.push(publicPanel);
  function decorate(n){for(const c of n.components||[]){if(c.type===F+'UIX.Text'){c.fields.Materials=[ref('pe-radial-text-material')];c.fields.Color=[1,1,1,1];c.fields.ParseRichText=true;if(c.key!=='pe-public-fixed-label-text'&&c.fields.Content&&!c.fields.Content.includes('<b>'))c.fields.Content='<b>'+c.fields.Content+'</b>';}
   if(c.type===F+'UIX.Image'&&c.key.endsWith('-face'))c.fields.Tint=[0.13,0.17,0.16,1];

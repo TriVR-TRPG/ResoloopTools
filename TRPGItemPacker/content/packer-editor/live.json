@@ -5403,7 +5403,7 @@
                     {
                       "slot": {
                         "key": "pe-pc-grid",
-                        "name": "PC grid"
+                        "name": "PL grid"
                       },
                       "components": [
                         {
@@ -5616,7 +5616,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 1 OFF</b>"
+                                    "Content": "<b>PL 1 OFF</b>"
                                   }
                                 },
                                 {
@@ -5624,8 +5624,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl1-label-text.Content",
-                                    "FalseValue": "PC 1 OFF",
-                                    "TrueValue": "PC 1 ON"
+                                    "FalseValue": "PL 1 OFF",
+                                    "TrueValue": "PL 1 ON"
                                   }
                                 }
                               ],
@@ -5792,7 +5792,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 2 OFF</b>"
+                                    "Content": "<b>PL 2 OFF</b>"
                                   }
                                 },
                                 {
@@ -5800,8 +5800,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl2-label-text.Content",
-                                    "FalseValue": "PC 2 OFF",
-                                    "TrueValue": "PC 2 ON"
+                                    "FalseValue": "PL 2 OFF",
+                                    "TrueValue": "PL 2 ON"
                                   }
                                 }
                               ],
@@ -5968,7 +5968,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 3 OFF</b>"
+                                    "Content": "<b>PL 3 OFF</b>"
                                   }
                                 },
                                 {
@@ -5976,8 +5976,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl3-label-text.Content",
-                                    "FalseValue": "PC 3 OFF",
-                                    "TrueValue": "PC 3 ON"
+                                    "FalseValue": "PL 3 OFF",
+                                    "TrueValue": "PL 3 ON"
                                   }
                                 }
                               ],
@@ -6144,7 +6144,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 4 OFF</b>"
+                                    "Content": "<b>PL 4 OFF</b>"
                                   }
                                 },
                                 {
@@ -6152,8 +6152,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl4-label-text.Content",
-                                    "FalseValue": "PC 4 OFF",
-                                    "TrueValue": "PC 4 ON"
+                                    "FalseValue": "PL 4 OFF",
+                                    "TrueValue": "PL 4 ON"
                                   }
                                 }
                               ],
@@ -6320,7 +6320,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 5 OFF</b>"
+                                    "Content": "<b>PL 5 OFF</b>"
                                   }
                                 },
                                 {
@@ -6328,8 +6328,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl5-label-text.Content",
-                                    "FalseValue": "PC 5 OFF",
-                                    "TrueValue": "PC 5 ON"
+                                    "FalseValue": "PL 5 OFF",
+                                    "TrueValue": "PL 5 ON"
                                   }
                                 }
                               ],
@@ -6496,7 +6496,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 6 OFF</b>"
+                                    "Content": "<b>PL 6 OFF</b>"
                                   }
                                 },
                                 {
@@ -6504,8 +6504,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl6-label-text.Content",
-                                    "FalseValue": "PC 6 OFF",
-                                    "TrueValue": "PC 6 ON"
+                                    "FalseValue": "PL 6 OFF",
+                                    "TrueValue": "PL 6 ON"
                                   }
                                 }
                               ],
@@ -6672,7 +6672,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 7 OFF</b>"
+                                    "Content": "<b>PL 7 OFF</b>"
                                   }
                                 },
                                 {
@@ -6680,8 +6680,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl7-label-text.Content",
-                                    "FalseValue": "PC 7 OFF",
-                                    "TrueValue": "PC 7 ON"
+                                    "FalseValue": "PL 7 OFF",
+                                    "TrueValue": "PL 7 ON"
                                   }
                                 }
                               ],
@@ -6848,7 +6848,7 @@
                                     "Font": "$component:pe-font-chain"
                                   },
                                   "initialFields": {
-                                    "Content": "<b>PC 8 OFF</b>"
+                                    "Content": "<b>PL 8 OFF</b>"
                                   }
                                 },
                                 {
@@ -6856,8 +6856,8 @@
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>",
                                   "fields": {
                                     "TargetField": "$member:pe-pl8-label-text.Content",
-                                    "FalseValue": "PC 8 OFF",
-                                    "TrueValue": "PC 8 ON"
+                                    "FalseValue": "PL 8 OFF",
+                                    "TrueValue": "PL 8 ON"
                                   }
                                 }
                               ],

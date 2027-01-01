@@ -47,7 +47,7 @@ where {
     Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
     Items = FindChildByName(Panel,"Nodes",false,false,1);
     OpenPanel = FindChildByName(Panel,"OpenPanel",false,false,1);
-    // Panel.Active already includes GM and PC permissions for this viewer.
+    // Panel.Active already includes GM and PL permissions for this viewer.
     Visible = AND_Bool(IsNull<Slot>(Items) == false,AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel)));
     CanEdit = AND_Bool(Editing,Visible);
     N = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected);
@@ -55,10 +55,10 @@ where {
     Active = CanEdit;
     // The warning is independent of the controls and grants no access.
     Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
-    AnyPC = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.HasSelectedPC").Value;
+    AnyPL = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.HasSelectedPL").Value;
     GMStatus = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any");
     // An absent PlayerConfig also yields false for the GM status.
-    NoGMAlert = AND_Bool(Restricted,AND_Bool(AnyPC == false,GMStatus.Value == false));
+    NoGMAlert = AND_Bool(Restricted,AND_Bool(AnyPL == false,GMStatus.Value == false));
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
     SX,SY,SZ = (Start+pack(0.0,0.0,0.0))->unpack;
     EX,EY,EZ = (End+pack(0.0,0.0,0.0))->unpack;

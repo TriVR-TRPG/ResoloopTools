@@ -348,7 +348,7 @@ function verifyCheckboxBindings(root,types) {
         if (type==='DynamicValueVariableDriver<bool>') gm=members;
         if (type==='MultiBoolConditionDriver') visibility=members;
       }
-      if (path==='/DV/State.HasSelectedPC' && type==='MultiBoolConditionDriver') selected=members;
+      if (path==='/DV/State.HasSelectedPL' && type==='MultiBoolConditionDriver') selected=members;
       if (type==='ValueCopy<bool>') copies.add(target(members.Target));
       if (type==='BooleanValueDriver<string>') labels.set(path,target(members.TargetField));
       if (type==='ValueMultiDriver<bool>') {
@@ -386,22 +386,22 @@ function verifyCheckboxBindings(root,types) {
   };
   for (const {name,path,state,visual} of checks) {
     const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
-    const pc=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-8])$/.exec(name)?.[1];
+    const pl=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-8])$/.exec(name)?.[1];
     let setting=sidebar?direct[sidebar]:native[name];
-    if (pc) {
-      const control='/System/WorldDVControl/'+pc;
-      setting='/DV/State.Show.PL.'+pc+'/ValueField<bool>.Value';
+    if (pl) {
+      const control='/System/WorldDVControl/'+pl;
+      setting='/DV/State.Show.PL.'+pl+'/ValueField<bool>.Value';
       const role=roles.get(control),gate=gates.get(control);
       assert(role && gate,name+' missing visibility controls');
       const member=target(role.Target);
       assert.notEqual(state,member,name+' must not modify player membership');
       assert.equal(fields.get(member),control+'/ValueField<bool>.Value',name+' membership field');
-      assert.equal(value(role.VariableName),'World/TRPG.IsPL.'+pc,name+' membership variable');
+      assert.equal(value(role.VariableName),'World/TRPG.IsPL.'+pl,name+' membership variable');
       assert.equal(value(gate.Mode),'All',name+' visibility mode');
       const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);
       assert.deepEqual(conditions.map(c=>[target(c.Field),value(c.Invert)]),
         [[state,false],[member,false]],name+' TargetState and membership conditions');
-      assert.equal(fields.get(target(gate.Target)),'/DV/State.Show.PL.'+pc+'/DynamicValueVariable<bool>.Value',name+' visibility output');
+      assert.equal(fields.get(target(gate.Target)),'/DV/State.Show.PL.'+pl+'/DynamicValueVariable<bool>.Value',name+' visibility output');
     } else if (sidebar==='snap') {
       assert(snap && state===snap.state,'Snap must share the receiver setting');
       setting=snap.path+'/ValueField<bool>.Value';
@@ -431,7 +431,7 @@ function verifyCheckboxBindings(root,types) {
     assert(![visual,...outputs].some(id=>copies.has(id)),name+' competing visual drive');
   }
   if (roles.size) {
-    const pcs=Array.from({length:8},(_,i)=>'/DV/State.Show.PL.'+(i+1)+'/');
+    const players=Array.from({length:8},(_,i)=>'/DV/State.Show.PL.'+(i+1)+'/');
     function checkAny(gate,output,expected) {
       assert.equal(value(gate.Mode),'Any',output);
       assert.equal(fields.get(target(gate.Target)),output);
@@ -442,11 +442,11 @@ function verifyCheckboxBindings(root,types) {
     const member='/System/WorldDVControl/ValueField<bool>.Value';
     assert.equal(fields.get(target(gm.Target)),member);
     checkAny(visibility,'/Panel.Active',[
-      [member,false],...pcs.map(path=>[path+'DynamicValueVariable<bool>.Value',false]),
+      [member,false],...players.map(path=>[path+'DynamicValueVariable<bool>.Value',false]),
       ['/DV/State.CanViewOnlyGM/DynamicValueVariable<bool>.Value',true]
     ]);
-    checkAny(selected,'/DV/State.HasSelectedPC/DynamicValueVariable<bool>.Value',
-      pcs.map(path=>[path+'ValueField<bool>.Value',false]));
+    checkAny(selected,'/DV/State.HasSelectedPL/DynamicValueVariable<bool>.Value',
+      players.map(path=>[path+'ValueField<bool>.Value',false]));
   }
   return checks.length;
 }

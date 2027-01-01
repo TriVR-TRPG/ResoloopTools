@@ -91,6 +91,14 @@ for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(lo
 const system=child(item,'System');
 const publicControls=child(child(child(item,'UI'),'公開範囲'),'Controls');
 const audience=child(publicControls,'Audience');
+const plGrid=child(audience,'PL grid');
+for(let i=1;i<=8;i++) {
+  const label=child(child(plGrid,'uix-button--pe-pl'+i),'pe-pl'+i+'-label');
+  const toggle=component(label,'BooleanValueDriver<string>');
+  assert.equal(toggle.TrueValue.Data,'PL '+i+' ON');
+  assert.equal(toggle.FalseValue.Data,'PL '+i+' OFF');
+  assert.equal(component(label,'UIX.Text').Content.Data,toggle.State.Data?toggle.TrueValue.Data:toggle.FalseValue.Data);
+}
 const display=child(child(system,'Driver.Sidebar'),'Public audience display');
 assert.equal(plan.canvases.length,4);
 for(const {name,scale,size} of plan.canvases){
@@ -196,7 +204,7 @@ directDisplay('PackerUI','EditVisible',editButton,[child(ui,'配置編集').Acti
 directDisplay('PackerUI','FollowActive',child(sidebar,'follow visual'),visualStates('follow'));
 directDisplay('PackerUIStyle','PublicAll',child(sidebar,'public-all visual'),visualStates('public-all'));
 directDisplay('PackerUIStyle','PublicGM',display,[...visualStates('public-gm'),audience.Active.ID,
-  ...child(audience,'PC grid').Children.flatMap(s=>['UIX.Button','UIX.Checkbox'].map(t=>component(s,t).Enabled.ID))]);
+  ...plGrid.Children.flatMap(s=>['UIX.Button','UIX.Checkbox'].map(t=>component(s,t).Enabled.ID))]);
 // Size and right-edge anchoring must use the same width even below the two-column threshold.
 const styleGraph=child(system,'PackerUIStyle');
 function settingInput(graph,slot,key,type){
@@ -220,7 +228,7 @@ const clamp=component(child(styleGraph,'ValueMax'),'ValueMax<float>');
 assert.equal(clamp.A.Data,requestedWidth);
 assert.equal(scaledInput(styleGraph,effectiveWidth),clamp.ID);
 assert.equal(styleGraph.Children.flatMap(s=>s.Components.Data).find(c=>c.Data.ID===clamp.B.Data).Data.Value.Data,
-  require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PC grid minimum width');
+  require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PL grid minimum width');
 assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
 const colorLayout=child(system,'PackerColorLayout');
@@ -239,7 +247,7 @@ const help=child(child(ui,'Color panel rear cover'),'Color setting help');
 assert(ink.some(v=>v.Data===component(help,'UIX.Text').Color.ID));
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
 assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
-settingInput(child(system,'PackerUI'),'AnyPC','State.HasSelectedPC','bool');
+settingInput(child(system,'PackerUI'),'AnyPL','State.HasSelectedPL','bool');
 settingInput(child(system,'PackerPlacementScale'),'ResetScale','State.ResetPlacement','bool');
 settingInput(child(system,'PackerUI'),'ResetPlacement','State.ResetPlacement','bool');
 settingInput(child(system,'PackerEditor'),'RecordNativeUndo','Config.RecordNativeUndo','bool');
@@ -326,7 +334,7 @@ function checkNegation(input,source) {
   assert.equal(equals.A.Data,source);
   assert.equal(nodes.get(equals.B.Data).Value.Data,false);
 }
-checkNegation(noAudience.A,settingInput(editor,'AnyPC','State.HasSelectedPC','bool'));
+checkNegation(noAudience.A,settingInput(editor,'AnyPL','State.HasSelectedPL','bool'));
 checkNegation(noAudience.B,gmStatus.Value.ID);
 const canEdit=node('CanEdit');
 assert.equal(canEdit.A.Data,node('Editing').ID);
@@ -356,6 +364,7 @@ for (const receiver of nodes.values()) {
 }
 assert.equal(actions.size,0,'Missing shared controls: '+[...actions]);
 const uiNodes=new Map(uiGraph.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+assert([...uiNodes.values()].some(n=>n.Value?.Data==='公開範囲\nGM＋指定PL'));
 const systemInput=child(uiGraph,'Input:[Elem]Root').Components.Data[0].Data.ID;
 const lookup=component(child(uiGraph,'Template'),'FindChildByName');
 assert.equal(lookup.Instance.Data,systemInput);

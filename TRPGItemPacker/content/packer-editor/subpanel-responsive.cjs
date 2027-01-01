@@ -130,9 +130,9 @@ function configure({ui,drivers,assets,node,comp}) {
  const players=Array.from({length:8},(_,i)=>button(panel,'pl'+(i+1)));
  const cellWidth=(cfg.minimumWidth-2*padding-gap)/2, cellHeight=64;
  const gridHeight=4*cellHeight+3*gap;
- const pcGrid=grid('pc-grid','PC grid',players,[cellWidth,cellHeight],[gap,gap]);
+ const plGrid=grid('pc-grid','PL grid',players,[cellWidth,cellHeight],[gap,gap]);
  const audience=group('audience','Audience',true,[
-  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(pcGrid,gridHeight)
+  height(get(panel,'pe-public-help'),32),height(get(panel,'pe-public-fixed'),48),height(plGrid,gridHeight)
  ],gap);
  panel.children=[get(panel,'pe-public-backdrop'),group('public-controls','Controls',true,[
   height(title,52),height(button(panel,'public-all'),54),height(button(panel,'public-gm'),54),

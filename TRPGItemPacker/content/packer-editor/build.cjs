@@ -142,8 +142,8 @@ function fixtureAdapters(n){
   if(c.key==='pe-camera-action')c.fields.TargetState='$member:pe-test-camera.Enabled';
   if(c.key==='pe-snap-action')c.fields.TargetState='$member:pe-test-receiver.Enabled';
   if(c.key==='pe-placement-action')c.fields.TargetState='$member:pe-placement-enabled.Value';
-  const pc=/^pe-pl([1-8])-action$/.exec(c.key);
-  if(pc)c.fields.TargetState='$member:pe-pl'+pc[1]+'-state.Value';
+  const pl=/^pe-pl([1-8])-action$/.exec(c.key);
+  if(pl)c.fields.TargetState='$member:pe-pl'+pl[1]+'-state.Value';
   if(c.key==='pe-placement-source')c.fields.Reference=ref('pe-test-receiver');
   if(c.type===F+'UIX.Checkbox'&&!c.fields.TargetState)throw Error('Unbound fixture checkbox '+c.key);
  }
@@ -172,12 +172,12 @@ fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
  setting('pe-edit-size','Config.UI.EditSize','float2',sidebar.editSize),
  setting('pe-color-request-size','Config.UI.ColorSize','float2',color.size),
  setting('pe-color-minimum-heights','Config.UI.ColorMinimumHeights','float3',color.minimumHeightRules),
- setting('pe-any-pc','State.HasSelectedPC','bool',false)
+ setting('pe-any-pc','State.HasSelectedPL','bool',false)
 );
 const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'State.Show.PL.'+(i+1),[
  {key:'pe-pl'+(i+1)+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}
 ]));
-fixtureSystem.children.push(node('pe-test-audience','PC settings',[
+fixtureSystem.children.push(node('pe-test-audience','PL settings',[
  comp('pe-test-any-pc','MultiBoolConditionDriver',{Mode:'Any',Target:'$member:pe-any-pc.Value',
   Conditions:audienceFields.map((_,i)=>({Field:'$member:pe-pl'+(i+1)+'-state.Value',Invert:false}))})
 ],audienceFields)

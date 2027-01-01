@@ -88,19 +88,19 @@
 
 [公開範囲と操作パネルの一覧](README.md#公開範囲と操作パネル) に対応する判定を次の順に行います。撮影除外と Snap は従来どおり設定画面と同じ値を操作します。
 
-1. `PackerUI` が `TRPGItemPacker/State.CanViewOnlyGM` を更新します。true は公開制限中を表し、GM に加えて PC も指定できます。`PackerUIStyle.PublicGM` が `System/Driver.Sidebar/Public audience display` を通して公開制限ボタンの配色と PC 欄の表示を切り替えます。
-2. `DV/State.Show.PL.n` の `ValueField<bool>` が PC ごとのチェックを保存します。両方の設定画面の `Checkbox.TargetState` が同じフィールドを参照します。`System/WorldDVControl/n` がこの値と `World/TRPG.IsPL.n` の論理積を、同じスロットの `TRPGItemPacker/State.Show.PL.n` に出力します。例えば PC1 を指定すると、チェックは全員に対してオンのまま、判定結果は PC1 の閲覧者だけが true になります。旧 `Audience.PL.n` は廃止しました。
+1. `PackerUI` が `TRPGItemPacker/State.CanViewOnlyGM` を更新します。true は公開制限中を表し、GM に加えて PL も指定できます。`PackerUIStyle.PublicGM` が `System/Driver.Sidebar/Public audience display` を通して公開制限ボタンの配色と PL 欄の表示を切り替えます。
+2. `DV/State.Show.PL.n` の `ValueField<bool>` が PL ごとのチェックを保存します。両方の設定画面の `Checkbox.TargetState` が同じフィールドを参照します。`System/WorldDVControl/n` がこの値と `World/TRPG.IsPL.n` の論理積を、同じスロットの `TRPGItemPacker/State.Show.PL.n` に出力します。例えば PL1 を指定すると、チェックは全員に対してオンのまま、判定結果は PL1 の閲覧者だけが true になります。旧 `Audience.PL.n` は廃止しました。
 3. `System/WorldDVControl` は、全員公開、`World/TRPG.IsGM`、8個の `TRPGItemPacker/State.Show.PL.n` のいずれかが true のときに `Panel.Active` を有効にします。
 4. `PackerEditor.Visible` は閲覧者の盤面が表示され、開いていて、`Panel/Nodes` が存在するときに有効です。`SettingUI/ActiveDrive` の `ValueMultiDriver<bool>` で `UI/操作パネル` と `SettingUI/ActiveControlSlot` をまとめて切り替えます。`PackerUI` は `sync SubMenu: int` で開閉状態を個体ごとに同期します。0 は通常表示（編集中は配置編集）、1 は色設定、2 は公開範囲です。どの場合も閲覧者ごとに操作パネルの表示判定を通します。
-5. 親の `UI` は常に有効にし、`PackerEditor.NoGMAlert` が `UI/NoGMAlert` を独立して駆動します。公開制限中に PC の指定がなく、`World/TRPG.IsGM.Any` が false または未定義のときは、警告だけが全員に表示されます。`State.HasSelectedPC` は保存済みチェック8個の論理和で、指定 PC が不在でも有効です。公開範囲のラベルにもこの値を使います。
+5. 親の `UI` は常に有効にし、`PackerEditor.NoGMAlert` が `UI/NoGMAlert` を独立して駆動します。公開制限中に PL の指定がなく、`World/TRPG.IsGM.Any` が false または未定義のときは、警告だけが全員に表示されます。`State.HasSelectedPL` は保存済みチェック8個の論理和で、指定 PL が不在でも有効です。公開範囲のラベルにもこの値を使います。
 
-公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PC grid` の `GridLayout` 直下に PC1〜8 を番号順に配置します。設定幅280と320では2列4行で、セルの高さは設計値64、横幅は `ExpandWidthToFit` で調整します。`Config.UI.PublicWidth` が280未満でも、`PackerUIStyle` は幅280相当で表示します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
+公開範囲を制限したときは `Controls/Audience` を表示し、上端を固定したまま下方向へ展開します。`Audience/PL grid` の `GridLayout` 直下に PL1〜8 を番号順に配置します。設定幅280と320では2列4行で、セルの高さは設計値64、横幅は `ExpandWidthToFit` で調整します。`Config.UI.PublicWidth` が280未満でも、`PackerUIStyle` は幅280相当で表示します。最小幅を変更する場合は `subpanel-layout.json` の `minimumWidth` と `PackerUIStyle.pg` の `EffectiveWidth` を揃えます。
 
 色設定では `ColorSubMenu/Layout/Panel` がタイトルと読込・保存行の高さを決めます。ボタンが下の説明文まで伸びないよう、ボタンの `FlexibleHeight` は `-1` にします。
 
 ## ルートの DV
 
-生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PC の所属判定には既定値の false を使います。
+生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
 
 本体の `DV/` 直下には `TRPGItemPacker/` の42定義（State 30、Static 5、Config 7）があります。以下の表では `TRPGItemPacker/` を省略しています。
 
@@ -116,11 +116,11 @@
 | `State.Camera.RenderAllowed` | 保存時の撮影除外判定の結果 |
 | `State.PanelSize`、`State.PanelCenterPosition` | 盤面、枠、カメラの位置や大きさ |
 | `State.IsPanelOpen`、`State.IsHiddenFromCamera` | 盤面の開閉と撮影除外 |
-| `State.CanViewOnlyGM`、`State.HasSelectedPC` | 公開制限のオン・オフと、PC を一つ以上指定しているか |
+| `State.CanViewOnlyGM`、`State.HasSelectedPL` | 公開制限のオン・オフと、PL を一つ以上指定しているか |
 | `State.PanelColor.Main`、`State.PanelColor.BG`、`State.PanelColor.OnlyChroma`、`State.PanelColor.EmissiveColor`、`State.PanelColor.TextMain`、`State.PanelColor.TextOutline` | 色設定、パネル・枠・十字のマテリアル、文字色と輪郭 |
 | `State.Selection`、`State.Selection.MinOffsets`、`State.Selection.MaxOffsets` | 選択中のアイテムとその境界 |
 | `State.MoveSnapshot.Items`、`State.MoveSnapshot.Positions` | 移動前のアイテムと座標の組 |
-| `State.Show.PL.1` ～ `State.Show.PL.8` | PC ごとの公開設定と現在の閲覧者の所属を組み合わせた結果 |
+| `State.Show.PL.1` ～ `State.Show.PL.8` | PL ごとの公開設定と現在の閲覧者の所属を組み合わせた結果 |
 
 選択と移動前の状態は5つのリストを `DynamicReferenceVariable` で公開し、`PackerEditor` が `DynamicVariableObjectInput` で取得します。各リストの実体は同じ DV スロットにあります。旧 `State/` のうち、位置の中継だけを行っていた4つのドライバーは出力先のスロットに直接接続して省きました。
 
@@ -129,7 +129,7 @@
 ## 編集時の注意点
 
 - 通常の変更では `base/` を更新しません。ハッシュだけを更新すると編集したモジュールが未変更扱いになります。基準版を変更するときは本体、SHA-256、ソース一覧、配線の対応をセットで見直してください。
-- 現在のビルドは既存のモジュール境界を使います。ポート名や型の変更、モジュール新設には本体との接続も更新してください。公開範囲の表示は PC です。playerConfig から所属を読むキーは `World/TRPG.IsPL.n`、判定結果は本体内の `TRPGItemPacker/State.Show.PL.n` です。
+- 現在のビルドは既存のモジュール境界を使います。ポート名や型の変更、モジュール新設には本体との接続も更新してください。公開範囲の表示は PL です。playerConfig から所属を読むキーは `World/TRPG.IsPL.n`、判定結果は本体内の `TRPGItemPacker/State.Show.PL.n` です。
 - `scripts/build.cjs` が操作パネルとサブパネルの行構成、寸法、Rect を `build/plan.json` に出力します。`scripts/Record.ps1` と `scripts/Pack.cs` が本体の既存ボタンと参照を保って行に配置します。ResoLoop で生成する階層は `build/world-tree.json` で確認できます。
 - `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。色のテーマは `Button.BaseColor` に接続し、背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
 - 生成時とワールド再検査時に、操作ボタンごとの `ButtonDynamicImpulseTrigger.PressedTag` と送信先を確認します。「全員に公開」は `Packer/PublicAll`、公開制限は `Packer/PublicRestricted` を同じ個体の `System` へ送信します。
@@ -143,15 +143,15 @@
 - 追従中の本体を同じ中継スロットの直下に複製する。複製の初期化時に実際の親の `PackerFollow/Static.Owner` を確認し、複製だけが中継スロットの外に出る。追従先を動かしても複製の位置が変わらず、元の本体は追従を続けることを確認する。
 - 新規生成した本体と子孫の `Slot.Tag` がすべて `null` であることを確認する。`Pack.cs` で保存前にスロットのタグを消し、操作に使うコンポーネントの `Tag` は維持する。
 
-- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。幅280と320で公開範囲を切り替え、PCが2列で表示されること、配置編集の2ボタンが等幅になること、色設定で説明文とボタンが重ならないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
+- ResoLoop で新規生成し、左側の各サブパネルと色変更を確認する。幅280と320で公開範囲を切り替え、PLが2列で表示されること、配置編集の2ボタンが等幅になること、色設定で説明文とボタンが重ならないことを確認する。配布用パッケージの変更時にはパッケージからも取り出して確認する。
 - 操作パネルの背面にロゴが正しい向きで表示され、表側の操作に干渉しないことを確認する。タイトルを変更し、開閉しても保持されることを確認する。
 - 1点目の後にレーザーが一度アイテムに当たっても最後の選択枠が残り、2点目に円形メニューが出る。余白のクリックで選択が解除される。
 - 中央の移動、横・縦・Grid 整列、Undo、解除後のパネル拡張を確認する。19個の Grid は 5 列で下段に空きを残す。形状のないSlotだけを選択して解除した場合は、`GripSnap` が空の境界を検出し、`ScaleSlider.Position` を変更しないことも確認する。
 - 高さが1未満の盤面で左端のカードを解除しても幅が縮まず、高さが1を超える盤面で右端をはみ出すカードを解除しても高さが縮まないことを確認する。受け取りと配置編集のどちらも、現在値を超えた軸だけを拡張する。
 - 幅 10 cm のカードを2枚選択し、片方だけ横幅を3倍にして横整列する。再選択せずに中心間隔が 32.5 cm になることを確認する。移動・整列の開始時に境界を再取得し、ホストのタイマーやドラッグ中はキャッシュを使う。
-- GM が選択したカードの一部を指定 PC で非表示にする。PC の移動・整列で非表示のカードが動かず、表示中のカードだけが選択に残ることを確認する。全件非表示なら移動を開始せず、ドラッグ中に非表示になったカードは再表示されてもその操作には復帰しない。
+- GM が選択したカードの一部を指定 PL で非表示にする。PL の移動・整列で非表示のカードが動かず、表示中のカードだけが選択に残ることを確認する。全件非表示なら移動を開始せず、ドラッグ中に非表示になったカードは再表示されてもその操作には復帰しない。
 - 2枚を移動中にハンドルを止め、片方だけを非表示にするか、いったん盤外へ出す。同じ座標の `Packer/Drag` を受けた後に再表示または置き直しを行い、移動を再開しても残りの1枚だけが動くことを確認する。
-- A が配置編集を開始し、B が全選択・解除・範囲選択・移動・横整列・縦整列・Grid 整列・終了を操作する。A が色設定や公開範囲を開くと B にも同じメニューが表示され、B が閉じると両者が配置編集のメニューに戻ることを確認する。複製した個体ではメニューの開閉が独立する。設定サイドバーの表示条件と GM・PC の公開判定は維持する。
+- A が配置編集を開始し、B が全選択・解除・範囲選択・移動・横整列・縦整列・Grid 整列・終了を操作する。A が色設定や公開範囲を開くと B にも同じメニューが表示され、B が閉じると両者が配置編集のメニューに戻ることを確認する。複製した個体ではメニューの開閉が独立する。設定サイドバーの表示条件と GM・PL の公開判定は維持する。
 - `PackerEditor` の `GestureUser` は範囲選択中のプレビューと移動中の連続入力を区別する。操作終了後に参照が消え、他の利用者の操作が可能なことを確認する。途中で操作者が退出した場合はホストが操作中の状態を解除し、編集モードと確定済みの選択を残す。標準の Undo は操作した利用者の履歴を使う。
 - `Panel/OpenPanel/Surface/Quad` の `MeshCollider` を受け取りと範囲選択で共有する。配置編集で `TouchButton.Enabled` だけが切り替わり、余白からは範囲選択、カード上からは直接掴む操作ができることを確認する。
 - Receivable を OFF、ON と切り替え、本体の `Grabbable.Receivable` と表示が連動し、Grab と Snap の状態が変わらないことを確認する。複製後は元の個体と別々に操作する。
@@ -162,8 +162,8 @@
 - 追従中に中継スロット直下へ別の親を作り、その下へ本体を移す。新しい親子関係を保ったまま追従が止まり、元の `DV` と `VirtualParent` が消えることを確認する。最後の子を取り出すと中継も消える。元の `DV` 内へ本体を移した場合は、削除前に本体が追従開始前の親へ戻ることを確認する。
 - ユーザールート配下で追従を開始しても中継スロットが生成されないことを確認する。ワールド側で追従を開始し、検証用の本体だけを削除する。`System` の `DestroyProxy` は自分の中継スロットの `DV` を削除し、`DV` の `DestroyProxy` はその中継スロットの `VirtualParent` を削除する。`DestroyWithoutChildren` により中継スロットは空になった時点で消える。別の子を入れた場合はその子が残り、追従が止まることも確認する。
 - 移動中のユーザーを公開対象から外し、移動が終了して確定済みの選択と編集モードが残ることを確認する。ホストの表示が変わっても同様に確認する。共有パネルを閉じた場合は編集を終了する。
-- チェックボックスの操作先と表示先を生成時とワールド読み戻し時の両方で照合する。`node --test scripts/world.test.cjs` では PC 1 の接続を PC 2 に差し替えた場合の検出も確認する。
-- 公開制限中に PC 指定がなく、GM が不在の場合と PlayerConfig が未配置の場合に、同じ警告だけが表示されることを確認する。盤面、操作パネル、設定画面、開いていたサブメニューはすべて非表示になり、配置編集も無効になる。GM が戻ると警告が消え、GM だけが操作できる。
-- 公開設定の実地確認にはテスト用の playerConfig と対象者を用意する。全員公開、GM のみ、GM と指定 PC を切り替え、対象・対象外それぞれの表示を確認する。指定 PC は GM 在席中にも公開範囲を開閉し、配置編集できることを確認する。対象外の人には GM が退出しても操作パネルが表示されないこと、設定欄を閉じても結果が変わらないことを確認する。
-- 公開範囲を制限したときだけ、GM の固定表示が「公開範囲を制限する」の選択時と同じ背景色・前景色で出る。パネルの色を変えても両者の配色が揃い、GM 行はホバーや押下に反応しないことを確認する。全員公開を経て制限に戻しても PC の指定と表示が一致することを確認する。
+- チェックボックスの操作先と表示先を生成時とワールド読み戻し時の両方で照合する。`node --test scripts/world.test.cjs` では PL 1 の接続を PL 2 に差し替えた場合の検出も確認する。
+- 公開制限中に PL 指定がなく、GM が不在の場合と PlayerConfig が未配置の場合に、同じ警告だけが表示されることを確認する。盤面、操作パネル、設定画面、開いていたサブメニューはすべて非表示になり、配置編集も無効になる。GM が戻ると警告が消え、GM だけが操作できる。
+- 公開設定の実地確認にはテスト用の playerConfig と対象者を用意する。全員公開、GM のみ、GM と指定 PL を切り替え、対象・対象外それぞれの表示を確認する。指定 PL は GM 在席中にも公開範囲を開閉し、配置編集できることを確認する。対象外の人には GM が退出しても操作パネルが表示されないこと、設定欄を閉じても結果が変わらないことを確認する。
+- 公開範囲を制限したときだけ、GM の固定表示が「公開範囲を制限する」の選択時と同じ背景色・前景色で出る。パネルの色を変えても両者の配色が揃い、GM 行はホバーや押下に反応しないことを確認する。全員公開を経て制限に戻しても PL の指定と表示が一致することを確認する。
 - 保存して再度取り出し、配線が維持されていることを確認する。

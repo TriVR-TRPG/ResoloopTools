@@ -95,7 +95,7 @@ test('sidebar rows fit the canvas and links stay centered on each submenu',()=>{
   assert.deepEqual(row.children.map(c=>fields(c,'LayoutElement').FlexibleWidth),[1,1]);
 });
 
-test('one grid places PC 1 through 8 in reading order with four equal-height rows',()=>{
+test('one grid places PL 1 through 8 in reading order with four equal-height rows',()=>{
   const ui=require('../content/packer-editor/live.json').children.find(s=>s.slot.name==='UI');
   const cfg=require('../content/packer-editor/subpanel-layout.json');
   const grid=['pe-public-panel','pe-public-controls','pe-audience','pe-pc-grid']
@@ -103,6 +103,13 @@ test('one grid places PC 1 through 8 in reading order with four equal-height row
   const fields=type=>grid.components.find(c=>c.type.endsWith('.UIX.'+type)).fields;
   const layout=fields('GridLayout'),[w,h]=layout.CellSize,[dx,dy]=layout.Spacing;
   assert.deepEqual(grid.children.map(s=>s.slot.key),Array.from({length:8},(_,i)=>'uix-button--pe-pl'+(i+1)));
+  assert.equal(grid.slot.name,'PL grid');
+  for(const [index,button] of grid.children.entries()) {
+    const label=button.children.find(s=>s.slot.key==='pe-pl'+(index+1)+'-label');
+    const driver=label.components.find(c=>c.type.endsWith('.BooleanValueDriver<string>')).fields;
+    assert.equal(driver.TrueValue,'PL '+(index+1)+' ON');
+    assert.equal(driver.FalseValue,'PL '+(index+1)+' OFF');
+  }
   assert(grid.children.every(s=>!s.components.some(c=>c.type.endsWith('.UIX.LayoutElement'))));
   assert.equal(layout.ExpandWidthToFit,true);
   assert.equal(layout.PreserveAspectOnExpand,false);
@@ -299,7 +306,7 @@ function sidebarFixture() {
     ]);
   });
   const system=slot('System',[slot('Driver.Sidebar',visuals)]);
-  const pcs=numbers.map(i=>slot(String(i),[],[
+  const players=numbers.map(i=>slot(String(i),[],[
     part('ValueField<bool>',{Value:{id:'member'+i}}),
     part('DynamicValueVariableDriver<bool>',{Target:{targetId:'member'+i},VariableName:{value:'World/TRPG.IsPL.'+i}}),
     part('MultiBoolConditionDriver',{Mode:{value:'All'},Target:{targetId:'show'+i},Conditions:{
@@ -314,7 +321,7 @@ function sidebarFixture() {
   }});
   const visibility=any('panel',['gm',...numbers.map(i=>'show'+i),'restricted']);
   const selected=any('any',numbers.map(i=>'pl'+i));
-  system.children.push(slot('WorldDVControl',pcs,[
+  system.children.push(slot('WorldDVControl',players,[
     part('ValueField<bool>',{Value:{id:'gm'}}),
     part('DynamicValueVariableDriver<bool>',{Target:{targetId:'gm'},VariableName:{value:'World/TRPG.IsGM'}}),
     part('MultiBoolConditionDriver',visibility)
@@ -322,13 +329,13 @@ function sidebarFixture() {
   const panel=slot('Panel');
   panel.isActive={id:'panel'};
   const dv=slot('DV',[
-    slot('State.HasSelectedPC',[],[part('DynamicValueVariable<bool>',{Value:{id:'any'}}),part('MultiBoolConditionDriver',selected)]),
+    slot('State.HasSelectedPL',[],[part('DynamicValueVariable<bool>',{Value:{id:'any'}}),part('MultiBoolConditionDriver',selected)]),
     slot('State.CanViewOnlyGM',[],[part('DynamicValueVariable<bool>',{Value:{id:'restricted'}})]),...outputs
   ]);
   const root=slot('Packer',[system,panel,slot('UI',buttons),dv],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
-  return {root,checks,drives,labels,pcs,visibility,selected};
+  return {root,checks,drives,labels,players,visibility,selected};
 }
 
 test('each label driver lives with the UIX.Text whose content it changes',()=>{
@@ -356,12 +363,12 @@ test('Grab and Receivable target the local Grabbable and share no display fields
   assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
 });
 
-test('panel uses viewer results and the GM warning uses saved PC choices even for a non-member',()=>{
+test('panel uses viewer results and the GM warning uses saved PL choices even for a non-member',()=>{
   const {root,visibility,selected}=sidebarFixture();
   verifyCheckboxBindings(root);
   const first=selected.Conditions.elements[0].members.Field;
   first.targetId='show1';
-  assert.throws(()=>verifyCheckboxBindings(root),/HasSelectedPC/);
+  assert.throws(()=>verifyCheckboxBindings(root),/HasSelectedPL/);
   first.targetId='pl1';
   visibility.Conditions.elements[1].members.Field.targetId='pl1';
   assert.throws(()=>verifyCheckboxBindings(root),/Panel.Active/);
@@ -370,7 +377,7 @@ test('panel uses viewer results and the GM warning uses saved PC choices even fo
   assert.throws(()=>verifyCheckboxBindings(root),/Panel.Active/);
 });
 
-test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
+test('PL1 cannot toggle or highlight PL2 even inside the same packer',()=>{
   const {root,checks}=sidebarFixture();
   checks.pl1.TargetState.targetId='pl2';
   assert.throws(()=>verifyCheckboxBindings(root),/pl1 TargetState/);
@@ -379,14 +386,14 @@ test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{
   assert.throws(()=>verifyCheckboxBindings(root),/pl1 CheckVisual/);
 });
 
-test('all eight PC controls distinguish the stored setting from viewer membership',()=>{
+test('all eight PL controls distinguish the stored setting from viewer membership',()=>{
   for(let i=1;i<=8;i++) {
-    const {root,checks,pcs}=sidebarFixture();
+    const {root,checks,players}=sidebarFixture();
     const state=checks['pl'+i].TargetState;
     state.targetId='member'+i;
     assert.throws(()=>verifyCheckboxBindings(root),/must not modify player membership/);
     state.targetId='pl'+i;
-    const gate=pcs[i-1].components.find(c=>c.members.Conditions).members;
+    const gate=players[i-1].components.find(c=>c.members.Conditions).members;
     gate.Conditions.elements[0].members.Field.targetId='pl'+(i%8+1);
     assert.throws(()=>verifyCheckboxBindings(root),/TargetState and membership/);
   }

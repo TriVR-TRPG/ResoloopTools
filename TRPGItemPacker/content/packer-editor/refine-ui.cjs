@@ -139,7 +139,7 @@ module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F
  }
  visuals.children.push(node('pe-style-body','Text contrast',[comp('pe-style-body-ink','ValueMultiDriver<colorX>',{Drives:bodyTargets})]));
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
- // Only restricted mode shows the stored PC selection.
+ // Only restricted mode shows the stored PL selection.
  for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
  drivers.children.push(node('pe-public-display-state','Public audience display',[
   comp('pe-public-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-public-panel.Position']}),

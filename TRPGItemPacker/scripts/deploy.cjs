@@ -181,8 +181,8 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   verifyEditorLists(dv,find(system,'PackerEditor'));
   for(const graph of ['PackerUI','PackerEditor']){
-    const input=find(find(system,graph),'AnyPC');
-    assert.equal(part(input,'GlobalValue<string>').members.Value.value,'TRPGItemPacker/State.HasSelectedPC');
+    const input=find(find(system,graph),'AnyPL');
+    assert.equal(part(input,'GlobalValue<string>').members.Value.value,'TRPGItemPacker/State.HasSelectedPL');
   }
   const sidebar=await section(find(system,'Driver.Sidebar'),3);
   const activeTheme=part(find(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').members;

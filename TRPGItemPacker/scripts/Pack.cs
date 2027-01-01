@@ -508,7 +508,7 @@ public sealed class PackerRecord {
         var space=Text(Field(Component(item,".DynamicVariableSpace"),"SpaceName")["Data"]);
         void Qualify(D field) {
             var name=Text(field["Data"]);
-            // The template labels the PC results as Handout variables, but
+            // The template labels the PL results as Handout variables, but
             // their owning space is the packer. World supplies only the roles.
             if(name.StartsWith("Handout/Show.PL.")) name=name.Substring("Handout/".Length);
             if(name.Contains('/') && !name.StartsWith(space+"/")) return;
@@ -583,7 +583,7 @@ public sealed class PackerRecord {
         DropChild(grsSystem,"DV");
         TakePart(grs,".DynamicVariableSpace");
         var control=Child(dv,"WorldDVControl");
-        foreach(var pc in Slots(control)) Collect(pc);
+        foreach(var pl in Slots(control)) Collect(pl);
         BindAudienceVisibility(dv,control,prototype);
         DropChild(state,"canView");
 
@@ -610,26 +610,26 @@ public sealed class PackerRecord {
         }
 
         // The native Any gate already includes the local GM and all eight
-        // PC results. Public mode adds one unconditional path to the panel.
+        // PL results. Public mode adds one unconditional path to the panel.
         var visible=Component(control,".MultiBoolConditionDriver");
         var restricted=Component(Child(dv,"State.CanViewOnlyGM"),".DynamicValueVariable<bool>");
         Entries(visible,"Conditions").Add(Condition(Id(restricted,"Value"),true));
         Set(Field(visible,"Target"),"Data",Id(Child(item,"Panel"),"Active"));
 
-        // The warning and label depend on the saved choices across all PCs,
+        // The warning and label depend on the saved choices across all PLs,
         // even if the current viewer is not a member of any of them.
-        var slot=Leaf(dv,prototype,"State.HasSelectedPC",false);
-        var any=AddPart(slot,"DynamicValueVariable<bool>",("VariableName","TRPGItemPacker/State.HasSelectedPC"),("Value",false));
+        var slot=Leaf(dv,prototype,"State.HasSelectedPL",false);
+        var any=AddPart(slot,"DynamicValueVariable<bool>",("VariableName","TRPGItemPacker/State.HasSelectedPL"),("Value",false));
         var selected=AddPart(slot,"MultiBoolConditionDriver",("Target",Id(any,"Value")),("Mode","Any"),("Conditions",null));
         Field(selected,"Conditions").Children["Data"]=new L();
         for(int i=1;i<=8;i++) {
-            var pc=Child(control,i.ToString());
-            var member=Text(Field(Component(pc,".DynamicValueVariableDriver<bool>"),"Target")["Data"]);
-            var setting=Components(pc).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>") &&
+            var pl=Child(control,i.ToString());
+            var member=Text(Field(Component(pl,".DynamicValueVariableDriver<bool>"),"Target")["Data"]);
+            var setting=Components(pl).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>") &&
                 Id(Field(c,"Data"),"Value")!=member);
             // Preserve the field ID used by both checkboxes and the local All
             // gate. The saved choice and its per-viewer output share one slot.
-            Entries(pc,"Components").Remove(setting);
+            Entries(pl,"Components").Remove(setting);
             Entries(Child(dv,"State.Show.PL."+i),"Components").Add(setting);
             Entries(selected,"Conditions").Add(Condition(Id(Field(setting,"Data"),"Value")));
         }
@@ -681,8 +681,17 @@ public sealed class PackerRecord {
                     Entries(setting,"Components").RemoveAll(n=>TypeOf((D)n,types).EndsWith(".ValueField<bool>"));
                 }
                 if(key.StartsWith("pl")) {
-                    var control=Child(Child(Child(item,"DV"),"WorldDVControl"),key.Substring(2));
-                    // The template stores PC5–8 in UI settings. Move the field with its
+                    // The template supplies both the initial text and the two toggle labels.
+                    var number=key.Substring(2);
+                    var text=Field(driver,"Data");
+                    var on="PL "+number+" ON";
+                    var off="PL "+number+" OFF";
+                    Set(Field(text,"TrueValue"),"Data",on);
+                    Set(Field(text,"FalseValue"),"Data",off);
+                    Set(Field(Component(label,".UIX.Text"),"Content"),"Data",
+                        (bool)((V)Field(text,"State")["Data"]).Value ? on : off);
+                    var control=Child(Child(Child(item,"DV"),"WorldDVControl"),number);
+                    // The template stores PL5–8 in UI settings. Move the field with its
                     // original ID so the visibility condition keeps the same input.
                     if(adapter==null) {
                         var stored=Components(setting).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>"));
@@ -944,7 +953,7 @@ public sealed class PackerRecord {
         var group=Child(Child(Child(Child(item,"UI"),"公開範囲"),"Controls"),"Audience");
         var display=Child(Child(item,"State"),"Public audience display");
         var drives=Entries(Component(display,".ValueMultiDriver<bool>"),"Drives");
-        var members=Slots(Child(group,"PC grid"))
+        var members=Slots(Child(group,"PL grid"))
             .Concat(Slots(group).Where(s=>Name(s).StartsWith("pe-public-"))).ToList();
         var ids=members.Select(s=>Id(s,"Active")).ToHashSet();
         var active=drives.Cast<D>().Where(e=>ids.Contains(Text(e["Data"]))).ToList();

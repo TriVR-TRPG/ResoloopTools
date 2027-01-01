@@ -27,7 +27,7 @@ const images=Object.entries(definition.assets).map(([key,asset])=>{
   const group=key.startsWith('pe-ui-icon-')?'Sidebar icons':'Icons';
   return {file,group,name:key.replace(/^pe-(?:ui-)?icon-/,'')};
 });
-for (let i=1;i<=8;i++) assert.ok(JSON.stringify(definition).includes('PC '+i+' ON'));
+for (let i=1;i<=8;i++) assert.ok(JSON.stringify(definition).includes('PL '+i+' ON'));
 const strict = process.argv.includes('--strict');
 const checked = run('validate',scene,'--brief',...(strict?['--strict']:[]));
 console.log(mode,checked.slots,'slots,',checked.components,'components,',checked.issueCount,'issues');
