@@ -141,7 +141,12 @@ test('direct binding requires qualified DV names on drivers and connected Flux s
   assert.throws(()=>verifyDynamicBindings(root),/Missing DV prefix/);
   path.value='Other/isPanelOpen';
   assert.throws(()=>verifyDynamicBindings(root),/Unknown DV path/);
+  path.value='World/TRPG.IsPL.9';
+  assert.throws(()=>verifyDynamicBindings(root),/Unknown DV path/);
   path.value=name.value;
+  name.value='Handout/Show.PL.1';
+  assert.throws(()=>verifyDynamicBindings(root),/Wrong DV space/);
+  name.value=path.value;
   direct.value=false;
   assert.throws(()=>verifyDynamicBindings(root),/OnlyDirectBinding/);
 });
@@ -301,7 +306,7 @@ function sidebarFixture() {
       elements:['pl'+i,'member'+i].map(targetId=>({members:{Field:{targetId},Invert:{value:false}}}))
     }})
   ]));
-  const outputs=numbers.map(i=>slot('Show.PL.'+i,[],[
+  const outputs=numbers.map(i=>slot('State.Show.PL.'+i,[],[
     part('DynamicValueVariable<bool>',{Value:{id:'show'+i}}),part('ValueField<bool>',{Value:{id:'pl'+i}})
   ]));
   const any=(id,inputs)=>({Mode:{value:'Any'},Target:{targetId:id},Conditions:{

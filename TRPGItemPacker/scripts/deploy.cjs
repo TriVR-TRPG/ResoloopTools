@@ -43,8 +43,9 @@ const part = (s,type)=>one(s.components.filter(c=>c.componentType.endsWith('.'+t
 async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const root = await link.get(id,operations?24:2,true);
   assert.equal(root.id,checkpoint.slots.packer.id);
-  for (const [key,slot] of Object.entries(checkpoint.slots)) {
-    if (key!=='packer') assert(root.children.some(s=>s.id===slot.id),'Section changed: '+key);
+  for (const {slot:{key}} of portable.children) {
+    const slot=checkpoint.slots[key];
+    assert(slot && root.children.some(s=>s.id===slot.id),'Section changed: '+key);
   }
   assert.equal(root.parent.targetId,parent);
   const space=part(root,'DynamicVariableSpace').members;
@@ -66,7 +67,16 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     assert.equal(variable.VariableName.value,'TRPGItemPacker/Static.'+name);
     assert.equal(variable.Value.value,value);
   }
-  assert(!root.children.some(s=>['Astra','State'].includes(s.name.value)));
+  assert(!root.children.some(s=>['Astra','State','NameDriver'].includes(s.name.value)));
+  const fullName=find(dv,'State.NameFullText');
+  const format=part(fullName,'MultiValueTextFormatDriver').members;
+  assert.equal(format.Text.targetId,part(fullName,'DynamicValueVariable<string>').members.Value.id);
+  assert.deepEqual(format.Sources.elements.map(s=>s.targetId),['Static.ToolName','Static.Version']
+    .map(n=>part(find(dv,n),'DynamicValueVariable<string>').members.Value.id));
+  for (let i=1;i<=8;i++) {
+    const key='State.Show.PL.'+i;
+    assert.equal(part(find(dv,key),'DynamicValueVariable<bool>').members.VariableName.value,'TRPGItemPacker/'+key);
+  }
   part(root,'AI_GeneratedContent');
   const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
   assert(!root.children.some(s=>s.name.value==='TRPGItemPacker by hamadori V0.1 - Child'));
@@ -158,6 +168,9 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(root,'System'),2);
+  const menu=find(find(system,'PackerUI'),'SubMenu');
+  assert.equal(part(menu,'DataModelValueFieldStore<int>+Store').members.Node.targetId,
+    part(menu,'DataModelValueFieldStore<int>').id);
   for(const [port,opener] of [
     ['ColorVisible',find(find(controls,'Appearance'),'uix-button--pe-color')],
     ['PublicVisible',find(controls,'uix-button--pe-public')],
@@ -346,6 +359,14 @@ async function main() {
     console.log('ResoniteLink:',operations.length,'operations under',root.id);
     await link.batch(operations);
     await check(link,root.id,images,checkpoint,plan.publishedAt,operations);
+    // A create-only apply can retain obsolete section keys from an older
+    // layout. Their paths can match a new section under a different key.
+    const keys=new Set(model.sections.values());
+    const stale=Object.keys(checkpoint.slots).filter(k=>/^section-\d+$/.test(k) && !keys.has(k));
+    if (stale.length) {
+      for (const k of stale) delete checkpoint.slots[k];
+      fs.writeFileSync(state,JSON.stringify(checkpoint,null,2));
+    }
     fs.writeFileSync(receipt,JSON.stringify({id:root.id,fingerprint,publishedAt:plan.publishedAt},null,2));
     const after = run('diff',scene,'--state',state,'--brief');
     assert(!after.creates && !after.updates && !after.deletes && !after.renames,'Unexpected changes after deployment');

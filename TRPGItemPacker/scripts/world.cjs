@@ -236,22 +236,32 @@ function* worldSlots(s) {
 // DV names are inline on native components and connected strings on Flux nodes.
 // Resolve these references after record conversion and again on the new item.
 function verifyDynamicBindings(root,types) {
-  const parts=types?[...descendants(root)].flatMap(s=>s.Components.Data):[...worldSlots(root)].flatMap(s=>s.components||[]);
   const members=c=>types?c.Data:c.members;
   const value=f=>types?f.Data:f.value;
-  const byId=new Map(parts.map(c=>[types?c.Data.ID:c.id,c]));
-  const declared=new Set(),used=new Set();
-  for (const c of parts) {
-    const type=types?types[c.Type]:c.componentType;
-    const data=members(c);
-    if (type===F+'DynamicVariableSpace') {
-      assert.equal(value(data.OnlyDirectBinding),true,'OnlyDirectBinding on '+value(data.SpaceName));
-      continue;
+  const typeOf=c=>types?types[c.Type]:c.componentType;
+  const byId=new Map(),owners=new Map();
+  function index(slot,space) {
+    const parts=types?slot.Components.Data:slot.components||[];
+    const binding=parts.find(c=>typeOf(c)===F+'DynamicVariableSpace');
+    if(binding) {
+      const data=members(binding);
+      space=value(data.SpaceName);
+      assert.equal(value(data.OnlyDirectBinding),true,'OnlyDirectBinding on '+space);
     }
+    for(const c of parts) {
+      byId.set(types?c.Data.ID:c.id,c);
+      owners.set(c,space);
+    }
+    for(const child of (types?slot.Children:slot.children)||[]) index(child,space);
+  }
+  index(root);
+  const declared=new Set(),used=new Set();
+  for (const [c,space] of owners) {
+    const type=typeOf(c);
+    const data=members(c);
     let name;
     if (type.startsWith(F+'Dynamic') && data.VariableName) {
       name=value(data.VariableName);
-      if (!type.includes('Driver<')) declared.add(name);
     } else if (type.startsWith('[ProtoFluxBindings]') && /\.Variables\.(?:DynamicVariable|ReadDynamic|WriteDynamic)/.test(type)) {
       const input=data.VariableName??data.Path;
       const source=byId.get(types?input.Data:input.targetId);
@@ -261,10 +271,15 @@ function verifyDynamicBindings(root,types) {
     assert.match(name,/^[^/]+\/[^/]+$/,'Expected Space/Name on '+type+': '+name);
     if (/^(TRPGItemPacker|PackerFollow)\//.test(name))
       assert.match(name,/\/(State|Static|Config)\..+$/,'Missing DV prefix on '+name);
+    if (type.startsWith(F+'Dynamic') && !type.includes('Driver<')) {
+      assert.equal(name.split('/')[0],space,'Wrong DV space for '+name);
+      declared.add(name);
+    }
     used.add(name);
   }
   for (const name of used) {
-    assert(name.startsWith('World/') || declared.has(name),'Unknown DV path '+name);
+    const role=/^World\/TRPG\.(IsGM(\.Any)?|IsPL\.[1-8])$/.test(name);
+    assert(role || declared.has(name),'Unknown DV path '+name);
   }
 }
 // The reader and provider must point at the same list in this copy, including
@@ -375,7 +390,7 @@ function verifyCheckboxBindings(root,types) {
     let setting=sidebar?direct[sidebar]:native[name];
     if (pc) {
       const control='/System/WorldDVControl/'+pc;
-      setting='/DV/Show.PL.'+pc+'/ValueField<bool>.Value';
+      setting='/DV/State.Show.PL.'+pc+'/ValueField<bool>.Value';
       const role=roles.get(control),gate=gates.get(control);
       assert(role && gate,name+' missing visibility controls');
       const member=target(role.Target);
@@ -386,7 +401,7 @@ function verifyCheckboxBindings(root,types) {
       const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);
       assert.deepEqual(conditions.map(c=>[target(c.Field),value(c.Invert)]),
         [[state,false],[member,false]],name+' TargetState and membership conditions');
-      assert.equal(fields.get(target(gate.Target)),'/DV/Show.PL.'+pc+'/DynamicValueVariable<bool>.Value',name+' visibility output');
+      assert.equal(fields.get(target(gate.Target)),'/DV/State.Show.PL.'+pc+'/DynamicValueVariable<bool>.Value',name+' visibility output');
     } else if (sidebar==='snap') {
       assert(snap && state===snap.state,'Snap must share the receiver setting');
       setting=snap.path+'/ValueField<bool>.Value';
@@ -416,7 +431,7 @@ function verifyCheckboxBindings(root,types) {
     assert(![visual,...outputs].some(id=>copies.has(id)),name+' competing visual drive');
   }
   if (roles.size) {
-    const pcs=Array.from({length:8},(_,i)=>'/DV/Show.PL.'+(i+1)+'/');
+    const pcs=Array.from({length:8},(_,i)=>'/DV/State.Show.PL.'+(i+1)+'/');
     function checkAny(gate,output,expected) {
       assert.equal(value(gate.Mode),'Any',output);
       assert.equal(fields.get(target(gate.Target)),output);

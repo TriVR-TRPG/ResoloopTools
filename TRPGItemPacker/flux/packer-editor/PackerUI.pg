@@ -1,4 +1,4 @@
-// Subpanel visibility is per-user. The item owns the shared audience setting.
+// The item shares one submenu choice. Each viewer still needs sidebar access.
 // Follow uses a world-side VirtualParent proxy. Flux only handles transitions.
 module PackerUI
 in Root: Slot element
@@ -14,7 +14,7 @@ out FollowLabel: string
 out PublicLabel: string
 out PlacementHelp: string
 where {
- store SubMenu: int;
+ sync SubMenu: int;
  sync FollowUser: User;
  sync FollowProxy: Slot;
  sync WorldParent: Slot;
@@ -29,13 +29,10 @@ where {
  AnyPC = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.HasSelectedPC").Value;
  // The sidebar and the native settings share PackerEditor.Visible.
  Valid = GetSlotActive(Sidebar);
- // StoredValue is local and does not invalidate field drives on write.
- // Refresh only the menu choice, keeping it independent for each viewer.
- LocalMenu = ContinuouslyChangingValueRelay<int>(SubMenu);
- ColorVisible = AND_Bool(Valid,LocalMenu == 1);
- PublicVisible = AND_Bool(Valid,LocalMenu == 2);
- // A local settings menu temporarily covers the shared selection controls.
- EditVisible = AND_Bool(Valid,AND_Bool(EditingActive,LocalMenu == 0));
+ ColorVisible = AND_Bool(Valid,SubMenu == 1);
+ PublicVisible = AND_Bool(Valid,SubMenu == 2);
+ // Closing settings restores the shared selection controls during editing.
+ EditVisible = AND_Bool(Valid,AND_Bool(EditingActive,SubMenu == 0));
  PublicLabel = if GM then (if AnyPC then "公開範囲\nGM＋指定PC" else "公開範囲\nGMのみ") else "公開範囲\n全員に公開";
  Template = FindChildByName(Root,"Follow template",false,false,1);
  Following = IsNull<Slot>(FollowProxy) == false;
@@ -111,7 +108,7 @@ where {
  };
  switch DynamicImpulseReceiver(Tag="Packer/Color") | OnTriggered |> (SubMenu <- if SubMenu == 1 then 0 else 1);
  switch DynamicImpulseReceiver(Tag="Packer/Public") | OnTriggered |> (SubMenu <- if SubMenu == 2 then 0 else 2);
- // SubMenu is local, EditingActive is shared. Anyone can end a session.
+ // Starting or ending an edit session closes the submenu for everyone.
  switch DynamicImpulseReceiver(Tag="Packer/EditPanel") | OnTriggered |> impulse {
   bind _menu = (SubMenu <- 0).OnWritten;
   DynamicImpulseTrigger("Packer/Edit",Root,true);

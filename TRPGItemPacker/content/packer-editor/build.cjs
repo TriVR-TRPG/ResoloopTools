@@ -174,7 +174,7 @@ fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
  setting('pe-color-minimum-heights','Config.UI.ColorMinimumHeights','float3',color.minimumHeightRules),
  setting('pe-any-pc','State.HasSelectedPC','bool',false)
 );
-const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'Show.PL.'+(i+1),[
+const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'State.Show.PL.'+(i+1),[
  {key:'pe-pl'+(i+1)+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}
 ]));
 fixtureSystem.children.push(node('pe-test-audience','PC settings',[

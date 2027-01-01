@@ -507,17 +507,19 @@ public sealed class PackerRecord {
         var space=Text(Field(Component(item,".DynamicVariableSpace"),"SpaceName")["Data"]);
         void Qualify(D field) {
             var name=Text(field["Data"]);
+            // The template labels the PC results as Handout variables, but
+            // their owning space is the packer. World supplies only the roles.
+            if(name.StartsWith("Handout/Show.PL.")) name=name.Substring("Handout/".Length);
             if(name.Contains('/') && !name.StartsWith(space+"/")) return;
             var key=name.Substring(name.IndexOf('/')+1);
-            // Translate only the fixed template's unprefixed keys. SDK metadata
-            // and the World / Handout contract use their own namespaces.
+            // Translate only the fixed template's unprefixed keys.
             var scoped=key switch {
                 "NodesSlot" or "RootSlot" => "Static."+key,
                 "isPanelOpen" => "State.IsPanelOpen",
                 "isHiddenFromCamera" => "State.IsHiddenFromCamera",
                 "canViewOnlyGM" => "State.CanViewOnlyGM",
                 "Title" or "NameFullText" or "PanelSize" or "PanelCenterPosition" => "State."+key,
-                _ when key.StartsWith("PanelColor.") => "State."+key,
+                _ when key.StartsWith("PanelColor.") || key.StartsWith("Show.PL.") => "State."+key,
                 _ when key.StartsWith("State.") || key.StartsWith("Static.") || key.StartsWith("Config.") => key,
                 _ => throw new InvalidDataException("Unclassified packer DV "+name)
             };
@@ -557,7 +559,7 @@ public sealed class PackerRecord {
                 var data=Field(c,"Data");
                 if(data.TryGetDictionary("VariableName") is not D field) continue;
                 var path=Text(field["Data"]);
-                if(!path.StartsWith("TRPGItemPacker/") && !path.StartsWith("Handout/")) continue;
+                if(!path.StartsWith("TRPGItemPacker/")) continue;
                 var dest=Leaf(dv,prototype,path.Split('/')[1],false);
                 Entries(source,"Components").Remove(c);
                 Entries(dest,"Components").Add(c);
@@ -567,13 +569,18 @@ public sealed class PackerRecord {
         Collect(Child(dv,"Static"));
         Collect(state);
         Collect(Child(dv,"UIColorList"));
-        Collect(Child(item,"NameDriver"));
+        // TitleDrive references the original slot. Move it together with
+        // the formatter and the NameFullText provider to preserve that ID.
+        var nameDriver=Child(item,"NameDriver");
+        TakePart(nameDriver,".DynamicVariableSpace");
+        DropChild(item,"NameDriver");
+        Set(Field(nameDriver,"Name"),"Data","State.NameFullText");
+        ((L)dv["Children"]).Children.Add(nameDriver);
         var grs=Child(item,"GRSSystem");
         var grsSystem=Child(grs,"System");
         Collect(Child(Child(Child(grsSystem,"DV"),"State"),"IsShow"));
         DropChild(grsSystem,"DV");
         TakePart(grs,".DynamicVariableSpace");
-        TakePart(Child(item,"NameDriver"),".DynamicVariableSpace");
         var control=Child(dv,"WorldDVControl");
         foreach(var pc in Slots(control)) Collect(pc);
         BindAudienceVisibility(dv,control,prototype);
@@ -602,7 +609,7 @@ public sealed class PackerRecord {
         }
 
         // The native Any gate already includes the local GM and all eight
-        // Handout outputs. Public mode adds one unconditional path to the panel.
+        // PC results. Public mode adds one unconditional path to the panel.
         var visible=Component(control,".MultiBoolConditionDriver");
         var restricted=Component(Child(dv,"State.CanViewOnlyGM"),".DynamicValueVariable<bool>");
         Entries(visible,"Conditions").Add(Condition(Id(restricted,"Value"),true));
@@ -622,7 +629,7 @@ public sealed class PackerRecord {
             // Preserve the field ID used by both checkboxes and the local All
             // gate. The saved choice and its per-viewer output share one slot.
             Entries(pc,"Components").Remove(setting);
-            Entries(Child(dv,"Show.PL."+i),"Components").Add(setting);
+            Entries(Child(dv,"State.Show.PL."+i),"Components").Add(setting);
             Entries(selected,"Conditions").Add(Condition(Id(Field(setting,"Data"),"Value")));
         }
     }

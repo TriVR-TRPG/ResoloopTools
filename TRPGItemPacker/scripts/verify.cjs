@@ -33,12 +33,18 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName);
-assert(!item.Children.some(s=>['Astra','State'].includes(s.Name.Data)));
+assert(!item.Children.some(s=>['Astra','State','NameDriver'].includes(s.Name.Data)));
 for(const type of ['ObjectRoot','AI_GeneratedContent'])
   assert.equal(item.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).length,1,type);
 verifyDynamicBindings(item,tree.Types);
 const component=(slot,type)=>slot.Components.Data.find(c=>tree.Types[c.Type].endsWith('.'+type)).Data;
 function verifyTitleEditor() {
+  const dv=child(item,'DV');
+  const fullName=child(dv,'State.NameFullText');
+  const format=component(fullName,'MultiValueTextFormatDriver');
+  assert.equal(format.Text.Data,component(fullName,'DynamicValueVariable<string>').Value.ID);
+  assert.deepEqual(format.Sources.Data.map(v=>v.Data),
+    ['Static.ToolName','Static.Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
   const title=child(child(child(item,'Panel'),'OpenPanel'),'Title');
   const editor=component(title,'TextEditor');
   assert.equal(component(title,'TouchableTextField').TextEditor.Data,editor.ID);
@@ -50,7 +56,7 @@ const dv=child(item,'DV');
 for(const slot of dv.Children){
   const providers=slot.Components.Data.filter(c=>variable.test(tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','')));
   assert.equal(providers.length,1,slot.Name.Data);
-  assert.equal(providers[0].Data.VariableName.Data.split('/')[1],slot.Name.Data);
+  assert.equal(providers[0].Data.VariableName.Data,'TRPGItemPacker/'+slot.Name.Data);
 }
 if(plan.version.endsWith('-dev')) assert.equal(plan.publishedAt,'');
 else assert.equal(new Date(plan.publishedAt).toISOString(),plan.publishedAt);
@@ -391,13 +397,14 @@ assert.equal(detach.Instance.Data,component(child(uiGraph,'Item'),'GetParentSlot
 assert.equal(uiNodes.get(detach.NewParent.Data).Instance.Data,component(child(uiGraph,'Parent'),'GetParentSlot').ID);
 assert.equal(uiNodes.get(detach.PreserveGlobalPosition.Data).Value.Data,true);
 const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND_Bool').B.Data);
-const localMenu=component(child(uiGraph,'LocalMenu'),'ContinuouslyChangingValueRelay<int>');
-assert.equal(localMenu.Input.Data,component(child(uiGraph,'SubMenu'),'StoredValue<int>').ID);
+const menuSlot=child(uiGraph,'SubMenu');
+const sharedMenu=component(menuSlot,'DataModelValueFieldStore<int>');
+assert.equal(component(menuSlot,'DataModelValueFieldStore<int>+Store').Node.Data,sharedMenu.ID);
 for(const [output,choice] of [['EditVisible',0],['ColorVisible',1],['PublicVisible',2]]) {
   const gate=component(child(uiGraph,output),'Operators.AND_Bool');
   assert.equal(gate.A.Data,component(child(uiGraph,'Valid'),'GetSlotActive').ID,output);
   const menuChoice=uiNodes.get((choice===0?editMenu:gate).B.Data);
-  assert.equal(menuChoice.A.Data,localMenu.ID,output);
+  assert.equal(menuChoice.A.Data,sharedMenu.ID,output);
   assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,choice,output);
 }
 const gmKey='TRPGItemPacker/State.CanViewOnlyGM';
@@ -463,9 +470,6 @@ verifyTitleEditor();
 verifyButtonImpulses(ui,system.ID,tree.Types);
 verifyDynamicBindings(item,tree.Types);
 verifyEditorLists(dv,editor,tree.Types);
-const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');
-assert.deepEqual(format.Sources.Data.map(v=>v.Data),
-  ['Static.ToolName','Static.Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
 assert(!dv.Children.some(s=>s.Name.Data==='Autor'));
 const open=child(child(item,'Panel'),'OpenPanel');
 const position=child(open,'ScaleSlider').Position.ID;
@@ -530,9 +534,7 @@ function inspect(s,space,spaceName) {
     if(name.includes('.FieldDriveBase<'))drivenFields.add(c.Data.Drive.Data);
     if (variable.test(name)) {
       const [prefix,key]=c.Data.VariableName.Data.split('/');
-      // The playerConfig integration keeps its existing Handout keys.
-      const handout=space===dv && /^Show\.PL\.[1-8]$/.test(key);
-      assert.equal(prefix,handout?'Handout':spaceName,'DV space for '+key);
+      assert.equal(prefix,spaceName,'DV space for '+key);
       assert.equal(child(space,key).ID,s.ID,key);
       if (space===dv) rootDefinitions[prefix]=(rootDefinitions[prefix]||0)+1;
       if (c.Data.Value) values.add(c.Data.Value.ID);
@@ -555,7 +557,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:34,Handout:8},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:42},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;
