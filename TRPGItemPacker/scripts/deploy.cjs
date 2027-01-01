@@ -66,7 +66,9 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     assert.equal(variable.VariableName.value,'TRPGItemPacker/Static.'+name);
     assert.equal(variable.Value.value,value);
   }
-  const astra = find(root,'Astra');
+  assert(!root.children.some(s=>s.name.value==='Astra'));
+  part(root,'AI_GeneratedContent');
+  find(root,'State');
   const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
   assert(!root.children.some(s=>s.name.value==='TRPGItemPacker by hamadori V0.1 - Child'));
   const panel = await section(find(root,'Panel'),3);
@@ -75,7 +77,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
     find(find(panel,'OpenPanel'),'ScaleSlider').position.id);
-  const ui=await section(find(astra,'UI'),8);
+  const ui=await section(find(root,'UI'),8);
   // ResoniteLink serializes single-precision layout values as short decimals.
   const checkLayoutValue=(actual,expected,key)=>{
     if (Array.isArray(expected)) {
@@ -130,7 +132,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const touch = part(quad,'TouchButton');
   part(quad,'MeshCollider');
   part(quad,'GrabbableReceiverSurface');
-  const assets = await section(find(astra,'Assets'),2);
+  const assets = await section(find(root,'Assets'),2);
   const iconMaterial=part(find(assets,'Button faces'),'UI_UnlitMaterial');
   for(const title of ['操作パネル','公開範囲','配置編集']) {
     for(const slot of worldSlots(find(ui,title))) {
@@ -156,7 +158,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     assert.equal(part(icon,'SpriteProvider').members.Texture.targetId,texture.id);
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
-  const system = await section(find(astra,'System'),2);
+  const system = await section(find(root,'System'),2);
   for(const [port,opener] of [
     ['ColorVisible',find(find(controls,'Appearance'),'uix-button--pe-color')],
     ['PublicVisible',find(controls,'uix-button--pe-public')],
@@ -188,7 +190,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const template = await section(find(system,'Follow template'),2);
   const vp = part(template,'VirtualParent').members;
   part(template,'DestroyWithoutChildren');
-  const cleanup=part(astra,'DestroyProxy').members.DestroyTarget;
+  const cleanup=part(system,'DestroyProxy').members.DestroyTarget;
   const cleanupPort=find(find(system,'PackerUI'),'Output:FollowCleanup');
   assert.equal(cleanupPort.components[1].members.Drive.targetId,cleanup.id);
   assert(!cleanup.targetId,'Unexpected follow cleanup target on idle packer');
@@ -199,7 +201,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(part(variables,'DestroyProxy').members.DestroyTarget.targetId,part(template,'VirtualParent').id);
   const provider = name=>one(find(variables,name).components.filter(c=>c.members.VariableName?.value==='PackerFollow/'+name),name);
   assert.equal(provider('Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
-  assert.equal(provider('Owner').members.Reference.targetId,astra.id);
+  assert.equal(provider('Owner').members.Reference.targetId,system.id);
   assert.equal(provider('Cleanup').members.Reference.targetId,variables.id);
   assert(!system.children.some(n=>n.name.value==='Driver.UI'));
   const active=part(find(sidebar,'edit-open visual'),'ValueMultiDriver<bool>').members;
@@ -212,7 +214,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     }
     assert.deepEqual(quad.position.value,find(open,'Border').position.value,'Receiver and border centers');
     for (const key of ['position','rotation','scale']) {
-      assert.deepEqual(ui[key].value,panel[key].value,'Astra/UI.'+key);
+      assert.deepEqual(ui[key].value,panel[key].value,'UI.'+key);
     }
   }
   for(const [key,field] of Object.entries({
@@ -230,6 +232,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
       if (!match) continue;
       const ref = slot.components[1].members[match[1]==='Input'?'Reference':'Drive'];
       assert(ref?.targetId,'Unbound '+m.module+' '+match[2]);
+      if (match[2]==='Root') assert.equal(ref.targetId,system.id,m.module+' Root');
       bound.push(match[2]);
     }
     assert.deepEqual(bound.sort(),Object.keys(m.bindings).sort(),m.module);
@@ -258,12 +261,12 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   // Check button events and backgrounds on reinspection too. Exclude user items under Panel/Nodes.
   const authored=operations?root:{...root,children:[colors,await section(dv,4),
     {...panel,children:[{...open,children:[surface]}]},
-    {...astra,children:[ui,{...system,children:[sidebar,find(system,'Placement')]}]}]};
+    ui,{...system,children:[sidebar,find(system,'Placement')]}]};
   for(const slot of worldSlots(authored)){
     const canvas=slot.components?.find(c=>c.componentType.endsWith('.UIX.Canvas'));
     if(canvas)assert(Object.values(canvas.members.Size.value).every(Number.isInteger),slot.name.value+' canvas size');
   }
-  verifyButtonImpulses(ui,astra.id);
+  verifyButtonImpulses(ui,system.id);
   const checked=verifyControls(authored);
   assert.deepEqual(checked,{buttons:41,checkboxes:23},'Missing controls on deployed packer');
   console.log('Verified',checked.buttons,'button backgrounds,',checked.checkboxes,'checkboxes');

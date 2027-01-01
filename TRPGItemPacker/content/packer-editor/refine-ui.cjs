@@ -1,5 +1,5 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
-module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}){
+module.exports=function({workspace,state,system,toolbar,node,comp,button,ref,F,assets,iconAssets}){
  const names=['pipette','camera-off','hand','receive','reset','footsteps','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
  const {mask,grabIcon}=require('./target.cjs');
  function texture(id){
@@ -9,7 +9,6 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  }
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
  assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:texture(id)}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
- const system=astra.children.find(n=>n.slot.key==='pe-logic');
  const visuals=node('pe-ui-visuals','Driver.Sidebar',[],[]);system.children.push(visuals);
  const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1];
  const offTargets=[],onTargets=[];
@@ -64,7 +63,7 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  get(toolbar,'pe-reset-scale').children[0].components[1].fields.Content='Reset\nScale';
  for(const n of toolbar.children)for(const c of n.components||[])if(c.type===F+'UIX.Text'){c.fields.Size=19;c.fields.HorizontalAlign='Left';}
  const editOpen=button(['edit-open','配置編集','EditPanel']);toolbar.children.push(editOpen);
- const publicPanel=astra.children[0].children.find(n=>key(n)==='pe-public-panel');
+ const publicPanel=workspace.children.find(n=>key(n)==='pe-public-panel');
  const editor=node('pe-edit-panel','配置編集',[comp('pe-edit-canvas','UIX.Canvas')],[all,clear]);
  // Use the same theme output as the selected mode, with no button events.
  const fixedGM=get(publicPanel,'pe-public-fixed');
@@ -75,7 +74,7 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  fixedGM.children.push(icon('pe-public-fixed-glyph','shield',light));
  surface(editor,'pe-edit-backdrop');
  // Existing controls keep their creation order after reparenting. Draw the backdrop first.
- editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));astra.children[0].children.push(editor);
+ editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));workspace.children.push(editor);
  // The native color Canvas is added to the color driver when packing the item.
  const panels={
   color:{opener:get(toolbar,'pe-color'),targets:['$slot-member:pe-color-rear-cover.IsActive']},
@@ -118,16 +117,16 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  visuals.children.push(node('pe-theme-on','Active button theme',[comp('pe-theme-on-color','ValueMultiDriver<colorX>',{Drives:onTargets})]));
  // Render this background before native controls on the separate color Canvas.
  assets.children.push(node('pe-color-depth-provider','Color panel background material',[comp('pe-color-depth-material','UI_UnlitMaterial',{Sidedness:'Front',ZWrite:'On',ZTest:'LessOrEqual',OffsetFactor:1,OffsetUnits:100,RenderQueue:2990,AlphaClip:true,AlphaCutoff:0.01})]));
- // A back-facing cover for the retained color Canvas; additions stay under Astra.
- astra.children[0].children.push(node('pe-color-rear-cover','Color panel rear cover',[
+ // A back-facing cover for the retained color Canvas.
+ workspace.children.push(node('pe-color-rear-cover','Color panel rear cover',[
   comp('pe-color-rear-canvas','UIX.Canvas',{}),
   comp('pe-color-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),
   comp('pe-color-rear-bg','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:pe-color-rear-image.Tint'})
  ],[node('pe-color-front-backdrop','Color panel background',[comp('pe-color-front-backdrop-rect','UIX.RectTransform'),comp('pe-color-front-backdrop-image','UIX.Image',{...spriteFields,Material:ref('pe-color-depth-material'),InteractionTarget:false}),comp('pe-color-front-backdrop-tint','ValueCopy<colorX>',{Source:'$member:pe-color-rear-image.Tint',Target:'$member:pe-color-front-backdrop-image.Tint',WriteBack:false})])]));
- astra.children[0].children.find(n=>key(n)==='pe-color-rear-cover').children.push(require('./color-help-node.cjs'));
+ workspace.children.find(n=>key(n)==='pe-color-rear-cover').children.push(require('./color-help-node.cjs'));
  bodyTargets.push('$member:pe-color-help-text.Color');
  // Pack.cs binds the native size and position ports to the retained picker.
- astra.children.find(n=>key(n)==='pe-state').children.push(node('pe-color-layout-state','Color panel layout',[
+ state.children.push(node('pe-color-layout-state','Color panel layout',[
   {key:'pe-color-layout-size',type:F+'ValueField<float2>',initialFields:{Value:require('./color-layout.json').size}}
  ],[
   node('pe-color-layout-native-anchor','Native color anchor',[{key:'pe-color-layout-native-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:require('./color-layout.json').nativePosition},fields:{}}]),
@@ -142,7 +141,7 @@ module.exports=function({astra,toolbar,node,comp,button,ref,F,assets,iconAssets}
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
  // Only restricted mode shows the stored PC selection.
  for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
- astra.children.find(n=>key(n)==='pe-state').children.push(node('pe-public-display-state','Public audience display',[
+ state.children.push(node('pe-public-display-state','Public audience display',[
   comp('pe-public-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-public-panel.Position']}),
   comp('pe-public-editable','ValueMultiDriver<bool>',{Drives:audienceTargets})
  ]));

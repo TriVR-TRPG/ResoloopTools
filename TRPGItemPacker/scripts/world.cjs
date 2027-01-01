@@ -20,7 +20,8 @@ function layout(tree,plan,assets,parent,position) {
   const managed = item.Children;
   const sections = new Map([[item,'packer'], ...managed.map((s,i)=>[s,'section-'+i])]);
   const controlled = new Map();
-  const components = ['ObjectRoot','DestroyRoot','DynamicVariableSpace'].map(key=>{
+  // ResoLoop supplies the generated-content marker on the item root during apply.
+  const components = ['ObjectRoot','DestroyRoot','DynamicVariableSpace','AI_GeneratedContent'].map(key=>{
     const type = F+key;
     const source = one(item.Components.Data.filter(c=>tree.Types[c.Type]===type),type);
     controlled.set(source,key);
@@ -366,7 +367,7 @@ function verifyCheckboxBindings(root,types) {
       assert.equal(fields.get(visual),path+'/BooleanValueDriver<colorX>.State',name+' CheckVisual');
       continue;
     }
-    const group='/Astra/System/Driver.Sidebar/'+sidebar+' visual';
+    const group='/System/Driver.Sidebar/'+sidebar+' visual';
     assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
     const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');
     if (sidebar!=='placement') {
@@ -381,7 +382,7 @@ function verifyCheckboxBindings(root,types) {
   return checks.length;
 }
 // An impulse can have a valid local target but invoke a different action.
-function verifyButtonImpulses(ui,astraId,types) {
+function verifyButtonImpulses(ui,systemId,types) {
   const expected=new Map(Object.entries({
     color:'Color',public:'Public',follow:'Follow','reset-scale':'ResetScale','edit-open':'EditPanel',
     'radial-horizontal':'Horizontal','radial-grid':'Grid','radial-vertical':'Vertical',
@@ -402,7 +403,7 @@ function verifyButtonImpulses(ui,astraId,types) {
     assert.equal(value(trigger.Enabled),true,name+' impulse disabled');
     assert.equal(value(trigger.ExcludeDisabled),true,name+' ExcludeDisabled');
     assert.equal(value(trigger.PressedTag),expected.get(name),name+' PressedTag');
-    assert.equal(types?trigger.Target.Data:trigger.Target.targetId,astraId,name+' impulse target');
+    assert.equal(types?trigger.Target.Data:trigger.Target.targetId,systemId,name+' impulse target');
     expected.delete(name);
   }
   assert.equal(expected.size,0,'Missing impulse buttons: '+[...expected.keys()]);

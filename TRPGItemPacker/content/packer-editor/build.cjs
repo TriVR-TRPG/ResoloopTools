@@ -15,7 +15,7 @@ function icon(key,id,rectFields={}){return node(key,'Icon',[comp(key+'-rect','UI
 function button([id,label,tag]) {
  const k='pe-'+id;
  const face=comp(k+'-face','UIX.Image',{Tint:[0.16,0.2,0.25,1],Material:ref('pe-face-material'),InteractionTarget:true});
- return {$recipe:'button',$with:{key:k,rect:{}},components:[face,comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-root',PressedTag:'Packer/'+tag,ExcludeDisabled:true})],children:[text(k+'-label',label,23)]};
+ return {$recipe:'button',$with:{key:k,rect:{}},components:[face,comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-logic',PressedTag:'Packer/'+tag,ExcludeDisabled:true})],children:[text(k+'-label',label,23)]};
 }
 function list(k,kind){let obj=kind==='ref',type=obj?'ReferenceList<'+F+'Slot>':'ValueList<float3>',member=obj?'References':'Values',collection=obj?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
  return node(k+'-slot',k,[comp(k,type),comp(k+'-source','ReferenceField<'+collection+'>',{Reference:`$member:${k}.${member}`})]);
@@ -45,7 +45,7 @@ function radialButton([id,label,tag,color]){
  return {$recipe:'button',$with:{key:k,rect:{}},components:[
  comp(k+'-arc','UIX.OutlinedArc',{Arc:1,OuterRadiusRatio:1,InnerRadiusRatio:0.45,RoundedCornerRadius:12,FillColor:[0.06,0.09,0.13,1],OutlineColor:color,OutlineThickness:4,Material:ref('pe-arc-material')}),
  comp(k+'-layout','UIX.ArcSegmentLayout',{Nested:ref(k+'-icon-rect'),NestedSizeRatio:0.65,Label:ref(k+'-label-text'),LabelSize:[400,120],LabelDistance:1.1}),
- comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-root',PressedTag:'Packer/'+tag,ExcludeDisabled:true})
+ comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-logic',PressedTag:'Packer/'+tag,ExcludeDisabled:true})
  ],children:[icon(k+'-icon',id),outerLabel]};
 }
 const radial=node('pe-radial','Selection radial menu',[
@@ -75,7 +75,8 @@ const state=node('pe-state','State',[],[selected,node('pe-move-snapshot','MoveSn
 const placement=node('pe-placement-settings','Placement',[
  comp('pe-placement-source','ReferenceField<'+F+'GrabbableReceiverSurface>')
 ]);
-const astra=node('pe-root','Astra',[comp('pe-object-root','ObjectRoot')],[workspace,state,node('pe-logic','System',[],[placement,node('pe-input','Receiver input',[touch])]),assets]);
+const system=node('pe-logic','System',[],[placement,node('pe-input','Receiver input',[touch])]);
+const root=node('pe-root',targetConfig.itemName,[comp('pe-object-root','ObjectRoot')],[workspace,state,system,assets]);
 // Each temporary proxy has its own scope and follows its OverrideParent.
 const follow=node('pe-follow-template','Follow template',[
  comp('pe-follow-space','DynamicVariableSpace',{SpaceName:'PackerFollow',OnlyDirectBinding:true}),
@@ -87,22 +88,21 @@ const follow=node('pe-follow-template','Follow template',[
  node('pe-follow-anchor','Anchor',[comp('pe-follow-binding','DynamicReference<'+F+'Slot>',{
   VariableName:'PackerFollow/Anchor',TargetReference:'$member:pe-virtual-parent.OverrideParent'})]),
  node('pe-follow-owner','Owner',[comp('pe-follow-owner-ref','DynamicReferenceVariable<'+F+'Slot>',{
-  VariableName:'PackerFollow/Owner',Reference:'$slot:pe-root'})]),
+  VariableName:'PackerFollow/Owner',Reference:'$slot:pe-logic'})]),
  node('pe-follow-cleanup-slot','Cleanup',[comp('pe-follow-cleanup-ref','DynamicReferenceVariable<'+F+'Slot>',{
   VariableName:'PackerFollow/Cleanup',Reference:'$slot:pe-follow-dv'})])
 ])]);
-const system=astra.children.find(n=>n.slot.key==='pe-logic');
 system.children.push(follow);
 system.components.push(comp('pe-body-grab','ReferenceField<'+F+'Grabbable>'));
-astra.components.push(comp('pe-follow-cleanup','DestroyProxy'));
+system.components.push(comp('pe-follow-cleanup','DestroyProxy'));
 function preserveDriven(n){
  for(const c of n.components||[]){const property=['pe-edit-open-label-text','pe-placement-label-text'].includes(c.key)?'Content':null;if(property){c.initialFields={...(c.initialFields||{}),[property]:c.fields[property]};delete c.fields[property];}}
  for(const child of n.children||[])preserveDriven(child);
 }
-require('./ui.cjs')({astra,toolbar,node,comp,text,button,ref,F,assets});
-require('./refine-ui.cjs')({astra,toolbar,node,comp,button,ref,F,assets,iconAssets});
-controls.configure({astra,assets,node,comp,ref,logo:targetConfig.logo});
-require('./subpanel-responsive.cjs').configure({astra,node,comp});
+require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
+require('./refine-ui.cjs')({workspace,state,system,toolbar,node,comp,button,ref,F,assets,iconAssets});
+controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
+require('./subpanel-responsive.cjs').configure({ui:workspace,state,assets,node,comp});
 // Manifest ports require $member: targets. Standalone scenes use one driver
 // per slot field. The full record binds the output proxies to the slots directly.
 const slotOutputs={
@@ -118,16 +118,17 @@ assets.children.push(node('pe-fonts','Fonts',[],[
  ...fonts.map(f=>node('pe-font-'+f.key+'-provider',f.key,[comp('pe-font-'+f.key,'StaticFont',f.fields)])),
  node('pe-font-chain-provider','UI font chain',[comp('pe-font-chain','FontChain',{MainFont:ref('pe-font-main'),FallbackFonts:fonts.slice(1).map(f=>ref('pe-font-'+f.key))})])
 ]));
-(function bindFonts(n){for(const c of n.components||[])if(c.type===F+'UIX.Text')c.fields.Font=ref('pe-font-chain');for(const child of n.children||[])bindFonts(child);})(astra);
-preserveDriven(astra);
-const live={schemaVersion:'1',ownership:{key:'packer-editor-astra-v1'},assets:iconAssets,...astra};
-live.slot.parent='Root/'+targetConfig.itemName;
+(function bindFonts(n){for(const c of n.components||[])if(c.type===F+'UIX.Text')c.fields.Font=ref('pe-font-chain');for(const child of n.children||[])bindFonts(child);})(root);
+preserveDriven(root);
+const live={schemaVersion:'1',ownership:{key:'packer-editor-v1'},assets:iconAssets,...root};
+live.slot.parent='Root';
 fs.writeFileSync(path.join(__dirname,'live.json'),JSON.stringify(live,null,2));
 const fixture={schemaVersion:'1',ownership:{key:'packer-editor-fixture-v1'},assets:iconAssets,...node('pe-test','ResoLoop_Test_PackerLayout',[comp('pe-test-object','ObjectRoot')],[
  node('pe-test-panel','Panel',[],[node('pe-test-items','Nodes',[],Array.from({length:19},(_,i)=>node('pe-test-item-'+i,'Item '+i,[comp('pe-test-object-'+i,'ObjectRoot')],[node('pe-test-visual-'+i,'Visual',[comp('pe-test-mesh-'+i,'QuadMesh',{Size:[0.07+i%3*0.01,0.05+i%2*0.01],DualSided:true}),comp('pe-test-render-'+i,'MeshRenderer',{Mesh:ref('pe-test-mesh-'+i),Materials:[ref('pe-line')]})],[],{position:[i%2*0.01,0,0]})],{position:[0.1+(i%5)*0.14,0.5-Math.floor(i/5)*0.13,-0.02]}))),node('pe-test-open','OpenPanel')]),
- structuredClone(astra),node('pe-test-input','Test inputs',[comp('pe-test-request','ValueField<int>',{Value:0}),comp('pe-test-tag','ValueField<string>',{Value:''}),comp('pe-test-point','ValueField<float3>',{Value:[0,0,0]})],[node('pe-test-ack-slot','Acknowledgement',[comp('pe-test-ack','ValueField<int>',{Value:0})])])
+ ...structuredClone(root.children),node('pe-test-input','Test inputs',[comp('pe-test-request','ValueField<int>',{Value:0}),comp('pe-test-tag','ValueField<string>',{Value:''}),comp('pe-test-point','ValueField<float3>',{Value:[0,0,0]})],[node('pe-test-ack-slot','Acknowledgement',[comp('pe-test-ack','ValueField<int>',{Value:0})])])
  ],{parent:'Root',position:[0,-10,0]})};
-for(const n of [fixture.children[2],...fixture.children[2].children])for(const c of n.components){c.initialFields=c.fields;delete c.fields;}
+const fixtureInput=fixture.children.find(n=>n.slot.key==='pe-test-input');
+for(const n of [fixtureInput,...fixtureInput.children])for(const c of n.components){c.initialFields=c.fields;delete c.fields;}
 function fixtureAdapters(n){
  for(const c of n.components||[]){
   if(c.key==='pe-grab-action')c.fields.TargetState='$member:pe-test-grab.Enabled';
@@ -142,8 +143,8 @@ function fixtureAdapters(n){
  }
  for(const child of n.children||[])fixtureAdapters(child);
 }
-fixtureAdapters(fixture.children[1]);
-const fixtureSystem=fixture.children[1].children.find(n=>n.slot.key==='pe-logic');
+fixtureAdapters(fixture);
+const fixtureSystem=fixture.children.find(n=>n.slot.key==='pe-logic');
 fixture.components.push(comp('pe-test-grab','Grabbable',{ReparentOnRelease:true,Scalable:true}));
 fixture.components.push({...comp('pe-test-camera','RenderTransformOverride',{
  Context:'RenderToAsset',PositionOverride:[0,-1000,0]
@@ -176,13 +177,13 @@ fixture.children[0].children[1].children.push(node('pe-test-surface','Surface',[
   comp('pe-test-collider','MeshCollider',{Mesh:ref('pe-test-mesh')}),touch
  ],[],{position:[0.435,0.30,0]})
 ]));
-fixture.children[2].children.push(node('pe-test-resize-probe','Panel resize probe',[
+fixtureInput.children.push(node('pe-test-resize-probe','Panel resize probe',[
  {key:'pe-test-resize-count',type:F+'ValueField<int>',initialFields:{Value:0}},
  {key:'pe-test-resize-size',type:F+'ValueField<float3>',initialFields:{Value:[0.87,1,0.0001]}}
 ]));
 fs.writeFileSync(path.join(__dirname,'fixture.json'),JSON.stringify(fixture,null,2));
 const src=target=>({mode:'source',target});const drive=target=>({mode:'drive',target});
-const bindings={Root:src('$slot:pe-root'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),EditText:drive('$member:pe-edit-open-label-text.Content')};
+const bindings={Root:src('$slot:pe-logic'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),EditText:drive('$member:pe-edit-open-label-text.Content')};
 Object.assign(bindings,{MenuRoot:src('$slot:pe-radial'),HandleEnabled:drive('$member:pe-slider.Enabled'),SliderOrigin:drive('$member:pe-slider.Origin')});
 Object.assign(bindings,{SelectedMinOffsets:src('$member:pe-selected-min-offsets-source.Reference'),SelectedMaxOffsets:src('$member:pe-selected-max-offsets-source.Reference')});
 for(const k of Object.keys(slotOutputs))bindings[k]=drive('$member:pe-out-'+k+'.Value');
@@ -190,15 +191,15 @@ bindings.Active=drive('$member:pe-edit-open-visual-state.Value');
 for(const mode of ['live','fixture']){
  const manifest={schemaVersion:'1',projectDirectory:'.',worldState:`../../.resoloop/state/packer-editor-${mode}-${targetConfig.suffix}.json`,deployState:`../../.resoloop/flux-state/packer-editor-${mode}-${targetConfig.suffix}.json`,parent:'$slot:pe-logic',modules:[
  {name:'core',source:'PackerEditor.pg',module:'PackerEditor',bindings},
- {name:'pointer',source:'PackerPointer.pg',module:'PackerPointer',dependsOn:['core'],bindings:{Root:src('$slot:pe-root'),Surface:src('$component:pe-touch')}},
- {name:'handle',source:'PackerHandle.pg',module:'PackerHandle',dependsOn:['core'],bindings:{Root:src('$slot:pe-root'),Handle:src('$slot:pe-radial'),Slider:src('$component:pe-slider'),Allowed:src('$member:pe-slider.Enabled')}},
- {name:'initialize',source:'PackerInitialize.pg',module:'PackerInitialize',dependsOn:['core'],bindings:{Root:src('$slot:pe-root')}},
- {name:'placement',source:'PackerPlacementScale.pg',module:'PackerPlacementScale',bindings:{Root:src('$slot:pe-root'),Surface:src('$member:pe-placement-source.Reference'),Label:drive('$member:pe-placement-label-text.Content')}}]};
+ {name:'pointer',source:'PackerPointer.pg',module:'PackerPointer',dependsOn:['core'],bindings:{Root:src('$slot:pe-logic'),Surface:src('$component:pe-touch')}},
+ {name:'handle',source:'PackerHandle.pg',module:'PackerHandle',dependsOn:['core'],bindings:{Root:src('$slot:pe-logic'),Handle:src('$slot:pe-radial'),Slider:src('$component:pe-slider'),Allowed:src('$member:pe-slider.Enabled')}},
+ {name:'initialize',source:'PackerInitialize.pg',module:'PackerInitialize',dependsOn:['core'],bindings:{Root:src('$slot:pe-logic')}},
+ {name:'placement',source:'PackerPlacementScale.pg',module:'PackerPlacementScale',bindings:{Root:src('$slot:pe-logic'),Surface:src('$member:pe-placement-source.Reference'),Label:drive('$member:pe-placement-label-text.Content')}}]};
  require('./ui.cjs').bindings(manifest,src,drive);
  require('./refine-ui.cjs').bindings(manifest,src,drive);
  manifest.modules.push({name:'panel-refresh',source:'PackerPanelRefresh.pg',module:'PackerPanelRefresh',bindings:{}});
  if(mode==='fixture'){
-  manifest.modules.push({name:'probe',source:'PackerProbe.pg',module:'PackerProbe',dependsOn:['core'],bindings:{Root:src('$slot:pe-root'),Request:src('$member:pe-test-request.Value'),Tag:src('$member:pe-test-tag.Value'),Point:src('$member:pe-test-point.Value'),Ack:drive('$member:pe-test-ack.Value')}});
+  manifest.modules.push({name:'probe',source:'PackerProbe.pg',module:'PackerProbe',dependsOn:['core'],bindings:{Root:src('$slot:pe-logic'),Request:src('$member:pe-test-request.Value'),Tag:src('$member:pe-test-tag.Value'),Point:src('$member:pe-test-point.Value'),Ack:drive('$member:pe-test-ack.Value')}});
   manifest.modules.push({name:'resize-probe',source:'PackerPanelRefreshFixture.pg',module:'PackerPanelRefreshFixture',bindings:{Root:src('$slot:pe-test'),Size:drive('$member:pe-test-resize-size.Value'),Calls:drive('$member:pe-test-resize-count.Value')}});
  }
  fs.writeFileSync(path.join(project,'flux/packer-editor',mode+'.json'),JSON.stringify(manifest,null,2));

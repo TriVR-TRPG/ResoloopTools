@@ -67,10 +67,10 @@ function decorate(n,compact) {
  }
 }
 
-function configure({astra,node,comp}) {
+function configure({ui,state,assets,node,comp}) {
  const {padding,gap}=cfg;
  const get=(n,k)=>n.children.find(c=>c.slot.key===k);
- const ui=astra.children[0], toolbar=get(ui,'pe-toolbar'), panel=get(ui,'pe-public-panel'), editor=get(ui,'pe-edit-panel');
+ const toolbar=get(ui,'pe-toolbar'), panel=get(ui,'pe-public-panel'), editor=get(ui,'pe-edit-panel');
  const button=(p,id)=>get(p,'uix-button--pe-'+id);
  const metrics=(n,values)=>{
   n.components.push(comp(n.slot.key+'-metrics','UIX.LayoutElement',{
@@ -141,7 +141,6 @@ function configure({astra,node,comp}) {
  editor.children=[get(editor,'pe-edit-backdrop'),pair('edit-controls','Selection actions',
   button(editor,'all'),button(editor,'clear'),gap,padding)];
 
- const state=get(astra,'pe-state');
  state.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
   node('pe-edit-position-state','Edit panel anchor',[comp('pe-edit-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-edit-panel.Position']})])
  ]));
@@ -151,7 +150,7 @@ function configure({astra,node,comp}) {
  sizeCanvas(panel,[cfg.publicWidth,220]);
  sizeCanvas(editor,cfg.editSize);
  sizeCanvas(get(ui,'pe-color-rear-cover'),require('./color-layout.json').size);
- const icons=get(get(astra,'pe-assets'),'pe-ui-icons');
+ const icons=get(assets,'pe-ui-icons');
  for(const key of ['round-fill','round-border']){
   const sprite=get(icons,'pe-ui-icon-'+key).components.find(c=>c.type===F+'SpriteProvider');
   sprite.fields.FixedSize=canvasUnits(sprite.fields.FixedSize);

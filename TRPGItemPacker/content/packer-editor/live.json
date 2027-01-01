@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "ownership": {
-    "key": "packer-editor-astra-v1"
+    "key": "packer-editor-v1"
   },
   "assets": {
     "pe-icon-horizontal": {
@@ -87,18 +87,13 @@
   },
   "slot": {
     "key": "pe-root",
-    "name": "Astra",
-    "parent": "Root/TRPGItemPacker V2.1.0-dev"
+    "name": "TRPGItemPacker V2.1.0-dev",
+    "parent": "Root"
   },
   "components": [
     {
       "key": "pe-object-root",
       "type": "[FrooxEngine]FrooxEngine.ObjectRoot",
-      "fields": {}
-    },
-    {
-      "key": "pe-follow-cleanup",
-      "type": "[FrooxEngine]FrooxEngine.DestroyProxy",
       "fields": {}
     }
   ],
@@ -499,7 +494,7 @@
                           "key": "pe-color-action",
                           "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                           "fields": {
-                            "Target": "$slot:pe-root",
+                            "Target": "$slot:pe-logic",
                             "PressedTag": "Packer/Color",
                             "ExcludeDisabled": true
                           }
@@ -1156,7 +1151,7 @@
                       "key": "pe-public-action",
                       "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                       "fields": {
-                        "Target": "$slot:pe-root",
+                        "Target": "$slot:pe-logic",
                         "PressedTag": "Packer/Public",
                         "ExcludeDisabled": true
                       }
@@ -2078,7 +2073,7 @@
                           "key": "pe-follow-action",
                           "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                           "fields": {
-                            "Target": "$slot:pe-root",
+                            "Target": "$slot:pe-logic",
                             "PressedTag": "Packer/Follow",
                             "ExcludeDisabled": true
                           }
@@ -2288,7 +2283,7 @@
                           "key": "pe-reset-scale-action",
                           "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                           "fields": {
-                            "Target": "$slot:pe-root",
+                            "Target": "$slot:pe-logic",
                             "PressedTag": "Packer/ResetScale",
                             "ExcludeDisabled": true
                           }
@@ -3122,7 +3117,7 @@
                       "key": "pe-edit-open-action",
                       "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                       "fields": {
-                        "Target": "$slot:pe-root",
+                        "Target": "$slot:pe-logic",
                         "PressedTag": "Packer/EditPanel",
                         "ExcludeDisabled": true
                       }
@@ -3689,7 +3684,7 @@
                           "key": "pe-radial-horizontal-action",
                           "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                           "fields": {
-                            "Target": "$slot:pe-root",
+                            "Target": "$slot:pe-logic",
                             "PressedTag": "Packer/Horizontal",
                             "ExcludeDisabled": true
                           }
@@ -3852,7 +3847,7 @@
                           "key": "pe-radial-grid-action",
                           "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                           "fields": {
-                            "Target": "$slot:pe-root",
+                            "Target": "$slot:pe-logic",
                             "PressedTag": "Packer/Grid",
                             "ExcludeDisabled": true
                           }
@@ -4015,7 +4010,7 @@
                           "key": "pe-radial-vertical-action",
                           "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                           "fields": {
-                            "Target": "$slot:pe-root",
+                            "Target": "$slot:pe-logic",
                             "PressedTag": "Packer/Vertical",
                             "ExcludeDisabled": true
                           }
@@ -4569,7 +4564,7 @@
                           "key": "pe-public-close-action",
                           "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                           "fields": {
-                            "Target": "$slot:pe-root",
+                            "Target": "$slot:pe-logic",
                             "PressedTag": "Packer/CloseSub",
                             "ExcludeDisabled": true
                           }
@@ -4757,7 +4752,7 @@
                       "key": "pe-public-all-action",
                       "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                       "fields": {
-                        "Target": "$slot:pe-root",
+                        "Target": "$slot:pe-logic",
                         "PressedTag": "Packer/PublicAll",
                         "ExcludeDisabled": true
                       }
@@ -4978,7 +4973,7 @@
                       "key": "pe-public-gm-action",
                       "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                       "fields": {
-                        "Target": "$slot:pe-root",
+                        "Target": "$slot:pe-logic",
                         "PressedTag": "Packer/PublicRestricted",
                         "ExcludeDisabled": true
                       }
@@ -7151,7 +7146,7 @@
                       "key": "pe-all-action",
                       "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                       "fields": {
-                        "Target": "$slot:pe-root",
+                        "Target": "$slot:pe-logic",
                         "PressedTag": "Packer/All",
                         "ExcludeDisabled": true
                       }
@@ -7400,7 +7395,7 @@
                       "key": "pe-clear-action",
                       "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
                       "fields": {
-                        "Target": "$slot:pe-root",
+                        "Target": "$slot:pe-logic",
                         "PressedTag": "Packer/Clear",
                         "ExcludeDisabled": true
                       }
@@ -8117,6 +8112,11 @@
           "key": "pe-body-grab",
           "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>",
           "fields": {}
+        },
+        {
+          "key": "pe-follow-cleanup",
+          "type": "[FrooxEngine]FrooxEngine.DestroyProxy",
+          "fields": {}
         }
       ],
       "children": [
@@ -8245,7 +8245,7 @@
                       "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                       "fields": {
                         "VariableName": "PackerFollow/Owner",
-                        "Reference": "$slot:pe-root"
+                        "Reference": "$slot:pe-logic"
                       }
                     }
                   ],

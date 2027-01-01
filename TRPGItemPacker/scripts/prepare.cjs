@@ -40,11 +40,11 @@ function prepare(tree,definition) {
     parent.set(s,p);
     // Keep Canvas transforms, physical parts and the layout of Flux nodes.
     const ui=canvas && get(s,'UIX.RectTransform') && !get(s,'UIX.Canvas');
-    const metadata=/^\/(CV|Assets|NameDriver|DV|Astra\/(Assets|State|System))(\/|$)/.test(path)
+    const metadata=/^\/(CV|Assets|NameDriver|DV|State|System)(\/|$)/.test(path)
       && !path.includes('<color') && !path.includes('/TitleDrive/') && !path.includes('/System/Packer');
     const near=(v,expected)=>v.Data.every((x,i)=>Math.abs(x-expected[i])<1e-6);
     const identity=near(s.Position,[0,0,0]) && near(s.Rotation,[0,0,0,1]) && near(s.Scale,[1,1,1]);
-    if (ui || metadata || identity || path==='/Astra' || path==='/Flux' || path.startsWith('/GRSSystem/System/DV')) {
+    if (ui || metadata || identity || path==='/Flux' || path.startsWith('/GRSSystem/System/DV')) {
       s.Position.Data=[0,0,0];
       s.Rotation.Data=[0,0,0,1];
       s.Scale.Data=[1,1,1];

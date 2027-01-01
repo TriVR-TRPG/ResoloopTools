@@ -42,7 +42,7 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 
 移動・整列を始めると、操作者に表示されていないカードは共有選択から外れます。移動中に非表示になったカードはその場に残り、同じ操作中に再表示されても動きません。選択後にカードを拡大・縮小した場合も、整列時に現在の大きさで間隔を計算します。
 
-追従は `Astra/System/Follow template` の `VirtualParent` を使います。[PackerUI.pg](flux/packer-editor/PackerUI.pg) の `Packer/Follow` が本体と同じ親の下にひな型を複製し、ユーザールートを `OverrideParent` に設定します。追従中の本体はこの複製の子になります。追従を OFF にすると、本体はワールド上の位置を保って元の親に戻ります。再配置の前に追従を OFF にしてください。
+追従は `System/Follow template` の `VirtualParent` を使います。[PackerUI.pg](flux/packer-editor/PackerUI.pg) の `Packer/Follow` が本体と同じ親の下にひな型を複製し、ユーザールートを `OverrideParent` に設定します。追従中の本体はこの複製の子になります。追従を OFF にすると、本体はワールド上の位置を保って元の親に戻ります。再配置の前に追従を OFF にしてください。
 
 追従 ON のまま本体を Grab して位置を調整できます。手を離すと、その位置で同じ中継スロットに戻り、追従が続きます。Grab 中に追従を OFF にすると、手を離した位置で追従開始前の親に戻ります。離す前に ON に戻すと、追従を続けられます。
 
@@ -98,7 +98,7 @@ node --test scripts/world.test.cjs
 | 定義 | 内容 |
 | --- | --- |
 | [content/packer.json](content/packer.json) | 本体のルート、主要スロット、画像 |
-| [content/packer-editor/live.json](content/packer-editor/live.json) | Astra の UI、状態、ドライバー |
+| [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `UI`、`State`、`System`、`Assets` の部分定義 |
 | [flux/packer-editor/live.json](flux/packer-editor/live.json) | 9 モジュールとポートの接続 |
 
 生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。

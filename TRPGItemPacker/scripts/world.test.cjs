@@ -171,32 +171,48 @@ test('Snap conversion rewrites the receiver condition inside its SyncObject list
   assert.equal(verifyCheckboxBindings(item,Types),1);
 });
 
+test('editor modules and follow cleanup share the System slot directly under the item',()=>{
+  const scene=require('../content/packer-editor/live.json');
+  const manifest=require('../flux/packer-editor/live.json');
+  const child=(parent,name)=>parent.children.find(s=>s.slot.name===name);
+  assert.deepEqual(scene.children.map(n=>n.slot.name).sort(),['Assets','State','System','UI']);
+  const system=child(scene,'System');
+  const target='$slot:'+system.slot.key;
+  assert.equal(manifest.parent,target);
+  for(const m of manifest.modules){
+    if(m.bindings.Root) assert.equal(m.bindings.Root.target,target,m.module);
+  }
+  const owner=child(child(child(system,'Follow template'),'DV'),'Owner');
+  assert.equal(owner.components[0].fields.Reference,target);
+  assert(system.components.some(c=>c.type.endsWith('.DestroyProxy')));
+});
+
 test('impulse buttons reject swapped actions, foreign targets and missing event delivery',()=>{
   const ui={name:{value:'UI'},children:[]};
   const part=(type,members)=>({componentType:'[FrooxEngine]FrooxEngine.'+type,members});
   function collect(n) {
     const trigger=n.components?.find(c=>c.type.endsWith('.ButtonDynamicImpulseTrigger'));
     if (trigger) {
-      assert.equal(trigger.fields.Target,'$slot:pe-root');
+      assert.equal(trigger.fields.Target,'$slot:pe-logic');
       ui.children.push({name:{value:n.slot.name},components:[
         part('UIX.Button',{SendSlotEvents:{value:true}}),
         part('ButtonDynamicImpulseTrigger',{Enabled:{value:true},ExcludeDisabled:{value:true},
-          Target:{targetId:'astra'},PressedTag:{value:trigger.fields.PressedTag}})
+          Target:{targetId:'system'},PressedTag:{value:trigger.fields.PressedTag}})
       ]});
     }
     n.children?.forEach(collect);
   }
   collect(require('../content/packer-editor/live.json'));
-  const verify=()=>verifyButtonImpulses(ui,'astra');
+  const verify=()=>verifyButtonImpulses(ui,'system');
   verify();
   const button=ui.children.find(s=>s.name.value==='uix-button--pe-public-all');
   const [control,trigger]=button.components.map(c=>c.members);
   trigger.PressedTag.value='Packer/PublicRestricted';
   assert.throws(verify,/public-all PressedTag/);
   trigger.PressedTag.value='Packer/PublicAll';
-  trigger.Target.targetId='other-astra';
+  trigger.Target.targetId='other-system';
   assert.throws(verify,/public-all impulse target/);
-  trigger.Target.targetId='astra';
+  trigger.Target.targetId='system';
   control.SendSlotEvents.value=false;
   assert.throws(verify,/public-all SendSlotEvents/);
   control.SendSlotEvents.value=true;
@@ -273,7 +289,7 @@ function sidebarFixture() {
   ]));
   const outputs=numbers.map(i=>slot('Show.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'show'+i}})]));
   const settings=numbers.map(i=>slot('Audience.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'pl'+i}})]));
-  const root=slot('Packer',[slot('Astra',[system,...buttons]),slot('DV',[slot('WorldDVControl',pcs),...settings,...outputs])],[
+  const root=slot('Packer',[system,slot('UI',buttons),slot('DV',[slot('WorldDVControl',pcs),...settings,...outputs])],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
   return {root,checks,drives,labels,pcs};

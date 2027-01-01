@@ -113,6 +113,11 @@
         "SpaceName": "TRPGItemPacker",
         "OnlyDirectBinding": true
       }
+    },
+    {
+      "type": "[FrooxEngine]FrooxEngine.AI_GeneratedContent",
+      "key": "AI_GeneratedContent",
+      "fields": {}
     }
   ],
   "children": [
@@ -295,7 +300,7 @@
     {
       "slot": {
         "key": "section-8",
-        "name": "Astra",
+        "name": "UI",
         "position": [
           0,
           0,
@@ -317,6 +322,50 @@
     {
       "slot": {
         "key": "section-9",
+        "name": "State",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-10",
+        "name": "System",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slot": {
+        "key": "section-11",
         "name": "NameDriver",
         "position": [
           0,

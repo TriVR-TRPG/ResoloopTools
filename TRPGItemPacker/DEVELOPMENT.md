@@ -10,7 +10,7 @@
 
 1. `scripts/build.cjs` が UI とポートの定義を生成し、ResoLoop で検証します。Flux-SDK を使って全9モジュールを毎回コンパイルします。
 2. `base/modules.json` は基準の .pg ファイルの SHA-256 一覧です。改行を LF に揃えて比較します。未変更のモジュールはノード名と型を照合して本体の配置とプロキシを保持します。変更したものは `scripts/Pack.cs` が SDK 出力の ID と型番号を割り当て直し、同名ポートに元の参照をつなぎます。パネル拡張用の直接接続も保持します。
-3. `scripts/Record.ps1` が UI の調整値と `Astra/UI` のボタン配色を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
+3. `scripts/Record.ps1` が UI の調整値と `UI` のボタン配色を反映して本体を保存し、`build/tree.json` に読み戻します。`scripts/verify.cjs` が ID の重複・参照切れ、各ポート、公開判定の参照、パネル拡張、アイコンを検査します。フォントなどは Resonite の公開 `resdb:///` 参照を維持するので、初回利用時にネットワークが必要になる場合があります。
 4. `scripts/prepare.cjs` が ResoLoop 用に定義を変換します。変数を各スコープの `DV/<変数名>` に集め、固定パスの読み取りを動的変数入力に統一します。連続計算の出力は `ValueField` を介して `DynamicField` で公開します。モジュール、ポート、パックしたノードの同名変数は個別のスコープに保ちます。
 5. `scripts/verify.cjs` が変換後の参照と UI を再検査し、Git 管理する `content/packer.json` と、配置用の中間データ `build/world-tree.json` を生成します。`-RecordOnly` の場合はここで終了します。
 6. パッケージを作る場合は `scripts/Package.ps1` が手順3の本体と20枚の PNG をまとめてハッシュを検査します。Receivable の画像は共通画像定義の `masks.receive-icon` を使います。Grab は `icons.grab` から ResDB URL を参照します。手順4の ResoLoop 専用の変換はパッケージに含みません。
@@ -45,9 +45,22 @@
 
 テスト専用の `PackerProbe.pg` と `PackerPanelRefreshFixture.pg` は `-Fixture` のときだけコンパイルされます。テスト入力の LocalUpdate は本体に含まれません。
 
+## 本体直下の編集機能
+
+`scripts/Pack.cs` は基準レコードの `Astra` を生成時に取り除き、各機能を本体直下に配置します。
+
+| Slot | 役割 |
+| --- | --- |
+| `UI` | 操作パネル、選択枠、円形メニュー、公開範囲と配置編集のサブパネル |
+| `State` | 選択中のアイテム、移動前の状態、表示やレイアウトに使う値 |
+| `System` | 編集用のProtoFlux、ドライバー、追従用のひな型と後片付け |
+| `Assets` | 本体と編集機能の画像、フォント、マテリアル |
+
+操作ボタンと編集モジュールの `Root` 入力は `System` を参照します。これで `Packer/*` のImpulseの送信範囲が `System` 配下に限られ、`Panel/Nodes` の中身には届きません。モジュールは `GetParentSlot(Root)` で本体を取得します。
+
 ## 操作パネルのレイアウト
 
-本体直下の各Slotと `Astra/UI` のローカル位置は原点です。`Panel/Nodes`、`Panel/OpenPanel/Surface`、`Panel/OpenPanel/CollapseToggle` も同じ原点を使います。受け取り面の `Quad` と枠の `Border` は `PanelCenterPosition` で中央に配置します。`Astra/UI` のTransformは固定で、本体と一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても UI は追従しません。
+本体直下の各Slotのローカル位置は原点です。`Panel/Nodes`、`Panel/OpenPanel/Surface`、`Panel/OpenPanel/CollapseToggle` も同じ原点を使います。受け取り面の `Quad` と枠の `Border` は `PanelCenterPosition` で中央に配置します。`UI` のTransformは固定で、本体と一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても UI は追従しません。
 
 完成品では `PackerEditor` の `Visible`、`FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `Driver.Sidebar/edit-open visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `State/Slot outputs` の `ValueMultiDriver` を使います。
 
@@ -59,9 +72,9 @@
 
 `Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receivable、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。
 
-`Checkbox.CheckVisual` は `Astra/System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
+`Checkbox.CheckVisual` は `System/Driver.Sidebar/<操作名> visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
 
-サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`Astra/UI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。
+サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`UI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。
 
 | 出力 | ボタンの相対パス | 表示対象 |
 |---|---|---|
@@ -71,7 +84,7 @@
 
 色設定の `SettingUI/ActiveControlSlot/ColorSubMenu.Active` は既存の `MainSettingUI/Layout/ButtonRGB` の `Checkbox.TargetState` と共通です。公開範囲の開閉は公開設定を変更しません。配置編集ボタンの配色は、他のメニューを開いても編集状態を示せるように共有の編集状態に連動します。
 
-操作パネル全体の表示は `SettingUI/ActiveDrive/Driver` のFlux出力を `SettingUI/ActiveDrive` の `ValueMultiDriver<bool>.Value` に直接接続して制御します。`Drives` の接続先は `SettingUI/ActiveControlSlot.Active` と `Astra/UI/操作パネル.Active` です。両方が非表示の間もドライバーは動作し、公開制限中にGMが不在になると操作パネルを再表示できます。
+操作パネル全体の表示は `SettingUI/ActiveDrive/Driver` のFlux出力を `SettingUI/ActiveDrive` の `ValueMultiDriver<bool>.Value` に直接接続して制御します。`Drives` の接続先は `SettingUI/ActiveControlSlot.Active` と `UI/操作パネル.Active` です。両方が非表示の間もドライバーは動作し、公開制限中にGMが不在になると操作パネルを再表示できます。
 
 撮影除外と Snap は既存の設定画面と同じ値を直接操作します。PC1〜8 の公開設定は `DV/Audience.PL.<番号>` で保持します。公開ボタンの `TargetState` と `DV/WorldDVControl/<番号>` の `MultiBoolConditionDriver` の第1条件はこの値を参照します。`PackerUI` は `DynamicVariableValueInput<bool>` で同じ設定を読みます。第2条件は `World/TRPG.IsPL.<番号>` から読み取った閲覧者の所属です。両方が有効なときに `Handout/Show.PL.<番号>` が有効になります。
 
@@ -111,7 +124,7 @@ ResoLoop 版のルートの `DV/` 直下には `TRPGItemPacker/` の36定義と 
 - 現在のビルドは既存のモジュール境界を使います。ポート名や型の変更、モジュール新設には本体との接続も更新してください。公開範囲の表示は PC です。playerConfig と連携する既存の内部キー `World/TRPG.IsPL.n`、`Handout/Show.PL.n` は維持します。
 - `scripts/build.cjs` が操作パネルとサブパネルの行構成、寸法、Rect を `build/plan.json` に出力します。`scripts/Record.ps1` と `scripts/Pack.cs` が本体の既存ボタンと参照を保って行に配置します。ResoLoop で生成する階層は `build/world-tree.json` で確認できます。
 - `content/packer-editor/controls.cjs` でボタンの背景、チェックボックス、背面ロゴを定義します。色のテーマは `Button.BaseColor` に接続し、背景はそのボタンの `ColorDrivers` だけで駆動します。新規配置の検証では別の親と配置記録を使います。生成元と一緒に [共通定義3ファイル](README.md#git-で共有するもの) の再生成結果もコミットします。
-- 生成時とワールド再検査時に、操作ボタンごとの `ButtonDynamicImpulseTrigger.PressedTag` と送信先を確認します。「全員に公開」は `Packer/PublicAll`、公開制限は `Packer/PublicRestricted` を同じ個体の `Astra` へ送信します。
+- 生成時とワールド再検査時に、操作ボタンごとの `ButtonDynamicImpulseTrigger.PressedTag` と送信先を確認します。「全員に公開」は `Packer/PublicAll`、公開制限は `Packer/PublicRestricted` を同じ個体の `System` へ送信します。
 - 個人色は元のグループのクラウド変数 `G-1Nc5BgekFJQ.userUIColor` を参照します。設定の保存は既存の個人色にも影響します。接続先や権限が異なるグループへ移すときはこの設定を確認してください。
 
 ## 変更後にワールドで確認する項目
@@ -135,11 +148,11 @@ ResoLoop 版のルートの `DV/` 直下には `TRPGItemPacker/` の36定義と 
 - `Panel/OpenPanel/Surface/Quad` の `MeshCollider` を受け取りと範囲選択で共有する。配置編集で `TouchButton.Enabled` だけが切り替わり、余白からは範囲選択、カード上からは直接掴む操作ができることを確認する。
 - Receivable を OFF、ON と切り替え、本体の `Grabbable.Receivable` と表示が連動し、Grab と Snap の状態が変わらないことを確認する。複製後は元の個体と別々に操作する。
 - Snap を OFF、ON と切り替え、同じ Quad の `GrabbableReceiverSurface.Enabled` が連動することを確認する。`MultiBoolConditionDriver` の最初の条件は `ToggleSnap` の `Checkbox.TargetState` と同じ値を参照する。複製でも元の個体と独立して切り替わることを確認する。
-- 配置時の等倍化と Snap を切り替える。追従開始時は `Astra/System/Follow template` の複製が元の親の下にあり、`VirtualParent` の3つの駆動先が複製自身の位置・回転・スケールになっていることを確認する。ユーザーが移動しても本体がユーザー階層に入らず、追従停止・切断後は本体が残り、一時スロットが片付くことを確認する。
-- `PackerFollow/Anchor` は複製の `OverrideParent` を参照する。`PackerFollow/Owner` は本体内の Astra を指す。実行時に作った複製の所有者を確認してから、親の復元と一時スロットの削除を行う。追従中に本体を複製し、複製側の追従操作が元の個体に干渉しないことを確認する。
+- 配置時の等倍化と Snap を切り替える。追従開始時は `System/Follow template` の複製が元の親の下にあり、`VirtualParent` の3つの駆動先が複製自身の位置・回転・スケールになっていることを確認する。ユーザーが移動しても本体がユーザー階層に入らず、追従停止・切断後は本体が残り、一時スロットが片付くことを確認する。
+- `PackerFollow/Anchor` は複製の `OverrideParent` を参照する。`PackerFollow/Owner` は本体直下の `System` を指す。実行時に作った複製の所有者を確認してから、親の復元と一時スロットの削除を行う。追従中に本体を複製し、複製側の追従操作が元の個体に干渉しないことを確認する。
 - `PackerFollow/Cleanup` が複製自身の `DV` を指すことを確認する。中継スロット直下の先頭に別の `DV` を追加し、追従 OFF と本体削除の両方で追加した `DV` とその子が残ることを確認する。
 - 追従中に中継スロット直下へ別の親を作り、その下へ本体を移す。新しい親子関係を保ったまま追従が止まり、元の `DV` と `VirtualParent` が消えることを確認する。最後の子を取り出すと中継も消える。元の `DV` 内へ本体を移した場合は、削除前に本体が追従開始前の親へ戻ることを確認する。
-- ユーザールート配下で追従を開始しても中継スロットが生成されないことを確認する。ワールド側で追従を開始し、検証用の本体だけを削除する。`Astra` の `DestroyProxy` は自分の中継スロットの `DV` を削除し、`DV` の `DestroyProxy` はその中継スロットの `VirtualParent` を削除する。`DestroyWithoutChildren` により中継スロットは空になった時点で消える。別の子を入れた場合はその子が残り、追従が止まることも確認する。
+- ユーザールート配下で追従を開始しても中継スロットが生成されないことを確認する。ワールド側で追従を開始し、検証用の本体だけを削除する。`System` の `DestroyProxy` は自分の中継スロットの `DV` を削除し、`DV` の `DestroyProxy` はその中継スロットの `VirtualParent` を削除する。`DestroyWithoutChildren` により中継スロットは空になった時点で消える。別の子を入れた場合はその子が残り、追従が止まることも確認する。
 - 移動中のユーザーを公開対象から外し、移動が終了して確定済みの選択と編集モードが残ることを確認する。ホストの表示が変わっても同様に確認する。共有パネルを閉じた場合は編集を終了する。
 - チェックボックスの操作先と表示先を生成時とワールド読み戻し時の両方で照合する。`node --test scripts/world.test.cjs` では PC 1 の接続を PC 2 に差し替えた場合の検出も確認する。
 - GM 限定中に `World/TRPG.IsGM.Any` が false の場合、非公開のカードと選択判定は無効のまま、操作パネルと公開範囲メニューが使えることを確認する。GM 復帰後は通常の GM・PC 表示判定に戻る。

@@ -9,7 +9,7 @@ function checkbox(comp,key,TargetState) {
   return comp(key+'-action','UIX.Checkbox',{TargetState,CheckVisual:'$member:'+key+'-visual-state.Value'});
 }
 
-function configure({astra,assets,node,comp,ref,logo}) {
+function configure({root,assets,node,comp,ref,logo}) {
   assets.children.push(node('pe-logo-material-slot','trivrLogo material',[
     comp('pe-logo-material','UI_UnlitMaterial',{Sidedness:'Back',ZWrite:'Off',ZTest:'LessOrEqual',
       AlphaClip:true,AlphaCutoff:0.01,OffsetFactor:-1,OffsetUnits:-16,RenderQueue:3010})
@@ -43,6 +43,6 @@ function configure({astra,assets,node,comp,ref,logo}) {
     }
     for (const child of n.children||[]) visit(child);
   }
-  visit(astra);
+  visit(root);
 }
 module.exports={configure,driver,checkbox};
