@@ -53,7 +53,7 @@
 ### トグルの表示だけが切り替わる
 
 1. `UIX.Checkbox.TargetState` が書き込む値と、`CheckVisual` が駆動する表示を特定する。機能側の有効状態からも参照を逆にたどり、同じ設定値に行き着くか確認する。`ValueCopy` を介する場合は `Source`、`Target`、`WriteBack` を照合する。
-2. 参照を付け替えるときは、`SyncList` の各要素に含まれる `SyncObject` のフィールドまで再帰的に調べる。TRPGItemPackerでは、Snapをオフにしても `MultiBoolConditionDriver.Conditions[0].Field` が旧 `Checkbox.State` を参照し、受け取り面が有効なままだった。[変換処理](../../../../TRPGItemPacker/scripts/prepare.cjs)と[読み戻し検査](../../../../TRPGItemPacker/scripts/world.cjs)を参照する。
+2. 参照を付け替えるときは、`SyncList` の各要素に含まれる `SyncObject` のフィールドまで再帰的に調べる。TRPGItemPackerでは、Snapボタンの `Checkbox.TargetState` と受け取り面の `MultiBoolConditionDriver.Conditions[0].Field` が同じ `ValueField<bool>.Value` を参照する。[変換処理](../../../../TRPGItemPacker/scripts/Pack.cs)と[読み戻し検査](../../../../TRPGItemPacker/scripts/world.cjs)を参照する。
 3. 検証用個体でオン・オフを往復させ、機能側の値を読み戻す。Snapなら `GrabbableReceiverSurface.Enabled` を確認する。[回帰テスト](../../../../TRPGItemPacker/scripts/world.test.cjs)では、テストデータの参照先を旧フィールドに戻すと検査が失敗することも確かめている。
 
 ラベル専用の `BooleanValueDriver<string>` は、その `UIX.Text` と同じSlotに置くと複製後の接続を追いやすい。`CheckVisual` から複数の表示を駆動するときは、`ValueMultiDriver<bool>.Drives` にラベル用Driverの `State` が含まれ、そのDriverの `TargetField` が同じボタンの `UIX.Text.Content` を指すことを確認する。

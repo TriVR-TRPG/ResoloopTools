@@ -219,7 +219,7 @@ for(const mode of ['live','fixture']){
  {name:'placement',source:'PackerPlacementScale.pg',module:'PackerPlacementScale',bindings:{Root:src('$slot:pe-logic'),Surface:src('$member:pe-placement-source.Reference'),Label:drive('$member:pe-placement-label-text.Content')}}]};
  require('./ui.cjs').bindings(manifest,src,drive);
  require('./refine-ui.cjs').bindings(manifest,src,drive);
- manifest.modules.push({name:'panel-refresh',source:'PackerPanelRefresh.pg',module:'PackerPanelRefresh',bindings:{}});
+ if(mode==='live')manifest.modules.push({name:'panel-refresh',source:'PackerPanelRefresh.pg',module:'PackerPanelRefresh',bindings:{}});
  if(mode==='fixture'){
   // Keep the probe's one-step rollback out of the native Undo history and the shipped graph.
   const flux=path.join(project,'flux/packer-editor');
@@ -228,10 +228,12 @@ for(const mode of ['live','fixture']){
   const undo=fs.readFileSync(path.join(flux,'PackerUndoFixture.pginc'),'utf8');
   const sections=editor.split(/    \/\/ BEGIN native undo[\s\S]*?    \/\/ END native undo/);
   if(sections.length!==2)throw Error('Expected one native undo block in '+core.source);
-  core.module='PackerEditorFixture';
-  core.source='build/PackerEditorFixture.pg';
+  // ResoLoop builds the source file, then Flux-SDK resolves the module from the project root.
+  const fixtureName='PackerEditorFixture';
+  core.module='build/'+fixtureName;
+  core.source=core.module+'.pg';
   fs.mkdirSync(path.join(flux,'build'),{recursive:true});
-  fs.writeFileSync(path.join(flux,core.source),sections.join(undo).replace('module PackerEditor','module '+core.module));
+  fs.writeFileSync(path.join(flux,core.source),sections.join(undo).replace('module PackerEditor','module '+fixtureName));
   manifest.modules.push({name:'probe',source:'PackerProbe.pg',module:'PackerProbe',dependsOn:['core'],bindings:{Root:src('$slot:pe-logic'),Request:src('$member:pe-test-request.Value'),Tag:src('$member:pe-test-tag.Value'),Point:src('$member:pe-test-point.Value'),Ack:drive('$member:pe-test-ack.Value')}});
   manifest.modules.push({name:'resize-probe',source:'PackerPanelRefreshFixture.pg',module:'PackerPanelRefreshFixture',bindings:{Root:src('$slot:pe-test'),Size:drive('$member:pe-test-resize-size.Value'),Calls:drive('$member:pe-test-resize-count.Value')}});
  }

@@ -44,6 +44,8 @@
 
 ワールドに生成する本体は `PackerEditor` を使い、移動・整列を操作した利用者の標準 Undo 履歴に記録します。`-Fixture -RecordOnly` では利用者の履歴を変更せずにテストするため、`PackerEditor.pg` の標準 Undo 部分を `PackerUndoFixture.pginc` に差し替えた `build/PackerEditorFixture.pg` もコンパイルします。テスト用の `Packer/Undo` は直前の位置を復元します。`PackerProbe.pg` と `PackerPanelRefreshFixture.pg` もテスト専用です。
 
+検証用マニフェストの `core.module` にはプロジェクトからの相対パス `build/PackerEditorFixture` を指定します。検証用の盤面で `Packer/EditPanel`、`Packer/All` を順に送ると、選択と上下限オフセットの各リストに19件が入ります。`Packer/Clear` で3つのリストが空になり、`Packer/RefreshPanel` を直接受ける `PackerPanelRefreshFixture` の `Calls` が1増えることを確認します。
+
 ## 本体直下の編集機能
 
 `scripts/Pack.cs` は基準レコードの `Astra` を生成時に取り除き、各機能を本体直下に配置します。空の `CV` と、参照がなく無効のままの `GRSSystem/Visual/TargetQuad` は取り除きます。実際の受け取り面は `Panel/OpenPanel/Surface/Quad` です。

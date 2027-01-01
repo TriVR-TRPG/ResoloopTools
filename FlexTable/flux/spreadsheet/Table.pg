@@ -24,7 +24,7 @@ where {
     local CellColumn: Slot;
     local ConfiguredCell: Slot;
     local CsvStaging: bool;
-    local StageFailed: bool;
+    local CreationFailed: bool;
     local SourceItem: Slot;
     local TargetOrder: long;
     local Label: string;
@@ -114,7 +114,8 @@ where {
             };
         });
     };
-    CreateCell = impulse {
+    Failed = impulse { CreationFailed <- true; };
+    CreateCell = If(Condition=IsNull<Slot>(RowCells),OnTrue=Failed,OnFalse=impulse {
         Copy = DuplicateSlot(CellTemplate,RowCells);
         Copy;
         ConfiguredCell <- Copy.Duplicate;
@@ -130,12 +131,11 @@ where {
                 });
             // Bind once. ValueCopy follows this column's Size field through moves and resizes.
             Width = ReadDynamicObjectVariable<FrooxEngine.IField<float>>(CellColumn,"Table/Static.SizeField").Value;
-            Failed = impulse { StageFailed <- true; };
             If(Condition=IsNull<FrooxEngine.IField<float>>(Width),OnTrue=Failed,
                 OnFalse=WriteDynamicObjectVariable<FrooxEngine.IField<float>>(ConfiguredCell,"Cell/State.WidthSource",Width,
                     OnNotFound=Failed,OnFailed=Failed));
-        },OnFalse=impulse { StageFailed <- true; });
-    };
+        },OnFalse=Failed);
+    });
     CreateAxisItem = impulse {
         PositionItem;
         LabelIndex <- Boundary;
@@ -166,7 +166,7 @@ where {
                     CreateCell;
                 };
             });
-        },OnFalse=impulse { StageFailed <- true; });
+        },OnFalse=Failed);
     };
     DeleteAxisItem = impulse {
         If(Condition=AddingColumn,OnTrue=impulse {
@@ -174,7 +174,10 @@ where {
             | LoopIteration RowIndex |> impulse {
                 CellList = FindChildByName(GetChild(Rows,RowIndex.Iteration),"Cells",false,false,0);
                 Cell = GetChild(CellList,Boundary);
-                If(Condition=IsNull<Slot>(Cell) == false,OnTrue=DestroySlot(Cell,true,true));
+                // A failed insert can leave the old neighbour at this index in some rows.
+                If(Condition=IsNull<Slot>(Cell) == false and
+                    (CreationFailed == false or GetSlotOrderOffset(Cell) == TargetOrder),
+                    OnTrue=DestroySlot(Cell,true,true));
             };
         });
         If(Condition=ReadDynamicValueVariable<bool>(SourceItem,"Table/State.Sum").Value,OnTrue=impulse {
@@ -183,6 +186,15 @@ where {
             DynamicImpulseTriggerWithObject<Slot>("Table/CheckTotals",Logic,true,Axis);
         });
         DestroySlot(SourceItem,true,true);
+    };
+    // A new row owns its cells. A new column has one cell under each existing row.
+    InsertAxisItem = impulse {
+        CreationFailed <- false;
+        CreateAxisItem;
+        If(Condition=CreationFailed and IsNull<Slot>(NewItem) == false,OnTrue=impulse {
+            SourceItem <- NewItem;
+            DeleteAxisItem;
+        });
     };
     // The other clients' drag caches must see changes even when the axis length is unchanged.
     StructureChanged = WriteDynamicValueVariable<int>(Logic,"FlexTable/State.StructureRevision",StructureRevision+1);
@@ -202,7 +214,7 @@ where {
           OnTrue=impulse {
             ClearStage;
             CsvStaging <- true;
-            StageFailed <- false;
+            CreationFailed <- false;
             Axis <- StageColumns;
             AddingColumn <- true;
             switch For(Count=Size.X)
@@ -211,7 +223,7 @@ where {
             AddingColumn <- false;
             switch For(Count=Size.Y)
             | LoopIteration Row |> impulse { Boundary <- Row.Iteration; CreateAxisItem; };
-            If(Condition=StageFailed or ChildrenCount(StageColumns) != Size.X or ChildrenCount(StageRows) != Size.Y,
+            If(Condition=CreationFailed or ChildrenCount(StageColumns) != Size.X or ChildrenCount(StageRows) != Size.Y,
                 OnTrue=StageError,OnFalse=DynamicImpulseTrigger("Table/FillCsv",Logic,true));
         });
     };
@@ -245,9 +257,9 @@ where {
             Axis <- if AddingColumn then Columns else Rows;
             Boundary <- Operation.Z;
             SourceItem <- GetChild(Axis,Operation.Z);
-            If(Condition=Operation.X == 1,OnTrue=impulse {
-                CreateAxisItem;
-                If(Condition=IsNull<Slot>(NewItem) == false,OnTrue=impulse {
+            If(Condition=Operation.X == 1 and Boundary >= 0 and Boundary <= ExistingCount,OnTrue=impulse {
+                InsertAxisItem;
+                If(Condition=CreationFailed == false,OnTrue=impulse {
                     // The inserted item and its cells already have their final names.
                     FirstChanged <- Boundary+1;
                     ChangedCount <- ExistingCount-FirstChanged;
@@ -305,13 +317,13 @@ where {
         AddingColumn <- true;
         If(Condition=ChildrenCount(Columns) == 0,OnTrue=impulse {
             switch For(Count=3)
-            | LoopIteration Col |> impulse { Boundary <- Col.Iteration; CreateAxisItem; };
+            | LoopIteration Col |> impulse { Boundary <- ChildrenCount(Columns); InsertAxisItem; };
         });
         Axis <- Rows;
         AddingColumn <- false;
         If(Condition=ChildrenCount(Rows) == 0,OnTrue=impulse {
             switch For(Count=3)
-            | LoopIteration Row |> impulse { Boundary <- Row.Iteration; CreateAxisItem; };
+            | LoopIteration Row |> impulse { Boundary <- ChildrenCount(Rows); InsertAxisItem; };
         });
         DynamicImpulseTrigger("Table/RestoreTypes",Logic,true);
         DynamicImpulseTriggerWithObject<Slot>("Table/Recalculate",Logic,true,Rows);

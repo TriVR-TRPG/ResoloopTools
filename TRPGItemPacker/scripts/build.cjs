@@ -20,7 +20,10 @@ function run(...args) {
 require('../content/packer-editor/build.cjs');
 const scene = content+'/'+mode+'.json', manifest = flux+'/'+mode+'.json';
 const definition = read(scene), modules = read(manifest).modules;
-assert.equal(modules.length,fixture ? 10 : 8);
+assert.equal(modules.length,fixture ? 9 : 8);
+for (const m of modules) {
+  assert.equal(m.source,m.module+'.pg','Deployment path differs from the compiled source for '+m.name);
+}
 const images=Object.entries(definition.assets).map(([key,asset])=>{
   const file=path.join(content,asset.source);
   assert.ok(fs.statSync(file).size>0,file);
@@ -39,7 +42,7 @@ if (!process.argv.includes('--validate-only')) {
   const liveModules=read(flux+'/live.json').modules;
   const extra=modules.filter(m=>!liveModules.some(live=>live.module===m.module));
   for (const m of [...liveModules,...extra]) {
-    const output = 'build/'+m.module+'.brson';
+    const output = 'build/'+path.basename(m.module)+'.brson';
     run('flux','build',flux+'/'+m.source,'--project',flux,'--out',output);
     assert.ok(fs.statSync(output).size>0,output);
     console.log(output,fs.statSync(output).size,'bytes');

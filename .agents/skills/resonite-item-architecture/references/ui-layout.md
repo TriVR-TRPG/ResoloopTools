@@ -17,11 +17,11 @@
 
 セルにするSlotを表示順に `GridLayout` の直下へ置く。行ごとの親を残すと、その親が1セルとして扱われる。セル寸法をGridが決める場合は、以前の行で使っていた子ボタンの幅指定や不要な `LayoutElement` を外す。Grid全体の高さは親のレイアウトに伝える。
 
-[TRPGItemPackerのPC選択](../../../../TRPGItemPacker/content/packer-editor/subpanel-responsive.cjs)では、[パネルの最小幅](../../../../TRPGItemPacker/content/packer-editor/subpanel-layout.json) 280から左右の余白12ずつと列間隔12を引き、2列で割る。セルの基準幅は122、4行分の高さは `4 × 64 + 3 × 12 = 292` になる。
+[TRPGItemPackerのPL選択](../../../../TRPGItemPacker/content/packer-editor/subpanel-responsive.cjs)では、[パネルの固定幅](../../../../TRPGItemPacker/content/packer-editor/subpanel-layout.json) 320から左右の余白12ずつと列間隔12を引き、2列で割る。セルの基準幅は142、4行分の高さは `4 × 64 + 3 × 12 = 292` になる。
 
 ```json
 {
-  "CellSize": [122, 64],
+  "CellSize": [142, 64],
   "Spacing": [12, 12],
   "HorizontalAlign": "Center",
   "VerticalAlign": "Top",
@@ -30,7 +30,7 @@
 }
 ```
 
-上記は設計単位での値。SlotのScaleを0.00065から0.001へ変えたため、生成時に長さを0.65倍する。設計幅280と320はCanvas上で182と208になり、どちらも2列4行を保つ。さらに幅を変えられる場合は、列数が変わる境界の前後で折り返しと必要な高さを確認する。アイコンの寸法を固定する場合は、[FlexTableのモードボタン](../../../../FlexTable/flux/spreadsheet/build_content.py)のように `ExpandWidthToFit` を切る選択肢もある。
+上記は設計単位での値。生成時に長さを0.65倍するため、Canvasの幅は208、セルは `[92.3, 41.6]`、間隔は `[7.8, 7.8]` になる。公開制限を選ぶと、パネルの幅と上端を保ったまま高さが104から370に変わり、PLが2列4行で表示される。アイコンの寸法を固定する場合は、[FlexTableのモードボタン](../../../../FlexTable/flux/spreadsheet/build_content.py)のように `ExpandWidthToFit` を切る選択肢もある。
 
 ## 折りたたみと既存UIの移動
 
