@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyDynamicBindings} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -66,13 +66,12 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     assert.equal(variable.VariableName.value,'TRPGItemPacker/Static.'+name);
     assert.equal(variable.Value.value,value);
   }
-  assert(!root.children.some(s=>s.name.value==='Astra'));
+  assert(!root.children.some(s=>['Astra','State'].includes(s.name.value)));
   part(root,'AI_GeneratedContent');
-  find(root,'State');
   const section = async (slot,depth)=>operations ? slot : link.get(slot.id,depth,true);
   assert(!root.children.some(s=>s.name.value==='TRPGItemPacker by hamadori V0.1 - Child'));
   const panel = await section(find(root,'Panel'),3);
-  const size = find(dv,'PanelSize');
+  const size = find(dv,'State.PanelSize');
   assert(!dv.children.some(s=>s.name.value==='Autor'));
   assert.equal(size.components.length,1);
   assert.equal(part(size,'DynamicField<float3>').members.TargetField.targetId,
@@ -167,13 +166,10 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     const output=find(find(system,'PackerUI'),'Output:'+port);
     assert.equal(output.components[1].members.Drive.targetId,part(opener,'ValueMultiDriver<bool>').members.Value.id,port);
   }
-  const grid=find(find(publicControls,'Audience'),'PC grid');
-  for(let i=1;i<=8;i++) {
-    const pc=part(find(grid,'uix-button--pe-pl'+i),'UIX.Checkbox');
-    const input=find(find(system,'PackerUI'),'PL'+i);
-    const setting=part(find(dv,'Audience.PL.'+i),'DynamicValueVariable<bool>').members;
-    assert.equal(setting.Value.id,pc.members.TargetState.targetId,'PC '+i+' setting and UI input');
-    assert.equal(part(input,'GlobalValue<string>').members.Value.value,setting.VariableName.value);
+  verifyEditorLists(dv,find(system,'PackerEditor'));
+  for(const graph of ['PackerUI','PackerEditor']){
+    const input=find(find(system,graph),'AnyPC');
+    assert.equal(part(input,'GlobalValue<string>').members.Value.value,'TRPGItemPacker/State.HasSelectedPC');
   }
   const sidebar=await section(find(system,'Driver.Sidebar'),3);
   const activeTheme=part(find(sidebar,'Active button theme'),'ValueMultiDriver<colorX>').members;
@@ -200,9 +196,9 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const variables = find(template,'DV');
   assert.equal(part(variables,'DestroyProxy').members.DestroyTarget.targetId,part(template,'VirtualParent').id);
   const provider = name=>one(find(variables,name).components.filter(c=>c.members.VariableName?.value==='PackerFollow/'+name),name);
-  assert.equal(provider('Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
-  assert.equal(provider('Owner').members.Reference.targetId,system.id);
-  assert.equal(provider('Cleanup').members.Reference.targetId,variables.id);
+  assert.equal(provider('State.Anchor').members.TargetReference.targetId,vp.OverrideParent.id);
+  assert.equal(provider('Static.Owner').members.Reference.targetId,system.id);
+  assert.equal(provider('Static.Cleanup').members.Reference.targetId,variables.id);
   assert(!system.children.some(n=>n.name.value==='Driver.UI'));
   const active=part(find(sidebar,'edit-open visual'),'ValueMultiDriver<bool>').members;
   assert(active.Drives.elements.some(e=>e.targetId===touch.members.Enabled.id));
@@ -218,7 +214,9 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     }
   }
   for(const [key,field] of Object.entries({
-    Active:active.Value,Visible:ui.isActive,
+    Active:active.Value,
+    NoGMAlert:find(find(root,'NoGMAlert - Parent'),'NoGMAlert').isActive,
+    NoConfigAlert:find(find(root,'NoGMAlert - Parent'),'NoConfigAlert').isActive,
     FrameVisible:frame.isActive,FramePosition:frame.position,FrameScale:frame.scale,MenuVisible:find(ui,'Selection radial menu').isActive
   }))assert.equal(find(find(system,'PackerEditor'),'Output:'+key).components[1].members.Drive.targetId,field.id,key);
   const pointer = find(system,'PackerPointer').children.flatMap(s=>s.components||[]);
@@ -253,15 +251,15 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert(!system.children.some(s=>s.name.value==='UI settings'));
   const activeDrive=find(colors,'ActiveDrive');
   const sidebarDisplay=part(activeDrive,'ValueMultiDriver<bool>').members;
-  const sidebarOutput=find(find(activeDrive,'Driver'),'ValueFieldDrive`1');
+  const sidebarOutput=find(find(system,'PackerEditor'),'Output:Visible');
   assert.equal(part(sidebarOutput,'FieldDriveBase<bool>+Proxy').members.Drive.targetId,sidebarDisplay.Value.id);
   assert.deepEqual(sidebarDisplay.Drives.elements.map(e=>e.targetId).sort(),[
-    find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
+    ui.isActive.id,find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
   ].sort());
   // Check button events and backgrounds on reinspection too. Exclude user items under Panel/Nodes.
   const authored=operations?root:{...root,children:[colors,await section(dv,4),
     {...panel,children:[{...open,children:[surface]}]},
-    ui,{...system,children:[sidebar,find(system,'Placement')]}]};
+    ui,{...system,children:[sidebar,find(system,'Placement'),find(system,'WorldDVControl')]}]};
   for(const slot of worldSlots(authored)){
     const canvas=slot.components?.find(c=>c.componentType.endsWith('.UIX.Canvas'));
     if(canvas)assert(Object.values(canvas.members.Size.value).every(Number.isInteger),slot.name.value+' canvas size');

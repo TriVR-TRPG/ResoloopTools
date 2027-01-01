@@ -1,5 +1,5 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
-module.exports=function({workspace,state,system,toolbar,node,comp,button,ref,F,assets,iconAssets}){
+module.exports=function({workspace,drivers,system,toolbar,node,comp,button,ref,F,assets,iconAssets}){
  const names=['pipette','camera-off','hand','receive','reset','footsteps','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
  const {mask,grabIcon}=require('./target.cjs');
  function texture(id){
@@ -18,7 +18,7 @@ module.exports=function({workspace,state,system,toolbar,node,comp,button,ref,F,a
  const bodyTargets=[],lineTargets=[];
  function icon(k,id,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:ref('pe-face-material'),PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
  function line(parent,k,y){parent.children.push(node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{InteractionTarget:false,Tint:[0.1,0.15,0.12,0.2],Material:null})]));lineTargets.push('$member:'+k+'-image.Tint');}
- function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
+ function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
  // All sidebar text has its own plain material; radial labels retain their outline.
  function plain(n,inButton=false){const isButton=!!n.$recipe;
   for(const c of n.components||[])if(c.type===F+'UIX.Text'){
@@ -121,12 +121,12 @@ module.exports=function({workspace,state,system,toolbar,node,comp,button,ref,F,a
  workspace.children.push(node('pe-color-rear-cover','Color panel rear cover',[
   comp('pe-color-rear-canvas','UIX.Canvas',{}),
   comp('pe-color-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),
-  comp('pe-color-rear-bg','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/PanelColor.BG',Target:'$member:pe-color-rear-image.Tint'})
+  comp('pe-color-rear-bg','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:pe-color-rear-image.Tint'})
  ],[node('pe-color-front-backdrop','Color panel background',[comp('pe-color-front-backdrop-rect','UIX.RectTransform'),comp('pe-color-front-backdrop-image','UIX.Image',{...spriteFields,Material:ref('pe-color-depth-material'),InteractionTarget:false}),comp('pe-color-front-backdrop-tint','ValueCopy<colorX>',{Source:'$member:pe-color-rear-image.Tint',Target:'$member:pe-color-front-backdrop-image.Tint',WriteBack:false})])]));
  workspace.children.find(n=>key(n)==='pe-color-rear-cover').children.push(require('./color-help-node.cjs'));
  bodyTargets.push('$member:pe-color-help-text.Color');
  // Pack.cs binds the native size and position ports to the retained picker.
- state.children.push(node('pe-color-layout-state','Color panel layout',[
+ drivers.children.push(node('pe-color-layout-state','Color panel layout',[
   {key:'pe-color-layout-size',type:F+'ValueField<float2>',initialFields:{Value:require('./color-layout.json').size}}
  ],[
   node('pe-color-layout-native-anchor','Native color anchor',[{key:'pe-color-layout-native-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:require('./color-layout.json').nativePosition},fields:{}}]),
@@ -141,7 +141,7 @@ module.exports=function({workspace,state,system,toolbar,node,comp,button,ref,F,a
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
  // Only restricted mode shows the stored PC selection.
  for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
- state.children.push(node('pe-public-display-state','Public audience display',[
+ drivers.children.push(node('pe-public-display-state','Public audience display',[
   comp('pe-public-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-public-panel.Position']}),
   comp('pe-public-editable','ValueMultiDriver<bool>',{Drives:audienceTargets})
  ]));

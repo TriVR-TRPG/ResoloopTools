@@ -322,28 +322,6 @@
     {
       "slot": {
         "key": "section-9",
-        "name": "State",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "slot": {
-        "key": "section-10",
         "name": "System",
         "position": [
           0,
@@ -365,7 +343,7 @@
     },
     {
       "slot": {
-        "key": "section-11",
+        "key": "section-10",
         "name": "NameDriver",
         "position": [
           0,

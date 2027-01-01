@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const {prepare,variable} = require('./prepare.cjs');
-const {layout,verifyCheckboxBindings,verifyButtonImpulses,verifyDynamicBindings} = require('./world.cjs');
+const {layout,verifyCheckboxBindings,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists} = require('./world.cjs');
 const plan = require('../build/plan.json');
 const tree = require('../build/tree.json');
 const manifest = require('../flux/packer-editor/live.json');
@@ -33,7 +33,7 @@ function child(slot,name) {
   return hits[0];
 }
 const item=child(tree.Object,plan.itemName);
-assert(!item.Children.some(s=>s.Name.Data==='Astra'));
+assert(!item.Children.some(s=>['Astra','State'].includes(s.Name.Data)));
 for(const type of ['ObjectRoot','AI_GeneratedContent'])
   assert.equal(item.Components.Data.filter(c=>tree.Types[c.Type].endsWith('.'+type)).length,1,type);
 verifyDynamicBindings(item,tree.Types);
@@ -47,6 +47,11 @@ function verifyTitleEditor() {
 }
 verifyTitleEditor();
 const dv=child(item,'DV');
+for(const slot of dv.Children){
+  const providers=slot.Components.Data.filter(c=>variable.test(tree.Types[c.Type].replace('[FrooxEngine]FrooxEngine.','')));
+  assert.equal(providers.length,1,slot.Name.Data);
+  assert.equal(providers[0].Data.VariableName.Data.split('/')[1],slot.Name.Data);
+}
 if(plan.version.endsWith('-dev')) assert.equal(plan.publishedAt,'');
 else assert.equal(new Date(plan.publishedAt).toISOString(),plan.publishedAt);
 for(const [key,value] of Object.entries({ToolName:'TRPGItemPacker',Version:plan.version,PublishedAt:plan.publishedAt})){
@@ -80,7 +85,7 @@ for(const [k,v] of Object.entries(plan.logo.rect)) assert.deepEqual(component(lo
 const system=child(item,'System');
 const publicControls=child(child(child(item,'UI'),'公開範囲'),'Controls');
 const audience=child(publicControls,'Audience');
-const display=child(child(item,'State'),'Public audience display');
+const display=child(child(system,'Driver.Sidebar'),'Public audience display');
 assert.equal(plan.canvases.length,4);
 for(const {name,scale,size} of plan.canvases){
   const panel=child(child(item,'UI'),name);
@@ -158,10 +163,9 @@ assert(!system.Children.some(s=>s.Name.Data==='UI settings'));
 const nativeUI=child(item,'SettingUI');
 const activeDrive=child(nativeUI,'ActiveDrive');
 const sidebarDisplay=component(activeDrive,'ValueMultiDriver<bool>');
-const sidebarOutput=child(child(activeDrive,'Driver'),'ValueFieldDrive`1');
-assert.equal(component(sidebarOutput,'FieldDriveBase<bool>+Proxy').Drive.Data,sidebarDisplay.Value.ID);
+assert(!activeDrive.Children.some(s=>s.Name.Data==='Driver'));
 assert.deepEqual(sidebarDisplay.Drives.Data.map(e=>e.Data).sort(),[
-  child(nativeUI,'ActiveControlSlot').Active.ID,child(ui,'操作パネル').Active.ID
+  ui.Active.ID,child(nativeUI,'ActiveControlSlot').Active.ID,child(ui,'操作パネル').Active.ID
 ].sort());
 function visualStates(key) {
   const visual=child(sidebar,key+' visual');
@@ -202,7 +206,7 @@ function scaledInput(graph,round){
   assert.equal(nodes.find(n=>n.ID===mul.B.Data).Value.Data,Math.fround(0.65),'Canvas unit conversion');
   return mul.A.Data;
 }
-const requestedWidth=settingInput(styleGraph,'PublicWidth','UI.PublicWidth','float');
+const requestedWidth=settingInput(styleGraph,'PublicWidth','Config.UI.PublicWidth','float');
 const effectiveWidth=component(child(styleGraph,'EffectiveWidth'),'Round_Float');
 const clamp=component(child(styleGraph,'ValueMax'),'ValueMax<float>');
 assert.equal(clamp.A.Data,requestedWidth);
@@ -210,12 +214,12 @@ assert.equal(scaledInput(styleGraph,effectiveWidth),clamp.ID);
 assert.equal(styleGraph.Children.flatMap(s=>s.Components.Data).find(c=>c.Data.ID===clamp.B.Data).Data.Value.Data,
   require('../content/packer-editor/subpanel-layout.json').minimumWidth,'PC grid minimum width');
 assert.equal(component(child(styleGraph,'PublicSize'),'Pack_Float2').X.Data,effectiveWidth.ID);
-for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'UI.'+key,'colorX');
+for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
 const colorLayout=child(system,'PackerColorLayout');
-settingInput(colorLayout,'MinimumHeightRules','UI.ColorMinimumHeights','float3');
-assert.equal(component(child(colorLayout,'Round_Float2'),'Round_Float2').N.Data,settingInput(colorLayout,'Size','UI.ColorSize','float2'));
+settingInput(colorLayout,'MinimumHeightRules','Config.UI.ColorMinimumHeights','float3');
+assert.equal(component(child(colorLayout,'Round_Float2'),'Round_Float2').N.Data,settingInput(colorLayout,'Size','Config.UI.ColorSize','float2'));
 assert.equal(scaledInput(colorLayout,component(child(colorLayout,'BackgroundSize'),'Round_Float2')),component(child(colorLayout,'EffectiveSize'),'Pack_Float2').ID);
-assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','UI.EditSize','float2'));
+assert.equal(scaledInput(colorLayout,component(child(colorLayout,'EditCanvasSize'),'Round_Float2')),settingInput(colorLayout,'EditSize','Config.UI.EditSize','float2'));
 for(const [key,canvas] of [['BackgroundSize',child(ui,'Color panel rear cover')],['EditCanvasSize',child(ui,'配置編集')],['EffectiveSize',nativeColor]]){
   assert.equal(child(colorLayout,'Output:'+key).Components.Data[1].Data.Drive.Data,component(canvas,'UIX.Canvas').Size.ID);
 }
@@ -227,15 +231,10 @@ const help=child(child(ui,'Color panel rear cover'),'Color setting help');
 assert(ink.some(v=>v.Data===component(help,'UIX.Text').Color.ID));
 assert(normalColors.some(v=>v.Data===receiveFace.FalseValue.ID));
 assert(activeColors.some(v=>v.Data===receiveFace.TrueValue.ID));
-for(const button of child(audience,'PC grid').Children) {
-  const pc=button.Name.Data.slice(-1);
-  const value=component(button,'UIX.Checkbox').TargetState.Data;
-  settingInput(child(system,'PackerUI'),'PL'+pc,'Audience.PL.'+pc,'bool');
-  assert.equal(component(child(dv,'Audience.PL.'+pc),'DynamicValueVariable<bool>').Value.ID,value);
-}
-settingInput(child(system,'PackerPlacementScale'),'ResetScale','ResetPlacement','bool');
-settingInput(child(system,'PackerUI'),'ResetPlacement','ResetPlacement','bool');
-settingInput(child(system,'PackerEditor'),'RecordNativeUndo','RecordNativeUndo','bool');
+settingInput(child(system,'PackerUI'),'AnyPC','State.HasSelectedPC','bool');
+settingInput(child(system,'PackerPlacementScale'),'ResetScale','State.ResetPlacement','bool');
+settingInput(child(system,'PackerUI'),'ResetPlacement','State.ResetPlacement','bool');
+settingInput(child(system,'PackerEditor'),'RecordNativeUndo','Config.RecordNativeUndo','bool');
 const grab=component(item,'Grabbable');
 for(const [button,field] of [[grabButton,grab.Enabled],[receiveButton,grab.Receivable]]) {
   assert.equal(component(button,'UIX.Checkbox').TargetState.Data,field.ID);
@@ -271,18 +270,51 @@ for (const [target,k] of [['_targetPos','Position'],['_targetRot','Rotation'],['
 }
 const followDV=child(template,'DV');
 assert.equal(component(followDV,'DestroyProxy').DestroyTarget.Data,vp.ID);
-assert.equal(child(followDV,'Anchor').Components.Data[0].Data.TargetReference.Data,vp.OverrideParent.ID);
-assert.equal(child(followDV,'Owner').Components.Data[0].Data.Reference.Data,system.ID);
-assert.equal(child(followDV,'Cleanup').Components.Data[0].Data.Reference.Data,followDV.ID);
+assert.equal(child(followDV,'State.Anchor').Components.Data[0].Data.TargetReference.Data,vp.OverrideParent.ID);
+assert.equal(child(followDV,'Static.Owner').Components.Data[0].Data.Reference.Data,system.ID);
+assert.equal(child(followDV,'Static.Cleanup').Components.Data[0].Data.Reference.Data,followDV.ID);
 // Shared editing must work without a user reference between gestures.
 const editor=child(system,'PackerEditor');
+verifyEditorLists(dv,editor,tree.Types);
+for(const [graph,output,target] of [
+  [styleGraph,'PublicPosition',child(ui,'公開範囲')],[colorLayout,'NativePosition',nativeColor],
+  [colorLayout,'BackgroundPosition',child(ui,'Color panel rear cover')],[colorLayout,'EditPosition',child(ui,'配置編集')]
+])assert.equal(child(graph,'Output:'+output).Components.Data[1].Data.Drive.Data,target.Position.ID,output);
 const frame=child(ui,'Selection rectangle');
 for(const [port,field] of Object.entries({
-  Visible:ui.Active,Active:editActive.Value,
+  Visible:sidebarDisplay.Value,Active:editActive.Value,
+  NoGMAlert:child(child(item,'NoGMAlert - Parent'),'NoGMAlert').Active,
+  NoConfigAlert:child(child(item,'NoGMAlert - Parent'),'NoConfigAlert').Active,
   FrameVisible:frame.Active,FramePosition:frame.Position,FrameScale:frame.Scale,MenuVisible:child(ui,'Selection radial menu').Active
 }))assert.equal(child(editor,'Output:'+port).Components.Data[1].Data.Drive.Data,field.ID,port);
-const nodes=new Map(editor.Children.flatMap(s=>s.Components.Data.map(c=>[c.Data.ID,c.Data])));
+const editorParts=editor.Children.flatMap(s=>s.Components.Data);
+const nodes=new Map(editorParts.map(c=>[c.Data.ID,c.Data]));
+const editorTypes=new Map(editorParts.map(c=>[c.Data.ID,tree.Types[c.Type]]));
 const node=name=>child(editor,name).Components.Data[0].Data;
+// Only the settings UI may recover when both GM and designated PCs are absent.
+const visible=component(child(editor,'Visible'),'Operators.OR_Bool');
+const recovery=component(child(editor,'Recovery'),'Operators.AND_Bool');
+assert.equal(visible.A.Data,node('ValidPanel').ID);
+assert.equal(visible.B.Data,recovery.ID);
+assert.equal(recovery.A.Data,settingInput(editor,'Restricted','State.CanViewOnlyGM','bool'));
+const gmStatus=component(child(editor,'GMStatus'),'DynamicVariableValueInput<bool>');
+const gmPath=component(child(editor,'GMStatus'),'GlobalValue<string>');
+assert.equal(gmStatus.VariableName.Data,gmPath.ID);
+assert.equal(gmPath.Value.Data,'World/TRPG.IsGM.Any');
+const noAudience=nodes.get(recovery.B.Data);
+assert(editorTypes.get(noAudience.ID).endsWith('.AND_Bool'));
+function checkNegation(input,source) {
+  const equals=nodes.get(input.Data);
+  assert(editorTypes.get(equals.ID).endsWith('.ValueEquals<bool>'));
+  assert.equal(equals.A.Data,source);
+  assert.equal(nodes.get(equals.B.Data).Value.Data,false);
+}
+checkNegation(noAudience.A,settingInput(editor,'AnyPC','State.HasSelectedPC','bool'));
+checkNegation(noAudience.B,gmStatus.Value.ID);
+for(const alert of ['NoGMAlert','NoConfigAlert'])
+  assert.equal(component(child(editor,alert),'Operators.AND_Bool').A.Data,recovery.ID);
+assert.equal(node('NoGMAlert').B.Data,gmStatus.HasValue.ID);
+checkNegation(node('NoConfigAlert').B,gmStatus.HasValue.ID);
 const canEdit=node('CanEdit');
 assert.equal(canEdit.A.Data,node('Editing').ID);
 assert.equal(canEdit.B.Data,node('ValidPanel').ID);
@@ -291,7 +323,7 @@ assert.equal(node('HandleEnabled').A.Data,canEdit.ID);
 const refresh=node('RefreshSelection');
 assert.equal(node('Align').Calls.Data[0].Data,refresh.ID);
 assert.equal([...nodes.values()].filter(n=>n.Calls?.Data[0]?.Data===refresh.ID).length,2);
-const activeChecks=editor.Children.flatMap(s=>s.Components.Data)
+const activeChecks=editorParts
   .filter(c=>tree.Types[c.Type].endsWith('.GetSlotActive')).map(c=>c.Data.Instance.Data);
 for (const name of ['Candidate','TargetItem','Moved']) {
   assert(activeChecks.includes(node(name).ID),'Missing active check for '+name);
@@ -318,7 +350,7 @@ assert.equal(uiNodes.get(lookup.Name.Data).Value.Data,template.Name.Data);
 assert.equal(component(child(uiGraph,'Item'),'GetParentSlot').Instance.Data,systemInput);
 // Both cleanup paths must target the DV reference remapped by DuplicateSlot.
 const proxyDV=child(uiGraph,'ProxyDV').Components.Data[0].Data;
-assert.equal(uiNodes.get(proxyDV.Path.Data).Value.Data,'PackerFollow/Cleanup');
+assert.equal(uiNodes.get(proxyDV.Path.Data).Value.Data,'PackerFollow/Static.Cleanup');
 assert.equal(proxyDV.Source.Data,child(uiGraph,'FollowProxy').Components.Data[0].Data.ID);
 const cleanupChoice=uiNodes.get(child(uiGraph,'FollowCleanup').Components.Data[0].Data.Input.Data);
 const ownDV=component(child(uiGraph,'OwnDV'),'AND_Bool');
@@ -359,11 +391,16 @@ assert.equal(detach.Instance.Data,component(child(uiGraph,'Item'),'GetParentSlot
 assert.equal(uiNodes.get(detach.NewParent.Data).Instance.Data,component(child(uiGraph,'Parent'),'GetParentSlot').ID);
 assert.equal(uiNodes.get(detach.PreserveGlobalPosition.Data).Value.Data,true);
 const editMenu=uiNodes.get(component(child(uiGraph,'EditVisible'),'Operators.AND_Bool').B.Data);
-const menuChoice=uiNodes.get(editMenu.B.Data);
-assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,0,'Default submenu must expose shared editing');
-const state=child(child(item,'DV'),'State');
-const gmKey='TRPGItemPacker/canViewOnlyGM';
-const gm=state.Components.Data.find(c=>c.Data.VariableName?.Data===gmKey).Data.Value.ID;
+const localMenu=component(child(uiGraph,'LocalMenu'),'ContinuouslyChangingValueRelay<int>');
+assert.equal(localMenu.Input.Data,component(child(uiGraph,'SubMenu'),'StoredValue<int>').ID);
+for(const [output,choice] of [['EditVisible',0],['ColorVisible',1],['PublicVisible',2]]) {
+  const gate=component(child(uiGraph,output),'Operators.AND_Bool');
+  assert.equal(gate.A.Data,component(child(uiGraph,'Valid'),'GetSlotActive').ID,output);
+  const menuChoice=uiNodes.get((choice===0?editMenu:gate).B.Data);
+  assert.equal(menuChoice.A.Data,localMenu.ID,output);
+  assert.equal(uiNodes.get(menuChoice.B.Data).Value.Data,choice,output);
+}
+const gmKey='TRPGItemPacker/State.CanViewOnlyGM';
 for(const input of [child(uiGraph,'GM'),child(child(system,'PackerUIStyle'),'PublicGM')]) {
   const name=component(input,'GlobalValue<string>');
   assert.equal(component(input,'DynamicVariableValueInput<bool>').VariableName.Data,name.ID);
@@ -376,8 +413,10 @@ for(const [tag,value] of [['Packer/PublicAll',false],['Packer/PublicRestricted',
   assert.equal(uiNodes.get(write.Path.Data).Value.Data,gmKey);
   assert.equal(uiNodes.get(write.Value.Data).Value.Data,value,tag);
 }
-const gate=child(child(state,'canView'),'OnlyPLn').Components.Data.find(c=>tree.Types[c.Type].endsWith('ValueCopy<bool>'));
-assert.equal(gate.Data.Source.Data,gm,'Visibility must follow the GM restriction flag');
+assert(!system.Children.some(s=>s.Name.Data==='canView'));
+assert(!dv.Children.some(s=>s.Name.Data.includes('Audience.PL.')));
+assert.equal(component(child(uiGraph,'Valid'),'GetSlotActive').Instance.Data,
+  child(uiGraph,'Input:[Elem]Sidebar').Components.Data[0].Data.ID);
 const inputs=new Set();
 for(const m of manifest.modules){
   const mod=child(system,m.module);
@@ -423,13 +462,14 @@ prepare(tree,require('../content/packer-editor/live.json'));
 verifyTitleEditor();
 verifyButtonImpulses(ui,system.ID,tree.Types);
 verifyDynamicBindings(item,tree.Types);
+verifyEditorLists(dv,editor,tree.Types);
 const format=component(child(item,'NameDriver'),'MultiValueTextFormatDriver');
 assert.deepEqual(format.Sources.Data.map(v=>v.Data),
   ['Static.ToolName','Static.Version'].map(n=>component(child(dv,n),'DynamicValueVariable<string>').Value.ID));
 assert(!dv.Children.some(s=>s.Name.Data==='Autor'));
 const open=child(child(item,'Panel'),'OpenPanel');
 const position=child(open,'ScaleSlider').Position.ID;
-const size=child(dv,'PanelSize');
+const size=child(dv,'State.PanelSize');
 assert.equal(size.Components.Data.length,1);
 assert.equal(component(size,'DynamicField<float3>').TargetField.Data,position);
 for(const s of [quad,child(open,'Border')]) {
@@ -443,7 +483,7 @@ references.length=0;
 check(tree);
 for (const ref of references) assert(ids.has(ref),'Unresolved ResoLoop ID '+ref);
 const panel=child(item,'Panel');
-for (const s of [...item.Children,open,child(open,'Surface'),child(open,'CollapseToggle'),ui,child(activeDrive,'Driver')]) {
+for (const s of [...item.Children,open,child(open,'Surface'),child(open,'CollapseToggle'),activeDrive]) {
   assert.deepEqual(s.Position.Data,[0,0,0],s.Name.Data+' origin');
 }
 assert.deepEqual(quad.Position.Data,child(open,'Border').Position.Data,'Receiver and border centers');
@@ -453,7 +493,7 @@ for (let i=0;i<3;i++) {
   assert(Math.abs(colorPosition[i]-rearPosition[i]+(i===2?0.002:0))<1e-6,'Color panel alignment');
 }
 for (const [key,identity] of Object.entries({Position:[0,0,0],Rotation:[0,0,0,1],Scale:[1,1,1]})) {
-  for(const section of [system,child(item,'State'),child(item,'Assets')])
+  for(const section of [system,dv,child(item,'Assets')])
     assert.deepEqual(section[key].Data,identity,section.Name.Data+'.'+key);
   assert.deepEqual(child(panel,'Nodes')[key].Data,identity,'Panel/Nodes.'+key);
   assert.deepEqual(ui[key].Data,panel[key].Data,'UI.'+key);
@@ -482,7 +522,7 @@ function inspect(s,space,spaceName) {
     const name=type(c);
     if (name.includes('.ReadDynamic')) {
       const path=uiNodes.get(c.Data.Path.Data);
-      assert(['PackerFollow/Owner','PackerFollow/Cleanup'].includes(path?.Value.Data));
+      assert(['PackerFollow/Static.Owner','PackerFollow/Static.Cleanup'].includes(path?.Value.Data));
     }
     assert.notEqual(name,'ButtonToggle');
     if(name.startsWith('ValueField<'))storedFields.set(c.Data.Value.ID,s.Name.Data);
@@ -515,7 +555,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:36,Handout:8},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:34,Handout:8},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

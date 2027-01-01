@@ -10,17 +10,17 @@ out PublicGM: bool
 out PublicSize: float2
 out PublicPosition: float3
 where {
- DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/UI.DarkInk").Value;
- LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/UI.LightInk").Value;
- PublicWidth = DynamicVariableValueInput<float>(VariableName="TRPGItemPacker/UI.PublicWidth").Value;
- Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/PanelColor.BG");
+ DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.DarkInk").Value;
+ LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.LightInk").Value;
+ PublicWidth = DynamicVariableValueInput<float>(VariableName="TRPGItemPacker/Config.UI.PublicWidth").Value;
+ Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/State.PanelColor.BG");
  OffFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,LightInk,0.88),1.0);
  OnFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,DarkInk,0.80),1.0);
  LinearRGB = Unpack_Color(ColorXToProfile(Background.Value,ColorProfile.Linear));
  RelativeLuminance = LinearRGB.R*0.2126+LinearRGB.G*0.7152+LinearRGB.B*0.0722;
  BodyInk = if RelativeLuminance > 0.179 then DarkInk else LightInk;
  LineInk = ColorXSetAlpha(BodyInk,0.22);
- PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
+ PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
  PublicAll = PublicGM == false;
  // A narrower grid wraps to eight rows. Keep the top and right edges fixed.
  EffectiveWidth = Round_Float(ValueMax<float>(PublicWidth,280.0)*0.65);

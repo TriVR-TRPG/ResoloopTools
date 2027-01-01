@@ -7,9 +7,9 @@ out EffectiveSize: float2
 out BackgroundSize: float2
 out EditCanvasSize: float2
 where {
- Size = DynamicVariableValueInput<float2>(VariableName="TRPGItemPacker/UI.ColorSize").Value;
- MinimumHeightRules = DynamicVariableValueInput<float3>(VariableName="TRPGItemPacker/UI.ColorMinimumHeights").Value;
- EditSize = DynamicVariableValueInput<float2>(VariableName="TRPGItemPacker/UI.EditSize").Value;
+ Size = DynamicVariableValueInput<float2>(VariableName="TRPGItemPacker/Config.UI.ColorSize").Value;
+ MinimumHeightRules = DynamicVariableValueInput<float3>(VariableName="TRPGItemPacker/Config.UI.ColorMinimumHeights").Value;
+ EditSize = DynamicVariableValueInput<float2>(VariableName="TRPGItemPacker/Config.UI.EditSize").Value;
  Width = Unpack_Float2(Round_Float2(Size));
  Rules = Unpack_Float3(MinimumHeightRules);
  MinimumHeight = if Width.X < Rules.X then Rules.Z else Rules.Y;

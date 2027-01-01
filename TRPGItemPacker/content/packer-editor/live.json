@@ -95,6 +95,14 @@
       "key": "pe-object-root",
       "type": "[FrooxEngine]FrooxEngine.ObjectRoot",
       "fields": {}
+    },
+    {
+      "key": "pe-space",
+      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+      "fields": {
+        "SpaceName": "TRPGItemPacker",
+        "OnlyDirectBinding": true
+      }
     }
   ],
   "children": [
@@ -159,7 +167,7 @@
                   "key": "pe-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/PanelColor.BG",
+                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
                     "Target": "$member:pe-backdrop-image.Tint",
                     "DefaultValue": [
                       0.4,
@@ -197,7 +205,7 @@
                       "key": "pe-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/PanelColor.BG",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
                         "Target": "$member:pe-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.4,
@@ -4229,7 +4237,7 @@
                   "key": "pe-public-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/PanelColor.BG",
+                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
                     "Target": "$member:pe-public-backdrop-image.Tint",
                     "DefaultValue": [
                       0.4,
@@ -4267,7 +4275,7 @@
                       "key": "pe-public-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/PanelColor.BG",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
                         "Target": "$member:pe-public-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.4,
@@ -6919,7 +6927,7 @@
                   "key": "pe-edit-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/PanelColor.BG",
+                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
                     "Target": "$member:pe-edit-backdrop-image.Tint",
                     "DefaultValue": [
                       0.67,
@@ -6967,7 +6975,7 @@
                       "key": "pe-edit-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/PanelColor.BG",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
                         "Target": "$member:pe-edit-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.67,
@@ -7609,7 +7617,7 @@
               "key": "pe-color-rear-bg",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/PanelColor.BG",
+                "VariableName": "TRPGItemPacker/State.PanelColor.BG",
                 "Target": "$member:pe-color-rear-image.Tint"
               }
             }
@@ -7743,15 +7751,15 @@
     },
     {
       "slot": {
-        "key": "pe-state",
-        "name": "State"
+        "key": "pe-dv",
+        "name": "DV"
       },
       "components": [],
       "children": [
         {
           "slot": {
             "key": "pe-selected-slot",
-            "name": "Selection"
+            "name": "State.Selection"
           },
           "components": [
             {
@@ -7761,214 +7769,10 @@
             },
             {
               "key": "pe-selected-source",
-              "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.SyncRefList<[FrooxEngine]FrooxEngine.Slot>>",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncRefList<[FrooxEngine]FrooxEngine.Slot>>",
               "fields": {
+                "VariableName": "TRPGItemPacker/State.Selection",
                 "Reference": "$member:pe-selected.References"
-              }
-            }
-          ],
-          "children": [
-            {
-              "slot": {
-                "key": "pe-selected-min-offsets-slot",
-                "name": "Bounds min offsets"
-              },
-              "components": [
-                {
-                  "key": "pe-selected-min-offsets",
-                  "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
-                  "fields": {}
-                },
-                {
-                  "key": "pe-selected-min-offsets-source",
-                  "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
-                  "fields": {
-                    "Reference": "$member:pe-selected-min-offsets.Values"
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-selected-max-offsets-slot",
-                "name": "Bounds max offsets"
-              },
-              "components": [
-                {
-                  "key": "pe-selected-max-offsets",
-                  "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
-                  "fields": {}
-                },
-                {
-                  "key": "pe-selected-max-offsets-source",
-                  "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
-                  "fields": {
-                    "Reference": "$member:pe-selected-max-offsets.Values"
-                  }
-                }
-              ],
-              "children": []
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "pe-move-snapshot",
-            "name": "MoveSnapshot"
-          },
-          "components": [],
-          "children": [
-            {
-              "slot": {
-                "key": "pe-undo-items-slot",
-                "name": "Items"
-              },
-              "components": [
-                {
-                  "key": "pe-undo-items",
-                  "type": "[FrooxEngine]FrooxEngine.ReferenceList<[FrooxEngine]FrooxEngine.Slot>",
-                  "fields": {}
-                },
-                {
-                  "key": "pe-undo-items-source",
-                  "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.SyncRefList<[FrooxEngine]FrooxEngine.Slot>>",
-                  "fields": {
-                    "Reference": "$member:pe-undo-items.References"
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-undo-positions-slot",
-                "name": "Positions"
-              },
-              "components": [
-                {
-                  "key": "pe-undo-positions",
-                  "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
-                  "fields": {}
-                },
-                {
-                  "key": "pe-undo-positions-source",
-                  "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
-                  "fields": {
-                    "Reference": "$member:pe-undo-positions.Values"
-                  }
-                }
-              ],
-              "children": []
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "pe-color-layout-state",
-            "name": "Color panel layout"
-          },
-          "components": [
-            {
-              "key": "pe-color-layout-size",
-              "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
-              "initialFields": {
-                "Value": [
-                  320,
-                  200
-                ]
-              }
-            }
-          ],
-          "children": [
-            {
-              "slot": {
-                "key": "pe-color-layout-native-anchor",
-                "name": "Native color anchor"
-              },
-              "components": [
-                {
-                  "key": "pe-color-layout-native-position",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "initialFields": {
-                    "Value": [
-                      -0.4375,
-                      0.643125,
-                      -0.0375
-                    ]
-                  },
-                  "fields": {}
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-color-layout-background-anchor",
-                "name": "Background anchor"
-              },
-              "components": [
-                {
-                  "key": "pe-color-layout-background-position",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "initialFields": {
-                    "Value": [
-                      -0.35,
-                      0.5145,
-                      -0.028
-                    ]
-                  },
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-color-rear-cover.Position"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            }
-          ]
-        },
-        {
-          "slot": {
-            "key": "pe-public-display-state",
-            "name": "Public audience display"
-          },
-          "components": [
-            {
-              "key": "pe-public-position",
-              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-              "fields": {
-                "Drives": [
-                  "$slot-member:pe-public-panel.Position"
-                ]
-              }
-            },
-            {
-              "key": "pe-public-editable",
-              "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-              "fields": {
-                "Drives": [
-                  "$slot-member:pe-audience.IsActive",
-                  "$member:pe-public-gm-visual-face.State",
-                  "$member:pe-public-gm-visual-ink-driver.State",
-                  "$member:uix-button--pe-pl1-button.Enabled",
-                  "$member:pe-pl1-action.Enabled",
-                  "$member:uix-button--pe-pl2-button.Enabled",
-                  "$member:pe-pl2-action.Enabled",
-                  "$member:uix-button--pe-pl3-button.Enabled",
-                  "$member:pe-pl3-action.Enabled",
-                  "$member:uix-button--pe-pl4-button.Enabled",
-                  "$member:pe-pl4-action.Enabled",
-                  "$member:uix-button--pe-pl5-button.Enabled",
-                  "$member:pe-pl5-action.Enabled",
-                  "$member:uix-button--pe-pl6-button.Enabled",
-                  "$member:pe-pl6-action.Enabled",
-                  "$member:uix-button--pe-pl7-button.Enabled",
-                  "$member:pe-pl7-action.Enabled",
-                  "$member:uix-button--pe-pl8-button.Enabled",
-                  "$member:pe-pl8-action.Enabled"
-                ]
               }
             }
           ],
@@ -7976,129 +7780,91 @@
         },
         {
           "slot": {
-            "key": "pe-subpanel-layout",
-            "name": "Subpanel layout"
+            "key": "pe-selected-min-offsets-slot",
+            "name": "State.Selection.MinOffsets"
           },
-          "components": [],
-          "children": [
+          "components": [
             {
-              "slot": {
-                "key": "pe-edit-position-state",
-                "name": "Edit panel anchor"
-              },
-              "components": [
-                {
-                  "key": "pe-edit-position",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-edit-panel.Position"
-                    ]
-                  }
-                }
-              ],
-              "children": []
+              "key": "pe-selected-min-offsets",
+              "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
+              "fields": {}
+            },
+            {
+              "key": "pe-selected-min-offsets-source",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.Selection.MinOffsets",
+                "Reference": "$member:pe-selected-min-offsets.Values"
+              }
             }
-          ]
+          ],
+          "children": []
         },
         {
           "slot": {
-            "key": "pe-slot-outputs",
-            "name": "Slot outputs"
+            "key": "pe-selected-max-offsets-slot",
+            "name": "State.Selection.MaxOffsets"
           },
-          "components": [],
-          "children": [
+          "components": [
             {
-              "slot": {
-                "key": "pe-out-Visible-slot",
-                "name": "Visible"
-              },
-              "components": [
-                {
-                  "key": "pe-out-Visible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-work.IsActive"
-                    ]
-                  }
-                }
-              ],
-              "children": []
+              "key": "pe-selected-max-offsets",
+              "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
+              "fields": {}
             },
             {
-              "slot": {
-                "key": "pe-out-FrameVisible-slot",
-                "name": "FrameVisible"
-              },
-              "components": [
-                {
-                  "key": "pe-out-FrameVisible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-frame.IsActive"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-FramePosition-slot",
-                "name": "FramePosition"
-              },
-              "components": [
-                {
-                  "key": "pe-out-FramePosition",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-frame.Position"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-FrameScale-slot",
-                "name": "FrameScale"
-              },
-              "components": [
-                {
-                  "key": "pe-out-FrameScale",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-frame.Scale"
-                    ]
-                  }
-                }
-              ],
-              "children": []
-            },
-            {
-              "slot": {
-                "key": "pe-out-MenuVisible-slot",
-                "name": "MenuVisible"
-              },
-              "components": [
-                {
-                  "key": "pe-out-MenuVisible",
-                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
-                  "fields": {
-                    "Drives": [
-                      "$slot-member:pe-radial.IsActive"
-                    ]
-                  }
-                }
-              ],
-              "children": []
+              "key": "pe-selected-max-offsets-source",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.Selection.MaxOffsets",
+                "Reference": "$member:pe-selected-max-offsets.Values"
+              }
             }
-          ]
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-undo-items-slot",
+            "name": "State.MoveSnapshot.Items"
+          },
+          "components": [
+            {
+              "key": "pe-undo-items",
+              "type": "[FrooxEngine]FrooxEngine.ReferenceList<[FrooxEngine]FrooxEngine.Slot>",
+              "fields": {}
+            },
+            {
+              "key": "pe-undo-items-source",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncRefList<[FrooxEngine]FrooxEngine.Slot>>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.MoveSnapshot.Items",
+                "Reference": "$member:pe-undo-items.References"
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-undo-positions-slot",
+            "name": "State.MoveSnapshot.Positions"
+          },
+          "components": [
+            {
+              "key": "pe-undo-positions",
+              "type": "[FrooxEngine]FrooxEngine.ValueList<float3>",
+              "fields": {}
+            },
+            {
+              "key": "pe-undo-positions-source",
+              "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.SyncFieldList<float3>>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/State.MoveSnapshot.Positions",
+                "Reference": "$member:pe-undo-positions.Values"
+              }
+            }
+          ],
+          "children": []
         }
       ]
     },
@@ -8133,6 +7899,304 @@
             }
           ],
           "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-layout-drivers",
+            "name": "Driver.Layout"
+          },
+          "components": [],
+          "children": [
+            {
+              "slot": {
+                "key": "pe-color-layout-state",
+                "name": "Color panel layout"
+              },
+              "components": [
+                {
+                  "key": "pe-color-layout-size",
+                  "type": "[FrooxEngine]FrooxEngine.ValueField<float2>",
+                  "initialFields": {
+                    "Value": [
+                      320,
+                      200
+                    ]
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-color-layout-native-anchor",
+                    "name": "Native color anchor"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-color-layout-native-position",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                      "initialFields": {
+                        "Value": [
+                          -0.4375,
+                          0.643125,
+                          -0.0375
+                        ]
+                      },
+                      "fields": {}
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-color-layout-background-anchor",
+                    "name": "Background anchor"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-color-layout-background-position",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                      "initialFields": {
+                        "Value": [
+                          -0.35,
+                          0.5145,
+                          -0.028
+                        ]
+                      },
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-color-rear-cover.Position"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "pe-public-display-state",
+                "name": "Public audience display"
+              },
+              "components": [
+                {
+                  "key": "pe-public-position",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-public-panel.Position"
+                    ]
+                  }
+                },
+                {
+                  "key": "pe-public-editable",
+                  "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                  "fields": {
+                    "Drives": [
+                      "$slot-member:pe-audience.IsActive",
+                      "$member:pe-public-gm-visual-face.State",
+                      "$member:pe-public-gm-visual-ink-driver.State",
+                      "$member:uix-button--pe-pl1-button.Enabled",
+                      "$member:pe-pl1-action.Enabled",
+                      "$member:uix-button--pe-pl2-button.Enabled",
+                      "$member:pe-pl2-action.Enabled",
+                      "$member:uix-button--pe-pl3-button.Enabled",
+                      "$member:pe-pl3-action.Enabled",
+                      "$member:uix-button--pe-pl4-button.Enabled",
+                      "$member:pe-pl4-action.Enabled",
+                      "$member:uix-button--pe-pl5-button.Enabled",
+                      "$member:pe-pl5-action.Enabled",
+                      "$member:uix-button--pe-pl6-button.Enabled",
+                      "$member:pe-pl6-action.Enabled",
+                      "$member:uix-button--pe-pl7-button.Enabled",
+                      "$member:pe-pl7-action.Enabled",
+                      "$member:uix-button--pe-pl8-button.Enabled",
+                      "$member:pe-pl8-action.Enabled"
+                    ]
+                  }
+                }
+              ],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-subpanel-layout",
+                "name": "Subpanel layout"
+              },
+              "components": [],
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-edit-position-state",
+                    "name": "Edit panel anchor"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-edit-position",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-edit-panel.Position"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "pe-no-gm",
+                "name": "NoGMAlert"
+              },
+              "components": [],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-no-config",
+                "name": "NoConfigAlert"
+              },
+              "components": [],
+              "children": []
+            },
+            {
+              "slot": {
+                "key": "pe-slot-outputs",
+                "name": "Slot outputs"
+              },
+              "components": [],
+              "children": [
+                {
+                  "slot": {
+                    "key": "pe-out-Visible-slot",
+                    "name": "Visible"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-out-Visible",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-work.IsActive"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-out-NoGMAlert-slot",
+                    "name": "NoGMAlert"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-out-NoGMAlert",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-no-gm.IsActive"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-out-NoConfigAlert-slot",
+                    "name": "NoConfigAlert"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-out-NoConfigAlert",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-no-config.IsActive"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-out-FrameVisible-slot",
+                    "name": "FrameVisible"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-out-FrameVisible",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-frame.IsActive"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-out-FramePosition-slot",
+                    "name": "FramePosition"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-out-FramePosition",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-frame.Position"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-out-FrameScale-slot",
+                    "name": "FrameScale"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-out-FrameScale",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-frame.Scale"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "slot": {
+                    "key": "pe-out-MenuVisible-slot",
+                    "name": "MenuVisible"
+                  },
+                  "components": [
+                    {
+                      "key": "pe-out-MenuVisible",
+                      "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
+                      "fields": {
+                        "Drives": [
+                          "$slot-member:pe-radial.IsActive"
+                        ]
+                      }
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
         },
         {
           "slot": {
@@ -8220,14 +8284,14 @@
                 {
                   "slot": {
                     "key": "pe-follow-anchor",
-                    "name": "Anchor"
+                    "name": "State.Anchor"
                   },
                   "components": [
                     {
                       "key": "pe-follow-binding",
                       "type": "[FrooxEngine]FrooxEngine.DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
                       "fields": {
-                        "VariableName": "PackerFollow/Anchor",
+                        "VariableName": "PackerFollow/State.Anchor",
                         "TargetReference": "$member:pe-virtual-parent.OverrideParent"
                       }
                     }
@@ -8237,14 +8301,14 @@
                 {
                   "slot": {
                     "key": "pe-follow-owner",
-                    "name": "Owner"
+                    "name": "Static.Owner"
                   },
                   "components": [
                     {
                       "key": "pe-follow-owner-ref",
                       "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                       "fields": {
-                        "VariableName": "PackerFollow/Owner",
+                        "VariableName": "PackerFollow/Static.Owner",
                         "Reference": "$slot:pe-logic"
                       }
                     }
@@ -8254,14 +8318,14 @@
                 {
                   "slot": {
                     "key": "pe-follow-cleanup-slot",
-                    "name": "Cleanup"
+                    "name": "Static.Cleanup"
                   },
                   "components": [
                     {
                       "key": "pe-follow-cleanup-ref",
                       "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
                       "fields": {
-                        "VariableName": "PackerFollow/Cleanup",
+                        "VariableName": "PackerFollow/Static.Cleanup",
                         "Reference": "$slot:pe-follow-dv"
                       }
                     }

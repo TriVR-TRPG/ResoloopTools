@@ -14,18 +14,6 @@
           "mode": "source",
           "target": "$slot:pe-logic"
         },
-        "Selected": {
-          "mode": "source",
-          "target": "$member:pe-selected-source.Reference"
-        },
-        "UndoItems": {
-          "mode": "source",
-          "target": "$member:pe-undo-items-source.Reference"
-        },
-        "UndoPositions": {
-          "mode": "source",
-          "target": "$member:pe-undo-positions-source.Reference"
-        },
         "EditText": {
           "mode": "drive",
           "target": "$member:pe-edit-open-label-text.Content"
@@ -42,17 +30,17 @@
           "mode": "drive",
           "target": "$member:pe-slider.Origin"
         },
-        "SelectedMinOffsets": {
-          "mode": "source",
-          "target": "$member:pe-selected-min-offsets-source.Reference"
-        },
-        "SelectedMaxOffsets": {
-          "mode": "source",
-          "target": "$member:pe-selected-max-offsets-source.Reference"
-        },
         "Visible": {
           "mode": "drive",
           "target": "$member:pe-out-Visible.Value"
+        },
+        "NoGMAlert": {
+          "mode": "drive",
+          "target": "$member:pe-out-NoGMAlert.Value"
+        },
+        "NoConfigAlert": {
+          "mode": "drive",
+          "target": "$member:pe-out-NoConfigAlert.Value"
         },
         "FrameVisible": {
           "mode": "drive",

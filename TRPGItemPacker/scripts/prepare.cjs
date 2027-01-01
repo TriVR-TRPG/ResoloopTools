@@ -40,11 +40,11 @@ function prepare(tree,definition) {
     parent.set(s,p);
     // Keep Canvas transforms, physical parts and the layout of Flux nodes.
     const ui=canvas && get(s,'UIX.RectTransform') && !get(s,'UIX.Canvas');
-    const metadata=/^\/(CV|Assets|NameDriver|DV|State|System)(\/|$)/.test(path)
+    const metadata=/^\/(CV|Assets|NameDriver|DV|System)(\/|$)/.test(path)
       && !path.includes('<color') && !path.includes('/TitleDrive/') && !path.includes('/System/Packer');
     const near=(v,expected)=>v.Data.every((x,i)=>Math.abs(x-expected[i])<1e-6);
     const identity=near(s.Position,[0,0,0]) && near(s.Rotation,[0,0,0,1]) && near(s.Scale,[1,1,1]);
-    if (ui || metadata || identity || path==='/Flux' || path.startsWith('/GRSSystem/System/DV')) {
+    if (ui || metadata || identity || path==='/Flux') {
       s.Position.Data=[0,0,0];
       s.Rotation.Data=[0,0,0,1];
       s.Scale.Data=[1,1,1];
@@ -95,13 +95,13 @@ function prepare(tree,definition) {
     const path=byId.get(c.Data.Path.Data),source=byId.get(c.Data.Source.Data);
     const name=path.Data.Value.Data;
     // The proxy and its cleanup target are created at runtime.
-    if (name==='PackerFollow/Owner' || name==='PackerFollow/Cleanup') continue;
-    assert(['TRPGItemPacker/NameFullText','TRPGItemPacker/PanelColor.Main'].includes(name),name);
-    input(c,name==='TRPGItemPacker/NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
+    if (name==='PackerFollow/Static.Owner' || name==='PackerFollow/Static.Cleanup') continue;
+    assert(['TRPGItemPacker/State.NameFullText','TRPGItemPacker/State.PanelColor.Main'].includes(name),name);
+    input(c,name==='TRPGItemPacker/State.NameFullText'?'ObjectInput<string>':'ValueInput<colorX>',name);
     drop(owner.get(path));
     drop(owner.get(source));
   }
-  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
+  const main=components.find(c=>c.Data.VariableName?.Data==='TRPGItemPacker/State.PanelColor.Main'&&type(c)==='DynamicValueVariable<colorX>');
   references(main.Data.Value.ID,(v,c)=>{
     if (type(c)!=='ProtoFlux.GlobalReference<IValue<colorX>>') return;
     const source=owner.get(c).Components.Data.find(n=>n.Data.Source?.Data===c.Data.ID);
@@ -115,9 +115,6 @@ function prepare(tree,definition) {
   // names, so they must each keep their own DV directory.
   const computed=new Set(components.filter(c=>type(c).includes('FieldDriveBase<')&&c.Data.Drive)
     .map(c=>c.Data.Drive.Data));
-  for (const c of components) {
-    if (type(c)==='DynamicVariableSpace' && ['NameDriver','wiptool'].includes(c.Data.SpaceName.Data)) remove(c);
-  }
   for (const s of slots) if (get(s,'DynamicVariableSpace')) child(s,'DV');
   for (const c of components.filter(c=>variable.test(type(c)))) {
     const name=c.Data.VariableName.Data;
@@ -137,16 +134,6 @@ function prepare(tree,definition) {
       delete c.Data.Value;
     }
   }
-
-  // The template's static references and GRS state now live at the root.
-  function prune(s,names) {
-    const n=s.Children.find(x=>x.Name.Data===names[0]);
-    if (!n) return;
-    if (names.length>1) prune(n,names.slice(1));
-    if (!n.Children.length && !n.Components.Data.length && !get(s,'DynamicVariableSpace')) drop(n);
-  }
-  prune(item,['DV','Static']);
-  prune(item,['GRSSystem','System','DV','State','IsShow']);
 
   const controls=new Map();
   function collect(n) {

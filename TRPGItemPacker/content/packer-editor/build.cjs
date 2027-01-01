@@ -17,8 +17,12 @@ function button([id,label,tag]) {
  const face=comp(k+'-face','UIX.Image',{Tint:[0.16,0.2,0.25,1],Material:ref('pe-face-material'),InteractionTarget:true});
  return {$recipe:'button',$with:{key:k,rect:{}},components:[face,comp(k+'-action','ButtonDynamicImpulseTrigger',{Target:'$slot:pe-logic',PressedTag:'Packer/'+tag,ExcludeDisabled:true})],children:[text(k+'-label',label,23)]};
 }
-function list(k,kind){let obj=kind==='ref',type=obj?'ReferenceList<'+F+'Slot>':'ValueList<float3>',member=obj?'References':'Values',collection=obj?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
- return node(k+'-slot',k,[comp(k,type),comp(k+'-source','ReferenceField<'+collection+'>',{Reference:`$member:${k}.${member}`})]);
+function list(key,name,refs){
+ const type=refs?'ReferenceList<'+F+'Slot>':'ValueList<float3>';
+ const collection=refs?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
+ return node(key+'-slot',name,[comp(key,type),comp(key+'-source','DynamicReferenceVariable<'+collection+'>',{
+  VariableName:'TRPGItemPacker/'+name,Reference:'$member:'+key+(refs?'.References':'.Values')
+ })]);
 }
 const assets=node('pe-assets','Assets',[],[
  node('pe-radial-text-provider','Radial label text',[comp('pe-radial-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0.025,0.035,0.03,1],OutlineThickness:0.18})]),
@@ -63,20 +67,20 @@ const touch=comp('pe-touch','TouchButton',{AcceptPhysicalTouch:true,AcceptRemote
 touch.initialFields={Enabled:false};
 // Panel, Nodes and UI share the item origin in both the fixture and the full item.
 const workspace=node('pe-work','UI',[],[toolbar,frame,radial]);
-// Keep the existing state-bearing components and provider identities intact.
-// Same-type value providers retain distinct Slots for stable reconnection identity.
-const selected=list('pe-selected','ref');selected.slot.name='Selection';
-const minOffsets=list('pe-selected-min-offsets','val');minOffsets.slot.name='Bounds min offsets';
-const maxOffsets=list('pe-selected-max-offsets','val');maxOffsets.slot.name='Bounds max offsets';
-selected.children.push(minOffsets,maxOffsets);
-const moveItems=list('pe-undo-items','ref');moveItems.slot.name='Items';
-const movePositions=list('pe-undo-positions','val');movePositions.slot.name='Positions';
-const state=node('pe-state','State',[],[selected,node('pe-move-snapshot','MoveSnapshot',[],[moveItems,movePositions])]);
+const dv=node('pe-dv','DV',[],[
+ list('pe-selected','State.Selection',true),
+ list('pe-selected-min-offsets','State.Selection.MinOffsets',false),
+ list('pe-selected-max-offsets','State.Selection.MaxOffsets',false),
+ list('pe-undo-items','State.MoveSnapshot.Items',true),
+ list('pe-undo-positions','State.MoveSnapshot.Positions',false)
+]);
+const drivers=node('pe-layout-drivers','Driver.Layout');
 const placement=node('pe-placement-settings','Placement',[
  comp('pe-placement-source','ReferenceField<'+F+'GrabbableReceiverSurface>')
 ]);
-const system=node('pe-logic','System',[],[placement,node('pe-input','Receiver input',[touch])]);
-const root=node('pe-root',targetConfig.itemName,[comp('pe-object-root','ObjectRoot')],[workspace,state,system,assets]);
+const system=node('pe-logic','System',[],[placement,drivers,node('pe-input','Receiver input',[touch])]);
+const root=node('pe-root',targetConfig.itemName,[comp('pe-object-root','ObjectRoot'),
+ comp('pe-space','DynamicVariableSpace',{SpaceName:'TRPGItemPacker',OnlyDirectBinding:true})],[workspace,dv,system,assets]);
 // Each temporary proxy has its own scope and follows its OverrideParent.
 const follow=node('pe-follow-template','Follow template',[
  comp('pe-follow-space','DynamicVariableSpace',{SpaceName:'PackerFollow',OnlyDirectBinding:true}),
@@ -85,12 +89,12 @@ const follow=node('pe-follow-template','Follow template',[
   _targetPos:'$slot-member:pe-follow-template.Position',_targetRot:'$slot-member:pe-follow-template.Rotation',
   _targetScl:'$slot-member:pe-follow-template.Scale',LocalPosition:[0,0,0],LocalRotation:[0,0,0,1],LocalScale:[1,1,1]})
 ],[node('pe-follow-dv','DV',[comp('pe-follow-stop','DestroyProxy',{DestroyTarget:ref('pe-virtual-parent')})],[
- node('pe-follow-anchor','Anchor',[comp('pe-follow-binding','DynamicReference<'+F+'Slot>',{
-  VariableName:'PackerFollow/Anchor',TargetReference:'$member:pe-virtual-parent.OverrideParent'})]),
- node('pe-follow-owner','Owner',[comp('pe-follow-owner-ref','DynamicReferenceVariable<'+F+'Slot>',{
-  VariableName:'PackerFollow/Owner',Reference:'$slot:pe-logic'})]),
- node('pe-follow-cleanup-slot','Cleanup',[comp('pe-follow-cleanup-ref','DynamicReferenceVariable<'+F+'Slot>',{
-  VariableName:'PackerFollow/Cleanup',Reference:'$slot:pe-follow-dv'})])
+ node('pe-follow-anchor','State.Anchor',[comp('pe-follow-binding','DynamicReference<'+F+'Slot>',{
+  VariableName:'PackerFollow/State.Anchor',TargetReference:'$member:pe-virtual-parent.OverrideParent'})]),
+ node('pe-follow-owner','Static.Owner',[comp('pe-follow-owner-ref','DynamicReferenceVariable<'+F+'Slot>',{
+  VariableName:'PackerFollow/Static.Owner',Reference:'$slot:pe-logic'})]),
+ node('pe-follow-cleanup-slot','Static.Cleanup',[comp('pe-follow-cleanup-ref','DynamicReferenceVariable<'+F+'Slot>',{
+  VariableName:'PackerFollow/Static.Cleanup',Reference:'$slot:pe-follow-dv'})])
 ])]);
 system.children.push(follow);
 system.components.push(comp('pe-body-grab','ReferenceField<'+F+'Grabbable>'));
@@ -100,17 +104,19 @@ function preserveDriven(n){
  for(const child of n.children||[])preserveDriven(child);
 }
 require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
-require('./refine-ui.cjs')({workspace,state,system,toolbar,node,comp,button,ref,F,assets,iconAssets});
+require('./refine-ui.cjs')({workspace,drivers,system,toolbar,node,comp,button,ref,F,assets,iconAssets});
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
-require('./subpanel-responsive.cjs').configure({ui:workspace,state,assets,node,comp});
+require('./subpanel-responsive.cjs').configure({ui:workspace,drivers,assets,node,comp});
 // Manifest ports require $member: targets. Standalone scenes use one driver
 // per slot field. The full record binds the output proxies to the slots directly.
 const slotOutputs={
  Visible:['bool','pe-work.IsActive'],
+ NoGMAlert:['bool','pe-no-gm.IsActive'],NoConfigAlert:['bool','pe-no-config.IsActive'],
  FrameVisible:['bool','pe-frame.IsActive'],FramePosition:['float3','pe-frame.Position'],
  FrameScale:['float3','pe-frame.Scale'],MenuVisible:['bool','pe-radial.IsActive']
 };
-state.children.push(node('pe-slot-outputs','Slot outputs',[],Object.entries(slotOutputs).map(([key,[type,target]])=>
+drivers.children.push(node('pe-no-gm','NoGMAlert'),node('pe-no-config','NoConfigAlert'));
+drivers.children.push(node('pe-slot-outputs','Slot outputs',[],Object.entries(slotOutputs).map(([key,[type,target]])=>
  node('pe-out-'+key+'-slot',key,[comp('pe-out-'+key,'ValueMultiDriver<'+type+'>',{Drives:['$slot-member:'+target]})]))));
 // Own the exact current font chain inside the saved item's asset boundary.
 const fonts=require('./fonts.json').fonts;
@@ -156,18 +162,26 @@ function setting(key,name,type,value){
   fields:{VariableName:'TRPGItemPacker/'+name},initialFields:{Value:value}}]);
 }
 // Standalone probe uses its own undo snapshots. Production enables native undo.
-fixture.children.push(node('pe-test-dv','DV',[],[
- setting('pe-test-gm','canViewOnlyGM','bool',false),
- setting('pe-native-undo','RecordNativeUndo','bool',false),
- setting('pe-placement-enabled','ResetPlacement','bool',false),
- setting('pe-style-dark-ink','UI.DarkInk','colorX',[0.045,0.045,0.045,1]),
- setting('pe-style-light-ink','UI.LightInk','colorX',[0.98,0.98,0.98,1]),
- setting('pe-public-width','UI.PublicWidth','float',sidebar.publicWidth),
- setting('pe-edit-size','UI.EditSize','float2',sidebar.editSize),
- setting('pe-color-request-size','UI.ColorSize','float2',color.size),
- setting('pe-color-minimum-heights','UI.ColorMinimumHeights','float3',color.minimumHeightRules),
- ...Array.from({length:8},(_,i)=>setting('pe-pl'+(i+1)+'-state','Audience.PL.'+(i+1),'bool',false))
+fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
+ setting('pe-test-gm','State.CanViewOnlyGM','bool',false),
+ setting('pe-native-undo','Config.RecordNativeUndo','bool',false),
+ setting('pe-placement-enabled','State.ResetPlacement','bool',false),
+ setting('pe-style-dark-ink','Config.UI.DarkInk','colorX',[0.045,0.045,0.045,1]),
+ setting('pe-style-light-ink','Config.UI.LightInk','colorX',[0.98,0.98,0.98,1]),
+ setting('pe-public-width','Config.UI.PublicWidth','float',sidebar.publicWidth),
+ setting('pe-edit-size','Config.UI.EditSize','float2',sidebar.editSize),
+ setting('pe-color-request-size','Config.UI.ColorSize','float2',color.size),
+ setting('pe-color-minimum-heights','Config.UI.ColorMinimumHeights','float3',color.minimumHeightRules),
+ setting('pe-any-pc','State.HasSelectedPC','bool',false)
+);
+const audienceFields=Array.from({length:8},(_,i)=>node('pe-pc-'+(i+1),'Show.PL.'+(i+1),[
+ {key:'pe-pl'+(i+1)+'-state',type:F+'ValueField<bool>',initialFields:{Value:false}}
 ]));
+fixtureSystem.children.push(node('pe-test-audience','PC settings',[
+ comp('pe-test-any-pc','MultiBoolConditionDriver',{Mode:'Any',Target:'$member:pe-any-pc.Value',
+  Conditions:audienceFields.map((_,i)=>({Field:'$member:pe-pl'+(i+1)+'-state.Value',Invert:false}))})
+],audienceFields)
+);
 fixtureSystem.components.find(c=>c.key==='pe-body-grab').fields.Reference=ref('pe-test-grab');
 fixtureSystem.children=fixtureSystem.children.filter(n=>n.slot.key!=='pe-input');
 fixture.children[0].children[1].children.push(node('pe-test-surface','Surface',[],[
@@ -183,9 +197,8 @@ fixtureInput.children.push(node('pe-test-resize-probe','Panel resize probe',[
 ]));
 fs.writeFileSync(path.join(__dirname,'fixture.json'),JSON.stringify(fixture,null,2));
 const src=target=>({mode:'source',target});const drive=target=>({mode:'drive',target});
-const bindings={Root:src('$slot:pe-logic'),Selected:src('$member:pe-selected-source.Reference'),UndoItems:src('$member:pe-undo-items-source.Reference'),UndoPositions:src('$member:pe-undo-positions-source.Reference'),EditText:drive('$member:pe-edit-open-label-text.Content')};
+const bindings={Root:src('$slot:pe-logic'),EditText:drive('$member:pe-edit-open-label-text.Content')};
 Object.assign(bindings,{MenuRoot:src('$slot:pe-radial'),HandleEnabled:drive('$member:pe-slider.Enabled'),SliderOrigin:drive('$member:pe-slider.Origin')});
-Object.assign(bindings,{SelectedMinOffsets:src('$member:pe-selected-min-offsets-source.Reference'),SelectedMaxOffsets:src('$member:pe-selected-max-offsets-source.Reference')});
 for(const k of Object.keys(slotOutputs))bindings[k]=drive('$member:pe-out-'+k+'.Value');
 bindings.Active=drive('$member:pe-edit-open-visual-state.Value');
 for(const mode of ['live','fixture']){

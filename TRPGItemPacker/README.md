@@ -50,7 +50,19 @@ dotnet tool install Papaltine.FluxSDK --version 1.10.3 --tool-path ./.tools/bin
 
 追従中に本体を削除すると中継スロットも片付きます。別の物が中継スロット内にある場合は追従だけが止まり、最後の物を取り出したときに中継スロットが消えます。
 
-GM 限定中に GM がいなくなった場合も、操作パネルから公開範囲を変更できます。非公開のカードは公開範囲を変更するまで隠れたままです。
+## 公開範囲と操作パネル
+
+盤面を開いているとき、操作パネルと設定画面は次の対象に表示されます。指定 PC は、公開範囲でチェックした PC1〜8 に playerConfig で割り当てられたユーザーです。
+
+| 公開設定 | GM | 盤面を見られる人 | 操作パネルを使える人 |
+| --- | --- | --- | --- |
+| 全員に公開 | 問わない | 全員 | 全員 |
+| 公開制限・PC 指定あり | 在席 | GM と指定 PC | GM と指定 PC |
+| 公開制限・PC 指定あり | 不在 | 指定 PC | 指定 PC |
+| 公開制限・PC 指定なし | 在席 | GM | GM |
+| 公開制限・PC 指定なし | 不在 | なし | 全員が公開範囲を変更可能 |
+
+最後の行では、公開範囲を戻せるように警告と操作パネルが表示されます。カードは非表示のままで、配置編集もできません。PC のチェックが一つでも残っていれば、その PC の担当者が不在でも他の人には操作パネルを表示しません。全員に公開している間もチェックは保存され、再び制限すると同じ指定が有効になります。
 
 ## 配布用パッケージを作る
 
@@ -98,7 +110,7 @@ node --test scripts/world.test.cjs
 | 定義 | 内容 |
 | --- | --- |
 | [content/packer.json](content/packer.json) | 本体のルート、主要スロット、画像 |
-| [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `UI`、`State`、`System`、`Assets` の部分定義 |
+| [content/packer-editor/live.json](content/packer-editor/live.json) | 本体直下の `UI`、`DV`、`System`、`Assets` の部分定義 |
 | [flux/packer-editor/live.json](flux/packer-editor/live.json) | 9 モジュールとポートの接続 |
 
 生成元を編集したら `./Build.ps1 -RecordOnly` で再生成し、定義の差分も同じコミットに含めます。ワールドに生成する際は、これらの定義と本体の内部参照をまとめて処理する `Deploy.ps1` を使います。個別の JSON の直接適用は避けてください。

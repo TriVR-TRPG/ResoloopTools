@@ -119,7 +119,7 @@ test('one grid places PC 1 through 8 in reading order with four equal-height row
 test('direct binding requires qualified DV names on drivers and connected Flux strings',()=>{
   const native='[FrooxEngine]FrooxEngine.';
   const flux='[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.';
-  const direct={value:true},name={value:'TRPGItemPacker/isPanelOpen'};
+  const direct={value:true},name={value:'TRPGItemPacker/State.IsPanelOpen'};
   const input={value:name.value},path={value:name.value},driver={value:name.value};
   const root={components:[
     {componentType:native+'DynamicVariableSpace',members:{OnlyDirectBinding:direct,SpaceName:{value:'TRPGItemPacker'}}},
@@ -135,8 +135,10 @@ test('direct binding requires qualified DV names on drivers and connected Flux s
   for (const field of [name,driver,input,path]) {
     field.value='isPanelOpen';
     assert.throws(()=>verifyDynamicBindings(root),/Space\/Name/);
-    field.value='TRPGItemPacker/isPanelOpen';
+    field.value='TRPGItemPacker/State.IsPanelOpen';
   }
+  path.value='TRPGItemPacker/isPanelOpen';
+  assert.throws(()=>verifyDynamicBindings(root),/Missing DV prefix/);
   path.value='Other/isPanelOpen';
   assert.throws(()=>verifyDynamicBindings(root),/Unknown DV path/);
   path.value=name.value;
@@ -163,7 +165,7 @@ test('Snap conversion rewrites the receiver condition inside its SyncObject list
   ]);
   const item=slot('Packer',[toggle,slot('Panel',[slot('OpenPanel',[slot('Surface',[quad])])])],[
     part('DynamicVariableSpace',{SpaceName:{Data:'TRPGItemPacker'},OnlyDirectBinding:{Data:true}}),
-    part('DynamicValueVariable<colorX>',{VariableName:{Data:'TRPGItemPacker/PanelColor.Main'},Value:{ID:'main'}})
+    part('DynamicValueVariable<colorX>',{VariableName:{Data:'TRPGItemPacker/State.PanelColor.Main'},Value:{ID:'main'}})
   ]);
   prepare({Types,Object:{Children:[item]}},{});
   assert.notEqual(check.TargetState.Data,'internal');
@@ -171,18 +173,30 @@ test('Snap conversion rewrites the receiver condition inside its SyncObject list
   assert.equal(verifyCheckboxBindings(item,Types),1);
 });
 
+test('editor scene uses prefixed DV paths before packing into the template',()=>{
+  function visit(slot) {
+    for (const {fields} of slot.components || []) {
+      const name=fields?.VariableName;
+      if (name && /^(TRPGItemPacker|PackerFollow)\//.test(name))
+        assert.match(name,/\/(State|Static|Config)\..+$/,slot.slot.name);
+    }
+    slot.children?.forEach(visit);
+  }
+  visit(require('../content/packer-editor/live.json'));
+});
+
 test('editor modules and follow cleanup share the System slot directly under the item',()=>{
   const scene=require('../content/packer-editor/live.json');
   const manifest=require('../flux/packer-editor/live.json');
   const child=(parent,name)=>parent.children.find(s=>s.slot.name===name);
-  assert.deepEqual(scene.children.map(n=>n.slot.name).sort(),['Assets','State','System','UI']);
+  assert.deepEqual(scene.children.map(n=>n.slot.name).sort(),['Assets','DV','System','UI']);
   const system=child(scene,'System');
   const target='$slot:'+system.slot.key;
   assert.equal(manifest.parent,target);
   for(const m of manifest.modules){
     if(m.bindings.Root) assert.equal(m.bindings.Root.target,target,m.module);
   }
-  const owner=child(child(child(system,'Follow template'),'DV'),'Owner');
+  const owner=child(child(child(system,'Follow template'),'DV'),'Static.Owner');
   assert.equal(owner.components[0].fields.Reference,target);
   assert(system.components.some(c=>c.type.endsWith('.DestroyProxy')));
 });
@@ -287,12 +301,29 @@ function sidebarFixture() {
       elements:['pl'+i,'member'+i].map(targetId=>({members:{Field:{targetId},Invert:{value:false}}}))
     }})
   ]));
-  const outputs=numbers.map(i=>slot('Show.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'show'+i}})]));
-  const settings=numbers.map(i=>slot('Audience.PL.'+i,[],[part('DynamicValueVariable<bool>',{Value:{id:'pl'+i}})]));
-  const root=slot('Packer',[system,slot('UI',buttons),slot('DV',[slot('WorldDVControl',pcs),...settings,...outputs])],[
+  const outputs=numbers.map(i=>slot('Show.PL.'+i,[],[
+    part('DynamicValueVariable<bool>',{Value:{id:'show'+i}}),part('ValueField<bool>',{Value:{id:'pl'+i}})
+  ]));
+  const any=(id,inputs)=>({Mode:{value:'Any'},Target:{targetId:id},Conditions:{
+    elements:inputs.map(targetId=>({members:{Field:{targetId},Invert:{value:targetId==='restricted'}}}))
+  }});
+  const visibility=any('panel',['gm',...numbers.map(i=>'show'+i),'restricted']);
+  const selected=any('any',numbers.map(i=>'pl'+i));
+  system.children.push(slot('WorldDVControl',pcs,[
+    part('ValueField<bool>',{Value:{id:'gm'}}),
+    part('DynamicValueVariableDriver<bool>',{Target:{targetId:'gm'},VariableName:{value:'World/TRPG.IsGM'}}),
+    part('MultiBoolConditionDriver',visibility)
+  ]));
+  const panel=slot('Panel');
+  panel.isActive={id:'panel'};
+  const dv=slot('DV',[
+    slot('State.HasSelectedPC',[],[part('DynamicValueVariable<bool>',{Value:{id:'any'}}),part('MultiBoolConditionDriver',selected)]),
+    slot('State.CanViewOnlyGM',[],[part('DynamicValueVariable<bool>',{Value:{id:'restricted'}})]),...outputs
+  ]);
+  const root=slot('Packer',[system,panel,slot('UI',buttons),dv],[
     part('Grabbable',{Enabled:{id:'grab'},Receivable:{id:'receivable'}})
   ]);
-  return {root,checks,drives,labels,pcs};
+  return {root,checks,drives,labels,pcs,visibility,selected};
 }
 
 test('each label driver lives with the UIX.Text whose content it changes',()=>{
@@ -318,6 +349,20 @@ test('Grab and Receivable target the local Grabbable and share no display fields
   assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
   drives.receivable.pop();
   assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
+});
+
+test('panel uses viewer results and recovery uses saved PC choices even for a non-member',()=>{
+  const {root,visibility,selected}=sidebarFixture();
+  verifyCheckboxBindings(root);
+  const first=selected.Conditions.elements[0].members.Field;
+  first.targetId='show1';
+  assert.throws(()=>verifyCheckboxBindings(root),/HasSelectedPC/);
+  first.targetId='pl1';
+  visibility.Conditions.elements[1].members.Field.targetId='pl1';
+  assert.throws(()=>verifyCheckboxBindings(root),/Panel.Active/);
+  visibility.Conditions.elements[1].members.Field.targetId='show1';
+  visibility.Conditions.elements.at(-1).members.Invert.value=false;
+  assert.throws(()=>verifyCheckboxBindings(root),/Panel.Active/);
 });
 
 test('PC1 cannot toggle or highlight PC2 even inside the same packer',()=>{

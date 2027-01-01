@@ -67,7 +67,7 @@ function decorate(n,compact) {
  }
 }
 
-function configure({ui,state,assets,node,comp}) {
+function configure({ui,drivers,assets,node,comp}) {
  const {padding,gap}=cfg;
  const get=(n,k)=>n.children.find(c=>c.slot.key===k);
  const toolbar=get(ui,'pe-toolbar'), panel=get(ui,'pe-public-panel'), editor=get(ui,'pe-edit-panel');
@@ -141,7 +141,7 @@ function configure({ui,state,assets,node,comp}) {
  editor.children=[get(editor,'pe-edit-backdrop'),pair('edit-controls','Selection actions',
   button(editor,'all'),button(editor,'clear'),gap,padding)];
 
- state.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
+ drivers.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
   node('pe-edit-position-state','Edit panel anchor',[comp('pe-edit-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-edit-panel.Position']})])
  ]));
  sizeCanvas(toolbar);

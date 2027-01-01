@@ -259,10 +259,41 @@ function verifyDynamicBindings(root,types) {
       name=value(members(source).Value);
     } else continue;
     assert.match(name,/^[^/]+\/[^/]+$/,'Expected Space/Name on '+type+': '+name);
+    if (/^(TRPGItemPacker|PackerFollow)\//.test(name))
+      assert.match(name,/\/(State|Static|Config)\..+$/,'Missing DV prefix on '+name);
     used.add(name);
   }
   for (const name of used) {
     assert(name.startsWith('World/') || declared.has(name),'Unknown DV path '+name);
+  }
+}
+// The reader and provider must point at the same list in this copy, including
+// the two float3 offsets and the move snapshot, which all have identical types.
+function verifyEditorLists(dv,editor,types) {
+  const find=(slot,key)=>types?child(slot,key):one(slot.children.filter(s=>s.name.value===key),key);
+  const part=(slot,type)=>{
+    const parts=types?slot.Components.Data:slot.components;
+    return one(parts.filter(c=>(types?types[c.Type]:c.componentType).endsWith('.'+type)),type);
+  };
+  const data=(slot,type)=>types?part(slot,type).Data:part(slot,type).members;
+  const id=field=>types?field.ID:field.id;
+  const ref=field=>types?field.Data:field.targetId;
+  const value=field=>types?field.Data:field.value;
+  for(const [input,key,refs] of [
+    ['Selected','Selection',true],['SelectedMinOffsets','Selection.MinOffsets',false],
+    ['SelectedMaxOffsets','Selection.MaxOffsets',false],['UndoItems','MoveSnapshot.Items',true],
+    ['UndoPositions','MoveSnapshot.Positions',false]
+  ]){
+    const name='State.'+key,slot=find(dv,name);
+    const collection=refs?F+'SyncRefList<'+F+'Slot>':F+'SyncFieldList<float3>';
+    const list=refs?data(slot,'ReferenceList<'+F+'Slot>').References:data(slot,'ValueList<float3>').Values;
+    const provider=data(slot,'DynamicReferenceVariable<'+collection+'>');
+    assert.equal(ref(provider.Reference),id(list),key);
+    assert.equal(value(provider.VariableName),'TRPGItemPacker/'+name);
+    const reader=find(editor,input),path=data(reader,'GlobalValue<string>');
+    assert.equal(value(path.Value),value(provider.VariableName),input);
+    const pathId=types?path.ID:part(reader,'GlobalValue<string>').id;
+    assert.equal(ref(data(reader,'DynamicVariableObjectInput<'+collection+'>').VariableName),pathId,input);
   }
 }
 function verifyCanvases(root) {
@@ -287,7 +318,7 @@ function verifyCheckboxBindings(root,types) {
   const target=v=>types?v.Data:v.targetId;
   const value=v=>types?v.Data:v.value;
   const displays=new Map(), labels=new Map(), copies=new Set();
-  let receiver,snapGate;
+  let receiver,snapGate,gm,visibility,selected;
   function visit(s,path) {
     const name=types?s.Name.Data:s.name?.value;
     fields.set(types?s.Active.ID:s.isActive?.id,path+'.Active');
@@ -298,13 +329,18 @@ function verifyCheckboxBindings(root,types) {
         if (type==='GrabbableReceiverSurface') receiver=members.Enabled;
         if (type==='MultiBoolConditionDriver') snapGate=members;
       }
+      if (path==='/System/WorldDVControl') {
+        if (type==='DynamicValueVariableDriver<bool>') gm=members;
+        if (type==='MultiBoolConditionDriver') visibility=members;
+      }
+      if (path==='/DV/State.HasSelectedPC' && type==='MultiBoolConditionDriver') selected=members;
       if (type==='ValueCopy<bool>') copies.add(target(members.Target));
       if (type==='BooleanValueDriver<string>') labels.set(path,target(members.TargetField));
       if (type==='ValueMultiDriver<bool>') {
         const drives=types?members.Drives.Data:members.Drives.elements;
         displays.set(types?members.Value.ID:members.Value.id,drives.map(target));
       }
-      if (/^\/DV\/WorldDVControl\/[1-8]$/.test(path)) {
+      if (/^\/System\/WorldDVControl\/[1-8]$/.test(path)) {
         if (type==='DynamicValueVariableDriver<bool>') roles.set(path,members);
         if (type==='MultiBoolConditionDriver') gates.set(path,members);
       }
@@ -323,23 +359,23 @@ function verifyCheckboxBindings(root,types) {
   visit(root,'');
   const native={
     ButtonRGB:'/SettingUI/ActiveControlSlot/ColorSubMenu.Active',
-    ButtonCamera:'/DV/isHiddenFromCamera/DynamicValueVariable<bool>.Value',
+    ButtonCamera:'/DV/State.IsHiddenFromCamera/DynamicValueVariable<bool>.Value',
     ToggleGrab:'/Grabbable.Enabled',
-    ToggleOnlyGM:'/DV/canViewOnlyGM/DynamicValueVariable<bool>.Value',
+    ToggleOnlyGM:'/DV/State.CanViewOnlyGM/DynamicValueVariable<bool>.Value',
     ToggleOpenPL:'/SettingUI/ActiveControlSlot/PLSettingUI.Active'
   };
   const snap=checks.find(c=>c.name==='ToggleSnap');
   const direct={
     camera:native.ButtonCamera,grab:native.ToggleGrab,receivable:'/Grabbable.Receivable',
-    placement:'/DV/ResetPlacement/DynamicValueVariable<bool>.Value'
+    placement:'/DV/State.ResetPlacement/DynamicValueVariable<bool>.Value'
   };
   for (const {name,path,state,visual} of checks) {
     const sidebar=/^uix-button--pe-(camera|grab|receivable|snap|placement|pl[1-8])$/.exec(name)?.[1];
     const pc=/^(?:ToggleOpenPL|uix-button--pe-pl)([1-8])$/.exec(name)?.[1];
     let setting=sidebar?direct[sidebar]:native[name];
     if (pc) {
-      const control='/DV/WorldDVControl/'+pc;
-      setting='/DV/Audience.PL.'+pc+'/DynamicValueVariable<bool>.Value';
+      const control='/System/WorldDVControl/'+pc;
+      setting='/DV/Show.PL.'+pc+'/ValueField<bool>.Value';
       const role=roles.get(control),gate=gates.get(control);
       assert(role && gate,name+' missing visibility controls');
       const member=target(role.Target);
@@ -378,6 +414,24 @@ function verifyCheckboxBindings(root,types) {
     const outputs=displays.get(visual);
     assert.deepEqual(outputs.map(id=>fields.get(id)).sort(),expected.sort(),name+' visual targets');
     assert(![visual,...outputs].some(id=>copies.has(id)),name+' competing visual drive');
+  }
+  if (roles.size) {
+    const pcs=Array.from({length:8},(_,i)=>'/DV/Show.PL.'+(i+1)+'/');
+    function checkAny(gate,output,expected) {
+      assert.equal(value(gate.Mode),'Any',output);
+      assert.equal(fields.get(target(gate.Target)),output);
+      const conditions=types?gate.Conditions.Data:gate.Conditions.elements.map(e=>e.members);
+      assert.deepEqual(conditions.map(c=>[fields.get(target(c.Field)),value(c.Invert)]),expected,output+' conditions');
+    }
+    assert.equal(value(gm.VariableName),'World/TRPG.IsGM');
+    const member='/System/WorldDVControl/ValueField<bool>.Value';
+    assert.equal(fields.get(target(gm.Target)),member);
+    checkAny(visibility,'/Panel.Active',[
+      [member,false],...pcs.map(path=>[path+'DynamicValueVariable<bool>.Value',false]),
+      ['/DV/State.CanViewOnlyGM/DynamicValueVariable<bool>.Value',true]
+    ]);
+    checkAny(selected,'/DV/State.HasSelectedPC/DynamicValueVariable<bool>.Value',
+      pcs.map(path=>[path+'ValueField<bool>.Value',false]));
   }
   return checks.length;
 }
@@ -432,4 +486,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings};
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists};

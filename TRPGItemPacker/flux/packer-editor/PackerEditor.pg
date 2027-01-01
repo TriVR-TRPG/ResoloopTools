@@ -4,13 +4,10 @@
 module PackerEditor
 in Root: Slot element
 in MenuRoot: Slot element
-in Selected: FrooxEngine.SyncRefList<FrooxEngine.Slot>
-in SelectedMinOffsets: FrooxEngine.SyncFieldList<float3>
-in SelectedMaxOffsets: FrooxEngine.SyncFieldList<float3>
-in UndoItems: FrooxEngine.SyncRefList<FrooxEngine.Slot>
-in UndoPositions: FrooxEngine.SyncFieldList<float3>
 out Active: bool
 out Visible: bool
+out NoGMAlert: bool
+out NoConfigAlert: bool
 out EditText: string
 out FrameVisible: bool
 out FramePosition: float3
@@ -19,7 +16,12 @@ out MenuVisible: bool
 out HandleEnabled: bool
 out SliderOrigin: float3
 where {
-    RecordNativeUndo = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/RecordNativeUndo").Value;
+    Selected = DynamicVariableObjectInput<FrooxEngine.SyncRefList<FrooxEngine.Slot>>(VariableName="TRPGItemPacker/State.Selection").Value;
+    SelectedMinOffsets = DynamicVariableObjectInput<FrooxEngine.SyncFieldList<float3>>(VariableName="TRPGItemPacker/State.Selection.MinOffsets").Value;
+    SelectedMaxOffsets = DynamicVariableObjectInput<FrooxEngine.SyncFieldList<float3>>(VariableName="TRPGItemPacker/State.Selection.MaxOffsets").Value;
+    UndoItems = DynamicVariableObjectInput<FrooxEngine.SyncRefList<FrooxEngine.Slot>>(VariableName="TRPGItemPacker/State.MoveSnapshot.Items").Value;
+    UndoPositions = DynamicVariableObjectInput<FrooxEngine.SyncFieldList<float3>>(VariableName="TRPGItemPacker/State.MoveSnapshot.Positions").Value;
+    RecordNativeUndo = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/Config.RecordNativeUndo").Value;
     sync GestureUser: User;
     sync Editing: bool;
     sync Moving: bool;
@@ -51,11 +53,15 @@ where {
     N = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected);
     U = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems);
     Active = CanEdit;
-    // Keep the toolbar reachable in GM-only mode without revealing the
-    // panel contents or enabling selection for a hidden viewer.
-    Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/canViewOnlyGM").Value;
-    GMAvailable = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any").Value;
-    Visible = OR_Bool(ValidPanel,AND_Bool(Restricted,GMAvailable == false));
+    // Panel.Active already includes GM and PC permissions for this viewer.
+    // Recover settings only if nobody is designated. Never enable editing via recovery.
+    Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
+    AnyPC = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.HasSelectedPC").Value;
+    GMStatus = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any");
+    Recovery = AND_Bool(Restricted,AND_Bool(AnyPC == false,GMStatus.Value == false));
+    Visible = OR_Bool(ValidPanel,Recovery);
+    NoGMAlert = AND_Bool(Recovery,GMStatus.HasValue);
+    NoConfigAlert = AND_Bool(Recovery,GMStatus.HasValue == false);
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
     SX,SY,SZ = (Start+pack(0.0,0.0,0.0))->unpack;
     EX,EY,EZ = (End+pack(0.0,0.0,0.0))->unpack;

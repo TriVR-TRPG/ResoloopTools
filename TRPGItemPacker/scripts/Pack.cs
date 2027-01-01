@@ -46,7 +46,7 @@ public sealed class PackerRecord {
         SimplifyPanel();
         AddFollowTemplate();
         ConfigureSidebarButtons();
-        BindSidebarVisibility();
+        DropChild(system,"UI settings");
         AddReceivable();
         BindColorOutputs();
     }
@@ -158,29 +158,23 @@ public sealed class PackerRecord {
             DropChild(sidebar,key);
         }
     }
-    void BindSidebarVisibility() {
-        var settings=Child(system,"UI settings");
-        var slot=Child(settings,"Sidebar visibility");
-        var copy=TakePart(slot,".ValueCopy<bool>");
+    D SidebarVisibility() {
+        // Remove the legacy GM-only test. The editor drives all three targets
+        // from the panel's actual per-viewer visibility and the recovery rule.
         var native=Child(item,"SettingUI");
         var active=Child(native,"ActiveDrive");
-        var output=Child(Child(active,"Driver"),"ValueFieldDrive`1");
-        var drive=Field(Component(output,".FieldDriveBase<bool>+Proxy"),"Drive");
-        var source=Field(copy,"Source");
-        var target=Field(copy,"Target");
-        if(Text(source["Data"])!=Id(Child(native,"ActiveControlSlot"),"Active") ||
-           Text(target["Data"])!=Id(Child(Child(item,"UI"),"操作パネル"),"Active") ||
-           Text(drive["Data"])!=Text(source["Data"]))
-            throw new InvalidDataException("Unexpected sidebar visibility wiring");
-        // Both controls can be hidden. Keep their shared driver with the native graph.
+        DropChild(active,"Driver");
+        DropChild(Child(item,"NoGMAlert - Parent"),"Driver");
+        var ui=Child(item,"UI");
         var display=AddPart(active,"ValueMultiDriver<bool>",("Value",false),("Drives",null));
         Field(display,"Drives").Children["Data"]=new L();
-        Entries(display,"Drives").Add(source);
-        Entries(display,"Drives").Add(target);
-        Set(drive,"Data",Id(display,"Value"));
-        if(Components(slot).Any() || Slots(slot).Any() || Components(settings).Any() || Slots(settings).Count()!=1)
-            throw new InvalidDataException("Unexpected content in UI settings");
-        DropChild(system,"UI settings");
+        foreach(var slot in new[]{ui,Child(ui,"操作パネル"),Child(native,"ActiveControlSlot")}) {
+            var reference=new D();
+            Set(reference,"ID",NewId());
+            Set(reference,"Data",Id(slot,"Active"));
+            Entries(display,"Drives").Add(reference);
+        }
+        return display;
     }
     void SimplifyPanel() {
         var panel=Child(item,"Panel");
@@ -257,12 +251,12 @@ public sealed class PackerRecord {
         var dv=Leaf(proxy,prototype,"DV",false);
         // Remove the driver even if another object keeps the proxy alive.
         AddPart(dv,"DestroyProxy",("DestroyTarget",Text(vp["ID"])));
-        AddPart(Leaf(dv,prototype,"Anchor",false),"DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
-            ("VariableName","PackerFollow/Anchor"),("TargetReference",Text(Field(vp,"OverrideParent")["ID"])));
-        AddPart(Leaf(dv,prototype,"Owner",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
-            ("VariableName","PackerFollow/Owner"),("Reference",Text(system["ID"])));
-        AddPart(Leaf(dv,prototype,"Cleanup",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
-            ("VariableName","PackerFollow/Cleanup"),("Reference",Text(dv["ID"])));
+        AddPart(Leaf(dv,prototype,"State.Anchor",false),"DynamicReference<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/State.Anchor"),("TargetReference",Text(Field(vp,"OverrideParent")["ID"])));
+        AddPart(Leaf(dv,prototype,"Static.Owner",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Static.Owner"),("Reference",Text(system["ID"])));
+        AddPart(Leaf(dv,prototype,"Static.Cleanup",false),"DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+            ("VariableName","PackerFollow/Static.Cleanup"),("Reference",Text(dv["ID"])));
     }
     void UseReceiverInput() {
         var ui=Child(item,"UI");
@@ -308,7 +302,7 @@ public sealed class PackerRecord {
         SetPosition(alerts);
         foreach(var name in new[]{"NoGMAlert","NoConfigAlert"})
             SetPosition(Child(alerts,name),y:-0.0765);
-        SetPosition(Child(Child(Child(item,"SettingUI"),"ActiveDrive"),"Driver"));
+        SetPosition(Child(Child(item,"SettingUI"),"ActiveDrive"));
     }
     void GuardPanelExpansion() {
         // Both placement and selection release can request a resize. Empty bounds
@@ -346,7 +340,7 @@ public sealed class PackerRecord {
             var proxy=Field(Components(Child(editor,"Output:"+port)).ElementAt(1),"Data");
             Set(Field(proxy,"Drive"),"Data",Id(target,key));
         }
-        Bind("Visible",ui,"Active");
+        Bind("Visible",SidebarVisibility(),"Value");
         Bind("FrameVisible",frame,"Active");
         Bind("FramePosition",frame,"Position");
         Bind("FrameScale",frame,"Scale");
@@ -380,7 +374,7 @@ public sealed class PackerRecord {
         Include("Text contrast",Child(rear,"Color setting help"));
         var title=Child(sidebar,"title for native color panel");
         var color=Entries(Component(title,".ValueMultiDriver<colorX>"),"Drives").Cast<D>().Single();
-        AddPart(title,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/UI.DarkInk"),("Target",Text(color["Data"])));
+        AddPart(title,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/Config.UI.DarkInk"),("Target",Text(color["Data"])));
         TakePart(title,".ValueMultiDriver<colorX>");
         TakePart(title,".ValueCopy<colorX>");
         // Only the native color Canvas keeps the unscaled output. The other
@@ -404,34 +398,61 @@ public sealed class PackerRecord {
             if(Components(source).Any() || Slots(source).Any()) throw new InvalidDataException(slotName);
             DropChild(parent,slotName);
         }
-        Publish("RecordNativeUndo","bool",TakePart(system,".ValueField<bool>"));
+        Publish("Config.RecordNativeUndo","bool",TakePart(system,".ValueField<bool>"));
         var placement=Child(system,"Placement");
-        Publish("ResetPlacement","bool",TakePart(placement,".ValueField<bool>"));
+        Publish("State.ResetPlacement","bool",TakePart(placement,".ValueField<bool>"));
         var sidebar=Child(system,"Driver.Sidebar");
-        Move(sidebar,"Dark text","UI.DarkInk","colorX");
-        Move(sidebar,"Light text","UI.LightInk","colorX");
+        Move(sidebar,"Dark text","Config.UI.DarkInk","colorX");
+        Move(sidebar,"Light text","Config.UI.LightInk","colorX");
         var state=Child(item,"State");
         var layout=Child(state,"Color panel layout");
-        Move(layout,"Requested size","UI.ColorSize","float2");
-        Move(layout,"Minimum heights","UI.ColorMinimumHeights","float3");
+        Move(layout,"Requested size","Config.UI.ColorSize","float2");
+        Move(layout,"Minimum heights","Config.UI.ColorMinimumHeights","float3");
         var sub=Child(state,"Subpanel layout");
-        Move(sub,"Public panel width","UI.PublicWidth","float");
-        Move(sub,"Edit panel size","UI.EditSize","float2","ValueMultiDriver");
-        for(int i=1;i<=8;i++) {
-            var control=Child(Child(dv,"WorldDVControl"),i.ToString());
-            var member=Text(Field(Component(control,".DynamicValueVariableDriver<bool>"),"Target")["Data"]);
-            var value=Components(control).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>") &&
-                Id(Field(c,"Data"),"Value")!=member);
-            Entries(control,"Components").Remove(value);
-            Publish("Audience.PL."+i,"bool",Field(value,"Data"));
+        Move(sub,"Public panel width","Config.UI.PublicWidth","float");
+        Move(sub,"Edit panel size","Config.UI.EditSize","float2","ValueMultiDriver");
+        // Only list contents change. Publish each collection itself, keeping
+        // a single backing SyncList for all readers and editing operations.
+        void PublishList(D slot,string name) {
+            var references=Components(slot).Any(c=>TypeOf(c,types).EndsWith(".ReferenceList<[FrooxEngine]FrooxEngine.Slot>"));
+            var listType=references ? "[FrooxEngine]FrooxEngine.SyncRefList<[FrooxEngine]FrooxEngine.Slot>" : "[FrooxEngine]FrooxEngine.SyncFieldList<float3>";
+            TakePart(slot,".ReferenceField<"+listType+">");
+            var collection=Components(slot).Single();
+            var dest=Leaf(dv,prototype,name,false);
+            Entries(dest,"Components").Add(collection);
+            AddPart(dest,"DynamicReferenceVariable<"+listType+">",("VariableName","TRPGItemPacker/"+name),
+                ("Reference",Id(Field(collection,"Data"),references ? "References" : "Values")));
         }
+        var selected=Child(state,"Selection");
+        PublishList(selected,"State.Selection");
+        PublishList(Child(selected,"Bounds min offsets"),"State.Selection.MinOffsets");
+        PublishList(Child(selected,"Bounds max offsets"),"State.Selection.MaxOffsets");
+        var move=Child(state,"MoveSnapshot");
+        PublishList(Child(move,"Items"),"State.MoveSnapshot.Items");
+        PublishList(Child(move,"Positions"),"State.MoveSnapshot.Positions");
+
+        // A single position target needs no intermediate driver or DV.
+        void BindPosition(D slot,string module,string port) {
+            var driver=TakePart(slot,".ValueMultiDriver<float3>");
+            var target=Entries(driver,"Drives").Cast<D>().Single();
+            var proxy=Components(Child(Child(system,module),"Output:"+port)).ElementAt(1);
+            Set(Field(Field(proxy,"Data"),"Drive"),"Data",Text(target["Data"]));
+        }
+        var audience=Child(state,"Public audience display");
+        BindPosition(audience,"PackerUIStyle","PublicPosition");
+        BindPosition(Child(layout,"Native color anchor"),"PackerColorLayout","NativePosition");
+        BindPosition(Child(layout,"Background anchor"),"PackerColorLayout","BackgroundPosition");
+        BindPosition(Child(sub,"Edit panel anchor"),"PackerColorLayout","EditPosition");
+        ((L)sidebar["Children"]).Children.Add(audience);
+        DropChild(item,"State");
+
         // The native save-time renderer computes this flag continuously.
         // Publish its driven field like the existing computed color variables.
         var render=Components(item).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>"));
-        var camera=Leaf(dv,prototype,"Camera.RenderAllowed",false);
+        var camera=Leaf(dv,prototype,"State.Camera.RenderAllowed",false);
         Entries(item,"Components").Remove(render);
         Entries(camera,"Components").Add(render);
-        AddPart(camera,"DynamicField<bool>",("VariableName","TRPGItemPacker/Camera.RenderAllowed"),
+        AddPart(camera,"DynamicField<bool>",("VariableName","TRPGItemPacker/State.Camera.RenderAllowed"),
             ("TargetField",Id(Field(render,"Data"),"Value")));
     }
     // Store the same theme -> BaseColor -> face chain in both formats.
@@ -475,6 +496,7 @@ public sealed class PackerRecord {
     public void Save(string path) {
         PublishEditorSettings();
         BindDynamicVariables();
+        OrganizeRootVariables();
         ConfigureSlotDefaults(Field(tree,"Object"));
         using (var stream=File.Create(path)) DataTreeConverter.ToBRSON(tree,stream,9);
         Load(path);
@@ -485,7 +507,21 @@ public sealed class PackerRecord {
         var space=Text(Field(Component(item,".DynamicVariableSpace"),"SpaceName")["Data"]);
         void Qualify(D field) {
             var name=Text(field["Data"]);
-            if(!name.Contains('/')) Set(field,"Data",space+"/"+name);
+            if(name.Contains('/') && !name.StartsWith(space+"/")) return;
+            var key=name.Substring(name.IndexOf('/')+1);
+            // Translate only the fixed template's unprefixed keys. SDK metadata
+            // and the World / Handout contract use their own namespaces.
+            var scoped=key switch {
+                "NodesSlot" or "RootSlot" => "Static."+key,
+                "isPanelOpen" => "State.IsPanelOpen",
+                "isHiddenFromCamera" => "State.IsHiddenFromCamera",
+                "canViewOnlyGM" => "State.CanViewOnlyGM",
+                "Title" or "NameFullText" or "PanelSize" or "PanelCenterPosition" => "State."+key,
+                _ when key.StartsWith("PanelColor.") => "State."+key,
+                _ when key.StartsWith("State.") || key.StartsWith("Static.") || key.StartsWith("Config.") => key,
+                _ => throw new InvalidDataException("Unclassified packer DV "+name)
+            };
+            Set(field,"Data",space+"/"+scoped);
         }
         IEnumerable<D> Parts(D slot) => Components(slot).Concat(Slots(slot).SelectMany(Parts));
         var parts=Parts(item).ToDictionary(c=>Text(Field(c,"Data")["ID"]));
@@ -509,6 +545,85 @@ public sealed class PackerRecord {
                     throw new InvalidDataException("Expected a constant DV path for "+type);
                 Qualify(Field(Field(source,"Data"),"Value"));
             }
+        }
+    }
+    void OrganizeRootVariables() {
+        var dv=Child(item,"DV");
+        var prototype=Child(Child(Child(item,"Assets"),"Sidebar icons"),"pipette");
+        // Move native providers with their original field IDs. The packed
+        // record and the ResoLoop item must expose the same DV paths.
+        void Collect(D source) {
+            foreach(var c in Components(source).ToList()) {
+                var data=Field(c,"Data");
+                if(data.TryGetDictionary("VariableName") is not D field) continue;
+                var path=Text(field["Data"]);
+                if(!path.StartsWith("TRPGItemPacker/") && !path.StartsWith("Handout/")) continue;
+                var dest=Leaf(dv,prototype,path.Split('/')[1],false);
+                Entries(source,"Components").Remove(c);
+                Entries(dest,"Components").Add(c);
+            }
+        }
+        var state=Child(dv,"State");
+        Collect(Child(dv,"Static"));
+        Collect(state);
+        Collect(Child(dv,"UIColorList"));
+        Collect(Child(item,"NameDriver"));
+        var grs=Child(item,"GRSSystem");
+        var grsSystem=Child(grs,"System");
+        Collect(Child(Child(Child(grsSystem,"DV"),"State"),"IsShow"));
+        DropChild(grsSystem,"DV");
+        TakePart(grs,".DynamicVariableSpace");
+        TakePart(Child(item,"NameDriver"),".DynamicVariableSpace");
+        var control=Child(dv,"WorldDVControl");
+        foreach(var pc in Slots(control)) Collect(pc);
+        BindAudienceVisibility(dv,control,prototype);
+        DropChild(state,"canView");
+
+        // Keep the DV directory for variables, and the intact drivers in System.
+        var children=((L)system["Children"]).Children;
+        children.AddRange(Slots(state));
+        children.Add(Child(dv,"UIColorList"));
+        children.Add(control);
+        foreach(var key in new[]{"Static","State","UIColorList","WorldDVControl"}) DropChild(dv,key);
+        ((L)dv["Children"]).Children.Sort((a,b)=>StringComparer.Ordinal.Compare(Name((D)a),Name((D)b)));
+    }
+    void BindAudienceVisibility(D dv,D control,D prototype) {
+        D Condition(string target,bool invert=false) {
+            var condition=new D();
+            Set(condition,"ID",NewId());
+            foreach(var key in new[]{"Field","Invert"}) {
+                var field=new D();
+                Set(field,"ID",NewId());
+                condition.Children[key]=field;
+            }
+            Set(Field(condition,"Field"),"Data",target);
+            Set(Field(condition,"Invert"),"Data",invert);
+            return condition;
+        }
+
+        // The native Any gate already includes the local GM and all eight
+        // Handout outputs. Public mode adds one unconditional path to the panel.
+        var visible=Component(control,".MultiBoolConditionDriver");
+        var restricted=Component(Child(dv,"State.CanViewOnlyGM"),".DynamicValueVariable<bool>");
+        Entries(visible,"Conditions").Add(Condition(Id(restricted,"Value"),true));
+        Set(Field(visible,"Target"),"Data",Id(Child(item,"Panel"),"Active"));
+
+        // Recovery and the label depend on the saved choices across all PCs,
+        // even if the current viewer is not a member of any of them.
+        var slot=Leaf(dv,prototype,"State.HasSelectedPC",false);
+        var any=AddPart(slot,"DynamicValueVariable<bool>",("VariableName","TRPGItemPacker/State.HasSelectedPC"),("Value",false));
+        var selected=AddPart(slot,"MultiBoolConditionDriver",("Target",Id(any,"Value")),("Mode","Any"),("Conditions",null));
+        Field(selected,"Conditions").Children["Data"]=new L();
+        for(int i=1;i<=8;i++) {
+            var pc=Child(control,i.ToString());
+            var member=Text(Field(Component(pc,".DynamicValueVariableDriver<bool>"),"Target")["Data"]);
+            var setting=Components(pc).Single(c=>TypeOf(c,types).EndsWith(".ValueField<bool>") &&
+                Id(Field(c,"Data"),"Value")!=member);
+            // Preserve the field ID used by both checkboxes and the local All
+            // gate. The saved choice and its per-viewer output share one slot.
+            Entries(pc,"Components").Remove(setting);
+            Entries(Child(dv,"Show.PL."+i),"Components").Add(setting);
+            Entries(selected,"Conditions").Add(Condition(Id(Field(setting,"Data"),"Value")));
         }
     }
     void ConfigureSlotDefaults(D slot) {
@@ -887,7 +1002,7 @@ public sealed class PackerRecord {
         var nodes=Slots(compiled).Where(Body).ToList();
         var ports=old.Where(IsPort).ToDictionary(Name);
         foreach(var key in name switch {
-            "PackerEditor"=>new[]{"RecordNativeUndo"},
+            "PackerEditor"=>new[]{"RecordNativeUndo","Selected","SelectedMinOffsets","SelectedMaxOffsets","UndoItems","UndoPositions"},
             "PackerPlacementScale"=>new[]{"ResetScale"},
             "PackerUI"=>new[]{"ResetPlacement","PL1","PL2","PL3","PL4","PL5","PL6","PL7","PL8"},
             "PackerUIStyle"=>new[]{"DarkInk","LightInk","PublicWidth"},
@@ -914,6 +1029,7 @@ public sealed class PackerRecord {
             }
         }
         var expectedPorts=ports.Keys.ToHashSet();
+        if(name=="PackerEditor") expectedPorts.UnionWith(new[]{"Output:NoGMAlert","Output:NoConfigAlert"});
         if(name=="PackerColorLayout") expectedPorts.UnionWith(new[]{"Output:BackgroundSize","Output:EditCanvasSize"});
         if(name=="PackerUI") expectedPorts.UnionWith(new[]{"Output:FollowCleanup","Input:BodyGrab"});
         if(!expectedPorts.SetEquals(nodes.Where(IsPort).Select(Name)))
@@ -960,6 +1076,11 @@ public sealed class PackerRecord {
                 }
             }
             if(IsPort(slot)){
+                if(name=="PackerEditor" && (Name(slot)=="Output:NoGMAlert" || Name(slot)=="Output:NoConfigAlert")) {
+                    var alert=Child(Child(item,"NoGMAlert - Parent"),Name(slot).Substring("Output:".Length));
+                    Set(Field(Field(Components(slot).ElementAt(1),"Data"),"Drive"),"Data",Id(alert,"Active"));
+                    continue;
+                }
                 if(name=="PackerColorLayout" && Name(slot).EndsWith("Size") && Name(slot).StartsWith("Output:")){
                     var canvas=Name(slot) switch {
                         "Output:EffectiveSize"=>Child(Child(Child(item,"SettingUI"),"ActiveControlSlot"),"ColorSubMenu"),
