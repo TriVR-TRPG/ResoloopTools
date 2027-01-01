@@ -227,7 +227,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     }
   }
   const warning=find(ui,'NoGMAlert');
-  assert.match(part(warning,'TextRenderer').members.Text.value,/PlayerConfig.*公開範囲/);
+  assert.match(part(warning,'TextRenderer').members.Text.value,/PlayerConfigでGMを設定してください$/);
   for(const [key,field] of Object.entries({
     Active:active.Value,
     NoGMAlert:warning.isActive,
@@ -267,8 +267,9 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const sidebarDisplay=part(activeDrive,'ValueMultiDriver<bool>').members;
   const sidebarOutput=find(find(system,'PackerEditor'),'Output:Visible');
   assert.equal(part(sidebarOutput,'FieldDriveBase<bool>+Proxy').members.Drive.targetId,sidebarDisplay.Value.id);
+  assert.equal(ui.isActive.value,true,'UI must allow the warning to appear without the toolbar');
   assert.deepEqual(sidebarDisplay.Drives.elements.map(e=>e.targetId).sort(),[
-    ui.isActive.id,find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
+    find(colors,'ActiveControlSlot').isActive.id,find(ui,'操作パネル').isActive.id
   ].sort());
   // Check button events and backgrounds on reinspection too. Exclude user items under Panel/Nodes.
   const authored=operations?root:{...root,children:[colors,await section(dv,4),

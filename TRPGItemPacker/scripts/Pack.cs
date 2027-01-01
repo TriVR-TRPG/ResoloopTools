@@ -159,15 +159,15 @@ public sealed class PackerRecord {
         }
     }
     D SidebarVisibility() {
-        // Remove the legacy GM-only test. The editor drives all three targets
-        // from the panel's actual per-viewer visibility and the recovery rule.
+        // Keep the empty UI parent active so NoGMAlert can appear on its own.
+        // Both control surfaces follow the viewer's access to the open panel.
         var native=Child(item,"SettingUI");
         var active=Child(native,"ActiveDrive");
         DropChild(active,"Driver");
         var ui=Child(item,"UI");
         var display=AddPart(active,"ValueMultiDriver<bool>",("Value",false),("Drives",null));
         Field(display,"Drives").Children["Data"]=new L();
-        foreach(var slot in new[]{ui,Child(ui,"操作パネル"),Child(native,"ActiveControlSlot")}) {
+        foreach(var slot in new[]{Child(ui,"操作パネル"),Child(native,"ActiveControlSlot")}) {
             var reference=new D();
             Set(reference,"ID",NewId());
             Set(reference,"Data",Id(slot,"Active"));
@@ -302,7 +302,7 @@ public sealed class PackerRecord {
         ((L)ui["Children"]).Children.Add(alert);
         SetPosition(alert,y:-0.0765);
         Set(Field(Component(alert,".TextRenderer"),"Text"),"Data",
-            "TRPGItemPackerはGM限定ですが、GMがいません\nPlayerConfigでGMを設定するか、公開範囲を変更してください");
+            "TRPGItemPackerはGM限定ですが、GMがいません\nPlayerConfigでGMを設定してください");
         SetPosition(Child(Child(item,"SettingUI"),"ActiveDrive"));
     }
     void GuardPanelExpansion() {
@@ -616,7 +616,7 @@ public sealed class PackerRecord {
         Entries(visible,"Conditions").Add(Condition(Id(restricted,"Value"),true));
         Set(Field(visible,"Target"),"Data",Id(Child(item,"Panel"),"Active"));
 
-        // Recovery and the label depend on the saved choices across all PCs,
+        // The warning and label depend on the saved choices across all PCs,
         // even if the current viewer is not a member of any of them.
         var slot=Leaf(dv,prototype,"State.HasSelectedPC",false);
         var any=AddPart(slot,"DynamicValueVariable<bool>",("VariableName","TRPGItemPacker/State.HasSelectedPC"),("Value",false));

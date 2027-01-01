@@ -47,19 +47,18 @@ where {
     Panel = FindChildByName(GetParentSlot(Root),"Panel",false,false,1);
     Items = FindChildByName(Panel,"Nodes",false,false,1);
     OpenPanel = FindChildByName(Panel,"OpenPanel",false,false,1);
-    ValidPanel = AND_Bool(IsNull<Slot>(Items) == false,AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel)));
-    CanEdit = AND_Bool(Editing,ValidPanel);
+    // Panel.Active already includes GM and PC permissions for this viewer.
+    Visible = AND_Bool(IsNull<Slot>(Items) == false,AND_Bool(GetSlotActive(Panel),GetSlotActive(OpenPanel)));
+    CanEdit = AND_Bool(Editing,Visible);
     N = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(Selected);
     U = Count<FrooxEngine.SyncRefList<FrooxEngine.Slot>,Slot>(UndoItems);
     Active = CanEdit;
-    // Panel.Active already includes GM and PC permissions for this viewer.
-    // Recover settings only if nobody is designated. Never enable editing via recovery.
+    // The warning is independent of the controls and grants no access.
     Restricted = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;
     AnyPC = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.HasSelectedPC").Value;
     GMStatus = DynamicVariableValueInput<bool>(VariableName="World/TRPG.IsGM.Any");
     // An absent PlayerConfig also yields false for the GM status.
     NoGMAlert = AND_Bool(Restricted,AND_Bool(AnyPC == false,GMStatus.Value == false));
-    Visible = OR_Bool(ValidPanel,NoGMAlert);
     EditText = if Editing then "配置編集 ON" else "配置編集 OFF";
     SX,SY,SZ = (Start+pack(0.0,0.0,0.0))->unpack;
     EX,EY,EZ = (End+pack(0.0,0.0,0.0))->unpack;
@@ -242,7 +241,7 @@ where {
         ClearSelection;
     };
     DynamicImpulseReceiver(Tag="Packer/Edit",OnTriggered=If(Condition=Editing,
-        OnTrue=Stop,OnFalse=If(Condition=ValidPanel,OnTrue=impulse {
+        OnTrue=Stop,OnFalse=If(Condition=Visible,OnTrue=impulse {
             bind _e1 = (Moving <- false).OnWritten;
             bind _e2 = (Dragging <- false).OnWritten;
             Editing <- true;
@@ -346,8 +345,8 @@ where {
     DynamicImpulseReceiver(Tag="Packer/Reset",OnTriggered=If(Condition=IsLocalUser(HostUser()),OnTrue=Stop));
     // A hidden user cannot send the normal End/Select pair on handle release.
     // Keep the selection available to the remaining viewers.
-    FireOnValueChange<bool>(OnlyForUser=GestureUser,Value=ValidPanel,
-        OnChanged=If(Condition=AND_Bool(IsLocalUser(GestureUser),AND_Bool(Dragging,ValidPanel == false)),OnTrue=CancelGesture));
+    FireOnValueChange<bool>(OnlyForUser=GestureUser,Value=Visible,
+        OnChanged=If(Condition=AND_Bool(IsLocalUser(GestureUser),AND_Bool(Dragging,Visible == false)),OnTrue=CancelGesture));
     // Panel visibility is per viewer. Only closing the shared panel ends editing.
     Open = GetSlotActiveSelf(OpenPanel);
     FireOnValueChange<bool>(OnlyForUser=HostUser(),Value=Open,

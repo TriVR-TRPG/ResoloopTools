@@ -110,7 +110,7 @@ require('./subpanel-responsive.cjs').configure({ui:workspace,drivers,assets,node
 // Manifest ports require $member: targets. Standalone scenes use one driver
 // per slot field. The full record binds the output proxies to the slots directly.
 const slotOutputs={
- Visible:['bool','pe-work.IsActive'],
+ Visible:['bool','pe-toolbar.IsActive'],
  NoGMAlert:['bool','pe-no-gm.IsActive'],
  FrameVisible:['bool','pe-frame.IsActive'],FramePosition:['float3','pe-frame.Position'],
  FrameScale:['float3','pe-frame.Scale'],MenuVisible:['bool','pe-radial.IsActive']

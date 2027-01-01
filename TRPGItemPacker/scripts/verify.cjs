@@ -170,8 +170,10 @@ const nativeUI=child(item,'SettingUI');
 const activeDrive=child(nativeUI,'ActiveDrive');
 const sidebarDisplay=component(activeDrive,'ValueMultiDriver<bool>');
 assert(!activeDrive.Children.some(s=>s.Name.Data==='Driver'));
+assert.equal(ui.Active.Data,true);
+assert(!references.includes(ui.Active.ID),'The controls must not disable the warning parent');
 assert.deepEqual(sidebarDisplay.Drives.Data.map(e=>e.Data).sort(),[
-  ui.Active.ID,child(nativeUI,'ActiveControlSlot').Active.ID,child(ui,'操作パネル').Active.ID
+  child(nativeUI,'ActiveControlSlot').Active.ID,child(ui,'操作パネル').Active.ID
 ].sort());
 function visualStates(key) {
   const visual=child(sidebar,key+' visual');
@@ -289,7 +291,7 @@ for(const [graph,output,target] of [
 const frame=child(ui,'Selection rectangle');
 const warning=child(ui,'NoGMAlert');
 assert(!ui.Children.some(s=>s.Name.Data==='NoConfigAlert'));
-assert.match(component(warning,'TextRenderer').Text.Data,/PlayerConfig.*公開範囲/);
+assert.match(component(warning,'TextRenderer').Text.Data,/PlayerConfigでGMを設定してください$/);
 assert.deepEqual(warning.Position.Data,[0,-0.0765,0]);
 for(const [port,field] of Object.entries({
   Visible:sidebarDisplay.Value,Active:editActive.Value,
@@ -300,18 +302,23 @@ const editorParts=editor.Children.flatMap(s=>s.Components.Data);
 const nodes=new Map(editorParts.map(c=>[c.Data.ID,c.Data]));
 const editorTypes=new Map(editorParts.map(c=>[c.Data.ID,tree.Types[c.Type]]));
 const node=name=>child(editor,name).Components.Data[0].Data;
-// Only the settings UI may recover when both GM and designated PCs are absent.
-const visible=component(child(editor,'Visible'),'Operators.OR_Bool');
-const recovery=component(child(editor,'NoGMAlert'),'Operators.AND_Bool');
-assert.equal(component(child(editor,'Output:NoGMAlert'),'ValueFieldDrive<bool>').Value.Data,recovery.ID);
-assert.equal(visible.A.Data,node('ValidPanel').ID);
-assert.equal(visible.B.Data,recovery.ID);
-assert.equal(recovery.A.Data,settingInput(editor,'Restricted','State.CanViewOnlyGM','bool'));
+// A missing GM may show the alert, but cannot enable the toolbar or settings.
+const visible=component(child(editor,'Visible'),'Operators.AND_Bool');
+assert.equal(component(child(editor,'Output:Visible'),'ValueFieldDrive<bool>').Value.Data,visible.ID);
+const panelOpen=nodes.get(visible.B.Data);
+assert(editorTypes.get(panelOpen.ID).endsWith('.AND_Bool'));
+for(const [input,slot] of [[panelOpen.A,'Panel'],[panelOpen.B,'OpenPanel']]) {
+  assert(editorTypes.get(input.Data).endsWith('.GetSlotActive'));
+  assert.equal(nodes.get(input.Data).Instance.Data,node(slot).ID);
+}
+const alert=component(child(editor,'NoGMAlert'),'Operators.AND_Bool');
+assert.equal(component(child(editor,'Output:NoGMAlert'),'ValueFieldDrive<bool>').Value.Data,alert.ID);
+assert.equal(alert.A.Data,settingInput(editor,'Restricted','State.CanViewOnlyGM','bool'));
 const gmStatus=component(child(editor,'GMStatus'),'DynamicVariableValueInput<bool>');
 const gmPath=component(child(editor,'GMStatus'),'GlobalValue<string>');
 assert.equal(gmStatus.VariableName.Data,gmPath.ID);
 assert.equal(gmPath.Value.Data,'World/TRPG.IsGM.Any');
-const noAudience=nodes.get(recovery.B.Data);
+const noAudience=nodes.get(alert.B.Data);
 assert(editorTypes.get(noAudience.ID).endsWith('.AND_Bool'));
 function checkNegation(input,source) {
   const equals=nodes.get(input.Data);
@@ -323,7 +330,7 @@ checkNegation(noAudience.A,settingInput(editor,'AnyPC','State.HasSelectedPC','bo
 checkNegation(noAudience.B,gmStatus.Value.ID);
 const canEdit=node('CanEdit');
 assert.equal(canEdit.A.Data,node('Editing').ID);
-assert.equal(canEdit.B.Data,node('ValidPanel').ID);
+assert.equal(canEdit.B.Data,visible.ID);
 assert.equal(node('HandleEnabled').A.Data,canEdit.ID);
 // Move and align must refresh the operator's selection before using bounds.
 const refresh=node('RefreshSelection');

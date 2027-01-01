@@ -8071,7 +8071,7 @@
                       "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>",
                       "fields": {
                         "Drives": [
-                          "$slot-member:pe-work.IsActive"
+                          "$slot-member:pe-toolbar.IsActive"
                         ]
                       }
                     }

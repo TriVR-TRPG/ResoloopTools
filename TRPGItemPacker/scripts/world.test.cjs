@@ -356,7 +356,7 @@ test('Grab and Receivable target the local Grabbable and share no display fields
   assert.throws(()=>verifyCheckboxBindings(root),/receivable visual targets/);
 });
 
-test('panel uses viewer results and recovery uses saved PC choices even for a non-member',()=>{
+test('panel uses viewer results and the GM warning uses saved PC choices even for a non-member',()=>{
   const {root,visibility,selected}=sidebarFixture();
   verifyCheckboxBindings(root);
   const first=selected.Conditions.elements[0].members.Field;
