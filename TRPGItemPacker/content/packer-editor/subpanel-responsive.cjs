@@ -1,3 +1,4 @@
+const {slotOutput}=require('./controls.cjs');
 const cfg=require('./subpanel-layout.json'),F='[FrooxEngine]FrooxEngine.';
 const rect=(AnchorMin,AnchorMax,OffsetMin,OffsetMax)=>({AnchorMin,AnchorMax,OffsetMin,OffsetMax});
 const fill=rect([0,0],[1,1],[0,0],[0,0]);
@@ -138,7 +139,7 @@ function configure({ui,drivers,assets,node,comp}) {
   button(editor,'all'),button(editor,'clear'),gap,padding)];
 
  drivers.children.push(node('pe-subpanel-layout','Subpanel layout',[],[
-  node('pe-edit-position-state','Edit panel anchor',[comp('pe-edit-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-edit-panel.Position']})])
+  node('pe-edit-position-state','Edit panel anchor',slotOutput(comp,'pe-edit-position','float3','pe-edit-panel.Position'))
  ]));
  // Native color controls keep their references when Pack.cs places them in these rows.
  const color=require('./color-layout.json');

@@ -149,7 +149,9 @@ public sealed class PackerRecord {
             var slot=Child(settings,name);
             // The opener remains available when the submenu it controls is hidden.
             var opener=Child(toolbar,"uix-button--pe-"+(key=="edit"?"edit-open":key));
-            var display=AddPart(opener,"ValueMultiDriver<bool>",("Drives",null));
+            // The editing state already drives the button and receiver separately.
+            var owner=key=="edit"?Child(opener,"Submenu arrow"):opener;
+            var display=AddPart(owner,"ValueMultiDriver<bool>",("Drives",null));
             Field(display,"Drives").Children["Data"]=new L();
             // Keep the Value ID already targeted by the PackerUI output proxy.
             display.Children["Value"]=Field(TakePart(slot,".ValueField<bool>"),"Value");
@@ -596,13 +598,36 @@ public sealed class PackerRecord {
         void Attach(D slot) {
             if(buttons.Remove(Name(slot),out var visual)) {
                 DropChild(theme,Name(visual));
-                Set(Field(visual,"Name"),"Data","Visual");
-                ((L)slot["Children"]).Children.Add(visual);
+                // Preserve the checkbox, output and theme field IDs. Keep
+                // the state and base color on the button, the ink on its label.
+                Entries(slot,"Components").AddRange(Components(visual));
+                Entries(slot,"Components").AddRange(Components(Child(visual,"Face")));
+                var label=Child(slot,Name(slot).Substring("uix-button--".Length)+"-label");
+                var ink=Child(visual,"Ink");
+                var colors=Component(ink,".ValueMultiDriver<colorX>");
+                var targets=Entries(colors,"Drives");
+                if(targets.Count==1) {
+                    var driver=Component(ink,".BooleanValueDriver<colorX>");
+                    var target=Text(((D)targets[0])["Data"]);
+                    if(Text(Field(driver,"TargetField")["Data"])!=Id(colors,"Value") ||
+                       target!=Id(Component(label,".UIX.Text"),"Color"))
+                        throw new InvalidDataException("Unexpected ink target: "+Name(slot));
+                    Set(Field(driver,"TargetField"),"Data",target);
+                    TakePart(ink,".ValueMultiDriver<colorX>");
+                }
+                Entries(label,"Components").AddRange(Components(ink));
             }
             foreach(var child in Slots(slot)) Attach(child);
         }
         Attach(ui);
         if(buttons.Count>0) throw new InvalidDataException("Missing button for "+buttons.Keys.First());
+
+        // The backdrop order is constant, including after a duplicate.
+        var backdrop=Child(Child(ui,"配置編集"),"Backdrop");
+        var order=TakePart(backdrop,".ValueMultiDriver<long>");
+        if(Text(((D)Entries(order,"Drives").Single())["Data"])!=Id(backdrop,"OrderOffset"))
+            throw new InvalidDataException("Unexpected backdrop target");
+        Field(backdrop,"OrderOffset").Children["Data"]=Field(order,"Value")["Data"];
 
         var controls=Child(Child(ui,"ColorSubMenu"),"Controls");
         var title=Child(theme,"title for native color panel");
@@ -629,35 +654,16 @@ public sealed class PackerRecord {
         var fonts=Child(assets,"Fonts");
         var providers=((L)tree["Assets"]).Children;
         IEnumerable<D> OfType(string suffix)=>providers.Cast<D>().Where(c=>TypeOf(c,types).EndsWith(suffix));
-        string Url(D data)=>((V)Field(data,"URL")["Data"]).Value.ToString();
-        var shared=Slots(fonts).SelectMany(Components).Where(c=>TypeOf(c,types).EndsWith(".StaticFont"))
-            .Select(c=>Field(c,"Data")).ToDictionary(Url,d=>Text(d["ID"]));
-        var remap=OfType(".StaticFont").Select(c=>Field(c,"Data"))
-            .ToDictionary(d=>Text(d["ID"]),d=>shared[Url(d)]);
-        void Redirect(D root) {
-            foreach(var field in Dicts(root))
-                if(field.ContainsKey("Data") && field["Data"] is V v && v.Value is string id &&
-                   remap.TryGetValue(id,out var target)) Set(field,"Data",target);
-        }
+        // Both native chains use fonts already in the full UI chain.
+        var fontId=Text(Component(Child(fonts,"UI font chain"),".FontChain")["ID"]);
+        var oldChains=OfType(".FontChain").Select(c=>Text(Field(c,"Data")["ID"])).ToHashSet();
+        foreach(var field in Dicts(item))
+            if(field.TryGetDictionary("Font") is D font && font["Data"] is V v &&
+               v.Value is string id && oldChains.Contains(id)) Set(font,"Data",fontId);
         void Keep(D slot,D provider) {
             Set(Field(Field(provider,"Data"),"persistent"),"Data",true);
             Entries(slot,"Components").Add(provider);
         }
-        // The panel titles start at the first UI fallback. Share the font
-        // providers while preserving the two different glyph search orders.
-        var uiChain=Component(Child(fonts,"UI font chain"),".FontChain");
-        IEnumerable<string> Order(D chain)=>new[]{Text(Field(chain,"MainFont")["Data"])}
-            .Concat(Entries(chain,"FallbackFonts").Cast<D>().Select(f=>Text(f["Data"])));
-        foreach(var c in OfType(".FontChain")) {
-            var chain=Field(c,"Data");
-            Redirect(chain);
-            if(Order(chain).SequenceEqual(Order(uiChain)))
-                remap.Add(Text(chain["ID"]),Text(uiChain["ID"]));
-            else if(Order(chain).SequenceEqual(Order(uiChain).Skip(1)))
-                Keep(Leaf(fonts,Child(fonts,"UI font chain"),"Panel font chain",false),c);
-            else throw new InvalidDataException("Unexpected record font chain");
-        }
-        Redirect(item);
         // Only three textures survive the legacy UI removal. Keep each
         // with its material. The reference audit rejects dangling IDs.
         foreach(var name in new[]{"QuadCrossMaterial","CollapseToggle","SliderMaterial"}) {

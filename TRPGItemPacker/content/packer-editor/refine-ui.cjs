@@ -1,4 +1,5 @@
 // Sidebar presentation and compact editing submenu. Shared control keys stay stable.
+const {slotOutput}=require('./controls.cjs');
 module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets,iconAssets}){
  const names=['pipette','camera-off','hand','receive','reset','pin','magnet','scale','select','users','globe','shield','check-all','close','chevron-left','round-fill','round-border'];
  const {mask,grabIcon,pinIcon}=require('./target.cjs');
@@ -43,12 +44,18 @@ module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets
    const states=drives||[];
    states.push('$member:'+k+'-visual-face.State','$member:'+k+'-visual-ink-driver.State');
    if(check&&id!=='placement')states.push('$member:'+k+'-label-driver.State');
-   const parts=drives?[]:[comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:states})];
    if(id==='edit-open')states.push('$member:pe-touch.Enabled');
-   n.children.push(node(k+'-visual','Visual',parts,[
-    node(k+'-visual-face-slot','Face',[comp(k+'-visual-face','BooleanValueDriver<colorX>',{TargetField:'$member:uix-button--'+k+'-button.BaseColor'})]),
-    node(k+'-visual-ink-slot','Ink',[comp(k+'-visual-ink','ValueMultiDriver<colorX>',{Drives:inkTargets}),comp(k+'-visual-ink-driver','BooleanValueDriver<colorX>',{TargetField:'$member:'+k+'-visual-ink.Value',FalseValue:dark,TrueValue:light})])
-   ]));
+   if(!drives)n.components.push(comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:states}));
+   n.components.push(comp(k+'-visual-face','BooleanValueDriver<colorX>',{
+    TargetField:'$member:uix-button--'+k+'-button.BaseColor'
+   }));
+   // Drive a text-only label directly. Share its color when icons or hints
+   // must follow the same state.
+   const shared=inkTargets.length>1;
+   if(shared)textNode.components.push(comp(k+'-visual-ink','ValueMultiDriver<colorX>',{Drives:inkTargets}));
+   textNode.components.push(comp(k+'-visual-ink-driver','BooleanValueDriver<colorX>',{
+    TargetField:shared?'$member:'+k+'-visual-ink.Value':inkTargets[0],FalseValue:dark,TrueValue:light
+   }));
    delete face.fields.Tint;
    for(const child of n.children||[])for(const c of child.components||[])if(inkTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;else if(inkTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;
   }
@@ -74,8 +81,7 @@ module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets
  onTargets.push('$member:pe-public-fixed-face.Tint');
  fixedGM.children.push(icon('pe-public-fixed-glyph','shield',light));
  surface(editor,'pe-edit-backdrop');
- // Existing controls keep their creation order after reparenting. Draw the backdrop first.
- editor.children[0].components.push(comp('pe-edit-backdrop-order','ValueMultiDriver<long>',{Value:-1000000000000,Drives:['$slot-member:pe-edit-backdrop.OrderOffset']}));workspace.children.push(editor);
+ workspace.children.push(editor);
  // The native color Canvas is added to the color driver when packing the item.
  const panels={
   color:{opener:get(toolbar,'pe-color'),targets:['$slot-member:pe-color-panel.IsActive']},
@@ -110,7 +116,10 @@ module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets
   const k='pe-submenu-link-'+id;
   toolbar.children.push(node(k,'Link to '+id,[comp(k+'-rect','UIX.RectTransform',{AnchorMin:[0,0.5],AnchorMax:[0,0.5],OffsetMin:[-43,-1.5],OffsetMax:[0,1.5]}),comp(k+'-image','UIX.Image',{Material:null,InteractionTarget:false})]));
   targets.push('$slot-member:'+k+'.IsActive');
-  opener.components.push(comp('pe-'+id+'-visible','ValueMultiDriver<bool>',{Drives:targets}));
+  // The edit button itself already carries the editing state for the
+  // receiver and highlight. Keep the menu visibility with its arrow.
+  const owner=id==='edit'?get(opener,'pe-edit-open-chevron'):opener;
+  owner.components.push(comp('pe-'+id+'-visible','ValueMultiDriver<bool>',{Drives:targets}));
   bodyTargets.push('$member:'+k+'-image.Tint');
  }
  visuals.children.push(node('pe-theme-off','Normal button theme',[comp('pe-theme-off-color','ValueMultiDriver<colorX>',{Drives:offTargets})]));
@@ -123,23 +132,14 @@ module.exports=function({workspace,drivers,toolbar,node,comp,button,ref,F,assets
  surface(colorPanel,'pe-color-backdrop');
  workspace.children.push(colorPanel);
  bodyTargets.push('$member:pe-color-help-text.Color');
- drivers.children.push(node('pe-color-layout-native-anchor','Color panel anchor',[
-  {key:'pe-color-layout-native-position',type:F+'ValueMultiDriver<float3>',initialFields:{Value:color.position},
-   fields:{Drives:['$slot-member:pe-color-panel.Position']}}
- ]));
- for(const [id,value] of [['hover',[1.07,1.07,1.07,1]],['press',[0.88,0.88,0.88,1]]]){
-  visuals.children.push(node('pe-color-skin-'+id,id+' for native color panel',[
-   comp('pe-color-skin-'+id+'-driver','ValueMultiDriver<colorX>',{Value:value})
-  ]));
- }
+ drivers.children.push(node('pe-color-layout-native-anchor','Color panel anchor',
+  slotOutput(comp,'pe-color-layout-native-position','float3','pe-color-panel.Position')));
  visuals.children.push(node('pe-style-body','Text contrast',[comp('pe-style-body-ink','ValueMultiDriver<colorX>',{Drives:bodyTargets})]));
  visuals.children.push(node('pe-style-lines','Dividers',[comp('pe-style-line-ink','ValueMultiDriver<colorX>',{Drives:lineTargets})]));
  // Only restricted mode shows the stored PL selection.
  for(let i=1;i<=8;i++)audienceTargets.push('$member:uix-button--pe-pl'+i+'-button.Enabled','$member:pe-pl'+i+'-action.Enabled');
- publicPanel.components.push(
-  comp('pe-public-position','ValueMultiDriver<float3>',{Drives:['$slot-member:pe-public-panel.Position']})
- );
- get(get(publicPanel,'pe-public-gm'),'pe-public-gm-visual').components.push(
+ publicPanel.components.push(...slotOutput(comp,'pe-public-position','float3','pe-public-panel.Position'));
+ get(publicPanel,'pe-public-gm').components.push(
   comp('pe-public-editable','ValueMultiDriver<bool>',{Drives:audienceTargets})
  );
  // Drive owns these colors; apply must not rewrite them when the user changes theme.

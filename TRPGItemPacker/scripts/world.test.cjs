@@ -304,25 +304,20 @@ function sidebarFixture() {
   const checks={},drives={},labels={};
   const buttons=keys.map(k=>{
     checks[k]={TargetState:{targetId:k},CheckVisual:{targetId:k+'-display'}};
+    drives[k]=['Face','Ink','label'].map(field=>({targetId:k+'-'+field}));
     labels[k]=slot('pe-'+k+'-label',[],[
       part('UIX.Text',{Content:{id:k+'-text'}}),
+      part('BooleanValueDriver<colorX>',{State:{id:k+'-Ink'}}),
       part('BooleanValueDriver<string>',{State:{id:k+'-label'},TargetField:{targetId:k+'-text'}})
     ]);
     const parts=[
       part('UIX.Button',{SendSlotEvents:{value:true},ColorDrivers:{elements:[{members:{ColorDrive:{targetId:k+'-tint'}}}]}}),
-      part('UIX.Image',{Tint:{id:k+'-tint'}}),part('UIX.Checkbox',checks[k])
+      part('UIX.Image',{Tint:{id:k+'-tint'}}),part('UIX.Checkbox',checks[k]),
+      part('BooleanValueDriver<colorX>',{State:{id:k+'-Face'}}),
+      part('ValueMultiDriver<bool>',{Value:{id:k+'-display'},Drives:{elements:drives[k]}})
     ];
     if(k==='snap')parts.push(part('ValueField<bool>',{Value:{id:k}}));
     return slot('uix-button--pe-'+k,[labels[k]],parts);
-  });
-  keys.forEach((k,i)=>{
-    drives[k]=['Face','Ink','label'].map(field=>({targetId:k+'-'+field}));
-    const colors=['Face','Ink'].map(name=>slot(name,[],[
-      part('BooleanValueDriver<colorX>',{State:{id:k+'-'+name}})
-    ]));
-    buttons[i].children.push(slot('Visual',colors,[
-      part('ValueMultiDriver<bool>',{Value:{id:k+'-display'},Drives:{elements:drives[k]}})
-    ]));
   });
   const system=slot('System',[]);
   const players=numbers.map(i=>slot(String(i),[],[
@@ -362,27 +357,58 @@ function sidebarFixture() {
   return {root,checks,drives,labels,players,visibility,selected,buttons,condition};
 }
 
-test('all button visuals and shared theme drivers belong to the settings UI',()=>{
+test('button state and background stay on the button, foreground stays with the label',()=>{
   const scene=require('../content/packer-editor/live.json');
   const ui=scene.children.find(n=>n.slot.name==='SettingUI');
   assert(ui.children.some(n=>n.slot.name==='Theme'));
-  const buttons=[];
-  function visit(n,parent) {
-    if(n.slot.name==='Visual') {
-      assert(parent.components.some(c=>c.type.endsWith('.UIX.Button')));
-      assert.deepEqual(n.children.map(c=>c.slot.name),['Face','Ink']);
-      buttons.push(parent.slot.name);
+  const part=(n,type)=>n.components.find(c=>c.type.endsWith('.'+type));
+  let buttons=0, direct=0;
+  function visit(n) {
+    assert.notEqual(n.slot.name,'Visual');
+    if(n.slot.name.startsWith('uix-button--') && part(n,'BooleanValueDriver<colorX>')) {
+      buttons++;
+      const key=n.slot.key.slice('uix-button--'.length);
+      const label=n.children.find(c=>c.slot.key===key+'-label');
+      const face=part(n,'BooleanValueDriver<colorX>');
+      const ink=part(label,'BooleanValueDriver<colorX>');
+      const driver=part(n,'ValueMultiDriver<bool>');
+      assert.equal(face.fields.TargetField,'$member:'+n.slot.key+'-button.BaseColor');
+      for(const target of [face,ink])assert(driver.fields.Drives.includes('$member:'+target.key+'.State'));
+      const multi=part(label,'ValueMultiDriver<colorX>');
+      if(/^pe-pl[1-8]$/.test(key)) {
+        assert(!multi);
+        assert.equal(ink.fields.TargetField,'$member:'+key+'-label-text.Color');
+        direct++;
+      } else {
+        assert.equal(ink.fields.TargetField,'$member:'+multi.key+'.Value');
+        assert(multi.fields.Drives.includes('$member:'+key+'-label-text.Color'));
+      }
     }
-    for(const c of n.children||[])visit(c,n);
+    for(const c of n.children||[])visit(c);
   }
   visit(ui);
-  assert.equal(buttons.length,19);
-  for(let i=1;i<=8;i++)assert(buttons.includes('uix-button--pe-pl'+i));
+  assert.equal(buttons,19);
+  assert.equal(direct,8);
+});
+
+test('standalone scene only uses ValueMultiDriver for multiple targets',()=>{
+  function visit(n) {
+    for(const c of n.components||[]) {
+      if(c.type.includes('.ValueMultiDriver<')) assert(c.fields.Drives?.length>1,c.key);
+      if(c.type.includes('.ValueDriver<')) {
+        const source=n.components.find(f=>'$member:'+f.key+'.Value'===c.fields.ValueSource);
+        assert.equal(source.type,c.type.replace('ValueDriver','ValueField'));
+        assert(c.fields.DriveTarget.startsWith('$slot-member:'));
+      }
+    }
+    for(const child of n.children||[])visit(child);
+  }
+  visit(require('../content/packer-editor/live.json'));
 });
 
 test('each label driver lives with the UIX.Text whose content it changes',()=>{
   const {root,labels}=sidebarFixture();
-  const driver=labels.receivable.components[1];
+  const driver=labels.receivable.components.find(c=>c.componentType.endsWith('.BooleanValueDriver<string>'));
   driver.members.TargetField.targetId='grab-text';
   assert.throws(()=>verifyCheckboxBindings(root),/receivable label TargetField/);
   driver.members.TargetField.targetId='receivable-text';

@@ -58,7 +58,7 @@
 
 基準レコードの `Flux` 配下の処理は `System` 直下にまとめます。表示だけを制御する `PackerUIStyle` と `PackerColorLayout` は、常に有効な `SettingUI` 直下に置きます。複数のボタンで共有する色は `SettingUI/Theme` にまとめます。
 
-`Assets/Fonts` の6書体を共有します。`UI font chain` はメイン書体と5つの代替書体を使い、タイトルと警告用の `Panel font chain` は最初の代替書体から始めます。これにより元の優先順を保ちます。残る3枚のテクスチャは、それぞれ対応する `Assets/QuadCrossMaterial`、`Assets/CollapseToggle`、`Assets/SliderMaterial` に置きます。参照のない旧UI素材は取り除き、`Record assets` は生成しません。
+操作パネルやボードのタイトル、警告を含むすべての文字は `Assets/Fonts/UI font chain` を参照します。メイン書体と5つの代替書体をこの順に検索します。残る3枚のテクスチャは、それぞれ対応する `Assets/QuadCrossMaterial`、`Assets/CollapseToggle`、`Assets/SliderMaterial` に置きます。参照のない旧UI素材は取り除き、`Record assets` は生成しません。
 
 操作ボタンと編集モジュールの `Root` 入力は `System` を参照します。これで `Packer/*` のImpulseの送信範囲が `System` 配下に限られ、`Panel/Nodes` の中身には届きません。モジュールは `GetParentSlot(Root)` で本体を取得します。
 
@@ -66,7 +66,7 @@
 
 本体直下の各Slotのローカル位置は原点です。`Panel/Nodes`、`Panel/OpenPanel/Surface`、`Panel/OpenPanel/CollapseToggle` も同じ原点を使います。受け取り面の `Quad` と枠の `Border` は `State.PanelCenterPosition` で中央に配置します。`SettingUI` のTransformは固定で、本体と一緒に動きます。生成後にインスペクターで `Panel` や `Panel/Nodes` だけを動かしても `SettingUI` は追従しません。
 
-完成品では `PackerEditor` の `FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `SettingUI/操作パネル/Controls/uix-button--pe-edit-open/Visual` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `System/Driver.Layout/Slot outputs` の `ValueMultiDriver` を使います。
+完成品では `PackerEditor` の `FrameVisible`、`FramePosition`、`FrameScale`、`MenuVisible` を対象Slotに直結します。`Active` は `SettingUI/操作パネル/Controls/uix-button--pe-edit-open` の `ValueMultiDriver<bool>` に接続し、受け取り面の `TouchButton.Enabled` と配置編集ボタンの配色を切り替えます。`PackerUI.EditingActive` は同じ値を読みます。単体用のFluxマニフェストは `$slot-member:` を出力先に指定できないため、単体の定義だけ `ValueField` と `ValueDriver` でSlotのフィールドに接続します。
 
 全Canvasの `Size` は整数にします。操作パネル、公開範囲、配置編集、色設定は `Scale = (0.001, 0.001, 0.001)` です。従来の設定値を0.65倍し、Canvasの寸法を丸めてから右端の位置を求めます。操作パネルは `[208, 556]`、配置編集は `[208, 47]`、公開範囲は標準幅で折りたたみ時 `[208, 104]`、展開時 `[208, 370]` です。操作パネルは下余白を調整し、接続線の中心位置を維持します。
 
@@ -76,15 +76,17 @@
 
 `Controls/Panel actions` は2列2行の `GridLayout` で、上段が Grab と Receive、下段が追従と Reset Scale です。`Checkbox.TargetState` はそれぞれ本体の `Grabbable.Enabled` と `Grabbable.Receivable` に直接接続します。
 
-`Checkbox.CheckVisual` は 各ボタン直下の `Visual` の `ValueMultiDriver<bool>.Value` に接続します。`Drives` で背景色、文字・アイコン色、ON/OFF ラベルの各ドライバーの `State` をまとめて切り替えます。ラベルの `BooleanValueDriver<string>` はボタン直下の `pe-<操作名>-label` に置き、同じスロットの `UIX.Text.Content` を駆動します。配置時等倍のラベルは `PackerPlacementScale` が生成するため、ここでは色だけを駆動します。
+各ボタンの `Checkbox.CheckVisual` は、同じスロットの `ValueMultiDriver<bool>.Value` に接続します。これがボタンの背景色とラベルの文字色、ON/OFF 表記を切り替えます。背景用の `BooleanValueDriver<colorX>` は `Button.BaseColor` を駆動し、ホバーと押下はボタンの `ColorDrivers` に任せます。
 
-サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`SettingUI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。
+文字色と表記のドライバーはラベルのスロットに置きます。PL1〜8 は `BooleanValueDriver<colorX>` から `UIX.Text.Color` に直結します。アイコンや補足を同時に着色する場合だけ `ValueMultiDriver<colorX>` で分配します。配置時等倍のラベルは `PackerPlacementScale` が生成します。配置編集の背景の描画順は `Backdrop.OrderOffset` に直接設定します。
+
+サブパネルの表示を切り替える `ValueMultiDriver<bool>` は、`SettingUI/操作パネル/Controls` 内の開閉ボタンに置きます。`PackerUI` の各出力をドライバーの `Value` に直接接続します。配置編集では、ボタン本体が編集状態を扱うため、サブメニュー用のドライバーは常時表示する矢印に置きます。
 
 | 出力 | ボタンの相対パス | 表示対象 |
 |---|---|---|
 | `ColorVisible` | `Appearance/uix-button--pe-color` | 色設定、接続線、ボタンの配色 |
 | `PublicVisible` | `uix-button--pe-public` | 公開範囲、接続線、ボタンの配色 |
-| `EditVisible` | `uix-button--pe-edit-open` | 配置編集、接続線 |
+| `EditVisible` | `uix-button--pe-edit-open/Submenu arrow` | 配置編集、接続線 |
 
 色設定の開閉は `SettingUI/ColorSubMenu.Active` で背景と操作部を一緒に切り替えます。公開範囲の開閉は公開設定を変更しません。3つのメニューは排他で、同じボタンを再度押すと閉じます。色設定または公開範囲への切り替え時には `Packer/StopEdit` が `PackerEditor` の終了処理を呼び、操作中のジェスチャーと選択を解除します。配置編集ボタンは `SubMenu` を0に戻してから編集モードを切り替えます。
 
@@ -92,7 +94,7 @@
 
 [公開範囲と操作パネルの一覧](README.md#公開範囲と操作パネル) に対応する判定を次の順に行います。撮影除外は `State.IsHiddenFromCamera`、Snap は操作パネルの `uix-button--pe-snap` にある `ValueField<bool>` を操作します。
 
-1. `PackerUI` が `TRPGItemPacker/State.CanViewOnlyGM` を更新します。true は公開制限中を表し、GM に加えて PL も指定できます。`PackerUIStyle.PublicGM` が `SettingUI/公開範囲/Controls/uix-button--pe-public-gm/Visual` を通して公開制限ボタンの配色と PL 欄の表示を切り替えます。
+1. `PackerUI` が `TRPGItemPacker/State.CanViewOnlyGM` を更新します。true は公開制限中を表し、GM に加えて PL も指定できます。`PackerUIStyle.PublicGM` が `SettingUI/公開範囲/Controls/uix-button--pe-public-gm` を通して公開制限ボタンの配色と PL 欄の表示を切り替えます。
 2. `DV/State.Show.PL.n` の `ValueField<bool>` が PL ごとのチェックを保存します。公開範囲の各 PL ボタンの `Checkbox.TargetState` は、このフィールドを参照します。`System/WorldDVControl/n` がこの値と `World/TRPG.IsPL.n` の論理積を、同じスロットの `TRPGItemPacker/State.Show.PL.n` に出力します。例えば PL1 を指定すると、チェックは全員に対してオンのまま、判定結果は PL1 の閲覧者だけが true になります。旧 `Audience.PL.n` は廃止しました。
 3. `System/WorldDVControl` は、全員公開、`World/TRPG.IsGM`、8個の `TRPGItemPacker/State.Show.PL.n` のいずれかが true のときに `Panel.Active` を有効にします。
 4. `PackerEditor.Visible` は閲覧者の盤面が表示され、開いていて、`Panel/Nodes` が存在するときに有効です。この出力を `SettingUI/操作パネル` の `Active` に直接つなぎます。`PackerUI` は `sync SubMenu: int` で開閉状態を個体ごとに同期します。0 は通常表示（編集中は配置編集）、1 は色設定、2 は公開範囲です。どの場合も閲覧者ごとに操作パネルの表示判定を通します。

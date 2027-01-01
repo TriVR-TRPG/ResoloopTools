@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {connect} = require('./link.cjs');
-const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists} = require('./world.cjs');
+const {layout,compile,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyDynamicBindings,verifyEditorLists} = require('./world.cjs');
 
 process.chdir(path.resolve(__dirname,'..'));
 const read = file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -147,13 +147,13 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert(!assets.children.some(s=>s.name.value==='Record assets'));
   const fonts=find(assets,'Fonts');
   const font=part(find(fonts,'UI font chain'),'FontChain');
-  const panelFont=part(find(fonts,'Panel font chain'),'FontChain');
-  assert.equal(part(title,'TextRenderer').members.Font.targetId,panelFont.id);
+  assert.equal([...worldSlots(assets)].flatMap(s=>s.components||[]).filter(c=>c.componentType.endsWith('.FontChain')).length,1);
+  assert.equal(part(title,'TextRenderer').members.Font.targetId,font.id);
   assert.equal(label.Font.targetId,font.id);
   const order=c=>[c.members.MainFont.targetId,...c.members.FallbackFonts.elements.map(f=>f.targetId)];
   assert.deepEqual(order(font),['main','fallback-1','fallback-2','fallback-3','fallback-4','fallback-5']
     .map(n=>part(find(fonts,n),'StaticFont').id));
-  assert.deepEqual(order(panelFont),order(font).slice(1));
+  assert.equal(part(find(ui,'NoGMAlert'),'TextRenderer').members.Font.targetId,font.id);
   for(const name of ['QuadCrossMaterial','CollapseToggle','SliderMaterial']) {
     const material=find(assets,name);
     assert.equal(part(material,'UnlitMaterial').members.Texture.targetId,part(material,'StaticTexture2D').id);
@@ -192,7 +192,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   for(const [port,opener] of [
     ['ColorVisible',find(find(controls,'Appearance'),'uix-button--pe-color')],
     ['PublicVisible',find(controls,'uix-button--pe-public')],
-    ['EditVisible',find(controls,'uix-button--pe-edit-open')]
+    ['EditVisible',find(find(controls,'uix-button--pe-edit-open'),'Submenu arrow')]
   ]) {
     const output=find(find(system,'PackerUI'),'Output:'+port);
     assert.equal(output.components[1].members.Drive.targetId,part(opener,'ValueMultiDriver<bool>').members.Value.id,port);
@@ -205,10 +205,10 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert(!system.children.some(s=>s.name.value==='Driver.Sidebar'));
   const theme=find(ui,'Theme');
   const activeTheme=part(find(theme,'Active button theme'),'ValueMultiDriver<colorX>').members;
-  const restricted=find(find(publicControls,'uix-button--pe-public-gm'),'Visual');
-  const onColor=part(find(restricted,'Face'),'BooleanValueDriver<colorX>').members.TrueValue;
+  const restricted=find(publicControls,'uix-button--pe-public-gm');
+  const onColor=part(restricted,'BooleanValueDriver<colorX>').members.TrueValue;
   for(const field of [face.Tint,onColor]) assert(activeTheme.Drives.elements.some(e=>e.targetId===field.id));
-  assert.deepEqual(label.Color.value,part(find(restricted,'Ink'),'BooleanValueDriver<colorX>').members.TrueValue.value);
+  assert.deepEqual(label.Color.value,part(find(restricted,'pe-public-gm-label'),'BooleanValueDriver<colorX>').members.TrueValue.value);
   const grab=part(root,'Grabbable');
   assert(grab.members.ReparentOnRelease.value);
   const bodyGrab=part(system,'ReferenceField<[FrooxEngine]FrooxEngine.Grabbable>').members.Reference;
@@ -232,7 +232,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert.equal(provider('Static.Owner').members.Reference.targetId,system.id);
   assert.equal(provider('Static.Cleanup').members.Reference.targetId,variables.id);
   assert(!system.children.some(n=>n.name.value==='Driver.UI'));
-  const active=part(find(find(controls,'uix-button--pe-edit-open'),'Visual'),'ValueMultiDriver<bool>').members;
+  const active=part(find(controls,'uix-button--pe-edit-open'),'ValueMultiDriver<bool>').members;
   assert(active.Drives.elements.some(e=>e.targetId===touch.members.Enabled.id));
   assert.equal(find(find(system,'PackerUI'),'Input:EditingActive').components[1].members.Reference.targetId,active.Value.id);
   const frame=find(ui,'Selection rectangle');
@@ -298,6 +298,8 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
     const canvas=slot.components?.find(c=>c.componentType.endsWith('.UIX.Canvas'));
     if(canvas)assert(Object.values(canvas.members.Size.value).every(Number.isInteger),slot.name.value+' canvas size');
   }
+  verifyButtonPresentation(ui);
+  assert.equal(find(find(ui,'配置編集'),'Backdrop').orderOffset.value,-1000000000000);
   verifyButtonImpulses(ui,system.id);
   const checked=verifyControls(authored);
   assert.deepEqual(checked,{buttons:28,checkboxes:13},'Missing controls on deployed packer');

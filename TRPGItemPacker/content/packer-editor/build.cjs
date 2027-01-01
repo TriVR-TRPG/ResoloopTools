@@ -107,8 +107,6 @@ require('./ui.cjs')({workspace,toolbar,node,comp,text,button,ref,F,assets});
 require('./refine-ui.cjs')({workspace,drivers,toolbar,node,comp,button,ref,F,assets,iconAssets});
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({ui:workspace,drivers,assets,node,comp});
-// Manifest ports require $member: targets. Standalone scenes use one driver
-// per slot field. The full record binds the output proxies to the slots directly.
 const slotOutputs={
  Visible:['bool','pe-toolbar.IsActive'],
  NoGMAlert:['bool','pe-no-gm.IsActive'],
@@ -117,7 +115,7 @@ const slotOutputs={
 };
 workspace.children.push(node('pe-no-gm','NoGMAlert'));
 drivers.children.push(node('pe-slot-outputs','Slot outputs',[],Object.entries(slotOutputs).map(([key,[type,target]])=>
- node('pe-out-'+key+'-slot',key,[comp('pe-out-'+key,'ValueMultiDriver<'+type+'>',{Drives:['$slot-member:'+target]})]))));
+ node('pe-out-'+key+'-slot',key,controls.slotOutput(comp,'pe-out-'+key,type,target)))));
 // Own the exact current font chain inside the saved item's asset boundary.
 const fonts=require('./fonts.json').fonts;
 assets.children.push(node('pe-fonts','Fonts',[],[

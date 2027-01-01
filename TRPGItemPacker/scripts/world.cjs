@@ -378,11 +378,10 @@ function verifyCheckboxBindings(root,types) {
     }
     assert(setting,'Unknown Checkbox '+name);
     assert.equal(fields.get(state),setting,name+' TargetState');
-    const group=path+'/Visual';
-    assert.equal(fields.get(visual),group+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
-    const expected=['Face','Ink'].map(key=>group+'/'+key+'/BooleanValueDriver<colorX>.State');
+    assert.equal(fields.get(visual),path+'/ValueMultiDriver<bool>.Value',name+' CheckVisual');
+    const label=path+'/pe-'+sidebar+'-label';
+    const expected=[path,label].map(p=>p+'/BooleanValueDriver<colorX>.State');
     if (sidebar!=='placement') {
-      const label=path+'/pe-'+sidebar+'-label';
       assert.equal(fields.get(labels.get(label)),label+'/UIX.Text.Content',name+' label TargetField');
       expected.push(label+'/BooleanValueDriver<string>.State');
     }
@@ -409,6 +408,46 @@ function verifyCheckboxBindings(root,types) {
       players.map(path=>[path+'ValueField<bool>.Value',false]));
   }
   return checks.length;
+}
+// Compare the packed record and the live object using their own field IDs.
+// A single text color needs no relay. Other labels share ink with the
+// individual button's icons and optional help text.
+function verifyButtonPresentation(ui,types) {
+  const name=s=>types?s.Name.Data:s.name.value;
+  const children=s=>(types?s.Children:s.children)||[];
+  const members=(s,type)=>(types?s.Components.Data:s.components||[])
+    .filter(c=>(types?types[c.Type]:c.componentType)===F+type).map(c=>types?c.Data:c.members);
+  const part=(s,type)=>one(members(s,type),name(s)+' '+type);
+  const id=f=>types?f.ID:f.id;
+  const target=f=>types?f.Data:f.targetId;
+  const buttons=new Map();
+  for (const s of types?descendants(ui):worldSlots(ui)) {
+    if (!name(s).startsWith('uix-button--pe-')) continue;
+    assert(!children(s).some(n=>name(n)==='Visual'),name(s)+' redundant Visual');
+    if (!members(s,'BooleanValueDriver<colorX>').length) continue;
+    const key=name(s).slice('uix-button--pe-'.length);
+    assert(!buttons.has(key),key);
+    buttons.set(key,s);
+    const face=part(s,'BooleanValueDriver<colorX>');
+    assert.equal(target(face.TargetField),id(part(s,'UIX.Button').BaseColor),key+' background');
+    const label=one(children(s).filter(n=>name(n)==='pe-'+key+'-label'),key+' label');
+    const ink=part(label,'BooleanValueDriver<colorX>');
+    const expected=[id(part(label,'UIX.Text').Color)];
+    for (const child of children(s)) {
+      if (['Icon','Submenu arrow'].includes(name(child))) expected.push(id(part(child,'UIX.Image').Tint));
+      if (name(child)==='pe-placement-help') expected.push(id(part(child,'UIX.Text').Color));
+    }
+    if (expected.length===1) {
+      assert.equal(target(ink.TargetField),expected[0],key+' text color');
+    } else {
+      const multi=part(label,'ValueMultiDriver<colorX>');
+      assert.equal(target(ink.TargetField),id(multi.Value),key+' shared ink');
+      const drives=types?multi.Drives.Data:multi.Drives.elements;
+      assert.deepEqual(drives.map(target).sort(),expected.sort(),key+' ink targets');
+    }
+  }
+  assert.equal(buttons.size,19);
+  return buttons;
 }
 // An impulse can have a valid local target but invoke a different action.
 function verifyButtonImpulses(ui,systemId,types) {
@@ -461,4 +500,4 @@ function verifyControls(root) {
   }
   return {buttons:driven.size,checkboxes};
 }
-module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists};
+module.exports = {layout,compile,field,one,worldSlots,verifyReferences,verifyCanvases,verifyControls,verifyButtonPresentation,verifyButtonImpulses,verifyCheckboxBindings,verifyDynamicBindings,verifyEditorLists};
