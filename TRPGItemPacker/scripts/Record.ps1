@@ -52,6 +52,7 @@ foreach ($row in $plan.rows) {
 }
 $record.BindAudience()
 $style = $plan.buttonStyle
+$record.SetInk($plan.ink.DarkInk,$plan.ink.LightInk)
 $record.StyleButtons($style.TintColorMode,$style.NormalColor,$style.HighlightColor,$style.PressColor,$style.DisabledColor)
 $record.Icon('Sidebar icons','hand',$plan.grabIcon)
 $record.Icon('Sidebar icons','pin',$plan.pinIcon)

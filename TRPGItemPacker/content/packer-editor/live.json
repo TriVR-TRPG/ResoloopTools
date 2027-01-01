@@ -518,20 +518,30 @@
                           "key": "pe-color-visual-face",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:uix-button--pe-color-button.BaseColor",
-                            "FalseValue": [
-                              1,
-                              1,
-                              1,
-                              1
-                            ],
-                            "TrueValue": [
-                              0,
-                              0,
-                              0,
-                              1
-                            ]
+                            "TargetField": "$member:uix-button--pe-color-button.BaseColor"
                           }
+                        },
+                        {
+                          "key": "pe-color-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-color-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-color-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-color-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "pe-color-visible",
@@ -650,20 +660,30 @@
                               "key": "pe-color-visual-ink-driver",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:pe-color-visual-ink.Value",
-                                "FalseValue": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0.98,
-                                  0.98,
-                                  0.98,
-                                  1
-                                ]
+                                "TargetField": "$member:pe-color-visual-ink.Value"
                               }
+                            },
+                            {
+                              "key": "pe-color-label-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-color-visual-ink-driver.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-color-label-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-color-visual-ink-driver.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -900,20 +920,30 @@
                           "key": "pe-camera-visual-face",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:uix-button--pe-camera-button.BaseColor",
-                            "FalseValue": [
-                              1,
-                              1,
-                              1,
-                              1
-                            ],
-                            "TrueValue": [
-                              0,
-                              0,
-                              0,
-                              1
-                            ]
+                            "TargetField": "$member:uix-button--pe-camera-button.BaseColor"
                           }
+                        },
+                        {
+                          "key": "pe-camera-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-camera-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-camera-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-camera-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "uix-button--pe-camera-metrics",
@@ -1030,20 +1060,30 @@
                               "key": "pe-camera-visual-ink-driver",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:pe-camera-visual-ink.Value",
-                                "FalseValue": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0.98,
-                                  0.98,
-                                  0.98,
-                                  1
-                                ]
+                                "TargetField": "$member:pe-camera-visual-ink.Value"
                               }
+                            },
+                            {
+                              "key": "pe-camera-label-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-camera-visual-ink-driver.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-camera-label-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-camera-visual-ink-driver.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -1316,20 +1356,30 @@
                       "key": "pe-public-visual-face",
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                       "fields": {
-                        "TargetField": "$member:uix-button--pe-public-button.BaseColor",
-                        "FalseValue": [
-                          1,
-                          1,
-                          1,
-                          1
-                        ],
-                        "TrueValue": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ]
+                        "TargetField": "$member:uix-button--pe-public-button.BaseColor"
                       }
+                    },
+                    {
+                      "key": "pe-public-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:pe-public-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-public-theme-DarkInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "Target": "$member:pe-public-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-public-visible",
@@ -1450,20 +1500,30 @@
                           "key": "pe-public-visual-ink-driver",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:pe-public-visual-ink.Value",
-                            "FalseValue": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
-                            "TrueValue": [
-                              0.98,
-                              0.98,
-                              0.98,
-                              1
-                            ]
+                            "TargetField": "$member:pe-public-visual-ink.Value"
                           }
+                        },
+                        {
+                          "key": "pe-public-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-public-visual-ink-driver.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-public-label-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-public-visual-ink-driver.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -1895,20 +1955,30 @@
                           "key": "pe-grab-visual-face",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:uix-button--pe-grab-button.BaseColor",
-                            "FalseValue": [
-                              1,
-                              1,
-                              1,
-                              1
-                            ],
-                            "TrueValue": [
-                              0,
-                              0,
-                              0,
-                              1
-                            ]
+                            "TargetField": "$member:uix-button--pe-grab-button.BaseColor"
                           }
+                        },
+                        {
+                          "key": "pe-grab-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-grab-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-grab-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-grab-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": [
@@ -2012,20 +2082,30 @@
                               "key": "pe-grab-visual-ink-driver",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:pe-grab-visual-ink.Value",
-                                "FalseValue": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0.98,
-                                  0.98,
-                                  0.98,
-                                  1
-                                ]
+                                "TargetField": "$member:pe-grab-visual-ink.Value"
                               }
+                            },
+                            {
+                              "key": "pe-grab-label-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-grab-visual-ink-driver.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-grab-label-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-grab-visual-ink-driver.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -2171,20 +2251,30 @@
                           "key": "pe-receivable-visual-face",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:uix-button--pe-receivable-button.BaseColor",
-                            "FalseValue": [
-                              1,
-                              1,
-                              1,
-                              1
-                            ],
-                            "TrueValue": [
-                              0,
-                              0,
-                              0,
-                              1
-                            ]
+                            "TargetField": "$member:uix-button--pe-receivable-button.BaseColor"
                           }
+                        },
+                        {
+                          "key": "pe-receivable-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-receivable-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-receivable-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-receivable-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": [
@@ -2288,20 +2378,30 @@
                               "key": "pe-receivable-visual-ink-driver",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:pe-receivable-visual-ink.Value",
-                                "FalseValue": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0.98,
-                                  0.98,
-                                  0.98,
-                                  1
-                                ]
+                                "TargetField": "$member:pe-receivable-visual-ink.Value"
                               }
+                            },
+                            {
+                              "key": "pe-receivable-label-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-receivable-visual-ink-driver.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-receivable-label-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-receivable-visual-ink-driver.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -2448,20 +2548,30 @@
                           "key": "pe-follow-visual-face",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:uix-button--pe-follow-button.BaseColor",
-                            "FalseValue": [
-                              1,
-                              1,
-                              1,
-                              1
-                            ],
-                            "TrueValue": [
-                              0,
-                              0,
-                              0,
-                              1
-                            ]
+                            "TargetField": "$member:uix-button--pe-follow-button.BaseColor"
                           }
+                        },
+                        {
+                          "key": "pe-follow-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-follow-visual-face.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-follow-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-follow-visual-face.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": [
@@ -2556,20 +2666,30 @@
                               "key": "pe-follow-visual-ink-driver",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:pe-follow-visual-ink.Value",
-                                "FalseValue": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0.98,
-                                  0.98,
-                                  0.98,
-                                  1
-                                ]
+                                "TargetField": "$member:pe-follow-visual-ink.Value"
                               }
+                            },
+                            {
+                              "key": "pe-follow-label-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-follow-visual-ink-driver.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-follow-label-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-follow-visual-ink-driver.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -2679,12 +2799,6 @@
                                   0.65
                                 ]
                               }
-                            ],
-                            "BaseColor": [
-                              1,
-                              1,
-                              1,
-                              1
                             ]
                           }
                         },
@@ -2707,6 +2821,17 @@
                             "PressedTag": "Packer/ResetScale",
                             "ExcludeDisabled": true
                           }
+                        },
+                        {
+                          "key": "pe-reset-scale-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:uix-button--pe-reset-scale-button.BaseColor"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": [
@@ -2777,12 +2902,6 @@
                                 "Size": 13,
                                 "HorizontalAlign": "Center",
                                 "VerticalAlign": "Middle",
-                                "Color": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ],
                                 "InteractionTarget": false,
                                 "Materials": [
                                   "$component:pe-ui-text-material"
@@ -2790,6 +2909,17 @@
                                 "ParseRichText": true,
                                 "Font": "$component:pe-font-chain"
                               }
+                            },
+                            {
+                              "key": "pe-reset-scale-label-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-reset-scale-label-text.Color"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -2829,14 +2959,19 @@
                                 "Sprite": "$component:pe-ui-icon-reset-sprite",
                                 "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
-                                "InteractionTarget": false,
-                                "Tint": [
-                                  0.045,
-                                  0.045,
-                                  0.045,
-                                  1
-                                ]
+                                "InteractionTarget": false
                               }
+                            },
+                            {
+                              "key": "pe-reset-scale-glyph-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-reset-scale-glyph-image.Tint"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -3077,20 +3212,30 @@
                       "key": "pe-snap-visual-face",
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                       "fields": {
-                        "TargetField": "$member:uix-button--pe-snap-button.BaseColor",
-                        "FalseValue": [
-                          1,
-                          1,
-                          1,
-                          1
-                        ],
-                        "TrueValue": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ]
+                        "TargetField": "$member:uix-button--pe-snap-button.BaseColor"
                       }
+                    },
+                    {
+                      "key": "pe-snap-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:pe-snap-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-snap-theme-DarkInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "Target": "$member:pe-snap-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "uix-button--pe-snap-metrics",
@@ -3207,20 +3352,30 @@
                           "key": "pe-snap-visual-ink-driver",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:pe-snap-visual-ink.Value",
-                            "FalseValue": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
-                            "TrueValue": [
-                              0.98,
-                              0.98,
-                              0.98,
-                              1
-                            ]
+                            "TargetField": "$member:pe-snap-visual-ink.Value"
                           }
+                        },
+                        {
+                          "key": "pe-snap-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-snap-visual-ink-driver.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-snap-label-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-snap-visual-ink-driver.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -3365,20 +3520,30 @@
                       "key": "pe-placement-visual-face",
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                       "fields": {
-                        "TargetField": "$member:uix-button--pe-placement-button.BaseColor",
-                        "FalseValue": [
-                          1,
-                          1,
-                          1,
-                          1
-                        ],
-                        "TrueValue": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ]
+                        "TargetField": "$member:uix-button--pe-placement-button.BaseColor"
                       }
+                    },
+                    {
+                      "key": "pe-placement-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:pe-placement-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-placement-theme-DarkInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "Target": "$member:pe-placement-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "uix-button--pe-placement-metrics",
@@ -3487,20 +3652,30 @@
                           "key": "pe-placement-visual-ink-driver",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:pe-placement-visual-ink.Value",
-                            "FalseValue": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
-                            "TrueValue": [
-                              0.98,
-                              0.98,
-                              0.98,
-                              1
-                            ]
+                            "TargetField": "$member:pe-placement-visual-ink.Value"
                           }
+                        },
+                        {
+                          "key": "pe-placement-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-placement-visual-ink-driver.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-placement-label-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-placement-visual-ink-driver.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -3697,20 +3872,30 @@
                       "key": "pe-edit-open-visual-face",
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                       "fields": {
-                        "TargetField": "$member:uix-button--pe-edit-open-button.BaseColor",
-                        "FalseValue": [
-                          1,
-                          1,
-                          1,
-                          1
-                        ],
-                        "TrueValue": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ]
+                        "TargetField": "$member:uix-button--pe-edit-open-button.BaseColor"
                       }
+                    },
+                    {
+                      "key": "pe-edit-open-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:pe-edit-open-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-edit-open-theme-DarkInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "Target": "$member:pe-edit-open-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "uix-button--pe-edit-open-metrics",
@@ -3819,20 +4004,30 @@
                           "key": "pe-edit-open-visual-ink-driver",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:pe-edit-open-visual-ink.Value",
-                            "FalseValue": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
-                            "TrueValue": [
-                              0.98,
-                              0.98,
-                              0.98,
-                              1
-                            ]
+                            "TargetField": "$member:pe-edit-open-visual-ink.Value"
                           }
+                        },
+                        {
+                          "key": "pe-edit-open-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-edit-open-visual-ink-driver.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-edit-open-label-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-edit-open-visual-ink-driver.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -5109,20 +5304,30 @@
                       "key": "pe-public-all-visual-face",
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                       "fields": {
-                        "TargetField": "$member:uix-button--pe-public-all-button.BaseColor",
-                        "FalseValue": [
-                          1,
-                          1,
-                          1,
-                          1
-                        ],
-                        "TrueValue": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ]
+                        "TargetField": "$member:uix-button--pe-public-all-button.BaseColor"
                       }
+                    },
+                    {
+                      "key": "pe-public-all-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:pe-public-all-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-public-all-theme-DarkInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "Target": "$member:pe-public-all-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "uix-button--pe-public-all-metrics",
@@ -5228,20 +5433,30 @@
                           "key": "pe-public-all-visual-ink-driver",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:pe-public-all-visual-ink.Value",
-                            "FalseValue": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
-                            "TrueValue": [
-                              0.98,
-                              0.98,
-                              0.98,
-                              1
-                            ]
+                            "TargetField": "$member:pe-public-all-visual-ink.Value"
                           }
+                        },
+                        {
+                          "key": "pe-public-all-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-public-all-visual-ink-driver.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-public-all-label-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-public-all-visual-ink-driver.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -5378,20 +5593,30 @@
                       "key": "pe-public-gm-visual-face",
                       "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                       "fields": {
-                        "TargetField": "$member:uix-button--pe-public-gm-button.BaseColor",
-                        "FalseValue": [
-                          1,
-                          1,
-                          1,
-                          1
-                        ],
-                        "TrueValue": [
-                          0,
-                          0,
-                          0,
-                          1
-                        ]
+                        "TargetField": "$member:uix-button--pe-public-gm-button.BaseColor"
                       }
+                    },
+                    {
+                      "key": "pe-public-gm-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:pe-public-gm-visual-face.FalseValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
+                    },
+                    {
+                      "key": "pe-public-gm-theme-DarkInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                        "Target": "$member:pe-public-gm-visual-face.TrueValue"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "pe-public-editable",
@@ -5524,20 +5749,30 @@
                           "key": "pe-public-gm-visual-ink-driver",
                           "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                           "fields": {
-                            "TargetField": "$member:pe-public-gm-visual-ink.Value",
-                            "FalseValue": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
-                            "TrueValue": [
-                              0.98,
-                              0.98,
-                              0.98,
-                              1
-                            ]
+                            "TargetField": "$member:pe-public-gm-visual-ink.Value"
                           }
+                        },
+                        {
+                          "key": "pe-public-gm-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-public-gm-visual-ink-driver.FalseValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
+                        },
+                        {
+                          "key": "pe-public-gm-label-theme-LightInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                            "Target": "$member:pe-public-gm-visual-ink-driver.TrueValue"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -5754,14 +5989,19 @@
                             "PreserveAspect": false,
                             "NineSliceSizing": "FixedSize",
                             "Material": "$component:pe-face-material",
-                            "InteractionTarget": false,
-                            "Tint": [
-                              0,
-                              0,
-                              0,
-                              1
-                            ]
+                            "InteractionTarget": false
                           }
+                        },
+                        {
+                          "key": "pe-public-fixed-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-public-fixed-face.Tint"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         },
                         {
                           "key": "pe-public-fixed-metrics",
@@ -5814,12 +6054,6 @@
                                 "Size": 13.65,
                                 "HorizontalAlign": "Left",
                                 "VerticalAlign": "Middle",
-                                "Color": [
-                                  0.98,
-                                  0.98,
-                                  0.98,
-                                  1
-                                ],
                                 "InteractionTarget": false,
                                 "Materials": [
                                   "$component:pe-ui-text-material"
@@ -5827,6 +6061,17 @@
                                 "ParseRichText": true,
                                 "Font": "$component:pe-font-chain"
                               }
+                            },
+                            {
+                              "key": "pe-public-fixed-label-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-public-fixed-label-text.Color"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -5866,14 +6111,19 @@
                                 "Sprite": "$component:pe-ui-icon-shield-sprite",
                                 "Material": "$component:pe-face-material",
                                 "PreserveAspect": true,
-                                "InteractionTarget": false,
-                                "Tint": [
-                                  0.98,
-                                  0.98,
-                                  0.98,
-                                  1
-                                ]
+                                "InteractionTarget": false
                               }
+                            },
+                            {
+                              "key": "pe-public-fixed-glyph-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-public-fixed-glyph-image.Tint"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": []
@@ -6035,20 +6285,30 @@
                               "key": "pe-pl1-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl1-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl1-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl1-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl1-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl1-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl1-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -6142,20 +6402,30 @@
                                   "key": "pe-pl1-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl1-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl1-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl1-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl1-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl1-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl1-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -6260,20 +6530,30 @@
                               "key": "pe-pl2-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl2-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl2-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl2-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl2-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl2-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl2-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -6367,20 +6647,30 @@
                                   "key": "pe-pl2-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl2-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl2-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl2-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl2-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl2-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl2-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -6485,20 +6775,30 @@
                               "key": "pe-pl3-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl3-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl3-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl3-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl3-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl3-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl3-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -6592,20 +6892,30 @@
                                   "key": "pe-pl3-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl3-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl3-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl3-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl3-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl3-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl3-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -6710,20 +7020,30 @@
                               "key": "pe-pl4-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl4-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl4-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl4-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl4-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl4-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl4-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -6817,20 +7137,30 @@
                                   "key": "pe-pl4-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl4-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl4-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl4-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl4-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl4-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl4-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -6935,20 +7265,30 @@
                               "key": "pe-pl5-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl5-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl5-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl5-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl5-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl5-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl5-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -7042,20 +7382,30 @@
                                   "key": "pe-pl5-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl5-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl5-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl5-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl5-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl5-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl5-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -7160,20 +7510,30 @@
                               "key": "pe-pl6-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl6-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl6-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl6-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl6-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl6-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl6-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -7267,20 +7627,30 @@
                                   "key": "pe-pl6-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl6-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl6-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl6-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl6-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl6-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl6-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -7385,20 +7755,30 @@
                               "key": "pe-pl7-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl7-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl7-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl7-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl7-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl7-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl7-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -7492,20 +7872,30 @@
                                   "key": "pe-pl7-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl7-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl7-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl7-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl7-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl7-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl7-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -7610,20 +8000,30 @@
                               "key": "pe-pl8-visual-face",
                               "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                               "fields": {
-                                "TargetField": "$member:uix-button--pe-pl8-button.BaseColor",
-                                "FalseValue": [
-                                  1,
-                                  1,
-                                  1,
-                                  1
-                                ],
-                                "TrueValue": [
-                                  0,
-                                  0,
-                                  0,
-                                  1
-                                ]
+                                "TargetField": "$member:uix-button--pe-pl8-button.BaseColor"
                               }
+                            },
+                            {
+                              "key": "pe-pl8-theme-LightInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                "Target": "$member:pe-pl8-visual-face.FalseValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
+                            },
+                            {
+                              "key": "pe-pl8-theme-DarkInk",
+                              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                              "fields": {
+                                "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                "Target": "$member:pe-pl8-visual-face.TrueValue"
+                              },
+                              "identityFields": [
+                                "VariableName"
+                              ]
                             }
                           ],
                           "children": [
@@ -7717,20 +8117,30 @@
                                   "key": "pe-pl8-visual-ink-driver",
                                   "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>",
                                   "fields": {
-                                    "TargetField": "$member:pe-pl8-label-text.Color",
-                                    "FalseValue": [
-                                      0.045,
-                                      0.045,
-                                      0.045,
-                                      1
-                                    ],
-                                    "TrueValue": [
-                                      0.98,
-                                      0.98,
-                                      0.98,
-                                      1
-                                    ]
+                                    "TargetField": "$member:pe-pl8-label-text.Color"
                                   }
+                                },
+                                {
+                                  "key": "pe-pl8-label-theme-DarkInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                                    "Target": "$member:pe-pl8-visual-ink-driver.FalseValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
+                                },
+                                {
+                                  "key": "pe-pl8-label-theme-LightInk",
+                                  "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                                  "fields": {
+                                    "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                                    "Target": "$member:pe-pl8-visual-ink-driver.TrueValue"
+                                  },
+                                  "identityFields": [
+                                    "VariableName"
+                                  ]
                                 }
                               ],
                               "children": []
@@ -8002,12 +8412,6 @@
                               0.65
                             ]
                           }
-                        ],
-                        "BaseColor": [
-                          1,
-                          1,
-                          1,
-                          1
                         ]
                       }
                     },
@@ -8030,6 +8434,17 @@
                         "PressedTag": "Packer/All",
                         "ExcludeDisabled": true
                       }
+                    },
+                    {
+                      "key": "pe-all-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:uix-button--pe-all-button.BaseColor"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "uix-button--pe-all-metrics",
@@ -8113,12 +8528,6 @@
                             "Size": 13,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
-                            "Color": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
                             "InteractionTarget": false,
                             "Materials": [
                               "$component:pe-ui-text-material"
@@ -8126,6 +8535,17 @@
                             "ParseRichText": true,
                             "Font": "$component:pe-font-chain"
                           }
+                        },
+                        {
+                          "key": "pe-all-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-all-label-text.Color"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -8165,14 +8585,19 @@
                             "Sprite": "$component:pe-ui-icon-check-all-sprite",
                             "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
-                            "InteractionTarget": false,
-                            "Tint": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ]
+                            "InteractionTarget": false
                           }
+                        },
+                        {
+                          "key": "pe-all-glyph-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-all-glyph-image.Tint"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -8257,12 +8682,6 @@
                               0.65
                             ]
                           }
-                        ],
-                        "BaseColor": [
-                          1,
-                          1,
-                          1,
-                          1
                         ]
                       }
                     },
@@ -8285,6 +8704,17 @@
                         "PressedTag": "Packer/Clear",
                         "ExcludeDisabled": true
                       }
+                    },
+                    {
+                      "key": "pe-clear-theme-LightInk",
+                      "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                      "fields": {
+                        "VariableName": "TRPGItemPacker/Config.UI.LightInk",
+                        "Target": "$member:uix-button--pe-clear-button.BaseColor"
+                      },
+                      "identityFields": [
+                        "VariableName"
+                      ]
                     },
                     {
                       "key": "uix-button--pe-clear-metrics",
@@ -8368,12 +8798,6 @@
                             "Size": 13,
                             "HorizontalAlign": "Left",
                             "VerticalAlign": "Middle",
-                            "Color": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ],
                             "InteractionTarget": false,
                             "Materials": [
                               "$component:pe-ui-text-material"
@@ -8381,6 +8805,17 @@
                             "ParseRichText": true,
                             "Font": "$component:pe-font-chain"
                           }
+                        },
+                        {
+                          "key": "pe-clear-label-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-clear-label-text.Color"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -8420,14 +8855,19 @@
                             "Sprite": "$component:pe-ui-icon-close-sprite",
                             "Material": "$component:pe-face-material",
                             "PreserveAspect": true,
-                            "InteractionTarget": false,
-                            "Tint": [
-                              0.045,
-                              0.045,
-                              0.045,
-                              1
-                            ]
+                            "InteractionTarget": false
                           }
+                        },
+                        {
+                          "key": "pe-clear-glyph-theme-DarkInk",
+                          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
+                          "fields": {
+                            "VariableName": "TRPGItemPacker/Config.UI.DarkInk",
+                            "Target": "$member:pe-clear-glyph-image.Tint"
+                          },
+                          "identityFields": [
+                            "VariableName"
+                          ]
                         }
                       ],
                       "children": []
@@ -9177,6 +9617,54 @@
         },
         {
           "slot": {
+            "key": "pe-style-dark-ink-slot",
+            "name": "Config.UI.DarkInk"
+          },
+          "components": [
+            {
+              "key": "pe-style-dark-ink",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/Config.UI.DarkInk"
+              },
+              "initialFields": {
+                "Value": [
+                  0.06666666666666667,
+                  0.08235294117647059,
+                  0.11372549019607843,
+                  1
+                ]
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
+            "key": "pe-style-light-ink-slot",
+            "name": "Config.UI.LightInk"
+          },
+          "components": [
+            {
+              "key": "pe-style-light-ink",
+              "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
+              "fields": {
+                "VariableName": "TRPGItemPacker/Config.UI.LightInk"
+              },
+              "initialFields": {
+                "Value": [
+                  0.8823529411764706,
+                  0.8823529411764706,
+                  0.8784313725490196,
+                  1
+                ]
+              }
+            }
+          ],
+          "children": []
+        },
+        {
+          "slot": {
             "key": "pe-theme-TextMain-slot",
             "name": "State.PanelColor.TextMain"
           },
@@ -9189,9 +9677,9 @@
               },
               "initialFields": {
                 "Value": [
-                  0.045,
-                  0.045,
-                  0.045,
+                  0.06666666666666667,
+                  0.08235294117647059,
+                  0.11372549019607843,
                   1
                 ]
               }

@@ -137,7 +137,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const publicControls=find(find(ui,'公開範囲'),'Controls');
   const fixed=find(find(publicControls,'Audience'),'pe-public-fixed');
   assert.equal(fixed.children.length,2);
-  assert.equal(fixed.components.length,3);
+  assert.equal(fixed.components.length,4);
   part(fixed,'UIX.LayoutElement');
   part(fixed,'UIX.RectTransform');
   const face=part(fixed,'UIX.Image').members;
@@ -255,7 +255,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   assert(!system.children.some(s=>s.name.value==='Driver.Sidebar'));
   assert(!ui.children.some(n=>n.name.value==='Theme'));
   const restricted=find(publicControls,'uix-button--pe-public-gm');
-  assert.deepEqual(face.Tint.value,{r:0,g:0,b:0,a:1,profile:'sRGB'});
+  assert.deepEqual(face.Tint.value,part(find(dv,'Config.UI.DarkInk'),'DynamicValueVariable<colorX>').members.Value.value);
   assert.deepEqual(label.Color.value,part(find(restricted,'pe-public-gm-label'),'BooleanValueDriver<colorX>').members.TrueValue.value);
   const grab=part(root,'Grabbable');
   assert(grab.members.ReparentOnRelease.value);

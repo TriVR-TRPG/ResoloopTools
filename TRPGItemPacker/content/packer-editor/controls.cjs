@@ -1,3 +1,9 @@
+// PlatformColorPalette.Neutrals, sRGB. Only seed the editable Config values.
+const ink={
+  DarkInk:[0x11/255,0x15/255,0x1d/255,1],
+  LightInk:[0xe1/255,0xe1/255,0xe0/255,1]
+};
+
 // The button applies hover and press feedback to its own BaseColor.
 function driver(ColorDrive) {
   return {ColorDrive,TintColorMode:'Additive',NormalColor:[0,0,0,0],
@@ -56,4 +62,4 @@ function configure({root,assets,node,comp,ref,logo}) {
   }
   visit(root);
 }
-module.exports={configure,driver,checkbox,slotOutput};
+module.exports={configure,driver,checkbox,slotOutput,ink};

@@ -427,18 +427,28 @@ test('headings, help, menu links and dividers share TextMain with separate divid
   assert.equal(lines,3);
 });
 
-test('button backgrounds use fixed white and black, foreground stays with the label',()=>{
+test('button backgrounds and labels use opposite Config inks seeded from PlatformColorPalette',()=>{
   const scene=require('../content/packer-editor/live.json');
   const ui=scene.children.find(n=>n.slot.name==='UI');
+  const dv=scene.children.find(n=>n.slot.name==='DV');
+  for(const [name,rgb] of [['DarkInk',[17,21,29]],['LightInk',[225,225,224]]]){
+    const [ink]=dv.children.find(n=>n.slot.name==='Config.UI.'+name).components;
+    assert.equal(ink.fields.VariableName,'TRPGItemPacker/Config.UI.'+name);
+    assert.deepEqual(ink.initialFields.Value,[...rgb.map(v=>v/255),1]);
+  }
   assert(!ui.children.some(n=>n.slot.name==='Theme'));
   assert.doesNotMatch(JSON.stringify(scene),/State\.PanelColor\.(OffFace|OnFace)/);
   const part=(n,type)=>n.components.find(c=>c.type.endsWith('.'+type));
   let buttons=0, direct=0, actions=0;
   function visit(n) {
     assert.notEqual(n.slot.name,'Visual');
-    if(n.slot.name==='pe-public-fixed')assert.deepEqual(part(n,'UIX.Image').fields.Tint,[0,0,0,1]);
+    function checkInk(owner,field,key){
+      const drivers=owner.components.filter(c=>c.type.endsWith('.DynamicValueVariableDriver<colorX>')&&c.fields.Target==='$member:'+field);
+      assert.deepEqual(drivers.map(c=>c.fields.VariableName),['TRPGItemPacker/Config.UI.'+key],field);
+    }
+    if(n.slot.name==='pe-public-fixed')checkInk(n,part(n,'UIX.Image').key+'.Tint','DarkInk');
     if(n.slot.name.startsWith('uix-button--') && part(n,'UIX.Image') && !part(n,'BooleanValueDriver<colorX>')) {
-      assert.deepEqual(part(n,'UIX.Button').fields.BaseColor,[1,1,1,1]);
+      checkInk(n,part(n,'UIX.Button').key+'.BaseColor','LightInk');
       actions++;
     }
     if(n.slot.name.startsWith('uix-button--') && part(n,'BooleanValueDriver<colorX>')) {
@@ -446,9 +456,11 @@ test('button backgrounds use fixed white and black, foreground stays with the la
       const key=n.slot.key.slice('uix-button--'.length);
       const label=n.children.find(c=>c.slot.key===key+'-label');
       const face=part(n,'BooleanValueDriver<colorX>');
-      assert.deepEqual(face.fields.FalseValue,[1,1,1,1]);
-      assert.deepEqual(face.fields.TrueValue,[0,0,0,1]);
+      checkInk(n,face.key+'.FalseValue','LightInk');
+      checkInk(n,face.key+'.TrueValue','DarkInk');
       const ink=part(label,'BooleanValueDriver<colorX>');
+      checkInk(label,ink.key+'.FalseValue','DarkInk');
+      checkInk(label,ink.key+'.TrueValue','LightInk');
       const driver=part(n,'ValueMultiDriver<bool>');
       assert.equal(face.fields.TargetField,'$member:'+n.slot.key+'-button.BaseColor');
       for(const target of [face,ink])assert(driver.fields.Drives.includes('$member:'+target.key+'.State'));

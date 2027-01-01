@@ -114,14 +114,16 @@
 - 盤面のタイトルは開閉どちらの状態でも `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
 - GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
 
-操作パネルとサブメニューのボタン背景は、パネル色にかかわらず OFF が白、ON が黒です。状態を持つ19個のボタンは `BooleanValueDriver<colorX>` の `FalseValue` に白、`TrueValue` に黒を持ち、`Button.BaseColor` を切り替えます。文字とアイコンには別の色を使います。円形メニューは独自の配色を維持します。
+操作パネルとサブメニューでは、OFF は `LightInk` の背景に `DarkInk` の文字とアイコン、ON はその逆です。19個の切り替えボタンでは、各ボタンとラベルの `DynamicValueVariableDriver<colorX>` が `BooleanValueDriver<colorX>` の `FalseValue` と `TrueValue` にこの2色を渡します。パネル色を変えてもボタンの配色は変わりません。円形メニューは独自の配色を維持します。
+
+初期値には `PlatformColorPalette.Neutrals` の Dark（`#11151D`）と Light（`#E1E1E0`）を sRGB で使います。生成後はワールドのパレットに依存せず、Inspector で `DV/Config.UI.DarkInk` と `DV/Config.UI.LightInk` を編集できます。
 
 | 背景色 | 使用箇所 |
 |---|---|
 | 状態で切り替え（操作パネルの9個） | 色設定、撮影除外、公開範囲、Grab、Receive、追従、Snap、配置時等倍、配置編集 |
 | 状態で切り替え（公開範囲の10個） | 全員に公開、公開範囲を制限する、PL 1〜8 |
-| 白固定（6個） | Reset Scale、全選択、解除、パネル色変更、読込、保存の `Button.BaseColor` |
-| 黒固定（1個） | 公開範囲の GM 固定行の `Image.Tint` |
+| `LightInk`（6個） | Reset Scale、全選択、解除、パネル色変更、読込、保存の `Button.BaseColor` |
+| `DarkInk`（1個） | 公開範囲の GM 固定行の `Image.Tint` |
 
 クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `System` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
 
@@ -152,7 +154,7 @@
 | --- | --- |
 | `Static.ToolName`、`Static.Version`、`Static.PublishedAt` | 既定名の組み立てと公開版の生成日時 |
 | `Static.NodesSlot`、`Static.RootSlot` | 配置編集と受け取り時の座標基準、GripSnap の境界計算、サムネイル用カメラ |
-| `Config.UI.DarkInk`、`Config.UI.LightInk` | 背景に応じて選ぶ `TextMain` の暗色と明色。パネル色変更ボタンの文字には暗色を使用 |
+| `Config.UI.DarkInk`、`Config.UI.LightInk` | ボタンと GM 固定行の背景・文字・アイコンに使う暗色と明色。パネルの背景に応じて `TextMain` にもどちらかを使用 |
 | `State.NameFullText`、`State.Title` | `DV/State.NameFullText` の `MultiValueTextFormatDriver` が組み立てた既定名と、利用者が入力したタイトル |
 | `State.ResetPlacement`、`State.IsShow` | 受け取ったアイテムの等倍化、GRS の配置ガイドの表示 |
 | `State.Camera.RenderAllowed` | 保存時の撮影除外判定の結果 |

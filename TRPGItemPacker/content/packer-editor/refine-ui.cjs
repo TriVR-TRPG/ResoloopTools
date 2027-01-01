@@ -11,17 +11,22 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  }
  assets.children.push(node('pe-ui-text-provider','Sidebar text without outline',[comp('pe-ui-text-material','UI_TextUnlitMaterial',{TintColor:[1,1,1,1],OutlineColor:[0,0,0,0],OutlineThickness:0})]));
  assets.children.push(node('pe-ui-icons','Sidebar icons',[],names.map(id=>node('pe-ui-icon-'+id,id,[comp('pe-ui-icon-'+id+'-texture','StaticTexture2D',{URL:texture(id)}),comp('pe-ui-icon-'+id+'-sprite','SpriteProvider',{Texture:ref('pe-ui-icon-'+id+'-texture'),FixedSize:id.startsWith('round-')?24:8,...(id.startsWith('round-')?{Borders:[0.25,0.25,0.25,0.25]}:{})})]))));
- const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1];
- const white=[1,1,1,1],black=[0,0,0,1];
- function theme(n,name,member){
+ function theme(n,name,member,space='State.PanelColor'){
   n.components.push({...comp(key(n)+'-theme-'+name,'DynamicValueVariableDriver<colorX>',{
-   VariableName:'TRPGItemPacker/State.PanelColor.'+name,Target:'$member:'+member
+   VariableName:'TRPGItemPacker/'+space+'.'+name,Target:'$member:'+member
   }),identityFields:['VariableName']});
+ }
+ function ink(n,name,member){theme(n,name,member,'Config.UI');}
+ function fixedInk(n,name){
+  for(const child of n.children)for(const c of child.components){
+   if(c.type===F+'UIX.Text')ink(child,name,c.key+'.Color');
+   if(child.slot.name==='Icon'&&c.type===F+'UIX.Image')ink(child,name,c.key+'.Tint');
+  }
  }
  const key=n=>n.slot?.key??n.$with?.key;
  const get=(p,k)=>p.children.find(n=>key(n)===k);
  const spriteFields={Sprite:ref('pe-ui-icon-round-fill-sprite'),PreserveAspect:false,NineSliceSizing:'FixedSize'};
- function icon(k,id,tint=dark){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:ref('pe-face-material'),PreserveAspect:true,InteractionTarget:false,Tint:tint})]);}
+ function icon(k,id){return node(k,k.endsWith('-chevron')?'Submenu arrow':'Icon',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{Sprite:ref('pe-ui-icon-'+id+'-sprite'),Material:ref('pe-face-material'),PreserveAspect:true,InteractionTarget:false})]);}
  function line(parent,k,y){
   const divider=node(k,'Divider '+y,[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{InteractionTarget:false,Material:ref('pe-divider-material')})]);
   theme(divider,'TextMain',k+'-image.Tint');
@@ -32,9 +37,8 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  function plain(n,inButton=false){const isButton=!!n.$recipe;
   for(const c of n.components||[])if(c.type===F+'UIX.Text'){
    const fixed=c.key==='pe-public-fixed-label-text';
-   c.fields.Materials=[ref('pe-ui-text-material')];c.fields.Color=fixed?light:dark;c.fields.ParseRichText=true;
+   c.fields.Materials=[ref('pe-ui-text-material')];delete c.fields.Color;c.fields.ParseRichText=true;
    if(!fixed&&!inButton&&!isButton){
-    delete c.fields.Color;
     theme(n,'TextMain',c.key+'.Color');
    }
   }
@@ -49,6 +53,8 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
   if(['color','public','edit-open'].includes(id)){n.children.push(icon(k+'-chevron','chevron-left'));inkTargets.push('$member:'+k+'-chevron-image.Tint');}
   if(id==='placement')inkTargets.push('$member:pe-placement-help-text.Color');
   const check=n.components.some(c=>c.type===F+'UIX.Checkbox');
+  delete face.fields.Tint;
+  const base='uix-button--'+k+'-button.BaseColor';
   if(check||drives||direct){
    const states=drives||[];
    states.push('$member:'+k+'-visual-face.State','$member:'+k+'-visual-ink-driver.State');
@@ -56,19 +62,23 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
    if(id==='edit-open')states.push('$member:pe-touch.Enabled');
    if(!drives)n.components.push(comp(k+'-visual-state','ValueMultiDriver<bool>',{Drives:states}));
    n.components.push(comp(k+'-visual-face','BooleanValueDriver<colorX>',{
-    TargetField:'$member:uix-button--'+k+'-button.BaseColor',FalseValue:white,TrueValue:black
+    TargetField:'$member:'+base
    }));
+   ink(n,'LightInk',k+'-visual-face.FalseValue');
+   ink(n,'DarkInk',k+'-visual-face.TrueValue');
    // Drive a text-only label directly. Share its color when icons or hints
    // must follow the same state.
    const shared=inkTargets.length>1;
    if(shared)textNode.components.push(comp(k+'-visual-ink','ValueMultiDriver<colorX>',{Drives:inkTargets}));
    textNode.components.push(comp(k+'-visual-ink-driver','BooleanValueDriver<colorX>',{
-    TargetField:shared?'$member:'+k+'-visual-ink.Value':inkTargets[0],FalseValue:dark,TrueValue:light
+    TargetField:shared?'$member:'+k+'-visual-ink.Value':inkTargets[0]
    }));
-   delete face.fields.Tint;
-   for(const child of n.children||[])for(const c of child.components||[])if(inkTargets.includes('$member:'+c.key+'.Color'))delete c.fields.Color;else if(inkTargets.includes('$member:'+c.key+'.Tint'))delete c.fields.Tint;
+   ink(textNode,'DarkInk',k+'-visual-ink-driver.FalseValue');
+   ink(textNode,'LightInk',k+'-visual-ink-driver.TrueValue');
+  }else{
+   ink(n,'LightInk',base);
+   fixedInk(n,'DarkInk');
   }
-  else face.fields.Tint=white;
   n.children.unshift(node(k+'-border','Border',[comp(k+'-border-rect','UIX.RectTransform'),comp(k+'-border-image','UIX.Image',{Sprite:ref('pe-ui-icon-round-border-sprite'),NineSliceSizing:'FixedSize',PreserveAspect:false,Material:null,InteractionTarget:false,Tint:[0.05,0.05,0.05,0.26]})]));
  }
  const all=get(toolbar,'pe-all'),clear=get(toolbar,'pe-clear');
@@ -86,9 +96,11 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  // The fixed GM row always looks selected.
  const fixedGM=get(publicPanel,'pe-public-fixed');
  fixedGM.components.push(comp('pe-public-fixed-face','UIX.Image',{
-  ...spriteFields,Material:ref('pe-face-material'),InteractionTarget:false,Tint:black
+  ...spriteFields,Material:ref('pe-face-material'),InteractionTarget:false
  }));
- fixedGM.children.push(icon('pe-public-fixed-glyph','shield',light));
+ fixedGM.children.push(icon('pe-public-fixed-glyph','shield'));
+ ink(fixedGM,'DarkInk','pe-public-fixed-face.Tint');
+ fixedInk(fixedGM,'LightInk');
  surface(editor,'pe-edit-backdrop');
  workspace.children.push(editor);
  // The native color Canvas is added to the color driver when packing the item.

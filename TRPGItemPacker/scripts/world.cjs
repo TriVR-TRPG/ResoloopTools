@@ -432,17 +432,29 @@ function verifyButtonPresentation(ui,types) {
   const part=(s,type)=>one(members(s,type),name(s)+' '+type);
   const id=f=>types?f.ID:f.id;
   const target=f=>types?f.Data:f.targetId;
-  const checkFace=(field,v,label)=>assert.deepEqual(types?field.Data:field.value,
-    types?[v,v,v,1,'sRGB']:{r:v,g:v,b:v,a:1,profile:'sRGB'},label);
+  function checkInk(s,field,key) {
+    const driver=one(members(s,'DynamicValueVariableDriver<colorX>').filter(d=>target(d.Target)===id(field)),name(s)+' '+key);
+    assert.equal(types?driver.VariableName.Data:driver.VariableName.value,'TRPGItemPacker/Config.UI.'+key,name(s));
+  }
+  function checkForeground(s,key) {
+    for (const child of children(s)) {
+      if (name(child)==='Icon') checkInk(child,part(child,'UIX.Image').Tint,key);
+      if (members(child,'UIX.Text').length) checkInk(child,part(child,'UIX.Text').Color,key);
+    }
+  }
   const buttons=new Map();
   let actions=0;
   for (const s of types?descendants(ui):worldSlots(ui)) {
+    if (name(s)==='pe-public-fixed') {
+      checkInk(s,part(s,'UIX.Image').Tint,'DarkInk');
+      checkForeground(s,'LightInk');
+    }
     if (!members(s,'UIX.Button').length || !members(s,'UIX.Image').length) continue;
     assert(!children(s).some(n=>name(n)==='Visual'),name(s)+' redundant Visual');
     const base=part(s,'UIX.Button').BaseColor;
-    assert.equal(members(s,'DynamicValueVariableDriver<colorX>').length,0,name(s)+' fixed colors');
     if (!members(s,'BooleanValueDriver<colorX>').length) {
-      checkFace(base,1,name(s)+' action');
+      checkInk(s,base,'LightInk');
+      checkForeground(s,'DarkInk');
       actions++;
       continue;
     }
@@ -451,10 +463,12 @@ function verifyButtonPresentation(ui,types) {
     buttons.set(key,s);
     const face=part(s,'BooleanValueDriver<colorX>');
     assert.equal(target(face.TargetField),id(base),key+' background');
-    checkFace(face.FalseValue,1,key+' OFF');
-    checkFace(face.TrueValue,0,key+' ON');
+    checkInk(s,face.FalseValue,'LightInk');
+    checkInk(s,face.TrueValue,'DarkInk');
     const label=one(children(s).filter(n=>name(n)==='pe-'+key+'-label'),key+' label');
     const ink=part(label,'BooleanValueDriver<colorX>');
+    checkInk(label,ink.FalseValue,'DarkInk');
+    checkInk(label,ink.TrueValue,'LightInk');
     const expected=[id(part(label,'UIX.Text').Color)];
     for (const child of children(s)) {
       if (['Icon','Submenu arrow'].includes(name(child))) expected.push(id(part(child,'UIX.Image').Tint));

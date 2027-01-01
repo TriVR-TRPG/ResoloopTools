@@ -206,7 +206,7 @@ const gmRow=child(audience,'pe-public-fixed');
 const shield=component(child(gmRow,'Icon'),'UIX.Image');
 const gmLabel=component(child(gmRow,'pe-public-fixed-label'),'UIX.Text');
 const gmFace=component(gmRow,'UIX.Image');
-assert.equal(gmRow.Components.Data.length,3);
+assert.equal(gmRow.Components.Data.length,4);
 assert(component(gmRow,'UIX.LayoutElement'));
 assert(component(gmRow,'UIX.RectTransform'));
 assert.equal(gmFace.InteractionTarget.Data,false);
@@ -239,7 +239,7 @@ for(const {name} of plan.canvases) {
     assert.equal(themeTargets.get(component(side,'UIX.Image').Tint.ID),'TRPGItemPacker/State.PanelColor.Main',name);
   }
 }
-assert.deepEqual(gmFace.Tint.Data,[0,0,0,1,'sRGB']);
+assert.deepEqual(gmFace.Tint.Data,[...plan.ink.DarkInk,'sRGB']);
 assert.deepEqual(gmLabel.Color.Data,component(child(display,'pe-public-gm-label'),'BooleanValueDriver<colorX>').TrueValue.Data);
 const hand=child(child(child(item,'Assets'),'Sidebar icons'),'hand');
 const grabTexture=component(hand,'StaticTexture2D');
@@ -302,7 +302,11 @@ function settingInput(graph,slot,key,type){
   return node.Value.ID;
 }
 assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
-for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
+for(const key of ['DarkInk','LightInk']){
+  settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
+  const ink=component(child(dv,'Config.UI.'+key),'DynamicValueVariable<colorX>');
+  assert.deepEqual(ink.Value.Data,[...plan.ink[key],'sRGB'],key);
+}
 settingInput(styleGraph,'Main','State.PanelColor.Main','colorX');
 assert(!dv.Children.some(s=>/^State\.PanelColor\.(BG|BodyInk|LineInk|OnlyChroma|OffFace|OnFace)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
 const themePaths=new Map(partsIn(styleGraph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));

@@ -90,12 +90,20 @@ public sealed class PackerRecord {
         DropChild(panel,"pe-public-title");
         DropChild(panel,"uix-button--pe-public-close");
     }
-    static L ButtonFace(bool selected) {
-        var v=selected ? 0f : 1f;
-        var color=new L();
-        foreach(var channel in new[]{v,v,v,1f}) color.Children.Add(new V(channel));
-        color.Children.Add(new V("sRGB"));
-        return color;
+    const string DarkInk="DarkInk", LightInk="LightInk";
+    readonly Dictionary<string,L> inks=new();
+    public void SetInk(double[] dark,double[] light) {
+        foreach(var (key,rgba) in new[]{(DarkInk,dark),(LightInk,light)}) {
+            var color=new L();
+            foreach(var channel in rgba) color.Children.Add(new V(channel));
+            color.Children.Add(new V("sRGB"));
+            inks[key]=color;
+        }
+    }
+    void BindInk(D slot,D field,string key) {
+        field.Children["Data"]=inks[key];
+        AddPart(slot,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/Config.UI."+key),
+            ("Target",Text(field["ID"])));
     }
     void SimplifyAudience() {
         var state=Child(item,"State");
@@ -115,11 +123,6 @@ public sealed class PackerRecord {
         // The non-interactive GM row always uses the selected appearance.
         var background=Component(row,".UIX.Image");
         Set(Field(background,"InteractionTarget"),"Data",false);
-        var visual=Child(sidebar,"public-pl visual");
-        var ink=Component(Child(visual,"Ink"),".BooleanValueDriver<colorX>");
-        Field(Component(label,".UIX.Text"),"Color").Children["Data"]=Field(ink,"TrueValue")["Data"];
-        Field(Component(Child(row,"Icon"),".UIX.Image"),"Tint").Children["Data"]=Field(ink,"TrueValue")["Data"];
-        Field(background,"Tint").Children["Data"]=ButtonFace(true);
         DropChild(sidebar,"public-pl visual");
         DropChild(sidebar,"public-pl");
 
@@ -234,6 +237,8 @@ public sealed class PackerRecord {
         ((L)button["Children"]).Children.Add(label);
         foreach(var action in new[]{read,write}) {
             TakePart(action,".UIX.LayoutElement");
+            // Replace the explicit colors with the same BaseColor feedback as the picker.
+            Entries(Component(action,".UIX.Button"),"ColorDrivers").Clear();
             // The old Main color drivers on the cloud buttons have no target.
             var unusedDriver=TakePart(action,".DynamicValueVariableDriver<colorX>");
             if(Text(Field(unusedDriver,"Target")["Data"])!=null)
@@ -503,11 +508,6 @@ public sealed class PackerRecord {
         DropChild(sidebar,"Dividers");
         TakePart(Child(state,"Public audience display"),".ValueCopy<colorX>");
         Include("Text contrast",Child(Child(ui,"ColorSubMenu"),"Color setting help"));
-        var title=Child(sidebar,"title for native color panel");
-        var color=Entries(Component(title,".ValueMultiDriver<colorX>"),"Drives").Cast<D>().Single();
-        AddPart(title,"DynamicValueVariableDriver<colorX>",("VariableName","TRPGItemPacker/Config.UI.DarkInk"),("Target",Text(color["Data"])));
-        TakePart(title,".ValueMultiDriver<colorX>");
-        TakePart(title,".ValueCopy<colorX>");
     }
     void PublishEditorSettings() {
         var dv=Child(item,"DV");
@@ -524,9 +524,11 @@ public sealed class PackerRecord {
         var placement=Child(system,"Placement");
         Publish("State.ResetPlacement","bool",TakePart(placement,".ValueField<bool>"));
         var sidebar=Child(system,"Driver.Sidebar");
-        foreach(var (slotName,key) in new[]{("Dark text","DarkInk"),("Light text","LightInk")}) {
+        foreach(var (slotName,key) in new[]{("Dark text",DarkInk),("Light text",LightInk)}) {
             var source=Child(sidebar,slotName);
-            Publish("Config.UI."+key,"colorX",TakePart(source,".ValueField<colorX>"));
+            var ink=TakePart(source,".ValueField<colorX>");
+            Field(ink,"Value").Children["Data"]=inks[key];
+            Publish("Config.UI."+key,"colorX",ink);
             if(Components(source).Any() || Slots(source).Any()) throw new InvalidDataException(slotName);
             DropChild(sidebar,slotName);
         }
@@ -572,7 +574,7 @@ public sealed class PackerRecord {
     public void StyleButtons(string mode,double[] normal,double[] highlight,double[] press,double[] disabled) {
         var targets=new Dictionary<string,string>();
         void Style(D slot) {
-            bool picker=Name(slot)=="ColorPicker";
+            bool picker=Name(slot) is "ColorPicker" or "CVRead" or "CVWrite";
             if(picker || Name(slot).StartsWith("uix-button--pe-")) {
                 var button=Component(slot,".UIX.Button");
                 var arc=Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.OutlinedArc"));
@@ -659,17 +661,26 @@ public sealed class PackerRecord {
         const string suffix=" visual";
         var buttons=Slots(theme).Where(s=>Name(s).EndsWith(suffix))
             .ToDictionary(s=>"uix-button--pe-"+Name(s)[..^suffix.Length]);
+        void FixedInk(D slot,string key) {
+            foreach(var child in Slots(slot)) {
+                if(Name(child)=="Icon") BindInk(child,Field(Component(child,".UIX.Image"),"Tint"),key);
+                if(Components(child).Any(c=>TypeOf(c,types).EndsWith(".UIX.Text")))
+                    BindInk(child,Field(Component(child,".UIX.Text"),"Color"),key);
+            }
+        }
         void Attach(D slot) {
-            bool selected=false;
             if(buttons.Remove(Name(slot),out var visual)) {
                 DropChild(theme,Name(visual));
                 // Keep the state and base color on the button, the ink on its label.
                 Entries(slot,"Components").AddRange(Components(visual));
                 Entries(slot,"Components").AddRange(Components(Child(visual,"Face")));
                 var face=Component(slot,".BooleanValueDriver<colorX>");
-                Field(face,"FalseValue").Children["Data"]=ButtonFace(false);
-                Field(face,"TrueValue").Children["Data"]=ButtonFace(true);
-                selected=Convert.ToBoolean(((V)Field(face,"State")["Data"]).Value);
+                BindInk(slot,Field(face,"FalseValue"),LightInk);
+                BindInk(slot,Field(face,"TrueValue"),DarkInk);
+                var selected=Convert.ToBoolean(((V)Field(face,"State")["Data"]).Value);
+                var initial=inks[selected ? DarkInk : LightInk];
+                Field(Component(slot,".UIX.Button"),"BaseColor").Children["Data"]=initial;
+                Field(Component(slot,".UIX.Image"),"Tint").Children["Data"]=initial;
                 var label=Child(slot,Name(slot).Substring("uix-button--".Length)+"-label");
                 var ink=Child(visual,"Ink");
                 var colors=Component(ink,".ValueMultiDriver<colorX>");
@@ -684,13 +695,18 @@ public sealed class PackerRecord {
                     TakePart(ink,".ValueMultiDriver<colorX>");
                 }
                 Entries(label,"Components").AddRange(Components(ink));
-            }
-            // Seed the saved face as well as the driver. The radial menu uses
-            // OutlinedArc instead of Image and retains its own color scheme.
-            if(Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.Button")) &&
-               Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.Image"))) {
-                Field(Component(slot,".UIX.Button"),"BaseColor").Children["Data"]=ButtonFace(selected);
-                Field(Component(slot,".UIX.Image"),"Tint").Children["Data"]=ButtonFace(selected);
+                var foreground=Component(label,".BooleanValueDriver<colorX>");
+                BindInk(label,Field(foreground,"FalseValue"),DarkInk);
+                BindInk(label,Field(foreground,"TrueValue"),LightInk);
+            } else if(Name(slot)=="pe-public-fixed") {
+                BindInk(slot,Field(Component(slot,".UIX.Image"),"Tint"),DarkInk);
+                FixedInk(slot,LightInk);
+            } else if(Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.Button")) &&
+                      Components(slot).Any(c=>TypeOf(c,types).EndsWith(".UIX.Image"))) {
+                // Action buttons use the OFF colors. Radial arcs have their own style.
+                BindInk(slot,Field(Component(slot,".UIX.Button"),"BaseColor"),LightInk);
+                Field(Component(slot,".UIX.Image"),"Tint").Children["Data"]=inks[LightInk];
+                FixedInk(slot,DarkInk);
             }
             foreach(var child in Slots(slot)) Attach(child);
         }
@@ -704,15 +720,6 @@ public sealed class PackerRecord {
             throw new InvalidDataException("Unexpected backdrop target");
         Field(backdrop,"OrderOffset").Children["Data"]=Field(order,"Value")["Data"];
 
-        var controls=Child(Child(ui,"ColorSubMenu"),"Controls");
-        var title=Child(theme,"title for native color panel");
-        Entries(Child(Child(controls,"ColorPicker"),"Text"),"Components").AddRange(Components(title));
-        DropChild(theme,Name(title));
-        foreach(var state in new[]{"hover","press"}) {
-            var skin=Child(theme,state+" for native color panel");
-            DropChild(theme,Name(skin));
-            Entries(Child(controls,"Color actions"),"Components").AddRange(Components(skin));
-        }
         PublishTextColor(theme);
         DropChild(system,"Driver.Sidebar");
         var children=((L)ui["Children"]).Children;
