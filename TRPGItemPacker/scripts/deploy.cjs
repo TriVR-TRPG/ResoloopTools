@@ -99,6 +99,12 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   };
   for(const {name,scale,size,position} of plan.canvases){
     const canvas=find(ui,name);
+    const front=find(canvas,'Backdrop');
+    for(const side of [front,find(front,'Rear cover')]) {
+      const driver=part(side,'DynamicValueVariableDriver<colorX>').members;
+      assert.equal(driver.VariableName.value,'TRPGItemPacker/State.PanelColor.Main',name);
+      assert.equal(driver.Target.targetId,part(side,'UIX.Image').members.Tint.id,name);
+    }
     assert.deepEqual(canvas.scale.value,{x:scale[0],y:scale[1],z:scale[2]},name);
     const actualSize=part(canvas,'UIX.Canvas').members.Size.value;
     if(name==='公開範囲'){
@@ -216,7 +222,7 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   const onColor=part(restricted,'BooleanValueDriver<colorX>').members.TrueValue;
   for(const [slot,field] of [[fixed,face.Tint],[restricted,onColor]]) {
     assert(slot.components.some(c=>c.componentType.endsWith('.DynamicValueVariableDriver<colorX>') &&
-      c.members.VariableName.value==='TRPGItemPacker/State.UI.OnFace' && c.members.Target.targetId===field.id));
+      c.members.VariableName.value==='TRPGItemPacker/State.PanelColor.OnFace' && c.members.Target.targetId===field.id));
   }
   assert.deepEqual(label.Color.value,part(find(restricted,'pe-public-gm-label'),'BooleanValueDriver<colorX>').members.TrueValue.value);
   const grab=part(root,'Grabbable');

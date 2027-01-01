@@ -228,7 +228,7 @@ function checkTheme(slot) {
   const parts=slot.Components.Data;
   for(const c of parts.filter(c=>tree.Types[c.Type].endsWith('.DynamicValueVariableDriver<colorX>'))) {
     const path=c.Data.VariableName.Data;
-    if(!path.startsWith('TRPGItemPacker/State.UI.'))continue;
+    if(!path.startsWith('TRPGItemPacker/State.PanelColor.'))continue;
     const target=c.Data.Target.Data;
     assert(parts.some(p=>Object.values(p.Data).some(f=>f?.ID===target)),'Non-local color drive on '+slot.Name.Data);
     assert(!themeTargets.has(target),'Duplicate color drive on '+slot.Name.Data);
@@ -237,8 +237,14 @@ function checkTheme(slot) {
   slot.Children.forEach(checkTheme);
 }
 checkTheme(ui);
+for(const {name} of plan.canvases) {
+  const front=child(child(ui,name),'Backdrop');
+  for(const side of [front,child(front,'Rear cover')]) {
+    assert.equal(themeTargets.get(component(side,'UIX.Image').Tint.ID),'TRPGItemPacker/State.PanelColor.Main',name);
+  }
+}
 for(const target of [gmFace.Tint.ID,component(display,'BooleanValueDriver<colorX>').TrueValue.ID]) {
-  assert.equal(themeTargets.get(target),'TRPGItemPacker/State.UI.OnFace');
+  assert.equal(themeTargets.get(target),'TRPGItemPacker/State.PanelColor.OnFace');
 }
 assert.deepEqual(gmLabel.Color.Data,component(child(display,'pe-public-gm-label'),'BooleanValueDriver<colorX>').TrueValue.Data);
 const hand=child(child(child(item,'Assets'),'Sidebar icons'),'hand');
@@ -303,10 +309,12 @@ function settingInput(graph,slot,key,type){
 }
 assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
+settingInput(styleGraph,'Main','State.PanelColor.Main','colorX');
+assert(!dv.Children.some(s=>s.Name.Data==='State.PanelColor.BG'||s.Name.Data.startsWith('State.UI.')));
 const themePaths=new Map(partsIn(styleGraph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));
 const writes=partsIn(styleGraph,'WriteDynamicValueVariable<colorX>').map(c=>themePaths.get(c.Path.Data));
 for(const [key,count] of Object.entries({OffFace:25,OnFace:20,BodyInk:9,LineInk:3})) {
-  const name='State.UI.'+key,path='TRPGItemPacker/'+name;
+  const name='State.PanelColor.'+key,path='TRPGItemPacker/'+name;
   assert.equal(component(child(dv,name),'DynamicValueVariable<colorX>').VariableName.Data,path);
   assert.equal(writes.filter(p=>p===path).length,1,path);
   assert.equal([...themeTargets.values()].filter(p=>p===path).length,count,path);
@@ -340,9 +348,9 @@ for(const [field,expanded,collapsed] of [[publicSize.Y,370,104],[publicPosition.
 }
 const receiveFace=component(receiveButton,'BooleanValueDriver<colorX>');
 const help=child(colorControls,'Color setting help');
-assert.equal(themeTargets.get(component(help,'UIX.Text').Color.ID),'TRPGItemPacker/State.UI.BodyInk');
-assert.equal(themeTargets.get(receiveFace.FalseValue.ID),'TRPGItemPacker/State.UI.OffFace');
-assert.equal(themeTargets.get(receiveFace.TrueValue.ID),'TRPGItemPacker/State.UI.OnFace');
+assert.equal(themeTargets.get(component(help,'UIX.Text').Color.ID),'TRPGItemPacker/State.PanelColor.BodyInk');
+assert.equal(themeTargets.get(receiveFace.FalseValue.ID),'TRPGItemPacker/State.PanelColor.OffFace');
+assert.equal(themeTargets.get(receiveFace.TrueValue.ID),'TRPGItemPacker/State.PanelColor.OnFace');
 settingInput(child(system,'PackerUI'),'AnyPL','State.HasSelectedPL','bool');
 settingInput(child(system,'PackerPlacementScale'),'ResetScale','State.ResetPlacement','bool');
 settingInput(child(system,'PackerUI'),'ResetPlacement','State.ResetPlacement','bool');
@@ -737,7 +745,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:41},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:40},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;

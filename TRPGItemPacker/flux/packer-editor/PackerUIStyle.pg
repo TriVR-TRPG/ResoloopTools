@@ -7,21 +7,21 @@ out PublicPosition: float3
 where {
  DarkInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.DarkInk").Value;
  LightInk = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/Config.UI.LightInk").Value;
- Background = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/State.PanelColor.BG");
- OffFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,LightInk,0.88),1.0);
- OnFace = ColorXSetAlpha(ValueLerp<colorX>(Background.Value,DarkInk,0.80),1.0);
- LinearRGB = Unpack_Color(ColorXToProfile(Background.Value,ColorProfile.Linear));
+ Main = DynamicVariableValueInput<colorX>(VariableName="TRPGItemPacker/State.PanelColor.Main").Value;
+ OffFace = ColorXSetAlpha(ValueLerp<colorX>(Main,LightInk,0.88),1.0);
+ OnFace = ColorXSetAlpha(ValueLerp<colorX>(Main,DarkInk,0.80),1.0);
+ LinearRGB = Unpack_Color(ColorXToProfile(Main,ColorProfile.Linear));
  RelativeLuminance = LinearRGB.R*0.2126+LinearRGB.G*0.7152+LinearRGB.B*0.0722;
  BodyInk = if RelativeLuminance > 0.179 then DarkInk else LightInk;
  LineInk = ColorXSetAlpha(BodyInk,0.22);
  ApplyTheme = impulse {
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.OffFace",Value=OffFace);
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.OnFace",Value=OnFace);
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.BodyInk",Value=BodyInk);
-  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.UI.LineInk",Value=LineInk);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.OffFace",Value=OffFace);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.OnFace",Value=OnFace);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.BodyInk",Value=BodyInk);
+  WriteDynamicValueVariable<colorX>(Path="TRPGItemPacker/State.PanelColor.LineInk",Value=LineInk);
  };
  OnStart(OnlyHost=true,Trigger=ApplyTheme);
- FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=Background.Value,OnChanged=ApplyTheme);
+ FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=Main,OnChanged=ApplyTheme);
  FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=DarkInk,OnChanged=ApplyTheme);
  FireOnValueChange<colorX>(OnlyForUser=HostUser(),Value=LightInk,OnChanged=ApplyTheme);
  PublicGM = DynamicVariableValueInput<bool>(VariableName="TRPGItemPacker/State.CanViewOnlyGM").Value;

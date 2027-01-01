@@ -163,7 +163,7 @@
                   "key": "pe-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                     "Target": "$member:pe-backdrop-image.Tint",
                     "DefaultValue": [
                       0.4,
@@ -201,7 +201,7 @@
                       "key": "pe-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                         "Target": "$member:pe-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.4,
@@ -352,7 +352,7 @@
                       "key": "pe-appearance-heading-theme-BodyInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                         "Target": "$member:pe-appearance-heading-text.Color"
                       },
                       "identityFields": [
@@ -518,7 +518,7 @@
                           "key": "pe-color-theme-OffFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                             "Target": "$member:pe-color-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -529,7 +529,7 @@
                           "key": "pe-color-theme-OnFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                             "Target": "$member:pe-color-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -800,7 +800,7 @@
                               "key": "pe-submenu-link-color-theme-BodyInk",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                                 "Target": "$member:pe-submenu-link-color-image.Tint"
                               },
                               "identityFields": [
@@ -899,7 +899,7 @@
                           "key": "pe-camera-theme-OffFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                             "Target": "$member:pe-camera-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -910,7 +910,7 @@
                           "key": "pe-camera-theme-OnFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                             "Target": "$member:pe-camera-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -1157,7 +1157,7 @@
                       "key": "pe-divider-685-theme-LineInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.LineInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.LineInk",
                         "Target": "$member:pe-divider-685-image.Tint"
                       },
                       "identityFields": [
@@ -1228,7 +1228,7 @@
                       "key": "pe-visibility-heading-theme-BodyInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                         "Target": "$member:pe-visibility-heading-text.Color"
                       },
                       "identityFields": [
@@ -1336,7 +1336,7 @@
                       "key": "pe-public-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:pe-public-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -1347,7 +1347,7 @@
                       "key": "pe-public-theme-OnFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                         "Target": "$member:pe-public-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -1620,7 +1620,7 @@
                           "key": "pe-submenu-link-public-theme-BodyInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                             "Target": "$member:pe-submenu-link-public-image.Tint"
                           },
                           "identityFields": [
@@ -1676,7 +1676,7 @@
                       "key": "pe-divider-558-theme-LineInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.LineInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.LineInk",
                         "Target": "$member:pe-divider-558-image.Tint"
                       },
                       "identityFields": [
@@ -1747,7 +1747,7 @@
                       "key": "pe-panel-heading-theme-BodyInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                         "Target": "$member:pe-panel-heading-text.Color"
                       },
                       "identityFields": [
@@ -1914,7 +1914,7 @@
                           "key": "pe-grab-theme-OffFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                             "Target": "$member:pe-grab-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -1925,7 +1925,7 @@
                           "key": "pe-grab-theme-OnFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                             "Target": "$member:pe-grab-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -2200,7 +2200,7 @@
                           "key": "pe-receivable-theme-OffFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                             "Target": "$member:pe-receivable-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -2211,7 +2211,7 @@
                           "key": "pe-receivable-theme-OnFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                             "Target": "$member:pe-receivable-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -2488,7 +2488,7 @@
                           "key": "pe-follow-theme-OffFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                             "Target": "$member:pe-follow-visual-face.FalseValue"
                           },
                           "identityFields": [
@@ -2499,7 +2499,7 @@
                           "key": "pe-follow-theme-OnFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                             "Target": "$member:pe-follow-visual-face.TrueValue"
                           },
                           "identityFields": [
@@ -2766,7 +2766,7 @@
                           "key": "pe-reset-scale-theme-OffFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                             "Target": "$member:uix-button--pe-reset-scale-button.BaseColor"
                           },
                           "identityFields": [
@@ -2954,7 +2954,7 @@
                       "key": "pe-divider-312-theme-LineInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.LineInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.LineInk",
                         "Target": "$member:pe-divider-312-image.Tint"
                       },
                       "identityFields": [
@@ -3025,7 +3025,7 @@
                       "key": "pe-items-heading-theme-BodyInk",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                         "Target": "$member:pe-items-heading-text.Color"
                       },
                       "identityFields": [
@@ -3131,7 +3131,7 @@
                       "key": "pe-snap-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:pe-snap-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -3142,7 +3142,7 @@
                       "key": "pe-snap-theme-OnFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                         "Target": "$member:pe-snap-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -3430,7 +3430,7 @@
                       "key": "pe-placement-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:pe-placement-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -3441,7 +3441,7 @@
                       "key": "pe-placement-theme-OnFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                         "Target": "$member:pe-placement-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -3771,7 +3771,7 @@
                       "key": "pe-edit-open-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:pe-edit-open-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -3782,7 +3782,7 @@
                       "key": "pe-edit-open-theme-OnFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                         "Target": "$member:pe-edit-open-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -4064,7 +4064,7 @@
                           "key": "pe-submenu-link-edit-theme-BodyInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                             "Target": "$member:pe-submenu-link-edit-image.Tint"
                           },
                           "identityFields": [
@@ -4968,7 +4968,7 @@
                   "key": "pe-public-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                     "Target": "$member:pe-public-backdrop-image.Tint",
                     "DefaultValue": [
                       0.4,
@@ -5006,7 +5006,7 @@
                       "key": "pe-public-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                         "Target": "$member:pe-public-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.4,
@@ -5194,7 +5194,7 @@
                       "key": "pe-public-all-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:pe-public-all-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -5205,7 +5205,7 @@
                       "key": "pe-public-all-theme-OnFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                         "Target": "$member:pe-public-all-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -5483,7 +5483,7 @@
                       "key": "pe-public-gm-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:pe-public-gm-visual-face.FalseValue"
                       },
                       "identityFields": [
@@ -5494,7 +5494,7 @@
                       "key": "pe-public-gm-theme-OnFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                         "Target": "$member:pe-public-gm-visual-face.TrueValue"
                       },
                       "identityFields": [
@@ -5810,7 +5810,7 @@
                           "key": "pe-public-help-theme-BodyInk",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                             "Target": "$member:pe-public-help-text.Color"
                           },
                           "identityFields": [
@@ -5876,7 +5876,7 @@
                           "key": "pe-public-fixed-theme-OnFace",
                           "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                           "fields": {
-                            "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                            "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                             "Target": "$member:pe-public-fixed-face.Tint"
                           },
                           "identityFields": [
@@ -6144,7 +6144,7 @@
                               "key": "pe-pl1-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl1-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -6155,7 +6155,7 @@
                               "key": "pe-pl1-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl1-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -6379,7 +6379,7 @@
                               "key": "pe-pl2-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl2-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -6390,7 +6390,7 @@
                               "key": "pe-pl2-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl2-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -6614,7 +6614,7 @@
                               "key": "pe-pl3-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl3-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -6625,7 +6625,7 @@
                               "key": "pe-pl3-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl3-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -6849,7 +6849,7 @@
                               "key": "pe-pl4-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl4-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -6860,7 +6860,7 @@
                               "key": "pe-pl4-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl4-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7084,7 +7084,7 @@
                               "key": "pe-pl5-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl5-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7095,7 +7095,7 @@
                               "key": "pe-pl5-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl5-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7319,7 +7319,7 @@
                               "key": "pe-pl6-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl6-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7330,7 +7330,7 @@
                               "key": "pe-pl6-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl6-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7554,7 +7554,7 @@
                               "key": "pe-pl7-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl7-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7565,7 +7565,7 @@
                               "key": "pe-pl7-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl7-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -7789,7 +7789,7 @@
                               "key": "pe-pl8-theme-OffFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                                 "Target": "$member:pe-pl8-visual-face.FalseValue"
                               },
                               "identityFields": [
@@ -7800,7 +7800,7 @@
                               "key": "pe-pl8-theme-OnFace",
                               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                               "fields": {
-                                "VariableName": "TRPGItemPacker/State.UI.OnFace",
+                                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace",
                                 "Target": "$member:pe-pl8-visual-face.TrueValue"
                               },
                               "identityFields": [
@@ -8003,7 +8003,7 @@
                   "key": "pe-edit-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                     "Target": "$member:pe-edit-backdrop-image.Tint",
                     "DefaultValue": [
                       0.67,
@@ -8041,7 +8041,7 @@
                       "key": "pe-edit-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                         "Target": "$member:pe-edit-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.67,
@@ -8229,7 +8229,7 @@
                       "key": "pe-all-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:uix-button--pe-all-button.BaseColor"
                       },
                       "identityFields": [
@@ -8489,7 +8489,7 @@
                       "key": "pe-clear-theme-OffFace",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.OffFace",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.OffFace",
                         "Target": "$member:uix-button--pe-clear-button.BaseColor"
                       },
                       "identityFields": [
@@ -8722,7 +8722,7 @@
                   "key": "pe-color-backdrop-color",
                   "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                   "fields": {
-                    "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                    "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                     "Target": "$member:pe-color-backdrop-image.Tint",
                     "DefaultValue": [
                       0.67,
@@ -8760,7 +8760,7 @@
                       "key": "pe-color-backdrop-rear-color",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.PanelColor.BG",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.Main",
                         "Target": "$member:pe-color-backdrop-rear-image.Tint",
                         "DefaultValue": [
                           0.67,
@@ -9197,7 +9197,7 @@
                       "key": "pe-color-help-theme",
                       "type": "[FrooxEngine]FrooxEngine.DynamicValueVariableDriver<colorX>",
                       "fields": {
-                        "VariableName": "TRPGItemPacker/State.UI.BodyInk",
+                        "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk",
                         "Target": "$member:pe-color-help-text.Color"
                       }
                     },
@@ -9388,14 +9388,14 @@
         {
           "slot": {
             "key": "pe-theme-OffFace-slot",
-            "name": "State.UI.OffFace"
+            "name": "State.PanelColor.OffFace"
           },
           "components": [
             {
               "key": "pe-theme-OffFace",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/State.UI.OffFace"
+                "VariableName": "TRPGItemPacker/State.PanelColor.OffFace"
               },
               "initialFields": {
                 "Value": [
@@ -9412,14 +9412,14 @@
         {
           "slot": {
             "key": "pe-theme-OnFace-slot",
-            "name": "State.UI.OnFace"
+            "name": "State.PanelColor.OnFace"
           },
           "components": [
             {
               "key": "pe-theme-OnFace",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/State.UI.OnFace"
+                "VariableName": "TRPGItemPacker/State.PanelColor.OnFace"
               },
               "initialFields": {
                 "Value": [
@@ -9436,14 +9436,14 @@
         {
           "slot": {
             "key": "pe-theme-BodyInk-slot",
-            "name": "State.UI.BodyInk"
+            "name": "State.PanelColor.BodyInk"
           },
           "components": [
             {
               "key": "pe-theme-BodyInk",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/State.UI.BodyInk"
+                "VariableName": "TRPGItemPacker/State.PanelColor.BodyInk"
               },
               "initialFields": {
                 "Value": [
@@ -9460,14 +9460,14 @@
         {
           "slot": {
             "key": "pe-theme-LineInk-slot",
-            "name": "State.UI.LineInk"
+            "name": "State.PanelColor.LineInk"
           },
           "components": [
             {
               "key": "pe-theme-LineInk",
               "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<colorX>",
               "fields": {
-                "VariableName": "TRPGItemPacker/State.UI.LineInk"
+                "VariableName": "TRPGItemPacker/State.PanelColor.LineInk"
               },
               "initialFields": {
                 "Value": [

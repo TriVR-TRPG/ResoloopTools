@@ -14,7 +14,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
  const dark=[0.045,0.045,0.045,1],light=[0.98,0.98,0.98,1],off=[0.94,0.94,0.94,1];
  function theme(n,name,member){
   n.components.push({...comp(key(n)+'-theme-'+name,'DynamicValueVariableDriver<colorX>',{
-   VariableName:'TRPGItemPacker/State.UI.'+name,Target:'$member:'+member
+   VariableName:'TRPGItemPacker/State.PanelColor.'+name,Target:'$member:'+member
   }),identityFields:['VariableName']});
  }
  const key=n=>n.slot?.key??n.$with?.key;
@@ -26,7 +26,7 @@ module.exports=function({workspace,toolbar,node,comp,button,ref,F,assets,iconAss
   theme(divider,'LineInk',k+'-image.Tint');
   parent.children.push(divider);
  }
- function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.BG',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
+ function surface(parent,k){parent.children.unshift(node(k,'Backdrop',[comp(k+'-rect','UIX.RectTransform'),comp(k+'-image','UIX.Image',{...spriteFields,Material:ref('pe-front'),InteractionTarget:false}),comp(k+'-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.Main',Target:'$member:'+k+'-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})],[node(k+'-rear','Rear cover',[comp(k+'-rear-rect','UIX.RectTransform'),comp(k+'-rear-image','UIX.Image',{...spriteFields,Material:ref('pe-rear'),InteractionTarget:false}),comp(k+'-rear-color','DynamicValueVariableDriver<colorX>',{VariableName:'TRPGItemPacker/State.PanelColor.Main',Target:'$member:'+k+'-rear-image.Tint',DefaultValue:[0.67,0.68,0.65,1]})])]));}
  // All sidebar text has its own plain material; radial labels retain their outline.
  function plain(n,inButton=false){const isButton=!!n.$recipe;
   for(const c of n.components||[])if(c.type===F+'UIX.Text'){

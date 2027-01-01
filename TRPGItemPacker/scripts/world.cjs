@@ -444,7 +444,7 @@ function verifyButtonPresentation(ui,types) {
     assert.equal(target(face.TargetField),id(part(s,'UIX.Button').BaseColor),key+' background');
     for(const [field,color] of [['FalseValue','OffFace'],['TrueValue','OnFace']]) {
       const driver=one(members(s,'DynamicValueVariableDriver<colorX>').filter(d=>target(d.Target)===id(face[field])),key+' '+field);
-      assert.equal(types?driver.VariableName.Data:driver.VariableName.value,'TRPGItemPacker/State.UI.'+color);
+      assert.equal(types?driver.VariableName.Data:driver.VariableName.value,'TRPGItemPacker/State.PanelColor.'+color);
     }
     const label=one(children(s).filter(n=>name(n)==='pe-'+key+'-label'),key+' label');
     const ink=part(label,'BooleanValueDriver<colorX>');

@@ -109,7 +109,7 @@ require('./refine-ui.cjs')({workspace,toolbar,node,comp,button,ref,F,assets,icon
 for(const [key,color] of Object.entries({
  OffFace:[0.94,0.94,0.94,1],OnFace:[0.18,0.18,0.18,1],
  BodyInk:[0.045,0.045,0.045,1],LineInk:[0.045,0.045,0.045,0.22]
-}))dv.children.push(setting('pe-theme-'+key,'State.UI.'+key,'colorX',color));
+}))dv.children.push(setting('pe-theme-'+key,'State.PanelColor.'+key,'colorX',color));
 controls.configure({root,assets,node,comp,ref,logo:targetConfig.logo});
 require('./subpanel-responsive.cjs').configure({ui:workspace,assets,node,comp});
 const slotOutputs={
@@ -168,6 +168,7 @@ fixture.children.find(n=>n.slot.key==='pe-dv').children.push(
   VariableName:'TRPGItemPacker/Static.NodesSlot',Reference:'$slot:pe-test-items'})]),
  setting('pe-test-gm','State.CanViewOnlyGM','bool',false),
  setting('pe-placement-enabled','State.ResetPlacement','bool',false),
+ setting('pe-test-main-color','State.PanelColor.Main','colorX',[0.4,0.43,0.4,1]),
  setting('pe-style-dark-ink','Config.UI.DarkInk','colorX',[0.045,0.045,0.045,1]),
  setting('pe-style-light-ink','Config.UI.LightInk','colorX',[0.98,0.98,0.98,1]),
  setting('pe-any-pc','State.HasSelectedPL','bool',false)

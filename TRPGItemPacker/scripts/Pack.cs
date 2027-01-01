@@ -53,6 +53,7 @@ public sealed class PackerRecord {
         SimplifyAudience();
         BindPanelVisibility();
         SimplifyPanel();
+        SimplifyPanelColors();
         AddFollowTemplate();
         ConfigureSidebarButtons();
         DropChild(system,"UI settings");
@@ -205,6 +206,9 @@ public sealed class PackerRecord {
         SetPosition(rear);
         for(int i=0;i<3;i++) Entries(rear,"Scale")[i]=new V(1.0);
         Set(Field(front,"Name"),"Data","Backdrop");
+        var tint=TakePart(front,".ValueCopy<colorX>");
+        AddPart(front,"DynamicValueVariableDriver<colorX>",("VariableName","PanelColor.Main"),
+            ("Target",Text(Field(tint,"Target")["Data"])));
         Set(Field(front,"OrderOffset"),"Data",-1L);
         Set(Field(Component(front,".UIX.Image"),"Material"),"Data",
             Text(Component(Child(Child(item,"Assets"),"Toolbar front"),".UI_UnlitMaterial")["ID"]));
@@ -228,7 +232,13 @@ public sealed class PackerRecord {
         var write=Child(actions,"CVWrite");
         Set(Field(button,"Name"),"Data","ColorPicker");
         ((L)button["Children"]).Children.Add(label);
-        foreach(var action in new[]{read,write}) TakePart(action,".UIX.LayoutElement");
+        foreach(var action in new[]{read,write}) {
+            TakePart(action,".UIX.LayoutElement");
+            // The old Main color drivers on the cloud buttons have no target.
+            var unusedDriver=TakePart(action,".DynamicValueVariableDriver<colorX>");
+            if(Text(Field(unusedDriver,"Target")["Data"])!=null)
+                throw new InvalidDataException("Unexpected color target on "+Name(action));
+        }
         ((L)color["Children"]).Children.AddRange(new[]{button,read,write});
 
         // A single ButtonEditColorX can bind the same field in both formats.
@@ -288,6 +298,21 @@ public sealed class PackerRecord {
             foreach(var child in Slots(slot)) PruneDrivers(child);
         }
         PruneDrivers(panel);
+    }
+    void SimplifyPanelColors() {
+        // The template forwards Main unchanged to BG. Retire only this
+        // destination and its drive, keeping the HSV-based material colors.
+        var colors=Child(Child(item,"DV"),"UIColorList");
+        var bg=Components(colors).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariable<colorX>") &&
+            Text(Field(Field(c,"Data"),"VariableName")["Data"])=="PanelColor.BG");
+        var field=Id(Field(bg,"Data"),"Value");
+        var graph=Slots(colors).Single(s=>Name(s).Contains(">Drive.UIColors<"));
+        var drive=Slots(graph).Single(s=>Components(s).Any(c=>
+            TypeOf(c,types).EndsWith(".FieldDriveBase<colorX>+Proxy") && Text(Field(Field(c,"Data"),"Drive")["Data"])==field));
+        Entries(colors,"Components").Remove(bg);
+        ((L)graph["Children"]).Children.Remove(drive);
+        var count=Slots(graph).Count();
+        Set(Field(graph,"Name"),"Data",Name(graph).Replace($"({count+1} Nodes)",$"({count} Nodes)"));
     }
     D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {
         var component=new D();
@@ -662,7 +687,7 @@ public sealed class PackerRecord {
         foreach(var (source,key) in new[]{("Normal button theme","OffFace"),("Active button theme","OnFace"),
                                          ("Text contrast","BodyInk"),("Dividers","LineInk")}) {
             var colors=Component(Child(theme,source),".ValueMultiDriver<colorX>");
-            var name="State.UI."+key;
+            var name="State.PanelColor."+key;
             var path="TRPGItemPacker/"+name;
             var variable=AddPart(Leaf(dv,prototype,name,false),"DynamicValueVariable<colorX>",("VariableName",path));
             variable.Children["Value"]=Field(colors,"Value");
@@ -717,6 +742,7 @@ public sealed class PackerRecord {
             var scoped=key switch {
                 "NodesSlot" or "RootSlot" => "Static."+key,
                 "isPanelOpen" => "State.IsPanelOpen",
+                "PanelColor.BG" => "State.PanelColor.Main",
                 "isHiddenFromCamera" => "State.IsHiddenFromCamera",
                 "canViewOnlyGM" => "State.CanViewOnlyGM",
                 "Title" or "NameFullText" or "PanelSize" or "PanelCenterPosition" => "State."+key,

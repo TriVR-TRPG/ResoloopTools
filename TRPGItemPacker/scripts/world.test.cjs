@@ -383,6 +383,22 @@ function sidebarFixture() {
   return {root,checks,drives,labels,players,visibility,selected,buttons,condition};
 }
 
+test('all four UI canvases use the same main color on both sides',()=>{
+  const scene=require('../content/packer-editor/live.json');
+  const child=(s,name)=>s.children.find(n=>n.slot.name===name);
+  const canvases=child(scene,'UI').children.filter(n=>n.components.some(c=>c.type.endsWith('.UIX.Canvas')));
+  assert.equal(canvases.length,4);
+  for(const canvas of canvases){
+    const front=child(canvas,'Backdrop');
+    for(const side of [front,child(front,'Rear cover')]){
+      const image=side.components.find(c=>c.type.endsWith('.UIX.Image'));
+      const driver=side.components.find(c=>c.type.endsWith('.DynamicValueVariableDriver<colorX>'));
+      assert.equal(driver.fields.VariableName,'TRPGItemPacker/State.PanelColor.Main');
+      assert.equal(driver.fields.Target,'$member:'+image.key+'.Tint');
+    }
+  }
+});
+
 test('button state and background stay on the button, foreground stays with the label',()=>{
   const scene=require('../content/packer-editor/live.json');
   const ui=scene.children.find(n=>n.slot.name==='UI');
@@ -398,8 +414,8 @@ test('button state and background stay on the button, foreground stays with the 
       const face=part(n,'BooleanValueDriver<colorX>');
       const colors=n.components.filter(c=>c.type.endsWith('.DynamicValueVariableDriver<colorX>'));
       assert.deepEqual(colors.map(c=>[c.fields.VariableName,c.fields.Target]),[
-        ['TRPGItemPacker/State.UI.OffFace','$member:'+face.key+'.FalseValue'],
-        ['TRPGItemPacker/State.UI.OnFace','$member:'+face.key+'.TrueValue']
+        ['TRPGItemPacker/State.PanelColor.OffFace','$member:'+face.key+'.FalseValue'],
+        ['TRPGItemPacker/State.PanelColor.OnFace','$member:'+face.key+'.TrueValue']
       ]);
       const ink=part(label,'BooleanValueDriver<colorX>');
       const driver=part(n,'ValueMultiDriver<bool>');
