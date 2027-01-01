@@ -109,10 +109,19 @@
 
 色の基準は `TRPGItemPacker/State.PanelColor.Main` です。操作パネルと3つのサブメニューは、表裏ともにこの値をそのまま背景色に使います。旧 `State.PanelColor.BG` は `Main` に、旧 `BodyInk` と `LineInk` は `TextMain` に統合しました。
 
-- `System/UIColorList` の `Drive.UIColors` は `Main` から盤面の十字、枠、文字の輪郭などの色を作ります。
+- `System/UIColorList` の `Drive.UIColors` は `Main` から格子、枠、文字の輪郭などの色を作ります。格子は `ColorXSetAlpha` でアルファを 0.26 に固定し、`Assets/QuadCrossMaterial` の `UnlitMaterial.TintColor` に直接渡します。開閉時の盤面と取っ手はこのマテリアルを共有します。
 - `UI/PackerUIStyle` はホストで起動時と `Main`、`Config.UI.DarkInk`、`Config.UI.LightInk` の変更時に3色を計算し、`DynamicValueVariable<colorX>` に書き込みます。`OffFace` は基準色に明色を88%、`OnFace` は暗色を80%混ぜた不透明色です。`TextMain` は背景の相対輝度が0.179を超えれば暗色、それ以外は明色です。
 - 盤面のタイトルは開閉どちらの状態でも `Assets/TitleColor` を使います。`Drive.UIColors` が基準色の RGB とアルファを半分にして塗りに直接渡し、輪郭には `TextOutline` を使います。加算合成で背景が透けるため、背景が明るいほど文字は淡く見えます。
 - GM 不在時の警告は `Assets/TextColor` で `TextMain` をアルファ合成します。操作パネルの見出し、説明文、接続線も同じ色です。区切り線は同じ色に `Assets/Dividers` の不透明度22%を掛けます。ボタン内の文字色はボタンの ON/OFF に合わせて切り替えます。
+
+ボタンの背景色は各要素の `DynamicValueVariableDriver<colorX>` が受け取ります。状態を持つ19個のボタンでは、`BooleanValueDriver<colorX>` が通常時の `OffFace` と選択中の `OnFace` を切り替え、`Button.BaseColor` に渡します。文字とアイコンには別の色を使います。
+
+| 背景色 | 使用箇所 |
+|---|---|
+| 状態で切り替え（操作パネルの9個） | 色設定、撮影除外、公開範囲、Grab、Receive、追従、Snap、配置時等倍、配置編集 |
+| 状態で切り替え（公開範囲の10個） | 全員に公開、公開範囲を制限する、PL 1〜8 |
+| `OffFace` 固定（6個） | Reset Scale、全選択、解除、パネル色変更、読込、保存の `Button.BaseColor` |
+| `OnFace` 固定（1個） | 公開範囲の GM 固定行の `Image.Tint` |
 
 クラウド変数のパスは `G-1Nc5BgekFJQ.userUIColor`、型は `colorX` です。所有者には `LocalUser` から `UserUserID` で得た ID を渡します。処理は本体直下の `System` にあり、`CV` スロットやワールドに置いた別のアイテムには依存しません。
 
@@ -137,7 +146,7 @@
 
 生成するすべての `DynamicVariableSpace` で `OnlyDirectBinding = true` を使います。例えば `DV/State.PanelSize` の読み書きには `TRPGItemPacker/State.PanelSize` を指定します。`State.` は実行中に変わる値、`Static.` は固定値・固定参照、`Config.` は Inspector で調整する設定です。外部の参照は playerConfig が提供する `World/TRPG.IsGM`、`World/TRPG.IsGM.Any`、`World/TRPG.IsPL.1` ～ `World/TRPG.IsPL.8` です。未設定の PL の所属判定には既定値の false を使います。
 
-本体の `DV/` 直下には `TRPGItemPacker/` の38定義（State 31、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
+本体の `DV/` 直下には `TRPGItemPacker/` の37定義（State 30、Static 5、Config 2）があります。以下の表では `TRPGItemPacker/` を省略しています。
 
 | 変数 | 役割 |
 | --- | --- |
@@ -151,7 +160,7 @@
 | `State.IsPanelOpen`、`State.IsHiddenFromCamera` | 盤面の開閉と撮影除外 |
 | `State.CanViewOnlyGM`、`State.HasSelectedPL` | 公開制限のオン・オフと、PL を一つ以上指定しているか |
 | `State.PanelColor.Main` | カラーピッカーとクラウド変数の読み書き、4枚の Canvas の表裏の背景色 |
-| `State.PanelColor.OnlyChroma`、`State.PanelColor.EmissiveColor` | 盤面の十字や枠などのマテリアル |
+| `State.PanelColor.EmissiveColor` | 盤面と取っ手の枠、物体との交差部分の発光色 |
 | `State.PanelColor.TextMain` | 警告、UI の見出し・説明文、サブメニューへの接続線と区切り線の共通色 |
 | `State.PanelColor.TextOutline` | 盤面のタイトルと警告の輪郭色、サイズ変更用スライダーの色 |
 | `State.PanelColor.OffFace`、`State.PanelColor.OnFace` | ボタンの通常色と選択色。固定の GM 行にも選択色を使う |

@@ -306,10 +306,6 @@ public sealed class PackerRecord {
         var text=Child(assets,"TextColor");
         var title=Leaf(assets,text,"TitleColor",true);
         var material=Component(title,".TextUnlitMaterial");
-        var tint=Id(material,"TintColor");
-        var tintDriver=Components(title).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariableDriver<colorX>") &&
-            Text(Field(Field(c,"Data"),"Target")["Data"])==tint);
-        Entries(title,"Components").Remove(tintDriver);
         foreach(var mode in new[]{"OpenPanel","ClosePanel"}) {
             var slot=Child(Child(Child(item,"Panel"),mode),"Title");
             var renderer=Component(slot,".TextRenderer");
@@ -317,24 +313,32 @@ public sealed class PackerRecord {
         }
         Set(Field(Component(text,".TextUnlitMaterial"),"BlendMode"),"Data","Alpha");
 
-        // Main already supplies BG. Route the existing Main * 0.5 straight
-        // to the title material, without adding a separate title variable.
+        // Keep each single-use color calculation and drive its material
+        // directly. BG has no remaining consumer since Main supplies it.
         var colors=Child(Child(item,"DV"),"UIColorList");
         var graph=Slots(colors).Single(s=>Name(s).Contains(">Drive.UIColors<"));
         var nodes=((L)graph["Children"]).Children;
         var before=nodes.Count;
-        foreach(var name in new[]{"PanelColor.BG","PanelColor.TextMain"}) {
+        void RemoveColorVariable(string name,D consumer=null) {
             var variable=Components(colors).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariable<colorX>") &&
                 Text(Field(Field(c,"Data"),"VariableName")["Data"])==name);
             var field=Id(Field(variable,"Data"),"Value");
             var drive=Slots(graph).Single(s=>Components(s).Any(c=>
                 TypeOf(c,types).EndsWith(".FieldDriveBase<colorX>+Proxy") && Text(Field(Field(c,"Data"),"Drive")["Data"])==field));
-            if(name=="PanelColor.TextMain")
-                Set(Field(Component(drive,".FieldDriveBase<colorX>+Proxy"),"Drive"),"Data",tint);
-            else
+            if(consumer==null) {
                 nodes.Remove(drive);
+            } else {
+                var driver=Components(consumer).Single(c=>TypeOf(c,types).EndsWith(".DynamicValueVariableDriver<colorX>") &&
+                    Text(Field(Field(c,"Data"),"VariableName")["Data"])==name);
+                var target=Text(Field(Field(driver,"Data"),"Target")["Data"]);
+                Set(Field(Component(drive,".FieldDriveBase<colorX>+Proxy"),"Drive"),"Data",target);
+                Entries(consumer,"Components").Remove(driver);
+            }
             Entries(colors,"Components").Remove(variable);
         }
+        RemoveColorVariable("PanelColor.BG");
+        RemoveColorVariable("PanelColor.TextMain",title);
+        RemoveColorVariable("PanelColor.OnlyChroma",Child(assets,"QuadCrossMaterial"));
         Set(Field(graph,"Name"),"Data",Name(graph).Replace($"({before} Nodes)",$"({nodes.Count} Nodes)"));
     }
     D AddPart(D slot,string type,params (string name,IConvertible value)[] fields) {

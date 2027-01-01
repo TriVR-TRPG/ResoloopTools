@@ -225,6 +225,17 @@ async function check(link,id,urls,checkpoint,publishedAt,operations) {
   }
   assert.equal(part(find(assets,'trivrLogo'),'StaticTexture2D').members.URL.value,plan.logo.url);
   const system = await section(find(root,'System'),2);
+  assert(!dv.children.some(s=>s.name.value==='State.PanelColor.OnlyChroma'));
+  const grid=find(assets,'QuadCrossMaterial');
+  assert(!grid.components.some(c=>c.componentType.endsWith('.DynamicValueVariableDriver<colorX>')));
+  const gridTint=part(grid,'UnlitMaterial').members.TintColor;
+  const colorGraphs=find(system,'UIColorList').children.filter(s=>s.name.value.includes('>Drive.UIColors<'));
+  const colorGraph=await section(one(colorGraphs,'Drive.UIColors'),1);
+  const gridDrive=one(colorGraph.children.filter(s=>s.components.some(c=>
+    c.componentType.endsWith('.FieldDriveBase<colorX>+Proxy') && c.members.Drive.targetId===gridTint.id)),'grid tint drive');
+  const gridSource=part(gridDrive,'ValueFieldDrive<colorX>').members.Value.targetId;
+  assert(colorGraph.children.some(s=>s.components.some(c=>c.id===gridSource && c.componentType.endsWith('.ColorXSetAlpha'))));
+  assert.equal(Math.fround(gridTint.value.a),Math.fround(0.26));
   const menu=find(find(system,'PackerUI'),'SubMenu');
   assert.equal(part(menu,'DataModelValueFieldStore<int>+Store').members.Node.targetId,
     part(menu,'DataModelValueFieldStore<int>').id);

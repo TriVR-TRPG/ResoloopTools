@@ -306,7 +306,7 @@ function settingInput(graph,slot,key,type){
 assert.deepEqual(dv.Children.map(s=>s.Name.Data).filter(n=>n.startsWith('Config.')).sort(),['Config.UI.DarkInk','Config.UI.LightInk']);
 for(const key of ['DarkInk','LightInk'])settingInput(styleGraph,key,'Config.UI.'+key,'colorX');
 settingInput(styleGraph,'Main','State.PanelColor.Main','colorX');
-assert(!dv.Children.some(s=>/^State\.PanelColor\.(BG|BodyInk|LineInk)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
+assert(!dv.Children.some(s=>/^State\.PanelColor\.(BG|BodyInk|LineInk|OnlyChroma)$/.test(s.Name.Data)||s.Name.Data.startsWith('State.UI.')));
 const themePaths=new Map(partsIn(styleGraph,'ValueObjectInput<string>').map(c=>[c.ID,c.Value.Data]));
 const writes=partsIn(styleGraph,'WriteDynamicValueVariable<colorX>').map(c=>themePaths.get(c.Path.Data));
 for(const [key,count] of Object.entries({OffFace:25,OnFace:20,TextMain:12})) {
@@ -337,13 +337,23 @@ for(const mode of ['OpenPanel','ClosePanel']){
   assert.equal(title.Materials.Data[0].Data,titleMaterial.ID);
 }
 const colorGraph=child(system,'UIColorList').Children.find(s=>s.Name.Data.includes('>Drive.UIColors<'));
-const titleDrive=colorGraph.Children.find(s=>
-  partsIn(s,'FieldDriveBase<colorX>+Proxy').some(p=>p.Drive.Data===titleMaterial.TintColor.ID));
-assert(titleDrive,'Missing title tint drive');
-const titleSource=component(titleDrive,'ValueFieldDrive<colorX>').Value.Data;
-const titleTint=partsIn(colorGraph,'Mul_ColorX_Float').find(c=>c.ID===titleSource);
+function tintSource(material,type) {
+  const drives=colorGraph.Children.filter(s=>
+    partsIn(s,'FieldDriveBase<colorX>+Proxy').some(p=>p.Drive.Data===material.TintColor.ID));
+  assert.equal(drives.length,1,type+' material tint drive');
+  const source=component(drives[0],'ValueFieldDrive<colorX>').Value.Data;
+  const node=partsIn(colorGraph,type).find(c=>c.ID===source);
+  assert(node,'Missing '+type+' for material tint');
+  return node;
+}
+const titleTint=tintSource(titleMaterial,'Mul_ColorX_Float');
 assert(partsIn(colorGraph,'HSV_ToColorX').some(c=>c.ID===titleTint.A.Data));
 assert.equal(partsIn(colorGraph,'ValueInput<float>').find(c=>c.ID===titleTint.B.Data).Value.Data,0.5);
+const gridSlot=child(assetsRoot,'QuadCrossMaterial');
+assert.equal(partsIn(gridSlot,'DynamicValueVariableDriver<colorX>').length,0);
+const gridTint=tintSource(component(gridSlot,'UnlitMaterial'),'ColorXSetAlpha');
+assert.equal(gridTint.Color.Data,titleTint.A.Data);
+assert.equal(partsIn(colorGraph,'ValueInput<float>').find(c=>c.ID===gridTint.Value.Data).Value.Data,Math.fround(0.26));
 const dividerMaterial=component(child(assetsRoot,'Dividers'),'UI_UnlitMaterial');
 assert.deepEqual(dividerMaterial.Tint.Data,[1,1,1,Math.fround(0.22),'sRGB']);
 const dividers=controls.Children.filter(s=>s.Name.Data.startsWith('Divider '));
@@ -778,7 +788,7 @@ function inspect(s,space,spaceName) {
   for (const n of s.Children) inspect(n,space,spaceName);
 }
 inspect(item);
-assert.deepEqual(rootDefinitions,{TRPGItemPacker:38},'Check root DV list in DEVELOPMENT.md');
+assert.deepEqual(rootDefinitions,{TRPGItemPacker:37},'Check root DV list in DEVELOPMENT.md');
 for (const value of values) assert(!fluxTargets.has(value),'Direct Flux variable connection '+value);
 for(const [field,slot] of storedFields) {
   if(!fluxTargets.has(field))continue;
